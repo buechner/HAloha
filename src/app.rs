@@ -9,7 +9,7 @@ use crate::config::{Display, Theme as ThemeChoice};
 use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::features::Press;
-use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, format, links};
+use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, condition, format, links};
 use chrono::Timelike;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
@@ -221,6 +221,8 @@ impl App {
             }
             Event::Registry(result, ids) => self.store.set_registry(&result, &ids),
             Event::Areas(areas) => self.store.areas = Some(areas),
+            Event::User(id) => self.store.user = id,
+            Event::Zones(zones) => self.store.zones = zones,
             Event::Links(more) => links::merge(&mut self.store.links, more),
             Event::Options(result) => {
                 self.store.options = result
@@ -244,6 +246,10 @@ impl App {
                 self.dashboard = config;
                 if let Some(wanted) = self.wanted_view.take() {
                     self.view = self.find_view(&wanted).unwrap_or(0);
+                } else if self.view == 0 {
+                    let user = self.store.user.as_deref();
+                    let first = self.dashboard["views"].as_array().and_then(|views| views.iter().position(|v| condition::has_tab(v, user)));
+                    self.view = first.unwrap_or(0);
                 }
                 let views = self.dashboard["views"].as_array().map_or(0, Vec::len);
                 self.view = self.view.min(views.saturating_sub(1));
@@ -271,6 +277,7 @@ impl App {
                 self.store.templates.clear();
                 self.store.areas = None;
                 self.store.links.clear();
+                self.store.zones.clear();
                 // The connection is new or has dropped them.
                 self.calendars.clear();
                 self.unconfirmed.clear();
@@ -611,7 +618,7 @@ impl App {
         update(&self.above, view.above);
         window.set_content_height(view.height);
 
-        let tabs = cards::tabs(&self.dashboard);
+        let tabs = cards::tabs(&self.dashboard, self.store.user.as_deref());
         let current = &self.dashboard["views"][self.view];
         let title = tabs.first().map(|t| t.1.clone()).unwrap_or_default();
         window.set_dashboard_title(current["title"].as_str().unwrap_or(&title).into());

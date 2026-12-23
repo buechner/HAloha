@@ -151,7 +151,7 @@ pub(crate) fn as_config(entry: &Value) -> Value {
 impl<'a> Builder<'a> {
     pub fn new(store: &'a Store, width: f32, dark: bool, now: f64) -> Self {
         Self {
-            context: Context { store, width },
+            context: Context { store, width, now },
             palette: Palette::new(dark),
             dark,
             disabled: if dark { 0x6f6f6f } else { 0xbdbdbd },
@@ -1332,13 +1332,13 @@ pub(crate) fn grid_size(card: &Value) -> (Option<usize>, Option<usize>) {
 }
 
 /// Title and icon of the views that get a tab, with their index.
-pub fn tabs(dashboard: &Value) -> Vec<(usize, String, String)> {
+pub fn tabs(dashboard: &Value, user: Option<&str>) -> Vec<(usize, String, String)> {
     dashboard["views"]
         .as_array()
         .into_iter()
         .flatten()
         .enumerate()
-        .filter(|(_, v)| v["subview"] != true && v["visible"] != false)
+        .filter(|(_, v)| v["subview"] != true && condition::has_tab(v, user))
         .map(|(i, v)| {
             let title = v["title"].as_str().or(v["path"].as_str()).map_or_else(|| i.to_string(), str::to_string);
             (i, title, v["icon"].as_str().map(format::glyph).unwrap_or_default())

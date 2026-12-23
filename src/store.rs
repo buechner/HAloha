@@ -1,5 +1,6 @@
 //! Entity states and the metadata needed to show them.
 
+use crate::condition::Zones;
 use crate::links::Links;
 use crate::areas::Area;
 use crate::calendar::{self, Occasions, Shown};
@@ -161,6 +162,10 @@ pub struct Store {
     pub areas: Option<HashMap<String, Area>>,
     /// What shortcuts and alerts show about their targets.
     pub links: Links,
+    /// Who is logged in.
+    pub user: Option<String>,
+    /// Zones that location conditions ask for.
+    pub zones: Zones,
     pub translations: HashMap<String, String>,
     pub component_icons: Value,
     pub entity_icons: Value,

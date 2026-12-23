@@ -69,8 +69,9 @@ A card that is not supported shows a notice in its place.
 - Dashboards that are generated in the browser, including the automatic
   default dashboard. The viewer then lists the saved ones to choose from.
   Set `display.dashboard` to always start with one of them.
-- `user`, `time` and `location` visibility conditions. They count as true, so
-  **cards that are hidden only by them are shown**.
+- Visibility conditions that only Home Assistant can evaluate, such as `template`, `sun`
+  and `zone`, and `view_columns`. **Cards that are hidden only by them are shown**.
+  Times are those of this computer
 - Custom cards other than `button-card`, and custom themes
 - `button-card`: templates, cards inside of it, animations and HTML other than
   icons. Its scripts can be `return` with an expression that reads states, such

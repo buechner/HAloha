@@ -181,6 +181,54 @@ async fn subscribes_to_the_entities_of_an_area() {
     }
 }
 
+/// The user, and the persons and zones for location conditions.
+#[tokio::test]
+async fn finds_where_the_user_is() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let (tell, mut subscribed) = tokio::sync::mpsc::unbounded_channel();
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let result = match request["type"].as_str().unwrap() {
+                "auth/current_user" => json!({"id": "u1", "name": "Me"}),
+                "lovelace/config" => json!({"views": [{"cards": [
+                    {"type": "tile", "entity": "light.a", "visibility": [{"condition": "location", "target": {"floor_id": "far"}}]},
+                ]}]}),
+                "config/area_registry/list" => json!([{"area_id": "city", "floor_id": "far"}]),
+                "config/entity_registry/list_for_display" => json!({"entities": [{"ei": "zone.work", "ai": "city"}, {"ei": "person.me"}, {"ei": "light.b"}]}),
+                "subscribe_entities" => {
+                    tell.send(request["entity_ids"].clone()).unwrap();
+                    json!({})
+                }
+                _ => json!({}),
+            };
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        }
+    });
+    tokio::time::timeout(Duration::from_secs(10), async {
+        assert_eq!(subscribed.recv().await.unwrap(), json!(["light.a"]));
+        assert_eq!(subscribed.recv().await.unwrap(), json!(["person.me", "zone.home", "zone.work"]));
+        let mut user = None;
+        loop {
+            match events.recv().await.unwrap() {
+                Event::User(id) => user = id,
+                Event::Zones(zones) => {
+                    assert_eq!(zones.into_iter().collect::<Vec<_>>(), [(json!({"floor_id": "far"}).to_string(), vec!["zone.work".to_string()])]);
+                    break;
+                }
+                _ => {}
+            }
+        }
+        assert_eq!(user.as_deref(), Some("u1"));
+    })
+    .await
+    .expect("the zones did not arrive");
+}
+
 /// Names of other dashboards, areas and actions for shortcuts and alerts.
 #[tokio::test]
 async fn finds_what_cards_point_to() {
