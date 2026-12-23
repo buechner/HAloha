@@ -672,6 +672,10 @@ impl<'a> Builder<'a> {
         self.above.extend(self.items.pop().zip(self.actions.pop()));
     }
 
+    pub(crate) fn last_item(&mut self) -> Option<&mut Item> {
+        self.items.last_mut()
+    }
+
     pub(crate) fn last_picture(&mut self) -> Option<&mut Item> {
         self.items.iter_mut().rev().find(|i| i.kind == Kind::Picture)
     }

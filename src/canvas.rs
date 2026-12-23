@@ -168,6 +168,12 @@ impl Canvas {
         }
     }
 
+    /// Puts the shapes and texts of another drawing on top.
+    pub fn add(&mut self, other: Canvas) {
+        self.shapes.extend(other.shapes);
+        self.labels.extend(other.labels);
+    }
+
     pub fn stroke(&mut self, commands: String, color: Color, width: f32) {
         self.shapes.push(Shape { commands: commands.into(), stroke: color, stroke_width: width, fill: Color::default() });
     }

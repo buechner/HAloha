@@ -1,4 +1,4 @@
-import { Theme, Icon, Press } from "base.slint";
+import { Theme, Icon, Press, Touched } from "base.slint";
 
 export struct Shape { commands: string, stroke: color, stroke-width: float, fill: color }
 // An area that can be touched. Below 0, the radius means that it does not light up.
@@ -67,6 +67,14 @@ export component Canvas inherits Rectangle {
     for hit[index] in hits: Rectangle {
         x: hit.x * 1px; y: hit.y * 1px; width: hit.w * 1px; height: hit.h * 1px;
         border-radius: max(0, hit.radius) * 1px; background: hit.radius >= 0 && area.pressed ? Theme.divider : transparent;
-        area := TouchArea { clicked => { root.touched(index); } }
+        area := TouchArea {
+            clicked => {
+                Touched.x = self.absolute-position.x;
+                Touched.y = self.absolute-position.y;
+                Touched.width = self.width;
+                Touched.height = self.height;
+                root.touched(index);
+            }
+        }
     }
 }

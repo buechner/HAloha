@@ -3,6 +3,8 @@
 //! Which control a feature has, when it is disabled and what it sends follows
 //! the Home Assistant frontend (Apache-2.0), see NOTICE.md.
 
+use crate::action::Effect;
+use crate::todo_card::Task;
 use crate::canvas::{Align, Canvas, fit, rgb, text_width, wrap};
 use crate::calendar::{Occasion, Turn};
 use crate::cards::{Actions, Builder, View, flag, none, supports};
@@ -46,8 +48,25 @@ pub enum Press {
     Calendar { card: Rc<str>, turn: Turn },
     /// Opens the details of an event with the colour of its calendar.
     Occasion(Rc<Occasion>, Rgb),
+    /// A small menu next to the button.
+    More(Vec<Entry>),
+    /// Opens the details of a task on this to-do list.
+    Task(Rc<Task>, String),
+    /// Adds the typed text to a to-do list.
+    Add { card: Rc<str>, entity: String },
     /// Has to be pressed twice.
     Twice { entity: String, then: Box<Press> },
+}
+
+/// A line of a menu that does more than to choose something.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Entry {
+    pub label: String,
+    pub icon: String,
+    pub danger: bool,
+    /// To be answered first.
+    pub question: Option<String>,
+    pub effect: Effect,
 }
 
 #[derive(Debug, Clone, PartialEq)]

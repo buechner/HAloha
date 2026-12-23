@@ -8,6 +8,7 @@ use crate::image_colors::Colors;
 use crate::pictures::{self, Request};
 use crate::statistic_card::{self, Figure};
 use crate::statistics::{self, Statistics};
+use crate::todo_card::{self, Task};
 use serde_json::{Map, Value};
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
@@ -64,6 +65,8 @@ pub enum Feed {
     Statistic { id: String, period: String },
     /// Events from `start` to `end`. Unlike the others, the card changes it.
     Calendar { entity: String, start: String, end: String },
+    /// The tasks of a to-do list.
+    Todo { entity: String },
     /// The text of a markdown card, with the whole card as JSON.
     Template { card: String },
 }
@@ -154,7 +157,9 @@ pub struct Store {
     pub calendars: HashMap<Feed, Occasions>,
     /// What calendar cards show, once somebody has changed it.
     pub shown: HashMap<Rc<str>, Shown>,
-    /// Codes that have been entered into alarm cards.
+    /// The tasks of to-do lists.
+    pub tasks: HashMap<String, Vec<Rc<Task>>>,
+    /// What has been typed into alarm and to-do list cards.
     pub codes: HashMap<Rc<str>, String>,
     pub entities: HashMap<String, Entity>,
     pub registry: HashMap<String, Registry>,
@@ -295,6 +300,12 @@ impl Store {
             Feed::Calendar { entity, .. } => {
                 let events = calendar::parse(entity, event);
                 self.calendars.insert(feed, events);
+            }
+            // If the list cannot be read, the last tasks stay.
+            Feed::Todo { entity } => {
+                if event["items"].is_array() {
+                    self.tasks.insert(entity.clone(), todo_card::parse(event));
+                }
             }
             Feed::Template { card } => {
                 let text = match &event["result"] {

@@ -288,6 +288,7 @@ impl Socket {
             Feed::Calendar { entity, start, end } => {
                 json!({"type": "calendar/event/subscribe", "entity_id": entity, "start": start, "end": end})
             }
+            Feed::Todo { entity } => json!({"type": "todo/item/subscribe", "entity_id": entity}),
             Feed::Statistics { .. } | Feed::Statistic { .. } => bail!("statistics have no subscription"),
             Feed::History { entities, hours } => {
                 let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;

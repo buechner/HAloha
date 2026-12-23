@@ -5,7 +5,7 @@ import "../assets/fonts/Roboto-Italic.ttf";
 import "../assets/fonts/Roboto-BoldItalic.ttf";
 import "../assets/fonts/RobotoMono-Regular.ttf";
 import "../assets/fonts/MaterialDesignIcons.ttf";
-import { Theme, Clock, Gesture, Icon, Press, Switch, OnOffButtons, TextButton } from "base.slint";
+import { Theme, Touched, Clock, Gesture, Icon, Press, Switch, OnOffButtons, TextButton } from "base.slint";
 import { ItemView, Item, Kind, Badge, Plate } from "cards.slint";
 import { Slide } from "slide.slint";
 import { Menu, MenuEntry, CodeDialog, EventDialog, EventDetails } from "popups.slint";
@@ -43,6 +43,7 @@ export component MainWindow inherits Window {
     in property <float> menu-y;
     in property <float> menu-w;
     in property <float> menu-h;
+    in property <bool> menu-small;
     in property <bool> code-open;
     in property <string> code-title;
     in property <bool> code-numeric;
@@ -139,14 +140,18 @@ export component MainWindow inherits Window {
                 x: 0; y: 0;
                 item: item;
                 control(part) => { root.control(root.items.length + index, part); }
+                typed(text) => { root.typed(root.items.length + index, text); }
             }
         }
     }
 
     if root.menu-open: Menu {
         entries: root.menu;
-        field-x: root.menu-x * 1px; field-y: root.height - flick.height + flick.content-y + root.menu-y * 1px;
-        field-w: root.menu-w * 1px; field-h: root.menu-h * 1px;
+        // A small menu ends at the right edge of its button.
+        field-x: root.menu-small ? max(8px, Touched.x + Touched.width - self.field-w) : root.menu-x * 1px;
+        field-y: root.menu-small ? Touched.y : root.height - flick.height + flick.content-y + root.menu-y * 1px;
+        field-w: root.menu-small ? min(root.width - 16px, 264px) : root.menu-w * 1px;
+        field-h: root.menu-small ? Touched.height : root.menu-h * 1px;
         choose(index) => { root.choose(index); }
     }
 

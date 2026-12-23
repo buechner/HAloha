@@ -6,7 +6,7 @@
 use crate::cards::{Builder, ROW};
 use crate::grid::Rect;
 use crate::store::Feed;
-use crate::{button_card, clock_card, dials, entity_filter, tile_cards, weather};
+use crate::{button_card, clock_card, dials, entity_filter, tile_cards, todo_card, weather};
 use serde_json::Value;
 
 /// Size of a card in a section, unless its configuration sets another one.
@@ -66,6 +66,7 @@ pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
         "entity-filter" => &entity_filter::EntityFilter,
         "gauge" => &dials::Gauge,
         "shortcut" => &tile_cards::Shortcut,
+        "todo-list" => &todo_card::TodoList,
         "weather-forecast" => &weather::Weather,
         _ => return None,
     })

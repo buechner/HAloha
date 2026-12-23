@@ -353,6 +353,11 @@
        {
         "type": "alarm-panel",
         "entity": "alarm_control_panel.house"
+       },
+       {
+        "type": "todo-list",
+        "title": "Household",
+        "entity": "todo.household"
        }
       ]
      },
@@ -1142,6 +1147,14 @@
     "friendly_name": "Rain",
     "unit_of_measurement": "mm",
     "device_class": "precipitation"
+   },
+   "lc": 1798000000.0
+  },
+  "todo.household": {
+   "s": "4",
+   "a": {
+    "friendly_name": "Household",
+    "supported_features": 127
    },
    "lc": 1798000000.0
   },
