@@ -30,6 +30,11 @@ export component Icon inherits Text {
     vertical-alignment: center;
 }
 
+// Seconds since midnight. Only set while something in the view moves by itself.
+export global Clock {
+    in property <float> seconds;
+}
+
 // While a dial is dragged, the page must not scroll.
 export global Gesture {
     in-out property <bool> dragging;

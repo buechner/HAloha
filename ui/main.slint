@@ -5,13 +5,13 @@ import "../assets/fonts/Roboto-Italic.ttf";
 import "../assets/fonts/Roboto-BoldItalic.ttf";
 import "../assets/fonts/RobotoMono-Regular.ttf";
 import "../assets/fonts/MaterialDesignIcons.ttf";
-import { Theme, Gesture, Icon, Press, Switch, OnOffButtons, TextButton } from "base.slint";
+import { Theme, Clock, Gesture, Icon, Press, Switch, OnOffButtons, TextButton } from "base.slint";
 import { ItemView, Item, Kind, Badge, Plate } from "cards.slint";
 import { Slide } from "slide.slint";
 import { Menu, MenuEntry, CodeDialog, EventDialog, EventDetails } from "popups.slint";
 import { Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial } from "dial.slint";
-export { Item, Kind, Badge, Plate, Theme, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails }
+export { Item, Kind, Badge, Plate, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails }
 
 export struct Tab { title: string, icon: string, index: int }
 export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool }

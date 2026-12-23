@@ -7,6 +7,7 @@ use crate::canvas::{Align, Canvas, Face, Palette, rgb, styled_width, text_width,
 use crate::action::{self, toggles_by_default};
 use crate::area_card;
 use crate::card::{self, GridSize};
+use crate::entity_filter;
 use crate::client::Command;
 use crate::color::{self, Rgb};
 use crate::condition::{self, Context};
@@ -60,6 +61,8 @@ pub struct View {
     pub pictures: Vec<Request>,
     /// Whether something in it changes every second.
     pub ticking: bool,
+    /// Milliseconds after which something in it moves by itself.
+    pub beat: Option<u64>,
     /// Calendars that the view shows.
     pub calendars: Vec<Feed>,
 }
@@ -86,6 +89,7 @@ pub struct Builder<'a> {
     /// Whether cards have no border and square corners.
     pub(crate) flat: bool,
     pub(crate) ticking: bool,
+    pub(crate) beat: Option<u64>,
     pub(crate) calendars: Vec<Feed>,
     /// Whether a card is laid out for a section, where it can have a fixed number of rows.
     pub(crate) in_grid: bool,
@@ -163,6 +167,7 @@ impl<'a> Builder<'a> {
             height: 0.0,
             flat: false,
             ticking: false,
+            beat: None,
             calendars: Vec::new(),
             in_grid: false,
             popover: None,
@@ -216,7 +221,7 @@ impl<'a> Builder<'a> {
         }
         let (above, actions): (Vec<Item>, Vec<Actions>) = self.above.into_iter().unzip();
         self.actions.extend(actions);
-        View { items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, calendars: self.calendars }
+        View { items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, beat: self.beat, calendars: self.calendars }
     }
 
     pub(crate) fn entity(&self, id: &Value) -> Option<&'a Entity> {
@@ -228,6 +233,7 @@ impl<'a> Builder<'a> {
             && (kind(config) != "conditional" || condition::all(&self.context, &config["conditions"]))
             && config["disabled"] != true
             && !(kind(config) == "markdown" && self.markdown_hidden(config))
+            && !(kind(config) == "entity-filter" && entity_filter::hidden(self, config))
     }
 
     // ----- Views -----
@@ -362,7 +368,7 @@ impl<'a> Builder<'a> {
     }
 
     /// Estimated size in units of 50 pixels, used to balance masonry columns.
-    fn card_size(&self, card: &Value) -> f32 {
+    pub(crate) fn card_size(&self, card: &Value) -> f32 {
         if let Some(found) = card::find(kind(card)) {
             return found.masonry_size(self, card);
         }
@@ -422,7 +428,7 @@ impl<'a> Builder<'a> {
     // ----- Cards -----
 
     /// Natural height of a card for the given width.
-    fn measure(&mut self, card: &Value, w: f32) -> f32 {
+    pub(crate) fn measure(&mut self, card: &Value, w: f32) -> f32 {
         if let Some(found) = card::find(kind(card)) {
             return found.height(self, card, w);
         }
@@ -505,7 +511,7 @@ impl<'a> Builder<'a> {
         (cells, columns)
     }
 
-    fn place(&mut self, card: &Value, area: Rect) {
+    pub(crate) fn place(&mut self, card: &Value, area: Rect) {
         if let Some(found) = card::find(kind(card)) {
             return found.draw(self, card, area);
         }
@@ -594,12 +600,19 @@ impl<'a> Builder<'a> {
         self.push(Kind::Canvas, area, |item| {
             item.surface = surface;
             item.scroll = scroll;
+        }, actions);
+        self.fill_last(canvas);
+    }
+
+    /// Puts a drawing into the last item.
+    pub(crate) fn fill_last(&mut self, canvas: Canvas) {
+        if let Some(item) = self.items.last_mut() {
             item.key = canvas.key().into();
             item.shapes = ModelRc::new(VecModel::from(canvas.shapes));
             item.labels = ModelRc::new(VecModel::from(canvas.labels));
             item.hits = ModelRc::new(VecModel::from(canvas.hits));
             item.pictures = ModelRc::new(VecModel::from(canvas.pictures));
-        }, actions);
+        }
     }
 
     pub(crate) fn push(&mut self, kind: Kind, area: Rect, fill: impl FnOnce(&mut Item), actions: Actions) {

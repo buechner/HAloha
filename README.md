@@ -27,7 +27,7 @@ display, create a separate user without administrator rights.
 
 | Area | Supported |
 | --- | --- |
-| Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, grid, horizontal and vertical stack, conditional |
+| Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, clock, date, entity filter, grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, without the need to install it for the viewer |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers |
@@ -52,6 +52,8 @@ A card that is not supported shows a notice in its place.
   by its title, the period `year`, and the date selection of the energy dashboard
 - Statistic: with `energy_date_selection` it always shows today, because the card
   for choosing other dates does not exist yet
+- Clock and date: other time zones are those that the system has installed in
+  `/usr/share/zoneinfo`. A smooth second hand moves five times a second, to save power.
 - Footers other than the graph of an entity or statistic card
 - Moving pictures: an animated GIF shows its first image. Cameras show a new
   still image every 10 seconds, also with `camera_view: live`

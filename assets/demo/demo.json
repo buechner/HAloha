@@ -372,6 +372,124 @@
     ]
    },
    {
+    "title": "Time",
+    "path": "time",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "clock",
+        "clock_size": "large",
+        "date_format": "full",
+        "grid_options": {
+         "columns": 12,
+         "rows": 2
+        }
+       },
+       {
+        "type": "clock",
+        "title": "New York",
+        "time_zone": "America/New_York"
+       },
+       {
+        "type": "clock",
+        "title": "Tokyo",
+        "time_zone": "Asia/Tokyo",
+        "show_seconds": true
+       },
+       {
+        "type": "date",
+        "date_size": "medium",
+        "title": "Today",
+        "grid_options": {
+         "columns": 12,
+         "rows": 2
+        }
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "clock",
+        "clock_style": "analog",
+        "clock_size": "large",
+        "border": true,
+        "ticks": "minute",
+        "face_style": "numbers_upright",
+        "show_seconds": true,
+        "grid_options": {
+         "columns": 12,
+         "rows": 4
+        }
+       },
+       {
+        "type": "clock",
+        "clock_style": "analog",
+        "clock_size": "medium",
+        "face_style": "roman"
+       },
+       {
+        "type": "clock",
+        "clock_style": "analog",
+        "clock_size": "medium",
+        "border": true,
+        "date_format": [
+         "day-numeric",
+         "month-short"
+        ]
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "entity-filter",
+        "entities": [
+         "light.sofa",
+         "light.ceiling",
+         "switch.coffee",
+         "switch.window_left",
+         "switch.window_right"
+        ],
+        "conditions": [
+         {
+          "condition": "state",
+          "state": "on"
+         }
+        ],
+        "card": {
+         "type": "entities",
+         "title": "Switched on"
+        }
+       },
+       {
+        "type": "entity-filter",
+        "entities": [
+         "light.sofa",
+         "light.ceiling",
+         "switch.coffee",
+         "switch.window_left",
+         "switch.window_right"
+        ],
+        "conditions": [
+         {
+          "condition": "state",
+          "state": "off"
+         }
+        ],
+        "show_empty": false,
+        "card": {
+         "type": "glance",
+         "title": "Switched off"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
     "title": "Plan",
     "path": "plan",
     "type": "sections",
