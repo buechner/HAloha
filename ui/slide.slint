@@ -3,7 +3,8 @@ import { Theme, Gesture } from "base.slint";
 export struct Slide {
     // 0 is a bar, 1 a cursor on a picture of the values, 2 a colour circle
     // that moves below a window, 3 a bar that only
-    // shows a value, and 4 a thin bar for the progress of a playback.
+    // shows a value, 4 a thin bar for the progress of a playback, 5 a bar
+    // without a handle, and 6 a picture of the values with a narrow cursor.
     mode: int,
     min: float, max: float, step: float, value: float, has-value: bool,
     // What the value is for, see `set-dial`.
@@ -39,7 +40,8 @@ export component SlideView inherits Rectangle {
     // A bar with a handle keeps enough space to show it.
     property <length> least: slide.handle ? 14.5px : 0px;
     property <length> bar: least + part * (root.width - least);
-    property <length> cursor: part * (root.width - 10.5px);
+    property <length> thumb: slide.mode == 6 ? 10px : 10.5px;
+    property <length> cursor: part * (root.width - thumb);
     property <length> turn: max(1, slide.turn) * 1px;
 
     pure function stepped(value: float) -> float {
@@ -70,7 +72,7 @@ export component SlideView inherits Rectangle {
     Rectangle {
         width: 100%; height: 100%; border-radius: slide.mode == 4 ? root.height / 2 : 12px; clip: true;
         Rectangle { background: slide.track; }
-        if slide.mode == 1: Gradient { width: 100%; height: 100%; colors: slide.colors; }
+        if slide.mode == 1 || slide.mode == 6: Gradient { width: 100%; height: 100%; colors: slide.colors; }
         for width[index] in slide.slats: Rectangle {
             property <length> slat: root.width / slide.slats.length;
             x: slat * (index + (1 - width) / 2); y: 0; width: slat * width; height: 100%;
@@ -86,19 +88,19 @@ export component SlideView inherits Rectangle {
             x: bar - root.width; y: 0; width: 100%; height: 100%; border-radius: 8px; background: slide.color;
             Rectangle { x: parent.width - 9.25px; width: 4px; height: 50%; border-radius: 2px; background: white; }
         }
-        if slide.has-value && slide.mode == 1: Rectangle {
-            x: cursor; y: 0; width: 10.5px; height: 100%; border-radius: 4px; background: white;
-            Rectangle { width: 4px; height: 50%; border-radius: 2px; background: Theme.secondary; }
+        if slide.has-value && (slide.mode == 1 || slide.mode == 6): Rectangle {
+            x: cursor; y: 0; width: thumb; height: 100%; border-radius: slide.mode == 6 ? 3px : 4px; background: white;
+            Rectangle { width: slide.mode == 6 ? 2px : 4px; height: slide.mode == 6 ? 20px : parent.height * 0.5; border-radius: 2px; background: Theme.secondary; }
         }
         if slide.has-value && slide.mode == 2: Rectangle {
             width: 16.8px; height: 100%; border-radius: 8px; border-width: 2px; border-color: white;
         }
         // White ends would be invisible on a white card.
         if !Theme.dark && slide.colors.length > 0: Rectangle { border-radius: 12px; border-width: 1px; border-color: #0000001a; }
-        if slide.mode >= 3: Rectangle { x: 0; width: parent.width * part; height: 100%; background: slide.color; border-radius: slide.mode == 4 ? root.height / 2 : 0px; }
+        if slide.mode >= 3 && slide.mode != 6: Rectangle { x: 0; width: parent.width * part; height: 100%; background: slide.color; border-radius: slide.mode == 4 ? root.height / 2 : 0px; }
     }
     if dragged && slide.mode != 4: Rectangle {
-        x: (slide.mode == 2 ? root.width / 2 : slide.mode == 1 ? cursor + 5.25px : bar - 7.25px) - self.width / 2;
+        x: (slide.mode == 2 ? root.width / 2 : slide.mode == 1 || slide.mode == 6 ? cursor + thumb / 2 : bar - 7.25px) - self.width / 2;
         y: -32px; width: tip.preferred-width + 11.2px; height: 28px; border-radius: 12px; background: Theme.background;
         tip := Text { text: root.text(stepped(shown)) + slide.unit; font-size: 14px; color: Theme.text; }
     }

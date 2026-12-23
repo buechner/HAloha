@@ -1038,6 +1038,219 @@
       ]
      }
     ]
+   },
+   {
+    "title": "Mushroom",
+    "path": "mushroom",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Entities and lights"
+       },
+       {
+        "type": "custom:mushroom-entity-card",
+        "entity": "switch.coffee",
+        "icon_color": "brown"
+       },
+       {
+        "type": "custom:mushroom-entity-card",
+        "entity": "lock.front",
+        "secondary_info": "last-changed"
+       },
+       {
+        "type": "custom:mushroom-entity-card",
+        "entity": "cover.blinds",
+        "layout": "vertical",
+        "icon_color": "teal"
+       },
+       {
+        "type": "custom:mushroom-entity-card",
+        "entity": "sensor.temperature",
+        "layout": "vertical",
+        "icon_color": "red"
+       },
+       {
+        "type": "custom:mushroom-light-card",
+        "entity": "light.sofa",
+        "show_brightness_control": true,
+        "show_color_control": true,
+        "use_light_color": true,
+        "grid_options": {
+         "columns": 12
+        }
+       },
+       {
+        "type": "custom:mushroom-light-card",
+        "entity": "light.sofa",
+        "layout": "horizontal",
+        "show_brightness_control": true
+       },
+       {
+        "type": "custom:mushroom-light-card",
+        "entity": "light.ceiling",
+        "show_brightness_control": true,
+        "collapsible_controls": true
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Templates"
+       },
+       {
+        "type": "custom:mushroom-template-card",
+        "primary": "Good evening",
+        "secondary": "Two windows are open",
+        "icon": "mdi:home-heart",
+        "color": "pink",
+        "badge_text": "2",
+        "badge_color": "red"
+       },
+       {
+        "type": "custom:mushroom-template-card",
+        "entity": "switch.coffee",
+        "primary": "Coffee",
+        "secondary": "Tap the icon",
+        "icon": "mdi:coffee",
+        "color": "amber",
+        "badge_icon": "mdi:check",
+        "badge_color": "green"
+       },
+       {
+        "type": "custom:mushroom-template-card",
+        "entity": "light.sofa",
+        "primary": "Sofa",
+        "icon": "mdi:sofa",
+        "color": "deep-purple",
+        "features": [
+         {
+          "type": "light-brightness"
+         }
+        ],
+        "grid_options": {
+         "columns": 12
+        }
+       },
+       {
+        "type": "custom:mushroom-template-card",
+        "primary": "Weather",
+        "secondary": "Rain until noon",
+        "icon": "weather-rainy",
+        "vertical": true
+       },
+       {
+        "type": "custom:mushroom-template-card",
+        "primary": "A longer note",
+        "secondary": "This text has several lines\nand its own line breaks.",
+        "multiline_secondary": true,
+        "icon": "mdi:note-text",
+        "color": "cyan"
+       },
+       {
+        "type": "custom:mushroom-legacy-template-card",
+        "primary": "Older card",
+        "secondary": "It still works",
+        "icon": "mdi:mushroom",
+        "icon_color": "red",
+        "badge_icon": "mdi:star",
+        "badge_color": "orange"
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "custom:mushroom-title-card",
+        "title": "Hello Anna",
+        "subtitle": "Chips and titles",
+        "title_tap_action": {
+         "action": "navigate",
+         "navigation_path": "/lovelace/home"
+        }
+       },
+       {
+        "type": "custom:mushroom-chips-card",
+        "chips": [
+         {
+          "type": "back"
+         },
+         {
+          "type": "weather",
+          "entity": "weather.home",
+          "show_temperature": true,
+          "show_conditions": true
+         },
+         {
+          "type": "entity",
+          "entity": "sensor.humidity",
+          "icon_color": "blue"
+         },
+         {
+          "type": "light",
+          "entity": "light.sofa",
+          "use_light_color": true
+         },
+         {
+          "type": "alarm-control-panel",
+          "entity": "alarm_control_panel.house"
+         },
+         {
+          "type": "template",
+          "icon": "mdi:party-popper",
+          "icon_color": "purple",
+          "content": "Party"
+         },
+         {
+          "type": "conditional",
+          "conditions": [
+           {
+            "entity": "switch.coffee",
+            "state": "on"
+           }
+          ],
+          "chip": {
+           "type": "entity",
+           "entity": "switch.coffee",
+           "icon_color": "orange",
+           "content_info": "name"
+          }
+         }
+        ]
+       },
+       {
+        "type": "custom:mushroom-chips-card",
+        "alignment": "justify",
+        "chips": [
+         {
+          "type": "action",
+          "icon": "mdi:movie-open",
+          "tap_action": {
+           "action": "perform-action",
+           "perform_action": "scene.turn_on",
+           "target": {
+            "entity_id": "scene.movie"
+           }
+          }
+         },
+         {
+          "type": "action"
+         },
+         {
+          "type": "menu"
+         },
+         {
+          "type": "quickbar"
+         }
+        ]
+       }
+      ]
+     }
+    ]
    }
   ]
  },

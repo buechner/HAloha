@@ -24,6 +24,10 @@ hm-small is not affiliated with Home Assistant or the Open Home Foundation.
   **vertical-stack-in-card** 1.1.4 (https://github.com/ofekashery/vertical-stack-in-card),
   MIT License (`LICENSE-MIT-stack-in-card.md`, `LICENSE-MIT-vertical-stack-in-card.md`).
   `src/stack_in_card.rs` ports how they place their cards.
+- **Mushroom** 5.5.1 (https://github.com/piitaya/lovelace-mushroom), Apache License 2.0,
+  the same text as in `LICENSE-APACHE-home-assistant.md`. `src/mushroom.rs`,
+  `src/mushroom_chips.rs` and `src/mushroom_template.rs` port its sizes, colours and
+  defaults.
 - **FullCalendar** 7.1.5 (https://fullcalendar.io), MIT License
   (`LICENSE-MIT-fullcalendar.md`). `src/calendar_layout.rs` ports how it places events
   in the days of a month.

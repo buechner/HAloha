@@ -342,7 +342,7 @@ impl<'a> Builder<'a> {
             for ((card, rect), cell) in cards.iter().zip(rects).zip(&cells) {
                 // A card with a fixed number of rows does not stretch.
                 let h = if grid_size(card).1.is_some() { cell.height } else { rect.h };
-                self.in_section = matches!(kind(card), "tile" | "sensor" | "entity" | "area" | "shortcut" | "alert");
+                self.in_section = matches!(kind(card), "tile" | "sensor" | "entity" | "area" | "shortcut" | "alert" | "custom:mushroom-template-card");
                 self.place(card, Rect { x: x + rect.x, y: y + rect.y, w: rect.w, h });
             }
             self.in_section = false;
@@ -450,7 +450,7 @@ impl<'a> Builder<'a> {
     /// The part of `edge` that applies to a card. Those without a border of
     /// their own have none, and a `button-card` knows whether it has one.
     fn outside(&self, card: &Value) -> f32 {
-        let without = ["heading", "vertical-stack", "horizontal-stack", "grid", "conditional", "entity-filter", "custom:button-card"];
+        let without = ["heading", "vertical-stack", "horizontal-stack", "grid", "conditional", "entity-filter", "custom:button-card", "custom:mushroom-chips-card", "custom:mushroom-title-card"];
         if without.contains(&kind(card)) { 0.0 } else { self.edge }
     }
 
@@ -674,6 +674,13 @@ impl<'a> Builder<'a> {
         self.actions.push(actions);
     }
 
+    /// Lets the last item fade in and out.
+    pub(crate) fn last_pulse(&mut self) {
+        if let Some(item) = self.items.last_mut() {
+            item.pulse = true;
+        }
+    }
+
     /// Corners of the last item, for what lights up while it is pressed.
     pub(crate) fn last_radius(&mut self, radius: f32) {
         if let Some(item) = self.items.last_mut() {
@@ -758,10 +765,8 @@ impl<'a> Builder<'a> {
             ..Default::default()
         };
         let badge = self.tile_badge(entity);
-        let list = features::list(card);
         let below = below_height(entity, card);
-        let side = area.w / 2.0 - self.column_gap() / 2.0 - 24.0;
-        let beside = if inline(card) { side + 12.0 } else { 0.0 };
+        let beside = if inline(card) { inline_width(self, area) + 12.0 } else { 0.0 };
         self.push(Kind::Tile, area, |item| {
             item.icon = format::icon(store, entity, &card["icon"]).into();
             item.has_color = true;
@@ -777,23 +782,7 @@ impl<'a> Builder<'a> {
                 item.ink = rgb(color);
             }
         }, actions);
-        let configured = card["color"].as_str();
-        // The colour circle is as wide as a card in all 12 columns.
-        let turn = match grid_size(card).0 {
-            Some(columns) if self.in_section => 12.0 / columns.min(12) as f32,
-            _ => 1.0,
-        };
-        let mut rest = list;
-        if inline(card) {
-            let h = if below > 0.0 && fixed { features::HEIGHT } else { 36.0 };
-            let place = Rect { x: area.x + area.w - 12.0 - side, y: area.y + (area.h - below - h) / 2.0, w: side, h };
-            self.feature(entity, &list[0], place, color, configured, turn * 2.0);
-            rest = &list[1..];
-        }
-        if !rest.is_empty() {
-            let place = Rect { x: area.x + 12.0, y: area.y + area.h - below, w: area.w - 24.0, h: below };
-            self.features(entity, rest, place, if inline(card) { 2 } else { 1 }, color, configured, turn);
-        }
+        tile_features(self, entity, card, area, color, fixed);
     }
 
     /// The small icon at the corner of a tile's icon, with its background.
@@ -1304,8 +1293,36 @@ fn tile_rows(card: &Value) -> usize {
     1 + usize::from(flag(&card["vertical"], false)) + feature_rows(card)
 }
 
+fn inline_width(ui: &Builder, area: Rect) -> f32 {
+    area.w / 2.0 - ui.column_gap() / 2.0 - 24.0
+}
+
+/// The features of a tile, beside its text and below it.
+pub(crate) fn tile_features(ui: &mut Builder, entity: &Entity, card: &Value, area: Rect, color: color::Rgb, fixed: bool) {
+    let list = features::list(card);
+    let below = below_height(entity, card);
+    let side = inline_width(ui, area);
+    let configured = card["color"].as_str();
+    // The colour circle is as wide as a card in all 12 columns.
+    let turn = match grid_size(card).0 {
+        Some(columns) if ui.in_section => 12.0 / columns.min(12) as f32,
+        _ => 1.0,
+    };
+    let mut rest = list;
+    if inline(card) {
+        let h = if below > 0.0 && fixed { features::HEIGHT } else { 36.0 };
+        let place = Rect { x: area.x + area.w - 12.0 - side, y: area.y + (area.h - below - h) / 2.0, w: side, h };
+        ui.feature(entity, &list[0], place, color, configured, turn * 2.0);
+        rest = &list[1..];
+    }
+    if !rest.is_empty() {
+        let place = Rect { x: area.x + 12.0, y: area.y + area.h - below, w: area.w - 24.0, h: below };
+        ui.features(entity, rest, place, if inline(card) { 2 } else { 1 }, color, configured, turn);
+    }
+}
+
 /// Height of the features below the text of a tile.
-fn below_height(entity: &Entity, card: &Value) -> f32 {
+pub(crate) fn below_height(entity: &Entity, card: &Value) -> f32 {
     if inline(card) {
         feature_rows(card) as f32 * (features::HEIGHT + features::GAP)
     } else {

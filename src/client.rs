@@ -269,10 +269,14 @@ impl Socket {
             }
             Feed::Template { card } => {
                 let card: Value = serde_json::from_str(card)?;
+                // Other cards name their variables, a markdown card has none.
+                let own = card["type"].is_null() && card["variables"].is_object();
+                let mut variables = if own { card["variables"].clone() } else { json!({"config": card}) };
+                variables["user"] = json!(self.user);
                 let mut message = json!({
                     "type": "render_template",
                     "template": card["content"],
-                    "variables": {"config": card, "user": self.user},
+                    "variables": variables,
                     "strict": true,
                 });
                 if !card["entity_id"].is_null() {

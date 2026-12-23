@@ -196,6 +196,11 @@ fn pack(rgb: [f64; 3]) -> Rgb {
         .fold(0, |acc, c| (acc << 8) | c.round().clamp(0.0, 255.0) as u32)
 }
 
+/// Colour that a light has, with enough contrast.
+pub(crate) fn light_color(entity: &Entity) -> Option<Rgb> {
+    light_rgb(entity).map(|rgb| pack(boost(rgb)))
+}
+
 /// Icon colour of a tile. Pale light colours get more contrast.
 pub fn tile_color(entity: &Entity, configured: Option<&str>, disabled: Rgb) -> Rgb {
     let default = if is_active(entity) { STATE_ICON } else { GREY };

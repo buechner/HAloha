@@ -28,6 +28,8 @@ pub struct App {
     dashboard: Value,
     /// Path or index of the view to open once the dashboard has arrived.
     wanted_view: Option<String>,
+    /// Views that were open before, for the way back.
+    trail: Vec<String>,
     view: usize,
     items: Rc<VecModel<Item>>,
     /// Items above the page.
@@ -94,6 +96,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         dashboard_path: display.dashboard.clone(),
         dashboard: Value::Null,
         wanted_view: display.view.clone(),
+        trail: vec![],
         view: 0,
         items,
         above,
@@ -132,7 +135,10 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     connect!(on_control, |app, index, part| app.control(index as usize, part as usize));
     connect!(on_set_dial, |app, index, target, value| app.set_dial(index as usize, target, f64::from(value), false));
     connect!(on_step_dial, |app, index, target, up| app.step_dial(index as usize, target, up));
-    connect!(on_select_view, |app, index| app.open_view(index as usize));
+    connect!(on_select_view, |app, index| {
+        app.remember();
+        app.open_view(index as usize);
+    });
     connect!(on_resized, |app| ());
     connect!(on_close_details, |app| app.details = None);
     connect!(on_close_event, |app| app.occasion = None);
@@ -317,6 +323,17 @@ impl App {
         self.toast(&format!("{hint} dashboard = \"{}\"", path.unwrap_or("lovelace")), 12);
     }
 
+    /// Keeps the open view for the way back.
+    fn remember(&mut self) {
+        let path = format!("/{}/{}", self.dashboard_path.as_deref().unwrap_or("lovelace"), self.view);
+        if self.trail.last() != Some(&path) {
+            self.trail.push(path);
+        }
+        if self.trail.len() > 50 {
+            self.trail.remove(0);
+        }
+    }
+
     fn find_view(&self, wanted: &str) -> Option<usize> {
         let views = self.dashboard["views"].as_array()?;
         views
@@ -414,6 +431,9 @@ impl App {
                 if !self.store.expanded.remove(&entity) {
                     self.store.expanded.insert(entity);
                 }
+            }
+            Press::Control { entity, control } => {
+                self.store.controls.insert(entity, control);
             }
             Press::Step { target, up } => self.step_dial(index, target, up),
             Press::Code { title, numeric, command } => {
@@ -525,7 +545,15 @@ impl App {
             Effect::MoreInfo(entity) => self.details = Some(entity),
             Effect::Send(command) => (self.send)(command),
             Effect::Message(message) => self.toast(&message, 4),
-            Effect::Navigate(path) => self.navigate(&path),
+            Effect::Navigate(path) => {
+                self.remember();
+                self.navigate(&path);
+            }
+            Effect::Back => {
+                if let Some(path) = self.trail.pop() {
+                    self.navigate(&path);
+                }
+            }
         }
     }
 

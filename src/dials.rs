@@ -45,6 +45,8 @@ pub enum Field {
     Brightness,
     ColorTemp,
     Hue,
+    /// The hue of a colour without any white.
+    PureHue,
     Saturation,
     Position,
     Tilt,
@@ -62,7 +64,7 @@ impl Field {
             Self::Temperature => ["temperature", "target_temp_low", "target_temp_high"][(target - 1).clamp(0, 2) as usize],
             Self::Brightness => "brightness",
             Self::ColorTemp => "color_temp_kelvin",
-            Self::Hue | Self::Saturation => "hs_color",
+            Self::Hue | Self::PureHue | Self::Saturation => "hs_color",
             Self::Position => "current_position",
             Self::Tilt => "current_tilt_position",
             Self::Percentage => "percentage",
@@ -79,7 +81,7 @@ impl Field {
             Self::Brightness => value.map(|v| (v / 2.55).round()),
             Self::Volume => value.map(|v| (v * 100.0).round()),
             Self::Number => entity.state.parse().ok(),
-            Self::Hue | Self::Saturation => entity.attr("hs_color")?.get(usize::from(self == Self::Saturation))?.as_f64(),
+            Self::Hue | Self::PureHue | Self::Saturation => entity.attr("hs_color")?.get(usize::from(self == Self::Saturation))?.as_f64(),
             _ => value,
         }
     }
@@ -114,6 +116,11 @@ impl Field {
                 set(key, value.into());
                 entity.state = "on".into();
                 ("turn_on", json!({"color_temp_kelvin": value}))
+            }
+            Self::PureHue => {
+                set(key, json!([value, 100.0]));
+                entity.state = "on".into();
+                ("turn_on", json!({"hs_color": [value, 100.0]}))
             }
             Self::Hue | Self::Saturation => {
                 let colored = matches!(entity.attr_str("color_mode"), Some("hs" | "xy" | "rgb" | "rgbw" | "rgbww"));

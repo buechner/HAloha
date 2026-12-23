@@ -12,6 +12,8 @@ pub enum Effect {
     Navigate(String),
     Send(Command),
     Message(String),
+    /// To the view that was open before.
+    Back,
 }
 
 /// Domains that toggle by default when tapped.
@@ -85,6 +87,9 @@ pub fn effect(store: &Store, entity: Option<&str>, action: &Value) -> Effect {
     let missing = |what: &str| Effect::Message(format!("The action has no {what}"));
     match action["action"].as_str().unwrap_or("more-info") {
         "none" => Effect::None,
+        "back" => Effect::Back,
+        "menu" => Effect::Message(format::text(store, "no_menu").into()),
+        "quickbar" => Effect::Message(format::text(store, "no_search").into()),
         "browse-media" => Effect::Message(format::text(store, "no_media_browser").into()),
         "join" => Effect::Message(format::text(store, "no_join").into()),
         "more-info" => action["entity"]

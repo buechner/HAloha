@@ -175,6 +175,8 @@ pub struct Store {
     pub doors: HashMap<String, (bool, f64)>,
     /// Lights whose tile shows the saturation instead of the hue.
     pub expanded: BTreeSet<String>,
+    /// The slider that a light card shows, if it has several.
+    pub controls: HashMap<String, u8>,
 }
 
 impl Store {

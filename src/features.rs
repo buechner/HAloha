@@ -34,6 +34,8 @@ pub enum Press {
     Menu(Vec<Choice>),
     /// Shows the other one of two sliders in full width.
     Expand(String),
+    /// Shows another slider of a light card.
+    Control { entity: String, control: u8 },
     Step { target: i32, up: bool },
     /// Asks for a code, which is added to the command.
     Code { title: String, numeric: bool, command: Command },
@@ -70,14 +72,14 @@ struct Button {
 }
 
 /// One feature at its place.
-struct Spot<'f> {
-    entity: &'f Entity,
-    config: &'f Value,
-    area: Rect,
-    color: Rgb,
-    unavailable: bool,
+pub(crate) struct Spot<'f> {
+    pub entity: &'f Entity,
+    pub config: &'f Value,
+    pub area: Rect,
+    pub color: Rgb,
+    pub unavailable: bool,
     /// Width of the whole colour circle, compared with the feature.
-    turn: f32,
+    pub turn: f32,
 }
 
 pub fn list(card: &Value) -> &[Value] {
@@ -116,11 +118,11 @@ fn assumed(entity: &Entity) -> bool {
     entity.attr("assumed_state") == Some(&Value::Bool(true))
 }
 
-fn shows_colors(entity: &Entity) -> bool {
+pub(crate) fn shows_colors(entity: &Entity) -> bool {
     texts(entity, "supported_color_modes").iter().any(|m| matches!(*m, "hs" | "xy" | "rgb" | "rgbw" | "rgbww"))
 }
 
-fn shows_temperatures(entity: &Entity) -> bool {
+pub(crate) fn shows_temperatures(entity: &Entity) -> bool {
     texts(entity, "supported_color_modes").contains(&"color_temp")
 }
 
@@ -219,7 +221,7 @@ fn detail_controls(domain: &str) -> &'static [&'static str] {
 }
 
 /// Colour of light with this temperature.
-fn kelvin(temperature: f64) -> [f64; 3] {
+pub(crate) fn kelvin(temperature: f64) -> [f64; 3] {
     let t = temperature / 100.0;
     let red = if t <= 66.0 { 255.0 } else { 329.698727446 * (t - 60.0).powf(-0.1332047592) };
     let green = if t <= 66.0 {
@@ -247,7 +249,7 @@ pub(crate) fn hue_color(hue: f64, saturation: f64) -> [f64; 3] {
 }
 
 /// Colours from left to right. A light that is off has pale ones.
-fn gradient(colors: Vec<[f64; 3]>, pale: bool) -> Vec<Color> {
+pub(crate) fn gradient(colors: Vec<[f64; 3]>, pale: bool) -> Vec<Color> {
     colors
         .into_iter()
         .map(|[r, g, b]| {
@@ -1026,7 +1028,7 @@ impl Builder<'_> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn slider(&mut self, spot: &Spot, field: Field, target: i32, (min, max, step): (f64, f64, f64), value: Option<f64>, color: Rgb, more: impl FnOnce(&mut Slide)) {
+    pub(crate) fn slider(&mut self, spot: &Spot, field: Field, target: i32, (min, max, step): (f64, f64, f64), value: Option<f64>, color: Rgb, more: impl FnOnce(&mut Slide)) {
         let store = self.context.store;
         let mut slide = Slide {
             min: min as f32,

@@ -175,6 +175,13 @@ impl Canvas {
         }
     }
 
+    /// Space between the letters of the last text.
+    pub fn space(&mut self, spacing: f32) {
+        if let Some(label) = self.labels.last_mut() {
+            label.spacing = spacing;
+        }
+    }
+
     pub fn stroke(&mut self, commands: String, color: Color, width: f32) {
         self.shapes.push(Shape { commands: commands.into(), stroke: color, stroke_width: width, fill: Color::default() });
     }

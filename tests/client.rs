@@ -367,3 +367,34 @@ async fn follows_the_days_of_calendars() {
     let new = receive(&mut socket).await;
     assert_eq!((&new["type"], &new["start"]), (&json!("calendar/event/subscribe"), &json!("c")));
 }
+
+/// Home Assistant fills in the templates of cards, each with its own variables.
+#[tokio::test]
+async fn renders_templates_of_cards() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let markdown = json!({"type": "markdown", "content": "{{ config.type }}"});
+    let mushroom = json!({"type": "custom:mushroom-template-card", "entity": "light.a", "primary": "{{ entity }}", "secondary": "plain"});
+    let cards = json!([markdown, mushroom]);
+    let mut wanted = vec![
+        ("{{ config.type }}", json!({"config": markdown, "user": "Anna"})),
+        ("{{ entity }}", json!({"config": mushroom, "entity": "light.a", "user": "Anna"})),
+    ];
+    while !wanted.is_empty() {
+        let request = receive(&mut socket).await;
+        let result = match request["type"].as_str().unwrap() {
+            "auth/current_user" => json!({"name": "Anna"}),
+            "lovelace/config" => json!({"views": [{"cards": cards}]}),
+            _ => json!({}),
+        };
+        send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        if request["type"] == "render_template" {
+            let index = wanted.iter().position(|w| request["template"] == w.0).expect("unknown template");
+            assert_eq!(request["variables"], wanted.remove(index).1);
+            send(&mut socket, json!({"id": request["id"], "type": "event", "event": {"result": "done"}})).await;
+        }
+    }
+    wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::Template { .. }, v) if v["result"] == "done")).await;
+}
