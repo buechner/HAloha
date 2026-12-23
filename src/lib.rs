@@ -14,6 +14,7 @@ pub mod app;
 pub mod area_card;
 pub mod areas;
 mod button_card;
+mod button_templates;
 pub mod calendar;
 pub mod calendar_card;
 pub mod calendar_layout;

@@ -67,6 +67,14 @@ pub struct View {
     pub calendars: Vec<Feed>,
 }
 
+/// Styles that a card inside of another card does not lose.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Keep {
+    pub background: bool,
+    pub border: bool,
+    pub shadow: bool,
+}
+
 pub struct Builder<'a> {
     pub(crate) context: Context<'a>,
     pub(crate) palette: Palette,
@@ -90,6 +98,8 @@ pub struct Builder<'a> {
     pub(crate) flat: bool,
     /// Whether cards are parts of another card, without border and background.
     pub(crate) bare: bool,
+    /// What such cards keep if their own styles set it.
+    pub(crate) keep: Keep,
     /// Width of the borders that such cards lack. They are laid out with them.
     pub(crate) edge: f32,
     /// The card around them, if it cuts off their corners.
@@ -173,6 +183,7 @@ impl<'a> Builder<'a> {
             height: 0.0,
             flat: false,
             bare: false,
+            keep: Keep::default(),
             edge: 0.0,
             frame: None,
             ticking: false,

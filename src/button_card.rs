@@ -1,8 +1,9 @@
 //! The custom card `button-card` (https://github.com/custom-cards/button-card).
 //!
 //! Sizes and defaults follow its version 7 (MIT), see NOTICE.md. Scripts are
-//! limited to what `script.rs` evaluates. Card templates, cards inside of the
-//! card and HTML other than icons and line breaks are not supported.
+//! limited to what `script.rs` evaluates. Cards inside of the card and
+//! HTML other than icons and line breaks are not supported. Templates are merged
+//! before, see `button_templates.rs`.
 
 use crate::action::toggles_by_default;
 use crate::canvas::{line_space, Canvas, Face, Palette, fit_styled, styled_width};
@@ -349,19 +350,25 @@ impl Button {
     fn new(ui: &Builder, card: &Value, width: f32) -> Result<Self, String> {
         let store = ui.context.store;
         let palette = &ui.palette;
-        if !card["template"].is_null() {
-            return Err("templates are not supported yet".into());
+        if let Some(name) = card["template"].as_str() {
+            return Err(format!("the template “{name}” is missing"));
         }
         let fields = [&card["custom_fields"]].into_iter().chain(card["state"].as_array().into_iter().flatten().map(|r| &r["custom_fields"]));
         if fields.filter_map(Value::as_object).flat_map(Map::values).any(Value::is_object) {
             return Err("cards inside of it are not supported yet".into());
         }
-        let id = script::resolve(&card["entity"], Scope { store, entity: None })?;
+        let variables = &card["variables"];
+        let id = script::resolve(&card["entity"], Scope { store, entity: None, variables })?;
         let entity = ui.entity(&id);
         if let (Some(id), None) = (id.as_str(), entity) {
             return Err(format!("{}: {id}", format::text(store, "not_found")));
         }
-        let config = script::resolve(card, Scope { store, entity })?;
+        let mut config = card.clone();
+        if let Some(map) = config.as_object_mut() {
+            // Only those that are used count, so they are evaluated there.
+            map.remove("variables");
+        }
+        let config = script::resolve(&config, Scope { store, entity, variables })?;
         let rule = matching(&config, entity)?.unwrap_or(&Value::Null);
         let styles = |of: &dyn Fn(&Value) -> Value| {
             let mut out = Styles::new();
@@ -786,15 +793,17 @@ fn plate(styles: &Styles, ui: &Builder, font: f32, width: f32) -> Plate {
     }
     if ui.bare {
         // The card around it decides, see `stack_in_card.rs`.
-        plate.shadow = Color::default();
-        let keep = text(styles, "--keep-background").is_some_and(|t| t.trim() == "true");
-        if !ui.flat {
+        if !ui.keep.shadow {
+            plate.shadow = Color::default();
+        }
+        if !ui.keep.border {
             plate.line_width = 0.0;
-        } else {
+        }
+        if ui.flat {
             plate.radius = 0.0;
-            if !keep {
-                (plate.paint, plate.gradient) = (Color::default(), false);
-            }
+        }
+        if !ui.keep.background && text(styles, "--keep-background").is_none_or(|t| t != "true") {
+            (plate.paint, plate.gradient) = (Color::default(), false);
         }
     }
     plate
@@ -893,7 +902,7 @@ mod tests {
     #[test]
     fn what_is_not_supported_is_said() {
         for (card, message) in [
-            (json!({"template": "x"}), "templates"),
+            (json!({"template": "x"}), "“x” is missing"),
             (json!({"custom_fields": {"a": {"card": {"type": "tile"}}}}), "cards inside"),
             (json!({"name": "[[[ return Math.max(1, 2) ]]]"}), "not supported in a script: Math"),
             (json!({"entity": "switch.gone"}), "switch.gone"),

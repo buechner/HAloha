@@ -70,10 +70,11 @@ A card that is not supported shows a notice in its place.
 - `user`, `time` and `location` visibility conditions. They count as true, so
   **cards that are hidden only by them are shown**.
 - Other custom cards, and custom themes
-- `button-card`: templates, cards inside of it, animations and HTML other than
-  icons. Its scripts can be `return` with an expression that reads states, such
-  as `[[[ return entity.state === 'on' ? 'red' : 'gray' ]]]`; other scripts
-  show a notice.
+- `button-card`: templates from other files (`button_card_templates_url`), cards
+  inside of it, animations and HTML other than icons. Its scripts can be `return`
+  with an expression that reads states and `variables`, such as
+  `[[[ return entity.state === 'on' ? variables.color : 'gray' ]]]`; other scripts
+  show a notice. The IDs of entities have to be written out somewhere in the card.
 - `mini-graph-card`: animations, `icon_image`, and what only shows under a mouse,
   such as the value of a single point
 - `vertical-stack-in-card`: `styles`

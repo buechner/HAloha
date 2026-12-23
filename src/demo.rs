@@ -24,7 +24,8 @@ fn now() -> f64 {
 
 impl Demo {
     pub fn start() -> (Self, Vec<Event>) {
-        let data: Value = serde_json::from_str(include_str!("../assets/demo/demo.json")).expect("demo data");
+        let mut data: Value = serde_json::from_str(include_str!("../assets/demo/demo.json")).expect("demo data");
+        crate::button_templates::expand(&mut data["dashboard"]);
         let states = data["states"]
             .as_object()
             .into_iter()

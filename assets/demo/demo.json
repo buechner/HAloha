@@ -1,5 +1,55 @@
 {
  "dashboard": {
+  "button_card_templates": {
+   "window": {
+    "variables": {
+     "glow": "#ffd97a"
+    },
+    "icon": "mdi:gift",
+    "show_state": true,
+    "tap_action": {
+     "action": "toggle"
+    },
+    "styles": {
+     "card": [
+      {
+       "border-radius": "18px",
+       "padding": "14px"
+      },
+      {
+       "background": "[[[ return entity.state === 'on' ? 'linear-gradient(160deg,#3b2a12,#8a5a1d)' : 'var(--card-background-color)'; ]]]"
+      },
+      {
+       "border": "[[[ return entity.state === 'on' ? '2px solid #f2b632' : '2px solid rgba(128,128,128,0.25)'; ]]]"
+      },
+      {
+       "box-shadow": "[[[ return entity.state === 'on' ? '0 0 24px rgba(242,182,50,0.55)' : 'none'; ]]]"
+      }
+     ],
+     "icon": [
+      {
+       "width": "42px"
+      },
+      {
+       "color": "[[[ return entity.state === 'on' ? variables.glow : 'var(--disabled-text-color)'; ]]]"
+      }
+     ],
+     "name": [
+      {
+       "font-weight": "600"
+      },
+      {
+       "color": "[[[ return entity.state === 'on' ? '#ffe9b0' : 'var(--primary-text-color)'; ]]]"
+      }
+     ],
+     "state": [
+      {
+       "color": "[[[ return entity.state === 'on' ? variables.glow : 'var(--secondary-text-color)'; ]]]"
+      }
+     ]
+    }
+   }
+  },
   "views": [
    {
     "title": "Home",
@@ -683,99 +733,15 @@
         "cards": [
          {
           "type": "custom:button-card",
+          "template": "window",
           "entity": "switch.window_left",
-          "name": "Left window",
-          "icon": "mdi:gift",
-          "show_state": true,
-          "tap_action": {
-           "action": "toggle"
-          },
-          "styles": {
-           "card": [
-            {
-             "border-radius": "18px",
-             "padding": "14px"
-            },
-            {
-             "background": "[[[ return entity.state === 'on' ? 'linear-gradient(160deg,#3b2a12,#8a5a1d)' : 'var(--card-background-color)'; ]]]"
-            },
-            {
-             "border": "[[[ return entity.state === 'on' ? '2px solid #f2b632' : '2px solid rgba(128,128,128,0.25)'; ]]]"
-            },
-            {
-             "box-shadow": "[[[ return entity.state === 'on' ? '0 0 24px rgba(242,182,50,0.55)' : 'none'; ]]]"
-            }
-           ],
-           "icon": [
-            {
-             "width": "42px"
-            },
-            {
-             "color": "[[[ return entity.state === 'on' ? '#ffd97a' : 'var(--disabled-text-color)'; ]]]"
-            }
-           ],
-           "name": [
-            {
-             "font-weight": "600"
-            },
-            {
-             "color": "[[[ return entity.state === 'on' ? '#ffe9b0' : 'var(--primary-text-color)'; ]]]"
-            }
-           ],
-           "state": [
-            {
-             "color": "[[[ return entity.state === 'on' ? '#ffd97a' : 'var(--secondary-text-color)'; ]]]"
-            }
-           ]
-          }
+          "name": "Left window"
          },
          {
           "type": "custom:button-card",
+          "template": "window",
           "entity": "switch.window_right",
-          "name": "Right window",
-          "icon": "mdi:gift",
-          "show_state": true,
-          "tap_action": {
-           "action": "toggle"
-          },
-          "styles": {
-           "card": [
-            {
-             "border-radius": "18px",
-             "padding": "14px"
-            },
-            {
-             "background": "[[[ return entity.state === 'on' ? 'linear-gradient(160deg,#3b2a12,#8a5a1d)' : 'var(--card-background-color)'; ]]]"
-            },
-            {
-             "border": "[[[ return entity.state === 'on' ? '2px solid #f2b632' : '2px solid rgba(128,128,128,0.25)'; ]]]"
-            },
-            {
-             "box-shadow": "[[[ return entity.state === 'on' ? '0 0 24px rgba(242,182,50,0.55)' : 'none'; ]]]"
-            }
-           ],
-           "icon": [
-            {
-             "width": "42px"
-            },
-            {
-             "color": "[[[ return entity.state === 'on' ? '#ffd97a' : 'var(--disabled-text-color)'; ]]]"
-            }
-           ],
-           "name": [
-            {
-             "font-weight": "600"
-            },
-            {
-             "color": "[[[ return entity.state === 'on' ? '#ffe9b0' : 'var(--primary-text-color)'; ]]]"
-            }
-           ],
-           "state": [
-            {
-             "color": "[[[ return entity.state === 'on' ? '#ffd97a' : 'var(--secondary-text-color)'; ]]]"
-            }
-           ]
-          }
+          "name": "Right window"
          }
         ]
        }

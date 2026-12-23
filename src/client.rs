@@ -484,7 +484,7 @@ async fn session(
                     (Some(Pending::ComponentIcons), Ok(r)) => emit(Event::ComponentIcons(r["resources"].clone())),
                     (Some(Pending::EntityIcons), Ok(r)) => emit(Event::EntityIcons(r["resources"].clone())),
                     // An answer for a dashboard that is no longer open is dropped.
-                    (Some(Pending::Dashboard(path)), Ok(config)) if path == options.dashboard => {
+                    (Some(Pending::Dashboard(path)), Ok(mut config)) if path == options.dashboard => {
                         if config.get("strategy").is_some() {
                             choosing = true;
                             emit(Event::DashboardError { url_path: path, reason: None });
@@ -492,6 +492,7 @@ async fn session(
                             continue;
                         }
                         choosing = false;
+                        crate::button_templates::expand(&mut config);
                         let ids = entity_ids(&config);
                         let wanted = feeds_of(&config);
                         let with_options = entities_with_options(&config);

@@ -7,7 +7,7 @@
 
 use crate::Kind;
 use crate::card::{Card, GridSize};
-use crate::cards::{BORDER, Builder, GAP, TITLE, flag};
+use crate::cards::{BORDER, Builder, GAP, Keep, TITLE, flag};
 use crate::grid::Rect;
 use serde_json::{Value, json};
 
@@ -32,16 +32,18 @@ impl StackInCard {
 
     /// Runs `work` with the look that the cards inside have.
     fn inside<T>(&self, ui: &mut Builder, card: &Value, frame: Option<Rect>, work: impl FnOnce(&mut Builder) -> T) -> T {
-        let outer = (ui.flat, ui.bare, ui.edge, ui.frame);
+        let outer = (ui.flat, ui.bare, ui.keep, ui.edge, ui.frame);
         let keep = |key: &str| flag(&card["keep"][key], false);
-        let round = matches!(self, Self::Stack) && keep("border_radius");
-        ui.flat = matches!(self, Self::Stack) && !round;
-        ui.bare = !round && !keep("background");
+        (ui.flat, ui.keep) = match self {
+            Self::Stack => (!keep("border_radius"), Keep { background: keep("background"), border: true, shadow: keep("box_shadow") }),
+            Self::Vertical => (false, Keep { background: true, ..Default::default() }),
+        };
+        ui.bare = true;
         // The place for the border is outside of the card.
-        ui.edge = if round { 0.0 } else { BORDER };
+        ui.edge = BORDER;
         ui.frame = frame.filter(|_| ui.flat);
         let result = work(ui);
-        (ui.flat, ui.bare, ui.edge, ui.frame) = outer;
+        (ui.flat, ui.bare, ui.keep, ui.edge, ui.frame) = outer;
         result
     }
 
@@ -216,7 +218,7 @@ mod tests {
         assert_eq!((place(&filtered, 0), place(&filtered, 1)), (place(&direct, 0), place(&direct, 1)));
 
         let kept = view(json!({"type": "custom:stack-in-card", "keep": {"border_radius": true}, "cards": [graph()]}));
-        assert_eq!((look(&kept.items[1]), place(&kept, 1)), ((false, false), [1, 1, 398, 194]));
+        assert_eq!((look(&kept.items[1]), place(&kept, 1)), ((true, false), [0, 0, 400, 194]));
 
         // Only `stack-in-card` removes a background, unless the card objects.
         let paint = |card: Value| view(card).items[1].plate.clone();
@@ -226,6 +228,18 @@ mod tests {
         own["styles"]["card"].as_array_mut().unwrap().push(json!({"--keep-background": "true"}));
         let kept = paint(json!({"type": "custom:stack-in-card", "cards": [own]}));
         assert_eq!((kept.paint.alpha(), kept.line_width), (255, 0.0));
+
+        // Each of them can be kept alone.
+        let own = json!({"type": "custom:button-card", "entity": "light.a", "styles": {"card": [
+            {"background": "red"}, {"border": "2px solid blue"}, {"border-radius": "9px"}, {"box-shadow": "0 0 5px red"},
+        ]}});
+        for (key, expected) in [
+            ("none", (0, 0.0, 0)), ("background", (255, 0.0, 0)), ("border_radius", (0, 9.0, 0)), ("box_shadow", (0, 0.0, 255)),
+        ] {
+            let plate = paint(json!({"type": "custom:stack-in-card", "keep": {key: true}, "cards": [own]}));
+            assert_eq!((plate.paint.alpha(), plate.radius, plate.shadow.alpha()), expected, "{key}");
+            assert_eq!(plate.line_width, 2.0);
+        }
     }
 
     #[test]

@@ -2,7 +2,7 @@
 //! allow in their configuration, written as `[[[ return … ]]]`.
 //!
 //! Only a `return` with an expression is supported: text, numbers, `${…}`,
-//! `entity`, `states['…']`, comparisons, logic, arithmetic and `a ? b : c`.
+//! `entity`, `variables`, `states['…']`, comparisons, logic, arithmetic and `a ? b : c`.
 //! There are no loops, functions or assignments, so a script can only read
 //! states and always ends. Anything else is an error, never a guess.
 
@@ -18,6 +18,8 @@ const DEPTH: usize = 40;
 pub(crate) struct Scope<'a> {
     pub store: &'a Store,
     pub entity: Option<&'a Entity>,
+    /// Named values of the card, which can be scripts.
+    pub variables: &'a Value,
 }
 
 #[derive(Clone, Copy)]
@@ -26,6 +28,9 @@ enum Object<'a> {
     Entity(&'a Entity),
     Attributes(&'a Map<String, Value>),
     Json(&'a Value),
+    Variables(&'a Value),
+    /// A part of a variable. Scripts in it are evaluated when they are read.
+    Variable(&'a Value),
 }
 
 #[derive(Clone)]
@@ -69,7 +74,17 @@ pub(crate) fn quoted<'v>(value: &'v Value, found: &mut impl FnMut(&'v str)) {
 }
 
 fn run(code: &str, scope: Scope) -> Result<Value, String> {
-    let mut parser = Parser { rest: code, scope, skipping: false, depth: 0, missing: None };
+    let result = evaluate(code, scope, 0)?;
+    Ok(match result {
+        Val::Undefined | Val::Null => Value::Null,
+        Val::Bool(b) => b.into(),
+        Val::Number(_) | Val::Text(_) => result.text().into(),
+        Val::Object(_) => return Err("a script has to return a text or a number".into()),
+    })
+}
+
+fn evaluate<'a>(code: &str, scope: Scope<'a>, depth: usize) -> Outcome<'a> {
+    let mut parser = Parser { rest: code, scope, skipping: false, depth, missing: None };
     if parser.word() != "return" {
         return Err("only scripts that start with “return” are supported".into());
     }
@@ -79,12 +94,7 @@ fn run(code: &str, scope: Scope) -> Result<Value, String> {
     if !parser.rest.is_empty() {
         return Err(parser.unexpected());
     }
-    Ok(match result {
-        Val::Undefined | Val::Null => Value::Null,
-        Val::Bool(b) => b.into(),
-        Val::Number(_) | Val::Text(_) => result.text().into(),
-        Val::Object(_) => return Err("a script has to return a text or a number".into()),
-    })
+    Ok(result)
 }
 
 impl Val<'_> {
@@ -120,7 +130,7 @@ impl Val<'_> {
             Val::Number(n) if *n == 0.0 => "0".into(),
             Val::Number(n) => n.to_string(),
             Val::Text(t) => t.clone(),
-            Val::Object(Object::Json(Value::Array(items))) => {
+            Val::Object(Object::Json(Value::Array(items)) | Object::Variable(Value::Array(items))) => {
                 items.iter().map(|v| from_json(v).text()).collect::<Vec<_>>().join(",")
             }
             Val::Object(_) => "[object Object]".into(),
@@ -383,6 +393,29 @@ impl<'a, 'c> Parser<'a, 'c> {
                 _ => json(key.parse::<usize>().ok().and_then(|i| list.get(i))),
             },
             Object::Json(map) => json(map.get(key)),
+            Object::Variables(map) => match map.get(key) {
+                // The long form is an object with a `value`.
+                Some(value) => self.variable(value.get("value").unwrap_or(value))?,
+                None => Val::Undefined,
+            },
+            Object::Variable(Value::Array(items)) if key == "length" => Val::Number(items.len() as f64),
+            Object::Variable(list @ Value::Array(_)) => match key.parse::<usize>().ok().and_then(|i| list.get(i)) {
+                Some(value) => self.variable(value)?,
+                None => Val::Undefined,
+            },
+            Object::Variable(map) => match map.get(key) {
+                Some(value) => self.variable(value)?,
+                None => Val::Undefined,
+            },
+        })
+    }
+
+    fn variable(&self, value: &'a Value) -> Outcome<'a> {
+        Ok(match value {
+            // Variables that use each other in a circle end as too deep.
+            Value::String(text) if let Some(code) = code(text) => evaluate(code, self.scope, self.depth)?,
+            Value::Array(_) | Value::Object(_) => Val::Object(Object::Variable(value)),
+            _ => from_json(value),
         })
     }
 
@@ -413,6 +446,7 @@ impl<'a, 'c> Parser<'a, 'c> {
                     "null" => Val::Null,
                     "undefined" => Val::Undefined,
                     "states" => Val::Object(Object::States),
+                    "variables" => Val::Object(Object::Variables(self.scope.variables)),
                     "entity" => self.scope.entity.map_or(Val::Undefined, |e| Val::Object(Object::Entity(e))),
                     _ => {
                         self.rest = before;
@@ -459,13 +493,18 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    fn evaluate(code: &str) -> Result<Value, String> {
+    fn result(code: &str) -> Result<Value, String> {
         let mut store = Store::new("en");
         store.apply_states(&json!({"a": {
             "sensor.a": {"s": "21.4", "a": {"unit": "°C", "list": [1, "x"], "deep": {"x": 5}}, "lc": 1.0},
             "switch.b": {"s": "on", "a": {}, "lc": 1.0},
         }}));
-        let scope = Scope { store: &store, entity: store.get("switch.b") };
+        let variables = json!({
+            "n": 5, "text": "7", "sum": "[[[ return variables.n + 1 ]]]", "id": "sensor.a", "long": {"value": "[[[ return entity.state ]]]"},
+            "deep": {"list": ["x", "[[[ return variables.sum * 2 ]]]"]}, "circle": "[[[ return variables.circle ]]]",
+            "object": "[[[ return states['sensor.a'] ]]]", "broken": "[[[ return foo() ]]]",
+        });
+        let scope = Scope { store: &store, entity: store.get("switch.b"), variables: &variables };
         resolve(&format!("[[[ {code} ]]]").into(), scope)
     }
 
@@ -498,8 +537,15 @@ mod tests {
             ("return true || states['sensor.gone'].state", json!(true)),
             ("// first\n return /* why */ 'it\\'s' ;", json!("it's")),
             ("return 'a' ? false ? 1 : 2 : 3", json!("2")),
+            // Variables keep their type and can use each other.
+            ("return variables.sum + 1", json!("7")),
+            ("return variables.text + 1", json!("71")),
+            ("return variables['long'] + variables.deep.list[1] + variables.deep.list.length", json!("on122")),
+            ("return states[variables.id].state + variables.object.state", json!("21.421.4")),
+            ("return variables.gone ? 1 : variables.gone === undefined", json!(true)),
+            ("return true || variables.broken", json!(true)),
         ] {
-            assert_eq!(evaluate(code), Ok(expected), "{code}");
+            assert_eq!(result(code), Ok(expected), "{code}");
         }
     }
 
@@ -511,13 +557,13 @@ mod tests {
         for code in [
             "", "return", "entity.state", "const a = 1; return a", "return entity.state.toUpperCase()", "return Math.round(1)",
             "return new Date()", "return 'open", "return `${1", "return 1 2", "return (1", "return a = 1", "return [1]",
-            "return entity", "return states['sensor.gone'].state", "return entity.attributes.a.b", "return 1.2.3", "return 'ä' ß",
+            "return entity", "return states['sensor.gone'].state", "return entity.attributes.a.b", "return variables.circle", "return variables.broken", "return variables.deep", "return 1.2.3", "return 'ä' ß",
             &deep, &nested,
         ] {
-            assert!(evaluate(code).is_err(), "{code}");
+            assert!(result(code).is_err(), "{code}");
         }
-        assert_eq!(evaluate("return states['sensor.gone'].state").unwrap_err(), "sensor.gone not found");
-        assert_eq!(evaluate(&signs), Ok(json!(true)));
+        assert_eq!(result("return states['sensor.gone'].state").unwrap_err(), "sensor.gone not found");
+        assert_eq!(result(&signs), Ok(json!(true)));
     }
 
     #[test]

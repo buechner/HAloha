@@ -15,7 +15,8 @@ hm-small is not affiliated with Home Assistant or the Open Home Foundation.
   License (`LICENSE-MIT-node-vibrant.md`). `src/image_colors.rs` ports how it finds the
   main colours of an image.
 - **button-card** 7.1.1 (https://github.com/custom-cards/button-card), MIT License
-  (`LICENSE-MIT-button-card.md`). `src/button_card.rs` ports its sizes and defaults.
+  (`LICENSE-MIT-button-card.md`). `src/button_card.rs` ports its sizes and defaults,
+  `src/button_templates.rs` how it merges templates.
 - **mini-graph-card** 0.13.0 (https://github.com/kalkih/mini-graph-card), MIT License
   (`LICENSE-MIT-mini-graph-card.md`). `src/mini_graph_card.rs` ports its sizes,
   defaults and how it groups readings.

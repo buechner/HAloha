@@ -217,6 +217,40 @@ async fn loads_statistics_in_one_unit() {
     assert_eq!(request["statistic_ids"], json!(["sensor.a", "x:b"]));
 }
 
+/// Only templates in use count, and the cards arrive complete.
+#[tokio::test]
+async fn merges_button_templates() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let (asked_tx, mut asked) = unbounded_channel();
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let result = match request["type"].as_str().unwrap() {
+                "lovelace/config" => json!({
+                    "button_card_templates": {
+                        "used": {"variables": {"other": "sensor.a"}, "label": "[[[ return states['sensor.b'].state ]]]"},
+                        "unused": {"entity": "sensor.c"},
+                    },
+                    "views": [{"cards": [{"type": "custom:button-card", "template": "used", "entity": "light.a"}]}],
+                }),
+                "subscribe_entities" => {
+                    let _ = asked_tx.send(request["entity_ids"].clone());
+                    json!({})
+                }
+                _ => json!({}),
+            };
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        }
+    });
+    wait_for(&mut events, |e| matches!(e, Event::Dashboard { config, .. } if config["views"][0]["cards"][0]["variables"]["other"] == "sensor.a")).await;
+    let ids = tokio::time::timeout(Duration::from_secs(10), asked.recv()).await.unwrap().unwrap();
+    assert_eq!(ids, json!(["light.a", "sensor.a", "sensor.b"]));
+}
+
 /// A single value, and the reason if there is none.
 #[tokio::test]
 async fn loads_single_statistics() {
