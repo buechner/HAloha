@@ -9,6 +9,7 @@ export global Theme {
     out property <color> disabled: dark ? #464646 : #bdbdbd;
     out property <color> tooltip: dark ? #282828 : #e5e5e5;
     out property <color> field: dark ? #363636 : #f3f3f3;
+    out property <color> danger: dark ? #f3676c : #b30532;
     out property <color> field-line: dark ? #b1b1b1 : #5e5e5e;
     out property <color> primary: #009ac7;
     out property <color> on-primary: dark ? #37c8fd : #009ac7;
@@ -31,6 +32,14 @@ export component Icon inherits Text {
 }
 
 // Seconds since midnight. Only set while something in the view moves by itself.
+// The button that was touched last, in the window.
+export global Touched {
+    in-out property <length> x;
+    in-out property <length> y;
+    in-out property <length> width;
+    in-out property <length> height;
+}
+
 export global Clock {
     in property <float> seconds;
 }

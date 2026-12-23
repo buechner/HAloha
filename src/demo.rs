@@ -17,6 +17,8 @@ pub struct Demo {
     states: RefCell<HashMap<String, String>>,
     /// Seconds of the song that have been played, and when that was.
     position: Cell<(f64, f64)>,
+    /// The tasks of the to-do list.
+    tasks: RefCell<Vec<Value>>,
 }
 
 fn now() -> f64 {
@@ -52,7 +54,7 @@ impl Demo {
             events.push(Event::Feed(feed, event));
         }
         let position = data["states"][RADIO]["a"]["media_position"].as_f64().unwrap_or(0.0);
-        (Self { states: RefCell::new(states), position: Cell::new((position, now())) }, events)
+        (Self { states: RefCell::new(states), position: Cell::new((position, now())), tasks: RefCell::new(tasks()) }, events)
     }
 
     /// Answers a command the way Home Assistant would, with a state change.
@@ -61,6 +63,24 @@ impl Demo {
             return feeds.iter().map(|feed| Event::Feed(feed.clone(), feed_event(feed))).collect();
         }
         vec![self.answer_one(command)]
+    }
+
+    fn change_tasks(&self, service: &str, data: &Value) -> Value {
+        let mut tasks = self.tasks.borrow_mut();
+        match service {
+            "add_item" => {
+                let id = format!("{}", now());
+                tasks.push(json!({"uid": id, "summary": data["item"], "status": "needs_action"}));
+            }
+            "update_item" => {
+                for task in tasks.iter_mut().filter(|t| t["uid"] == data["item"]) {
+                    task["status"] = data["status"].clone();
+                }
+            }
+            "remove_item" => tasks.retain(|t| !data["item"].as_array().is_some_and(|ids| ids.contains(&t["uid"]))),
+            _ => {}
+        }
+        json!({"items": *tasks})
     }
 
     fn answer_one(&self, command: &Command) -> Event {
@@ -74,6 +94,9 @@ impl Demo {
         let Command::CallService { service, data, target, .. } = command else {
             return Event::CallFailed("The demo has only one dashboard".into());
         };
+        if let Some(entity) = data["entity_id"].as_str().filter(|id| id.starts_with("todo.")) {
+            return Event::Feed(Feed::Todo { entity: entity.into() }, self.change_tasks(service, data));
+        }
         let ids = target.as_ref().map_or(&data["entity_id"], |t| &t["entity_id"]);
         let ids: Vec<&str> = match ids {
             Value::Array(list) => list.iter().filter_map(Value::as_str).collect(),
@@ -165,6 +188,26 @@ impl Demo {
     }
 }
 
+/// Made-up tasks around today.
+fn tasks() -> Vec<Value> {
+    let day = |days: i64| (chrono::Local::now().date_naive() + Duration::days(days)).to_string();
+    let list = json!([
+        {"summary": "Water the plants", "due": day(0)},
+        {"summary": "Pay the bill", "due": day(-2), "description": "Electricity and **water**"},
+        {"summary": "Take the car to the garage", "due": day(3)},
+        {"summary": "Buy light bulbs"},
+        {"summary": "Call the landlord", "status": "completed"},
+    ]);
+    let mut list = list.as_array().cloned().unwrap_or_default();
+    for (index, task) in list.iter_mut().enumerate() {
+        task["uid"] = index.to_string().into();
+        if task["status"].is_null() {
+            task["status"] = "needs_action".into();
+        }
+    }
+    list
+}
+
 /// Made-up forecasts and histories that end now.
 fn feed_event(feed: &Feed) -> Value {
     let now = Utc::now();
@@ -251,6 +294,7 @@ fn feed_event(feed: &Feed) -> Value {
             let list = (0..=24).map(|i| json!({"s": "", "a": {path: 20 + i % 5}, "lu": now - f64::from(24 - i) * 3600.0}));
             json!({"states": {entity: list.collect::<Vec<_>>()}})
         }
+        Feed::Todo { .. } => json!({"items": tasks()}),
         Feed::Template { .. } => json!({"result": ""}),
         Feed::History { entities, .. } => {
             let now = now.timestamp() as f64;

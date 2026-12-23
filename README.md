@@ -27,7 +27,7 @@ display, create a separate user without administrator rights.
 
 | Area | Supported |
 | --- | --- |
-| Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, clock, date, entity filter, shortcut, alert, grid, horizontal and vertical stack, conditional |
+| Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, clock, date, entity filter, shortcut, alert, to-do list, grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers |
@@ -43,6 +43,8 @@ A card that is not supported shows a notice in its place.
 - Calendar: creating, changing and deleting events. In a list, the headings of the
   days scroll away with the events
 - Alarm panel: codes with letters need a keyboard; there is none on the screen
+- To-do list: changing the text, date or order of items. A tap on an item shows its
+  details. Adding items needs a keyboard; there is none on the screen
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features `temperature-forecast`, `precipitation-forecast` and `date-set`, and
   features of custom cards

@@ -56,6 +56,22 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "no_search" => "There is no search here",
         "no_media_browser" if de => "Der Medienbrowser ist hier noch nicht verfügbar",
         "no_media_browser" => "The media browser is not available here yet",
+        "todo_add" if de => "Eintrag hinzufügen",
+        "todo_add" => "Add item",
+        "todo_open" if de => "Aktiv",
+        "todo_open" => "Active",
+        "todo_done" if de => "Erledigt",
+        "todo_done" => "Completed",
+        "todo_no_status" if de => "Kein Status",
+        "todo_no_status" => "No status",
+        "todo_empty" if de => "Du hast keine Aufgaben!",
+        "todo_empty" => "You have no to-do items!",
+        "todo_clear" if de => "Erledigte Einträge entfernen",
+        "todo_clear" => "Remove completed items",
+        "todo_reorder" if de => "Einträge neu anordnen",
+        "todo_reorder" => "Reorder items",
+        "no_reorder" if de => "Einträge können hier noch nicht neu angeordnet werden",
+        "no_reorder" => "Items cannot be reordered here yet",
         "no_join" if de => "Player können hier noch nicht gruppiert werden",
         "no_join" => "Players cannot be grouped here yet",
         "overview" if de => "Übersicht",
@@ -561,9 +577,49 @@ fn install_status(store: &Store, entity: &Entity) -> String {
     }
 }
 
+/// Days since the start of the week.
+pub fn weekday_index(store: &Store, day: NaiveDate) -> u64 {
+    let sunday_first = store.language.starts_with("en") && store.language != "en-GB";
+    let days = if sunday_first { day.weekday().num_days_from_sunday() } else { day.weekday().num_days_from_monday() };
+    days.into()
+}
+
+/// Asks before tasks are removed from a list.
+pub fn remove_question(store: &Store, count: usize) -> String {
+    let one = count == 1;
+    if is_german(store) {
+        let what = if one { "Eintrag wird" } else { "Einträge werden" };
+        format!("Erledigte Einträge entfernen?\n\n{count} {what} dauerhaft von der To-do-Liste entfernt.")
+    } else {
+        let what = if one { "item" } else { "items" };
+        format!("Remove completed items?\n\n{count} {what} will be permanently removed from the to-do list.")
+    }
+}
+
 pub fn relative_time(store: &Store, at: f64, now: f64) -> String {
     let local = |seconds: f64| DateTime::from_timestamp(seconds as i64, 0).unwrap_or_default().with_timezone(&Local).date_naive();
     relative(store, (now - at).max(0.0), local(at), local(now))
+}
+
+/// The same for a time that can also be in the future, such as "In 3 days".
+pub fn due_time(store: &Store, at: f64, now: f64) -> String {
+    if at <= now {
+        return relative_time(store, at, now);
+    }
+    // The distance has the same limits in both directions; only the words differ.
+    let text = relative_time(store, now, at);
+    match text.as_str() {
+        "Jetzt" | "Now" => text,
+        "Gestern" => "Morgen".into(),
+        "Vorgestern" => "Übermorgen".into(),
+        "Yesterday" => "Tomorrow".into(),
+        _ => match (text.strip_prefix("Letzte"), text.strip_prefix("Last"), text.strip_prefix("Vor "), text.strip_suffix(" ago")) {
+            (Some(rest), ..) => format!("Nächste{rest}"),
+            (_, Some(rest), ..) => format!("Next{rest}"),
+            (_, _, Some(rest), _) | (.., Some(rest)) => format!("In {rest}"),
+            _ => text,
+        },
+    }
 }
 
 /// The same with abbreviations, for the middle of a text.
@@ -588,10 +644,8 @@ pub fn short_relative_time(store: &Store, at: f64, now: f64) -> String {
 fn relative(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> String {
     let (minutes, hours) = (seconds / 60.0, seconds / 3600.0);
     let days = (to - from).num_days();
-    let sunday_first = store.language.starts_with("en") && store.language != "en-GB";
     let week = |date: NaiveDate| {
-        let day = if sunday_first { date.weekday().num_days_from_sunday() } else { date.weekday().num_days_from_monday() };
-        date - chrono::Duration::days(day.into())
+        date - chrono::Duration::days(weekday_index(store, date) as i64)
     };
     let weeks = (week(to) - week(from)).num_weeks();
     let years = i64::from(to.year() - from.year());
@@ -832,5 +886,25 @@ mod tests {
             assert_eq!(short_relative_time(&de, now - seconds, now), german);
             assert_eq!(short_relative_time(&en, now - seconds, now), english);
         }
+    }
+
+    #[test]
+    fn due_times_can_be_in_the_future() {
+        use chrono::TimeZone;
+        let at = |day: u32, month: u32, hour: u32| {
+            Local.with_ymd_and_hms(2026, month, day, hour, 0, 0).unwrap().timestamp() as f64
+        };
+        // A Wednesday.
+        let now = at(9, 9, 12);
+        let times = [at(9, 9, 15), at(10, 9, 23), at(11, 9, 23), at(12, 9, 23), at(16, 9, 12), at(5, 10, 12), at(20, 11, 12), at(7, 9, 12)];
+        let texts = |language: &str| times.map(|t| due_time(&Store::new(language), t, now));
+        assert_eq!(
+            texts("de"),
+            ["In 3 Stunden", "Morgen", "Übermorgen", "In 3 Tagen", "Nächste Woche", "Nächsten Monat", "In 2 Monaten", "Vorgestern"]
+        );
+        assert_eq!(
+            texts("en"),
+            ["In 3 hours", "Tomorrow", "In 2 days", "In 3 days", "Next week", "Next month", "In 2 months", "2 days ago"]
+        );
     }
 }

@@ -8,7 +8,8 @@ use crate::dials::Field;
 use crate::config::{Display, Theme as ThemeChoice};
 use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
-use crate::features::Press;
+use crate::todo_card::{self, Task};
+use crate::features::{self, Press};
 use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, condition, format, links};
 use chrono::Timelike;
 use serde_json::{Value, json};
@@ -41,7 +42,7 @@ pub struct App {
     details: Option<String>,
     question: Option<Effect>,
     /// What the entries of the open menu do.
-    menu: Vec<Command>,
+    menu: Vec<(Effect, Option<String>)>,
     /// The command that waits for a code.
     guarded: Option<Command>,
     offline: Option<String>,
@@ -55,6 +56,8 @@ pub struct App {
     calendars: Vec<Feed>,
     /// The event whose details are open, with its colour.
     occasion: Option<(Rc<Occasion>, color::Rgb)>,
+    /// The task of a to-do list whose details are open.
+    task: Option<(Rc<Task>, String)>,
     /// Whether the view shows the progress of something.
     ticking: bool,
     /// Moves hands and long lines between two updates of the view.
@@ -126,6 +129,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         wanted: vec![],
         calendars: vec![],
         occasion: None,
+        task: None,
         ticking: false,
         beat: Timer::default(),
         loading: HashMap::new(),
@@ -157,7 +161,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     });
     connect!(on_resized, |app| ());
     connect!(on_close_details, |app| app.details = None);
-    connect!(on_close_event, |app| app.occasion = None);
+    connect!(on_close_event, |app| (app.occasion, app.task) = (None, None));
     connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
         app.store.codes.insert(card, text.into());
     });
@@ -174,10 +178,10 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         }
     });
     connect!(on_choose, |app, index| {
-        let command = app.menu.get(index as usize).cloned();
+        let chosen = app.menu.get(index as usize).cloned();
         app.menu.clear();
-        if let Some(command) = command {
-            (app.send)(command);
+        if let Some((effect, question)) = chosen {
+            app.ask(effect, question);
         }
     });
     connect!(on_enter_code, |app, code| {
@@ -297,6 +301,7 @@ impl App {
                 self.store.forecasts.clear();
                 self.store.history.clear();
                 self.store.templates.clear();
+                self.store.tasks.clear();
                 self.store.areas = None;
                 self.store.links.clear();
                 self.store.zones.clear();
@@ -424,7 +429,11 @@ impl App {
 
     fn perform(&mut self, entity: Option<&str>, action: &Value) {
         let effect = action::effect(&self.store, entity, action);
-        match action::confirmation(&self.store, action) {
+        self.ask(effect, action::confirmation(&self.store, action));
+    }
+
+    fn ask(&mut self, effect: Effect, question: Option<String>) {
+        match question {
             Some(question) if effect != Effect::None => {
                 self.question = Some(effect);
                 if let Some(window) = self.window.upgrade() {
@@ -452,14 +461,31 @@ impl App {
                 let Some(item) = self.items.row_data(index) else { return };
                 let entries: Vec<MenuEntry> = choices
                     .iter()
-                    .map(|c| MenuEntry { label: c.label.as_str().into(), icon: c.icon.as_str().into(), selected: c.selected })
+                    .map(|c| MenuEntry { label: c.label.as_str().into(), icon: c.icon.as_str().into(), selected: c.selected, danger: false })
                     .collect();
                 window.set_menu(ModelRc::new(VecModel::from(entries)));
                 window.set_menu_x(item.x);
                 window.set_menu_y(item.y);
                 window.set_menu_w(item.w);
                 window.set_menu_h(item.h);
-                self.menu = choices.into_iter().map(|c| c.command).collect();
+                window.set_menu_small(false);
+                self.menu = choices.into_iter().map(|c| (Effect::Send(c.command), None)).collect();
+            }
+            Press::More(entries) => {
+                let lines: Vec<MenuEntry> = entries
+                    .iter()
+                    .map(|e| MenuEntry { label: e.label.as_str().into(), icon: e.icon.as_str().into(), selected: false, danger: e.danger })
+                    .collect();
+                window.set_menu(ModelRc::new(VecModel::from(lines)));
+                window.set_menu_small(true);
+                self.menu = entries.into_iter().map(|e| (e.effect, e.question)).collect();
+            }
+            Press::Task(task, entity) => self.task = Some((task, entity)),
+            Press::Add { card, entity } => {
+                let text = self.store.codes.remove(&card).unwrap_or_default();
+                if !text.trim().is_empty() {
+                    (self.send)(features::call(&entity, "add_item", json!({"item": text.trim()})));
+                }
             }
             Press::Details(entity) => self.details = Some(entity),
             Press::Digit { card, digit: Some(digit) } => self.store.codes.entry(card).or_default().push(digit),
@@ -712,7 +738,10 @@ impl App {
         if self.question.is_none() {
             window.set_question("".into());
         }
-        window.set_event_open(self.occasion.is_some());
+        window.set_event_open(self.occasion.is_some() || self.task.is_some());
+        if let Some((task, entity)) = &self.task {
+            window.set_event(todo_card::details(&self.store, entity, task, now));
+        }
         if let Some((event, color)) = &self.occasion {
             window.set_event(self.event_details(event, *color, now));
         }

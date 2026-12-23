@@ -52,6 +52,7 @@ pub mod sparkline;
 mod stack_in_card;
 pub mod statistic_card;
 mod tile_cards;
+pub mod todo_card;
 pub mod statistics;
 pub mod store;
 pub mod time_axis;

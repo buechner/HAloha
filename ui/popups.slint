@@ -1,6 +1,6 @@
 import { Theme, Icon, TextButton } from "base.slint";
 
-export struct MenuEntry { label: string, icon: string, selected: bool }
+export struct MenuEntry { label: string, icon: string, selected: bool, danger: bool }
 
 // A list below the field it belongs to, or above it if there is more space.
 export component Menu inherits Rectangle {
@@ -27,11 +27,11 @@ export component Menu inherits Rectangle {
             for entry[index] in root.entries: Rectangle {
                 x: 4px; y: 4px + index * 40px; width: parent.width - 8px; height: 40px;
                 border-radius: 4px; background: entry.selected ? (Theme.dark ? #001721 : #eff9fe) : touch.pressed ? Theme.divider : transparent;
-                if entry.icon != "": Icon { x: 13px; glyph: entry.icon; size: 20px; color: entry.selected ? Theme.primary : Theme.secondary; }
+                if entry.icon != "": Icon { x: 13px; glyph: entry.icon; size: 20px; color: entry.selected ? Theme.primary : entry.danger ? Theme.danger : Theme.secondary; }
                 Text {
                     x: entry.icon == "" ? 12px : 44px; width: parent.width - self.x - 8px; height: 100%; vertical-alignment: center; overflow: elide;
                     text: entry.label; font-size: 14px; letter-spacing: 0.25px; font-weight: entry.selected ? 500 : 400;
-                    color: entry.selected ? Theme.primary : Theme.text;
+                    color: entry.selected ? Theme.primary : entry.danger ? Theme.danger : Theme.text;
                 }
                 touch := TouchArea { clicked => { root.choose(index); } }
             }

@@ -214,6 +214,11 @@ pub(crate) fn entities(text: &str) -> String {
 }
 
 fn parse(text: &str) -> Vec<Part> {
+    parse_lines(text, true)
+}
+
+/// `breaks` starts a new line wherever the text does.
+fn parse_lines(text: &str, breaks: bool) -> Vec<Part> {
     let options = Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS | Options::ENABLE_GFM;
     let mut tree = Tree { stack: vec![Node::default()] };
     let mut alignments: Vec<Alignment> = vec![];
@@ -295,6 +300,7 @@ fn parse(text: &str) -> Vec<Part> {
             }
             Event::Html(html) | Event::InlineHtml(html) => tree.html(&html),
             // The card shows every line break of the text.
+            Event::SoftBreak if !breaks => tree.text(" "),
             Event::SoftBreak | Event::HardBreak => tree.open("br", vec![]),
             Event::Rule => tree.open("hr", vec![]),
             Event::TaskListMarker(done) => {
@@ -370,9 +376,20 @@ struct Page {
     images: Vec<(Rect, String, Option<String>)>,
 }
 
+/// Where a shortened text ends.
+struct End {
+    y: f32,
+    labels: usize,
+    shapes: usize,
+    more: bool,
+}
+
 struct Layout<'a, 'b> {
     builder: &'a Builder<'b>,
     page: Page,
+    /// How many lines are still shown, if not all of them.
+    left: Option<usize>,
+    end: Option<End>,
 }
 
 fn own_margin(tag: &str) -> f32 {
@@ -485,7 +502,12 @@ impl Layout<'_, '_> {
             if let Part::Node(node) = &parts[index] {
                 // Lists within lists have no margin of their own.
                 let nested = depth > 0 && matches!(node.tag.as_str(), "ul" | "ol");
-                let own = if nested { 0.0 } else { own_margin(&node.tag) };
+                let own = match (self.left, node.tag.as_str()) {
+                    _ if nested => 0.0,
+                    (Some(_), "p") => 0.0,
+                    (Some(_), _) => own_margin(&node.tag) * look.size / TEXT,
+                    _ => own_margin(&node.tag),
+                };
                 let (above, _) = margins(node, if outer && below.is_none() { 0.0 } else { own });
                 let (_, after) = margins(node, if outer && index == last { 0.0 } else { own });
                 match below {
@@ -887,7 +909,19 @@ impl Layout<'_, '_> {
             self.run(&text, at, baseline, width, &look);
             at += width;
         }
-        baseline + below
+        let y = baseline + below;
+        match (&mut self.end, &mut self.left) {
+            (Some(end), _) => end.more = true,
+            (None, Some(left)) => {
+                *left = left.saturating_sub(1);
+                if *left == 0 {
+                    let canvas = &self.page.canvas;
+                    self.end = Some(End { y, labels: canvas.labels.len(), shapes: canvas.shapes.len(), more: false });
+                }
+            }
+            _ => {}
+        }
+        y
     }
 
     fn run(&mut self, text: &str, x: f32, baseline: f32, w: f32, look: &Look) {
@@ -1016,12 +1050,43 @@ impl Builder<'_> {
             link: None,
             align: 0.0,
         };
-        let mut layout = Layout { builder: self, page: Page::default() };
+        let mut layout = Layout { builder: self, page: Page::default(), left: None, end: None };
         let mut parts = parse(self.markdown_text(card).unwrap_or(""));
         let end = layout.flow(&parts, side, above, w - 2.0 * side, &look, true, 0);
         // The page can be large, and the tree is no longer needed.
         parts.clear();
         (layout.page, end + below)
+    }
+
+    /// The first `lines` of a text at `area`, and their height.
+    pub(crate) fn brief_text(&self, text: &str, area: Rect, size: f32, lines: usize, color: Color) -> (Canvas, f32) {
+        let look = Look {
+            size,
+            line: LINE,
+            bold: false,
+            italic: false,
+            code: false,
+            strike: false,
+            underline: false,
+            color,
+            link: None,
+            align: 0.0,
+        };
+        let mut layout = Layout { builder: self, page: Page::default(), left: Some(lines), end: None };
+        let mut y = layout.flow(&parse_lines(text, false), area.x, area.y, area.w, &look, true, 0);
+        let mut canvas = layout.page.canvas;
+        if let Some(end) = layout.end.filter(|end| end.more) {
+            canvas.labels.truncate(end.labels);
+            canvas.shapes.truncate(end.shapes);
+            y = end.y;
+            if let Some(last) = canvas.labels.last_mut() {
+                let room = area.x + area.w - last.x - styled_width("…", size, Face::Regular);
+                let mut short = last.text.to_string();
+                while styled_width(&short, last.size, Face::Regular) > room && short.pop().is_some() {}
+                last.text = format!("{}…", short.trim_end()).into();
+            }
+        }
+        (canvas, y - area.y)
     }
 
     pub(crate) fn markdown_height(&self, card: &Value, w: f32) -> f32 {
