@@ -209,6 +209,12 @@ mod tests {
             let found = view(json!({"type": "vertical-stack", "cards": [{"type": kind, "cards": [row, graph()]}, graph()]}));
             assert_eq!(found.items.iter().map(look).collect::<Vec<_>>(), [(false, false), (true, flat), (true, flat), (true, flat), (false, false)]);
         }
+        // A filter passes its place on to the card that it shows.
+        let filter = json!({"type": "entity-filter", "entities": ["sensor.a"], "state_filter": ["1"], "card": {"type": "glance"}});
+        let direct = json!({"type": "glance", "entities": ["sensor.a"]});
+        let [filtered, direct] = [filter, direct].map(|c| view(json!({"type": "custom:stack-in-card", "cards": [c]})));
+        assert_eq!((place(&filtered, 0), place(&filtered, 1)), (place(&direct, 0), place(&direct, 1)));
+
         let kept = view(json!({"type": "custom:stack-in-card", "keep": {"border_radius": true}, "cards": [graph()]}));
         assert_eq!((look(&kept.items[1]), place(&kept, 1)), ((false, false), [1, 1, 398, 194]));
 

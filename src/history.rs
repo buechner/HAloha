@@ -72,7 +72,7 @@ fn hours(card: &Value) -> f64 {
 }
 
 fn points<'a>(store: &'a Store, feed: &Feed, id: &str) -> &'a [Point] {
-    store.history.get(feed).and_then(|h| h.get(id)).map_or(&[], Vec::as_slice)
+    store.history_of(feed).and_then(|h| h.get(id)).map_or(&[], Vec::as_slice)
 }
 
 /// A round step so that about five of them cover the range.
@@ -424,7 +424,7 @@ impl Builder<'_> {
         let width = w - BORDER - 32.0;
         let content = self.history_content(card);
         let title = if card["title"].is_string() { TITLE } else { 0.0 };
-        if content.bars.is_empty() && content.lines.is_empty() || !self.context.store.history.contains_key(&feed(card)) {
+        if content.bars.is_empty() && content.lines.is_empty() || self.context.store.history_of(&feed(card)).is_none() {
             return BORDER + title + 60.0 + 8.0;
         }
         let chart = (width / 2.0).clamp(200.0, 350.0);
@@ -447,7 +447,7 @@ impl Builder<'_> {
         }
         let content = self.history_content(card);
         let quiet = Actions { tap: none(), hold: none(), icon_tap: none(), icon_hold: none(), ..Default::default() };
-        let loaded = store.history.contains_key(&feed);
+        let loaded = store.history_of(&feed).is_some();
         if !loaded || content.bars.is_empty() && content.lines.is_empty() {
             let text = format::text(store, if loaded { "no_history" } else { "loading_history" });
             canvas.text(text, area.w / 2.0, y + 30.0, 14.0, palette.secondary, false, Align::Center);
@@ -455,7 +455,7 @@ impl Builder<'_> {
         }
 
         // Steps of ten seconds avoid drawing everything again for every event.
-        let newest = store.history[&feed].values().filter_map(|p| p.last()).map(|p| p.at).fold(0.0, f64::max);
+        let newest = store.history_of(&feed).into_iter().flat_map(|h| h.values()).filter_map(|p| p.last()).map(|p| p.at).fold(0.0, f64::max);
         let end = ((self.now / 10.0).floor() * 10.0).max(newest.min(self.now + 60.0));
         let start = end - hours(card) * 3600.0;
         let ticks = time_axis::ticks(store, start, end, (end - start) / DAY, false);

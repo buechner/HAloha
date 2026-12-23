@@ -9,7 +9,8 @@ use crate::config::{Display, Theme as ThemeChoice};
 use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::features::Press;
-use crate::{Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, format};
+use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, format};
+use chrono::Timelike;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
 use std::cell::RefCell;
@@ -54,6 +55,8 @@ pub struct App {
     occasion: Option<(Rc<Occasion>, color::Rgb)>,
     /// Whether the view shows the progress of something.
     ticking: bool,
+    /// Moves hands and long lines between two updates of the view.
+    beat: Timer,
     /// Images that have been asked for, by key.
     loading: HashMap<String, Request>,
     /// Entities as they were before a dial was moved. The new value is shown at
@@ -108,6 +111,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         calendars: vec![],
         occasion: None,
         ticking: false,
+        beat: Timer::default(),
         loading: HashMap::new(),
         unconfirmed: HashMap::new(),
         step_timer: Timer::default(),
@@ -170,10 +174,13 @@ pub fn start_clock(app: &Shared) -> Timer {
     let timer = Timer::default();
     let app = app.clone();
     let mut ticks = 0;
+    let mut half_minute = 0;
     timer.start(TimerMode::Repeated, Duration::from_secs(1), move || {
         let mut app = app.borrow_mut();
         ticks += 1;
-        if ticks % 30 == 0 || app.shows_running_timer() {
+        // A clock changes at the full minute.
+        let before = std::mem::replace(&mut half_minute, (now() / 30.0) as i64);
+        if before != half_minute || app.shows_running_timer() {
             app.refresh();
         } else if ticks % 5 == 0 {
             // Cameras need new images more often than the rest changes.
@@ -562,6 +569,24 @@ impl App {
         }
     }
 
+    fn set_beat(&self, window: &MainWindow, beat: Option<u64>) {
+        let Some(beat) = beat.map(Duration::from_millis) else { return self.beat.stop() };
+        fn show(window: &MainWindow) {
+            let now = chrono::Local::now().time();
+            let seconds = now.num_seconds_from_midnight() as f32 + now.nanosecond() as f32 / 1e9;
+            window.global::<Clock>().set_seconds(seconds);
+        }
+        show(window);
+        if !self.beat.running() || self.beat.interval() != beat {
+            let window = self.window.clone();
+            self.beat.start(TimerMode::Repeated, beat, move || {
+                if let Some(window) = window.upgrade() {
+                    show(&window);
+                }
+            });
+        }
+    }
+
     pub fn refresh(&mut self) {
         let Some(window) = self.window.upgrade() else { return };
         let now = now();
@@ -571,6 +596,7 @@ impl App {
         let view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
         self.actions = view.actions;
         self.ticking = view.ticking;
+        self.set_beat(&window, view.beat);
         self.store.keep_pictures(&view.pictures);
         self.wanted = view.pictures.clone();
         self.load_pictures(view.pictures, now);

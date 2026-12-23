@@ -111,11 +111,15 @@ pub fn text_width(text: &str, size: f32, medium: bool) -> f32 {
 
 /// Breaks a text into lines at its spaces. A longer word sticks out.
 pub fn wrap(text: &str, size: f32, width: f32) -> Vec<String> {
+    wrap_styled(text, size, width, Face::Regular)
+}
+
+pub fn wrap_styled(text: &str, size: f32, width: f32, face: Face) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
         if let Some(line) = lines.last_mut() {
             let longer = format!("{line} {word}");
-            if text_width(&longer, size, false) <= width {
+            if styled_width(&longer, size, face) <= width {
                 *line = longer;
                 continue;
             }
@@ -231,6 +235,67 @@ impl Canvas {
         let mut out = Hashing(DefaultHasher::new());
         let _ = write!(out, "{:?}{:?}{:?}{:?}", self.shapes, self.labels, self.pictures, self.hits);
         format!("{:x}", out.0.finish())
+    }
+}
+
+/// Outlines of a text around the centre `x` and `y`, turned clockwise, because
+/// the renderer cannot turn texts.
+pub fn turned(text: &str, x: f32, y: f32, size: f32, face: Face, degrees: f32) -> String {
+    let font = &FACES[face as usize];
+    let scale = size / f32::from(font.units_per_em());
+    // The middle of a line is between the highest and the lowest letters.
+    let base = f32::from(font.ascender() + font.descender()) / 2.0;
+    let left = -styled_width(text, size, face) / 2.0 / scale;
+    let mut outline = Outline { path: String::new(), turn: degrees.to_radians().sin_cos(), scale, center: (x, y), left, base };
+    for glyph in text.chars().filter_map(|c| font.glyph_index(c)) {
+        font.outline_glyph(glyph, &mut outline);
+        outline.left += f32::from(font.glyph_hor_advance(glyph).unwrap_or(0));
+    }
+    outline.path
+}
+
+/// Writes the outline of letters, in units of the font, as a path.
+struct Outline {
+    path: String,
+    /// Sine and cosine of the angle.
+    turn: (f32, f32),
+    scale: f32,
+    center: (f32, f32),
+    left: f32,
+    base: f32,
+}
+
+impl Outline {
+    fn add(&mut self, command: char, points: &[(f32, f32)]) {
+        let _ = write!(self.path, "{command}");
+        for (x, y) in points {
+            let (x, y) = ((x + self.left) * self.scale, (self.base - y) * self.scale);
+            let (sin, cos) = self.turn;
+            let _ = write!(self.path, " {:.2} {:.2}", self.center.0 + x * cos - y * sin, self.center.1 + x * sin + y * cos);
+        }
+        self.path.push(' ');
+    }
+}
+
+impl ttf_parser::OutlineBuilder for Outline {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.add('M', &[(x, y)]);
+    }
+
+    fn line_to(&mut self, x: f32, y: f32) {
+        self.add('L', &[(x, y)]);
+    }
+
+    fn quad_to(&mut self, x1: f32, y1: f32, x: f32, y: f32) {
+        self.add('Q', &[(x1, y1), (x, y)]);
+    }
+
+    fn curve_to(&mut self, x1: f32, y1: f32, x2: f32, y2: f32, x: f32, y: f32) {
+        self.add('C', &[(x1, y1), (x2, y2), (x, y)]);
+    }
+
+    fn close(&mut self) {
+        self.path.push_str("Z ");
     }
 }
 

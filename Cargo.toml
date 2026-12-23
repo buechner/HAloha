@@ -12,6 +12,7 @@ futures-util = "0.3"
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 png = "0.18"
 pulldown-cmark = { version = "0.13", default-features = false }
+regex-lite = "0.1"
 resvg = { version = "0.49", default-features = false, features = ["raster-images", "system-fonts", "text"] }
 rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
 serde = { version = "1", features = ["derive"] }
@@ -21,6 +22,7 @@ tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 tokio-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
 toml = "1"
 ttf-parser = "0.25"
+tz-rs = "0.7"
 ureq = { version = "3", default-features = false, features = ["platform-verifier", "rustls-no-provider"] }
 
 [build-dependencies]

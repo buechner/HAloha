@@ -7,6 +7,7 @@ use crate::canvas::{Align, Canvas, Face, Palette, rgb, styled_width, text_width,
 use crate::action::{self, toggles_by_default};
 use crate::area_card;
 use crate::card::{self, GridSize};
+use crate::entity_filter;
 use crate::client::Command;
 use crate::color::{self, Rgb};
 use crate::condition::{self, Context};
@@ -60,6 +61,8 @@ pub struct View {
     pub pictures: Vec<Request>,
     /// Whether something in it changes every second.
     pub ticking: bool,
+    /// Milliseconds after which something in it moves by itself.
+    pub beat: Option<u64>,
     /// Calendars that the view shows.
     pub calendars: Vec<Feed>,
 }
@@ -92,6 +95,7 @@ pub struct Builder<'a> {
     /// The card around them, if it cuts off their corners.
     pub(crate) frame: Option<Rect>,
     pub(crate) ticking: bool,
+    pub(crate) beat: Option<u64>,
     pub(crate) calendars: Vec<Feed>,
     /// Whether a card is laid out for a section, where it can have a fixed number of rows.
     pub(crate) in_grid: bool,
@@ -172,6 +176,7 @@ impl<'a> Builder<'a> {
             edge: 0.0,
             frame: None,
             ticking: false,
+            beat: None,
             calendars: Vec::new(),
             in_grid: false,
             popover: None,
@@ -225,7 +230,7 @@ impl<'a> Builder<'a> {
         }
         let (above, actions): (Vec<Item>, Vec<Actions>) = self.above.into_iter().unzip();
         self.actions.extend(actions);
-        View { items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, calendars: self.calendars }
+        View { items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, beat: self.beat, calendars: self.calendars }
     }
 
     pub(crate) fn entity(&self, id: &Value) -> Option<&'a Entity> {
@@ -237,6 +242,7 @@ impl<'a> Builder<'a> {
             && (kind(config) != "conditional" || condition::all(&self.context, &config["conditions"]))
             && config["disabled"] != true
             && !(kind(config) == "markdown" && self.markdown_hidden(config))
+            && !(kind(config) == "entity-filter" && entity_filter::hidden(self, config))
     }
 
     // ----- Views -----
@@ -433,7 +439,7 @@ impl<'a> Builder<'a> {
     /// The part of `edge` that applies to a card. Those without a border of
     /// their own have none, and a `button-card` knows whether it has one.
     fn outside(&self, card: &Value) -> f32 {
-        let without = ["heading", "vertical-stack", "horizontal-stack", "grid", "conditional", "custom:button-card"];
+        let without = ["heading", "vertical-stack", "horizontal-stack", "grid", "conditional", "entity-filter", "custom:button-card"];
         if without.contains(&kind(card)) { 0.0 } else { self.edge }
     }
 
@@ -620,12 +626,19 @@ impl<'a> Builder<'a> {
         self.push(Kind::Canvas, area, |item| {
             item.surface = surface;
             item.scroll = scroll;
+        }, actions);
+        self.fill_last(canvas);
+    }
+
+    /// Puts a drawing into the last item.
+    pub(crate) fn fill_last(&mut self, canvas: Canvas) {
+        if let Some(item) = self.items.last_mut() {
             item.key = canvas.key().into();
             item.shapes = ModelRc::new(VecModel::from(canvas.shapes));
             item.labels = ModelRc::new(VecModel::from(canvas.labels));
             item.hits = ModelRc::new(VecModel::from(canvas.hits));
             item.pictures = ModelRc::new(VecModel::from(canvas.pictures));
-        }, actions);
+        }
     }
 
     pub(crate) fn push(&mut self, kind: Kind, area: Rect, fill: impl FnOnce(&mut Item), actions: Actions) {

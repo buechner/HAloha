@@ -1,9 +1,9 @@
-import { Theme, Icon, Press, Switch, OnOffButtons, Slider, TextButton } from "base.slint";
+import { Theme, Clock, Icon, Press, Switch, OnOffButtons, Slider, TextButton } from "base.slint";
 import { Slide, SlideView } from "slide.slint";
 import { Canvas, Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial, DialView } from "dial.slint";
 
-export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate }
+export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee }
 export struct Badge { icon: string, text: string, color: color, has-color: bool }
 // The background of a card that sets its own look.
 // The colours of a gradient go from `paint` over `middle` to `end`.
@@ -206,6 +206,45 @@ component Row inherits Rectangle {
     }
 }
 
+// The second hand of a clock, which starts in the middle.
+component Hand inherits Rectangle {
+    in property <Item> item;
+    property <angle> turn: (item.vertical ? floor(Clock.seconds) : Clock.seconds) * 6deg;
+    // From the middle to the tip.
+    property <float> dx: item.tail * sin(turn);
+    property <float> dy: -item.tail * cos(turn);
+    // Only as large as the hand, because all below is drawn again when it moves.
+    Path {
+        x: (item.w / 2 + min(dx, 0) - 2) * 1px; y: (item.h / 2 + min(dy, 0) - 2) * 1px;
+        property <float> w: abs(dx) + 4;
+        property <float> h: abs(dy) + 4;
+        width: w * 1px + self.stroke-width; height: h * 1px + self.stroke-width;
+        viewbox-width: w; viewbox-height: h;
+        stroke: item.color; stroke-width: 2px; stroke-line-cap: round;
+        MoveTo { x: 2 - min(dx, 0) + dx / item.tail; y: 2 - min(dy, 0) + dy / item.tail; }
+        LineTo { x: 2 - min(dx, 0) + dx * (1 - 1 / item.tail); y: 2 - min(dy, 0) + dy * (1 - 1 / item.tail); }
+    }
+}
+
+// A line of text that moves to its end and back if it is too long.
+component Marquee inherits Rectangle {
+    in property <Item> item;
+    clip: true;
+    property <float> pause: 1.5;
+    property <float> hidden: max(0, (line.preferred-width - root.width) / 1px);
+    property <float> way: item.offset > 0 ? hidden / item.offset : 0;
+    property <float> time: way > 0 ? mod(Clock.seconds, 2 * (way + pause)) : 0;
+    line := Text {
+        x: way <= 0 ? (root.width - self.width) / 2
+            : time < way ? -time * item.offset * 1px
+            : time < way + pause ? -hidden * 1px
+            : time < 2 * way + pause ? (time - 2 * way - pause) * item.offset * 1px : 0px;
+        y: -item.icon-size * 0.06px; height: root.height; width: self.preferred-width;
+        text: item.primary; color: item.color; font-size: item.icon-size * 1px; font-weight: item.vertical ? 500 : 400;
+        vertical-alignment: center;
+    }
+}
+
 export component ItemView inherits Rectangle {
     in property <Item> item;
     callback act(int, bool);
@@ -363,6 +402,8 @@ export component ItemView inherits Rectangle {
         TouchArea { clicked => { input.focus(); input.set-selection-offsets(99999, 99999); } }
         Rectangle { y: parent.height - self.height; height: input.has-focus ? 2px : 1px; background: input.has-focus ? Theme.on-primary : Theme.field-line; }
     }
+    if item.kind == Kind.hand: Hand { item: root.item; width: 100%; height: 100%; }
+    if item.kind == Kind.marquee: Marquee { item: root.item; width: 100%; height: 100%; }
     if item.kind == Kind.divider: Rectangle { background: Theme.divider; }
     if item.kind == Kind.section: Rectangle {
         // The line reaches from edge to edge of the card.

@@ -213,6 +213,16 @@ impl Store {
         }
     }
 
+    /// Recorded states for a feed. A filter card asks for those of all its
+    /// entities, and then shows only some of them.
+    pub fn history_of(&self, feed: &Feed) -> Option<&HashMap<String, Vec<Point>>> {
+        let Feed::History { entities: wanted, hours: time } = feed else { return None };
+        self.history.get(feed).or_else(|| {
+            let more = |feed: &Feed| matches!(feed, Feed::History { entities, hours } if hours == time && wanted.iter().all(|id| entities.contains(id)));
+            self.history.iter().find(|(feed, _)| more(feed)).map(|(_, history)| history)
+        })
+    }
+
     pub fn get(&self, id: &str) -> Option<&Entity> {
         self.entities.get(id)
     }
