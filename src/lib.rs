@@ -35,6 +35,7 @@ pub mod history;
 pub mod image_colors;
 pub mod markdown;
 pub mod media_card;
+mod mini_graph_card;
 pub mod picture_cards;
 pub mod pictures;
 mod script;

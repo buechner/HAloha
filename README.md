@@ -28,7 +28,7 @@ display, create a separate user without administrator rights.
 | Area | Supported |
 | --- | --- |
 | Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, grid, horizontal and vertical stack, conditional |
-| Custom cards | `button-card`, without the need to install it for the viewer |
+| Custom cards | `button-card` and `mini-graph-card`, without the need to install them for the viewer |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers |
 | Views | sections, masonry, panel, tabs, subviews, `visibility` |
@@ -67,11 +67,13 @@ A card that is not supported shows a notice in its place.
   Set `display.dashboard` to always start with one of them.
 - `user`, `time` and `location` visibility conditions. They count as true, so
   **cards that are hidden only by them are shown**.
-- Custom cards other than `button-card`, and custom themes
+- Custom cards other than `button-card` and `mini-graph-card`, and custom themes
 - `button-card`: templates, cards inside of it, animations and HTML other than
   icons. Its scripts can be `return` with an expression that reads states, such
   as `[[[ return entity.state === 'on' ? 'red' : 'gray' ]]]`; other scripts
   show a notice.
+- `mini-graph-card`: animations, `icon_image`, and what only shows under a mouse,
+  such as the value of a single point
 
 ## Display without a desktop
 

@@ -5,7 +5,7 @@
 //! card and HTML other than icons and line breaks are not supported.
 
 use crate::action::toggles_by_default;
-use crate::canvas::{Canvas, Face, Palette, fit_styled, styled_width};
+use crate::canvas::{line_space, Canvas, Face, Palette, fit_styled, styled_width};
 use crate::card::{Card, GridSize};
 use crate::cards::{Actions, Builder, ROW, flag, none, or};
 use crate::client::is_entity_id;
@@ -19,11 +19,6 @@ use crate::store::Entity;
 use crate::{Kind, Plate};
 use serde_json::{Map, Value, json};
 use slint::Color;
-
-/// Space of a line of Roboto above and below its baseline. Browsers round both.
-fn line_space(size: f32) -> (f32, f32) {
-    ((0.9277 * size).round(), (0.2441 * size).round())
-}
 
 pub(crate) struct ButtonCard;
 

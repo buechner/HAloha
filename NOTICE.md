@@ -16,6 +16,9 @@ hm-small is not affiliated with Home Assistant or the Open Home Foundation.
   main colours of an image.
 - **button-card** 7.1.1 (https://github.com/custom-cards/button-card), MIT License
   (`LICENSE-MIT-button-card.md`). `src/button_card.rs` ports its sizes and defaults.
+- **mini-graph-card** 0.13.0 (https://github.com/kalkih/mini-graph-card), MIT License
+  (`LICENSE-MIT-mini-graph-card.md`). `src/mini_graph_card.rs` ports its sizes,
+  defaults and how it groups readings.
 - **FullCalendar** 7.1.5 (https://fullcalendar.io), MIT License
   (`LICENSE-MIT-fullcalendar.md`). `src/calendar_layout.rs` ports how it places events
   in the days of a month.
@@ -23,8 +26,8 @@ hm-small is not affiliated with Home Assistant or the Open Home Foundation.
   (`LICENSE-BSD-rrule.md`). `src/calendar.rs` ports how it describes repeating events.
 - **Material Design Icons** 7.4.47 by Pictogrammers
   (`assets/fonts/LICENSE-MaterialDesignIcons.txt`).
-- **Roboto**, Apache License 2.0 (`assets/fonts/LICENSE-Roboto.txt`). Bold, italic
-  and bold italic are reduced to Latin, Greek and Cyrillic characters.
+- **Roboto**, Apache License 2.0 (`assets/fonts/LICENSE-Roboto.txt`). Light, bold,
+  italic and bold italic are reduced to Latin, Greek and Cyrillic characters.
 - **Roboto Mono**, SIL Open Font License 1.1
   (`assets/fonts/LICENSE-RobotoMono.txt`), reduced in the same way.
 - **Slint**, used under GPL-3.0-only.

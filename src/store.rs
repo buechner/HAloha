@@ -3,6 +3,7 @@
 use crate::areas::Area;
 use crate::calendar::{self, Occasions, Shown};
 use crate::image_colors::Colors;
+use crate::mini_graph_card;
 use crate::pictures::{self, Request};
 use crate::statistic_card::{self, Figure};
 use crate::statistics::{self, Statistics};
@@ -56,6 +57,8 @@ pub enum Feed {
     Forecast { entity: String, kind: String },
     /// `hours` is a text so that the feed can be a key.
     History { entities: Vec<String>, hours: String },
+    /// The history of one attribute, which can be a path such as "list.0.name".
+    Attribute { entity: String, path: String, hours: String },
     /// `days` is a text for the same reason.
     Statistics { ids: Vec<String>, days: String, period: String, types: Vec<String>, unit: Option<String> },
     /// One number for a whole period, which is kept as JSON.
@@ -300,22 +303,28 @@ impl Store {
                     self.statistics.insert(feed, statistics);
                 }
             }
-            Feed::History { hours, .. } => {
+            Feed::History { hours, .. } | Feed::Attribute { hours, .. } => {
                 const KEEP: [&str; 9] = [
                     "temperature", "current_temperature", "target_temp_low", "target_temp_high", "hvac_action",
                     "humidity", "mode", "action", "current_humidity",
                 ];
+                let path = if let Feed::Attribute { path, .. } = &feed { Some(path.clone()) } else { None };
                 let start = now - hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
                 let history = self.history.entry(feed).or_default();
                 for (id, states) in event["states"].as_object().into_iter().flatten() {
                     let list = history.entry(id.clone()).or_default();
-                    let attributes = matches!(domain(id), "climate" | "water_heater" | "humidifier");
+                    let attributes = path.is_none() && matches!(domain(id), "climate" | "water_heater" | "humidifier");
                     for raw in states.as_array().into_iter().flatten() {
                         let Some(updated) = raw["lu"].as_f64() else { continue };
+                        let value = path.as_ref().map(|path| match mini_graph_card::attribute(&raw["a"], path) {
+                            Value::String(text) => text,
+                            other => other.to_string(),
+                        });
+                        let state = value.as_deref().or(raw["s"].as_str()).unwrap_or("unknown");
                         let point = Point {
                             // `lc` is only sent when it differs from `lu`.
-                            at: if attributes { updated } else { raw["lc"].as_f64().unwrap_or(updated) },
-                            state: Recorded::new(raw["s"].as_str().unwrap_or("unknown"), list.last()),
+                            at: if attributes || path.is_some() { updated } else { raw["lc"].as_f64().unwrap_or(updated) },
+                            state: Recorded::new(state, list.last()),
                             attributes: raw["a"].as_object().filter(|_| attributes).map(|all| {
                                 let kept = all.iter().filter(|(k, v)| KEEP.contains(&k.as_str()) && !v.is_null());
                                 Box::new(kept.map(|(k, v)| (k.clone(), v.clone())).collect())

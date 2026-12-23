@@ -720,6 +720,68 @@
         ]
        }
       ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "mini-graph-card"
+       },
+       {
+        "type": "custom:mini-graph-card",
+        "entities": [
+         "sensor.wind"
+        ],
+        "name": "Wind",
+        "line_width": 3,
+        "show": {
+         "extrema": true,
+         "fill": "fade"
+        }
+       },
+       {
+        "type": "custom:mini-graph-card",
+        "entities": [
+         "sensor.rain"
+        ],
+        "name": "Rain",
+        "hours_to_show": 12,
+        "points_per_hour": 1,
+        "line_color": "#3498db",
+        "show": {
+         "graph": "bar"
+        },
+        "grid_options": {
+         "columns": 6
+        }
+       },
+       {
+        "type": "custom:mini-graph-card",
+        "entities": [
+         "sensor.wind"
+        ],
+        "name": "Colours",
+        "hours_to_show": 24,
+        "points_per_hour": 1,
+        "color_thresholds": [
+         {
+          "value": 19.4,
+          "color": "#3498db"
+         },
+         {
+          "value": 20.4,
+          "color": "#2ecc71"
+         },
+         {
+          "value": 21.4,
+          "color": "#e74c3c"
+         }
+        ],
+        "grid_options": {
+         "columns": 6
+        }
+       }
+      ]
      }
     ]
    }

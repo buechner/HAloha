@@ -240,6 +240,11 @@ fn feed_event(feed: &Feed) -> Value {
             };
             json!({"events": events})
         }
+        Feed::Attribute { entity, path, .. } => {
+            let now = now.timestamp() as f64;
+            let list = (0..=24).map(|i| json!({"s": "", "a": {path: 20 + i % 5}, "lu": now - f64::from(24 - i) * 3600.0}));
+            json!({"states": {entity: list.collect::<Vec<_>>()}})
+        }
         Feed::Template { .. } => json!({"result": ""}),
         Feed::History { entities, .. } => {
             let now = now.timestamp() as f64;

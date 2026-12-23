@@ -272,6 +272,18 @@ impl Socket {
                 }
                 message
             }
+            Feed::Attribute { entity, hours, .. } => {
+                let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
+                let start = chrono::Utc::now() - chrono::Duration::seconds(seconds as i64);
+                json!({
+                    "type": "history/stream",
+                    "entity_ids": [entity],
+                    "start_time": start.to_rfc3339(),
+                    "minimal_response": false,
+                    "significant_changes_only": false,
+                    "no_attributes": false,
+                })
+            }
             Feed::Calendar { entity, start, end } => {
                 json!({"type": "calendar/event/subscribe", "entity_id": entity, "start": start, "end": end})
             }

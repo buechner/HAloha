@@ -4,7 +4,7 @@ export struct Shape { commands: string, stroke: color, stroke-width: float, fill
 // An area that can be touched. Below 0, the radius means that it does not light up.
 export struct Hit { x: float, y: float, w: float, h: float, radius: float }
 // `y` is the middle of the line. A text is cut off at `room`, if that is not 0.
-export struct Label { x: float, y: float, text: string, size: float, color: color, medium: bool, bold: bool, italic: bool, mono: bool, icon: bool, room: float }
+export struct Label { x: float, y: float, text: string, size: float, color: color, medium: bool, bold: bool, light: bool, italic: bool, mono: bool, icon: bool, room: float }
 export struct Picture { name: string, x: float, y: float, size: float }
 
 component WeatherIcon {
@@ -57,7 +57,7 @@ export component Canvas inherits Rectangle {
         x: label.x * 1px; y: label.y * 1px - self.height / 2 - (label.icon ? 0px : label.size * 0.06px);
         height: label.size * 1.4px;
         text: label.text; color: label.color; font-size: label.size * 1px;
-        font-weight: label.bold ? 700 : label.medium ? 500 : 400;
+        font-weight: label.bold ? 700 : label.medium ? 500 : label.light ? 300 : 400;
         font-italic: label.italic;
         font-family: label.icon ? "Material Design Icons" : label.mono ? "Roboto Mono" : "Roboto";
         vertical-alignment: center;

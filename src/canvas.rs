@@ -68,16 +68,18 @@ pub enum Face {
     Italic,
     BoldItalic,
     Mono,
+    Light,
 }
 
-static FACES: LazyLock<[ttf_parser::Face; 6]> = LazyLock::new(|| {
-    let fonts: [&'static [u8]; 6] = [
+static FACES: LazyLock<[ttf_parser::Face; 7]> = LazyLock::new(|| {
+    let fonts: [&'static [u8]; 7] = [
         include_bytes!("../assets/fonts/Roboto-Regular.ttf"),
         include_bytes!("../assets/fonts/Roboto-Medium.ttf"),
         include_bytes!("../assets/fonts/Roboto-Bold.ttf"),
         include_bytes!("../assets/fonts/Roboto-Italic.ttf"),
         include_bytes!("../assets/fonts/Roboto-BoldItalic.ttf"),
         include_bytes!("../assets/fonts/RobotoMono-Regular.ttf"),
+        include_bytes!("../assets/fonts/Roboto-Light.ttf"),
     ];
     fonts.map(|data| ttf_parser::Face::parse(data, 0).expect("bundled font"))
 });
@@ -96,6 +98,11 @@ pub fn styled_width(text: &str, size: f32, face: Face) -> f32 {
         })
         .sum();
     units * size / em
+}
+
+/// Space of a line of Roboto above and below its baseline. Browsers round both.
+pub(crate) fn line_space(size: f32) -> (f32, f32) {
+    ((0.9277 * size).round(), (0.2441 * size).round())
 }
 
 pub fn text_width(text: &str, size: f32, medium: bool) -> f32 {
@@ -197,6 +204,7 @@ impl Canvas {
             bold: matches!(face, Face::Bold | Face::BoldItalic),
             italic: matches!(face, Face::Italic | Face::BoldItalic),
             mono: face == Face::Mono,
+            light: face == Face::Light,
             ..Default::default()
         });
     }
