@@ -1,0 +1,143 @@
+import { Theme, Gesture } from "base.slint";
+
+export struct Slide {
+    // 0 is a bar, 1 a cursor on a picture of the values, 2 a colour circle
+    // that moves below a window, 3 a bar that only
+    // shows a value, and 4 a thin bar for the progress of a playback.
+    mode: int,
+    min: float, max: float, step: float, value: float, has-value: bool,
+    // What the value is for, see `set-dial`.
+    target: int,
+    inverted: bool, handle: bool, disabled: bool,
+    color: color, track: color,
+    // The picture of the values: colours, or widths of slats from 0 to 1.
+    colors: [color], slats: [float],
+    // Width of the whole colour circle.
+    turn: float,
+    unit: string, separator: string, group: string,
+}
+
+component Gradient inherits Rectangle {
+    in property <[color]> colors;
+    property <length> step: root.width / max(1, colors.length - 1);
+    for part in max(0, colors.length - 1): Rectangle {
+        x: part * step; y: 0; width: step; height: 100%;
+        background: @linear-gradient(90deg, colors[part] 0%, colors[part + 1] 100%);
+    }
+}
+
+export component SlideView inherits Rectangle {
+    in property <Slide> slide;
+    callback changed-to(float);
+    property <bool> dragged;
+    property <bool> cancelled;
+    property <float> position;
+    property <float> start;
+    property <float> range: max(0.0001, slide.max - slide.min);
+    property <float> shown: dragged ? position : slide.value;
+    property <float> part: slide.inverted ? 1 - (shown - slide.min) / range : (shown - slide.min) / range;
+    // A bar with a handle keeps enough space to show it.
+    property <length> least: slide.handle ? 14.5px : 0px;
+    property <length> bar: least + part * (root.width - least);
+    property <length> cursor: part * (root.width - 10.5px);
+    property <length> turn: max(1, slide.turn) * 1px;
+
+    pure function stepped(value: float) -> float {
+        return clamp(round(value / slide.step) * slide.step, slide.min, slide.max);
+    }
+    pure function value-at(x: length) -> float {
+        return slide.min + (slide.inverted ? 1 - clamp(x / root.width, 0, 1) : clamp(x / root.width, 0, 1)) * range;
+    }
+    // The colour circle has no ends.
+    pure function around(value: float) -> float {
+        return mod(value - slide.min + 10 * range, range) + slide.min;
+    }
+    pure function text(value: float) -> string {
+        return value < 0 ? "-" + plain(-value) : plain(value);
+    }
+    pure function plain(value: float) -> string {
+        return whole(floor(value + 0.005)) + decimals(round((value + 0.005 - floor(value + 0.005)) * 100 - 0.5));
+    }
+    pure function whole(value: float) -> string {
+        return value < 1000 ? value : floor(value / 1000) + slide.group
+            + (mod(value, 1000) < 10 ? "00" : mod(value, 1000) < 100 ? "0" : "") + mod(value, 1000);
+    }
+    pure function decimals(hundredths: float) -> string {
+        return hundredths == 0 ? "" : slide.separator
+            + (mod(hundredths, 10) == 0 ? hundredths / 10 : (hundredths < 10 ? "0" : "") + hundredths);
+    }
+
+    Rectangle {
+        width: 100%; height: 100%; border-radius: slide.mode == 4 ? root.height / 2 : 12px; clip: true;
+        Rectangle { background: slide.track; }
+        if slide.mode == 1: Gradient { width: 100%; height: 100%; colors: slide.colors; }
+        for width[index] in slide.slats: Rectangle {
+            property <length> slat: root.width / slide.slats.length;
+            x: slat * (index + (1 - width) / 2); y: 0; width: slat * width; height: 100%;
+            background: slide.color.with-alpha(0.6);
+        }
+        if slide.mode == 2: Rectangle {
+            for copy in 3: Gradient {
+                x: root.width / 2 - turn * ((shown - slide.min) / range - copy + 1);
+                y: 0; width: turn; height: 100%; colors: slide.colors;
+            }
+        }
+        if slide.has-value && slide.mode == 0: Rectangle {
+            x: bar - root.width; y: 0; width: 100%; height: 100%; border-radius: 8px; background: slide.color;
+            Rectangle { x: parent.width - 9.25px; width: 4px; height: 50%; border-radius: 2px; background: white; }
+        }
+        if slide.has-value && slide.mode == 1: Rectangle {
+            x: cursor; y: 0; width: 10.5px; height: 100%; border-radius: 4px; background: white;
+            Rectangle { width: 4px; height: 50%; border-radius: 2px; background: Theme.secondary; }
+        }
+        if slide.has-value && slide.mode == 2: Rectangle {
+            width: 16.8px; height: 100%; border-radius: 8px; border-width: 2px; border-color: white;
+        }
+        // White ends would be invisible on a white card.
+        if !Theme.dark && slide.colors.length > 0: Rectangle { border-radius: 12px; border-width: 1px; border-color: #0000001a; }
+        if slide.mode >= 3: Rectangle { x: 0; width: parent.width * part; height: 100%; background: slide.color; border-radius: slide.mode == 4 ? root.height / 2 : 0px; }
+    }
+    if dragged && slide.mode != 4: Rectangle {
+        x: (slide.mode == 2 ? root.width / 2 : slide.mode == 1 ? cursor + 5.25px : bar - 7.25px) - self.width / 2;
+        y: -32px; width: tip.preferred-width + 11.2px; height: 28px; border-radius: 12px; background: Theme.background;
+        tip := Text { text: root.text(stepped(shown)) + slide.unit; font-size: 14px; color: Theme.text; }
+    }
+    if slide.mode != 3: TouchArea {
+        // A thin bar can also be touched beside it.
+        y: slide.mode == 4 ? -8px : 0px; height: slide.mode == 4 ? root.height + 24px : root.height;
+        // Moving sideways changes the value, up and down scrolls the page.
+        property <length> from-x: self.pressed-x;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down {
+                cancelled = false;
+                start = slide.value;
+            }
+            if event.kind == PointerEventKind.up && event.button == PointerEventButton.left && !slide.disabled && !cancelled {
+                if dragged {
+                    root.changed-to(stepped(position));
+                } else if slide.mode == 2 {
+                    root.changed-to(stepped(around(slide.value + (self.mouse-x - root.width / 2) / turn * range)));
+                } else {
+                    root.changed-to(stepped(value-at(self.mouse-x)));
+                }
+            }
+            if event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel {
+                if dragged { Gesture.dragging = false; }
+                dragged = false;
+            }
+        }
+        moved => {
+            if !dragged && !cancelled && !slide.disabled {
+                if abs(self.mouse-x - self.pressed-x) > 10px {
+                    dragged = true;
+                    Gesture.dragging = true;
+                } else if abs(self.mouse-y - self.pressed-y) > 10px {
+                    cancelled = true;
+                }
+            }
+            if dragged {
+                position = slide.mode == 2 ? around(start - (self.mouse-x - self.pressed-x) / turn * range) : value-at(self.mouse-x);
+            }
+        }
+    }
+}

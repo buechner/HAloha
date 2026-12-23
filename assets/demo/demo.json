@@ -1,0 +1,646 @@
+{
+ "dashboard": {
+  "views": [
+   {
+    "title": "Home",
+    "path": "home",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Living room",
+        "icon": "mdi:sofa",
+        "badges": [
+         {
+          "type": "entity",
+          "entity": "sensor.temperature"
+         },
+         {
+          "type": "entity",
+          "entity": "sensor.humidity"
+         }
+        ]
+       },
+       {
+        "type": "tile",
+        "entity": "light.sofa",
+        "features": [
+         {
+          "type": "light-brightness"
+         },
+         {
+          "type": "light-color"
+         }
+        ]
+       },
+       {
+        "type": "tile",
+        "entity": "light.ceiling"
+       },
+       {
+        "type": "tile",
+        "entity": "cover.blinds",
+        "features": [
+         {
+          "type": "cover-open-close"
+         },
+         {
+          "type": "cover-position"
+         }
+        ]
+       },
+       {
+        "type": "tile",
+        "entity": "climate.living",
+        "features": [
+         {
+          "type": "target-temperature"
+         }
+        ]
+       },
+       {
+        "type": "button",
+        "entity": "light.ceiling"
+       },
+       {
+        "type": "button",
+        "entity": "switch.coffee",
+        "show_state": true
+       },
+       {
+        "type": "markdown",
+        "content": "## Welcome\nThis is the **demo**. Nothing here is real, so *try everything*.\n\n- See the [climate](/lovelace/climate) view\n- Open the [floor plan](/lovelace/plan)\n\n<ha-alert alert-type=\"success\">All doors are closed</ha-alert>"
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "House",
+        "icon": "mdi:home"
+       },
+       {
+        "type": "area",
+        "area": "living",
+        "display_type": "compact",
+        "sensor_classes": [
+         "temperature",
+         "humidity"
+        ],
+        "alert_classes": [
+         "window"
+        ],
+        "features": [
+         {
+          "type": "area-controls"
+         }
+        ],
+        "grid_options": {
+         "columns": 12
+        }
+       },
+       {
+        "type": "entities",
+        "title": "Devices",
+        "entities": [
+         "light.sofa",
+         "light.ceiling",
+         "cover.blinds",
+         "lock.front",
+         {
+          "type": "section",
+          "label": "Sensors"
+         },
+         "sensor.temperature",
+         "binary_sensor.window"
+        ]
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "At a glance"
+       },
+       {
+        "type": "glance",
+        "entities": [
+         "person.anna",
+         "binary_sensor.window",
+         "sensor.battery",
+         "lock.front"
+        ]
+       },
+       {
+        "type": "tile",
+        "entity": "person.anna"
+       },
+       {
+        "type": "tile",
+        "entity": "lock.front",
+        "vertical": true,
+        "features": [
+         {
+          "type": "lock-open-door"
+         }
+        ]
+       },
+       {
+        "type": "tile",
+        "entity": "sensor.battery",
+        "features": [
+         {
+          "type": "bar-gauge"
+         }
+        ]
+       },
+       {
+        "type": "media-control",
+        "entity": "media_player.radio"
+       },
+       {
+        "type": "gauge",
+        "entity": "sensor.humidity",
+        "needle": true,
+        "severity": {
+         "green": 30,
+         "yellow": 60,
+         "red": 80
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Climate",
+    "path": "climate",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "thermostat",
+        "entity": "climate.living",
+        "features": [
+         {
+          "type": "climate-hvac-modes"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "weather-forecast",
+        "entity": "weather.home",
+        "forecast_type": "daily"
+       },
+       {
+        "type": "light",
+        "entity": "light.sofa"
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "history-graph",
+        "entities": [
+         "sensor.temperature",
+         "light.sofa"
+        ]
+       },
+       {
+        "type": "sensor",
+        "entity": "sensor.temperature",
+        "graph": "line"
+       },
+       {
+        "type": "entity",
+        "entity": "sensor.humidity"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Statistics",
+    "path": "statistics",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "humidifier",
+        "entity": "humidifier.bedroom",
+        "features": [
+         {
+          "type": "humidifier-toggle"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "statistics-graph",
+        "title": "Temperature",
+        "entities": [
+         "sensor.temperature"
+        ],
+        "days_to_show": 7,
+        "stat_types": [
+         "mean",
+         "min",
+         "max"
+        ]
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "statistics-graph",
+        "title": "Energy",
+        "entities": [
+         {
+          "entity": "demo:energy_grid",
+          "name": "Grid"
+         },
+         {
+          "entity": "demo:energy_solar",
+          "name": "Solar"
+         }
+        ],
+        "chart_type": "bar-stack",
+        "period": "day",
+        "days_to_show": 10,
+        "stat_types": [
+         "change"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Plan",
+    "path": "plan",
+    "type": "sections",
+    "sections": [
+     {
+      "column_span": 2,
+      "cards": [
+       {
+        "type": "picture-elements",
+        "image": "/demo/floor.svg",
+        "elements": [
+         {
+          "type": "state-icon",
+          "entity": "light.sofa",
+          "style": {
+           "left": "20%",
+           "top": "25%",
+           "--mdc-icon-size": "36px"
+          },
+          "tap_action": {
+           "action": "toggle"
+          }
+         },
+         {
+          "type": "state-icon",
+          "entity": "light.ceiling",
+          "style": {
+           "left": "76%",
+           "top": "25%",
+           "--mdc-icon-size": "36px"
+          },
+          "tap_action": {
+           "action": "toggle"
+          }
+         },
+         {
+          "type": "state-label",
+          "entity": "sensor.temperature",
+          "style": {
+           "left": "42%",
+           "top": "48%",
+           "color": "white",
+           "font-size": "20px"
+          }
+         },
+         {
+          "type": "state-badge",
+          "entity": "sensor.humidity",
+          "style": {
+           "left": "20%",
+           "top": "77%"
+          }
+         },
+         {
+          "type": "state-icon",
+          "entity": "lock.front",
+          "style": {
+           "left": "57%",
+           "top": "77%"
+          }
+         }
+        ],
+        "grid_options": {
+         "columns": "full"
+        }
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "picture-entity",
+        "entity": "light.sofa",
+        "image": "/demo/floor.svg",
+        "tap_action": {
+         "action": "toggle"
+        }
+       },
+       {
+        "type": "picture-glance",
+        "title": "Living room",
+        "image": "/demo/floor.svg",
+        "entities": [
+         "sensor.temperature",
+         "light.sofa",
+         "light.ceiling"
+        ]
+       },
+       {
+        "type": "picture",
+        "image": "/demo/floor.svg"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Classic",
+    "path": "classic",
+    "cards": [
+     {
+      "type": "glance",
+      "title": "Overview",
+      "entities": [
+       "light.sofa",
+       "light.ceiling",
+       "switch.coffee"
+      ]
+     },
+     {
+      "type": "horizontal-stack",
+      "cards": [
+       {
+        "type": "button",
+        "entity": "light.sofa"
+       },
+       {
+        "type": "button",
+        "entity": "switch.coffee"
+       }
+      ]
+     },
+     {
+      "type": "grid",
+      "columns": 2,
+      "cards": [
+       {
+        "type": "tile",
+        "entity": "light.sofa",
+        "vertical": true
+       },
+       {
+        "type": "tile",
+        "entity": "cover.blinds",
+        "vertical": true
+       }
+      ]
+     },
+     {
+      "type": "entities",
+      "entities": [
+       "scene.movie",
+       "sensor.humidity"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "states": {
+  "light.sofa": {
+   "s": "on",
+   "a": {
+    "friendly_name": "Sofa lamp",
+    "brightness": 180,
+    "rgb_color": [
+     255,
+     164,
+     82
+    ],
+    "supported_color_modes": [
+     "rgb"
+    ],
+    "hs_color": [
+     28,
+     68
+    ],
+    "color_mode": "rgb"
+   },
+   "lc": 1798000000.0
+  },
+  "light.ceiling": {
+   "s": "off",
+   "a": {
+    "friendly_name": "Ceiling"
+   },
+   "lc": 1798000000.0
+  },
+  "switch.coffee": {
+   "s": "on",
+   "a": {
+    "friendly_name": "Coffee machine"
+   },
+   "lc": 1798000000.0
+  },
+  "cover.blinds": {
+   "s": "open",
+   "a": {
+    "friendly_name": "Blinds",
+    "current_position": 70,
+    "supported_features": 15,
+    "device_class": "blind"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.temperature": {
+   "s": "21.4",
+   "a": {
+    "friendly_name": "Temperature",
+    "unit_of_measurement": "°C",
+    "device_class": "temperature",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.humidity": {
+   "s": "48",
+   "a": {
+    "friendly_name": "Humidity",
+    "unit_of_measurement": "%",
+    "device_class": "humidity",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.battery": {
+   "s": "18",
+   "a": {
+    "friendly_name": "Remote battery",
+    "unit_of_measurement": "%",
+    "device_class": "battery",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "lock.front": {
+   "s": "locked",
+   "a": {
+    "friendly_name": "Front door",
+    "supported_features": 1
+   },
+   "lc": 1798000000.0
+  },
+  "binary_sensor.window": {
+   "s": "on",
+   "a": {
+    "friendly_name": "Window",
+    "device_class": "window"
+   },
+   "lc": 1798000000.0
+  },
+  "person.anna": {
+   "s": "home",
+   "a": {
+    "friendly_name": "Anna"
+   },
+   "lc": 1798000000.0
+  },
+  "scene.movie": {
+   "s": "unknown",
+   "a": {
+    "friendly_name": "Movie night"
+   },
+   "lc": 1798000000.0
+  },
+  "climate.living": {
+   "s": "heat",
+   "a": {
+    "friendly_name": "Thermostat",
+    "current_temperature": 21.4,
+    "temperature": 22,
+    "hvac_action": "heating",
+    "min_temp": 7,
+    "max_temp": 30,
+    "target_temp_step": 0.5,
+    "supported_features": 1,
+    "hvac_modes": [
+     "off",
+     "heat",
+     "auto"
+    ],
+    "temperature_unit": "°C"
+   },
+   "lc": 1798000000.0
+  },
+  "weather.home": {
+   "s": "partlycloudy",
+   "a": {
+    "friendly_name": "Weather",
+    "temperature": 4.2,
+    "temperature_unit": "°C",
+    "humidity": 71,
+    "supported_features": 1
+   },
+   "lc": 1798000000.0
+  },
+  "media_player.radio": {
+   "s": "playing",
+   "a": {
+    "friendly_name": "Kitchen radio",
+    "media_title": "Evening by the lake",
+    "media_artist": "The Demo Band",
+    "media_content_type": "music",
+    "media_duration": 254,
+    "media_position": 61,
+    "entity_picture": "/demo/cover",
+    "volume_level": 0.4,
+    "is_volume_muted": false,
+    "supported_features": 16831
+   },
+   "lc": 1798000000.0
+  },
+  "humidifier.bedroom": {
+   "s": "on",
+   "a": {
+    "friendly_name": "Humidifier",
+    "device_class": "humidifier",
+    "humidity": 55,
+    "current_humidity": 44,
+    "min_humidity": 30,
+    "max_humidity": 80,
+    "action": "humidifying"
+   }
+  }
+ },
+ "areas": [
+  {
+   "area_id": "living",
+   "name": "Living room",
+   "icon": "mdi:sofa"
+  }
+ ],
+ "entities": [
+  {
+   "ei": "sensor.temperature",
+   "ai": "living"
+  },
+  {
+   "ei": "sensor.humidity",
+   "ai": "living"
+  },
+  {
+   "ei": "binary_sensor.window",
+   "ai": "living"
+  },
+  {
+   "ei": "light.sofa",
+   "ai": "living"
+  },
+  {
+   "ei": "light.ceiling",
+   "ai": "living"
+  },
+  {
+   "ei": "switch.coffee",
+   "ai": "living"
+  },
+  {
+   "ei": "cover.blinds",
+   "ai": "living"
+  }
+ ]
+}

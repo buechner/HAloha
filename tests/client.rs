@@ -1,0 +1,228 @@
+//! Runs the real client against a small imitation of Home Assistant.
+
+use futures_util::{SinkExt, StreamExt};
+use hm_small::client::{Command, Event, Options, run};
+use serde_json::{Value, json};
+use std::time::Duration;
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
+use tokio_tungstenite::{WebSocketStream, accept_async, tungstenite::Message};
+
+type Socket = WebSocketStream<TcpStream>;
+
+async fn send(socket: &mut Socket, value: Value) {
+    socket.send(Message::text(value.to_string())).await.unwrap();
+}
+
+async fn receive(socket: &mut Socket) -> Value {
+    loop {
+        if let Message::Text(text) = socket.next().await.unwrap().unwrap() {
+            return serde_json::from_str(&text).unwrap();
+        }
+    }
+}
+
+async fn login(listener: &TcpListener) -> Socket {
+    let mut socket = accept_async(listener.accept().await.unwrap().0).await.unwrap();
+    send(&mut socket, json!({"type": "auth_required"})).await;
+    assert_eq!(receive(&mut socket).await["access_token"], "secret");
+    socket
+}
+
+/// Answers requests until one of the given type arrives, and returns that one.
+async fn serve_until(socket: &mut Socket, wanted: &str, last_id: &mut u64) -> Value {
+    loop {
+        let request = receive(socket).await;
+        let id = request["id"].as_u64().unwrap();
+        assert!(id > *last_id, "message IDs must increase");
+        *last_id = id;
+        let result = if request["type"] == "lovelace/config" {
+            json!({"views": [{"cards": [{"type": "tile", "entity": "light.a"}]}]})
+        } else {
+            json!({})
+        };
+        send(socket, json!({"id": id, "type": "result", "success": true, "result": result})).await;
+        if request["type"] == wanted {
+            return request;
+        }
+    }
+}
+
+async fn wait_for(events: &mut UnboundedReceiver<Event>, matches: impl Fn(&Event) -> bool) {
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while !matches(&events.recv().await.unwrap()) {}
+    })
+    .await
+    .expect("event did not arrive");
+}
+
+fn start(port: u16) -> (UnboundedReceiver<Event>, tokio::sync::mpsc::UnboundedSender<Command>) {
+    let (event_tx, events) = unbounded_channel();
+    let (commands, command_rx) = unbounded_channel();
+    let options = Options {
+        url: format!("http://127.0.0.1:{port}"),
+        token: "secret".into(),
+        language: "en".into(),
+        dashboard: None,
+    };
+    tokio::spawn(async move { run(options, move |e| drop(event_tx.send(e)), command_rx).await });
+    (events, commands)
+}
+
+fn toggle() -> Command {
+    Command::CallService {
+        domain: "light".into(),
+        service: "toggle".into(),
+        data: json!({}),
+        target: Some(json!({"entity_id": "light.a"})),
+    }
+}
+
+#[tokio::test]
+async fn reconnects_and_does_not_send_old_taps() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let mut last_id = 0;
+    let request = serve_until(&mut socket, "subscribe_entities", &mut last_id).await;
+    let states = json!({"a": {"light.a": {"s": "on", "a": {}, "c": "", "lc": 1.0}}});
+    send(&mut socket, json!({"id": request["id"], "type": "event", "event": states})).await;
+    wait_for(&mut events, |e| matches!(e, Event::States(v) if v["a"]["light.a"]["s"] == "on")).await;
+
+    commands.send(toggle()).unwrap();
+    let call = serve_until(&mut socket, "call_service", &mut last_id).await;
+    assert_eq!(call["target"]["entity_id"], "light.a");
+
+    drop(socket);
+    wait_for(&mut events, |e| matches!(e, Event::Disconnected(_))).await;
+    commands.send(toggle()).unwrap();
+    wait_for(&mut events, |e| matches!(e, Event::CallFailed(_))).await;
+
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    serve_until(&mut socket, "subscribe_entities", &mut 0).await;
+    wait_for(&mut events, |e| matches!(e, Event::Connected)).await;
+    // The tap made while offline must not switch anything now.
+    let late = tokio::time::timeout(Duration::from_secs(1), serve_until(&mut socket, "call_service", &mut 0)).await;
+    assert!(late.is_err(), "an old tap was sent after reconnecting");
+}
+
+#[tokio::test]
+async fn lists_only_dashboards_that_can_be_shown() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let result = match (request["type"].as_str().unwrap(), request["url_path"].as_str()) {
+                ("lovelace/dashboards/list", _) => json!([
+                    {"url_path": "auto-made", "title": "Automatic"},
+                    {"url_path": "wall-panel", "title": "Wall"},
+                ]),
+                ("lovelace/config", Some("wall-panel")) => json!({"views": []}),
+                ("lovelace/config", Some(_)) => json!({"strategy": {"type": "map"}}),
+                ("lovelace/config", None) => Value::Null,
+                _ => json!({}),
+            };
+            let mut answer = json!({"id": request["id"], "type": "result", "success": !result.is_null()});
+            if result.is_null() {
+                answer["error"] = json!({"code": "config_not_found", "message": "No config found."});
+            } else {
+                answer["result"] = result;
+            }
+            send(&mut socket, answer).await;
+        }
+    });
+    wait_for(&mut events, |e| matches!(e, Event::DashboardError { url_path: None, reason: None })).await;
+    let only_wall = |e: &Event| matches!(e, Event::Dashboards(d) if d.len() == 1 && d[0]["title"] == "Wall");
+    wait_for(&mut events, only_wall).await;
+    commands.send(Command::OpenDashboard(Some("wall-panel".into()))).unwrap();
+    wait_for(&mut events, |e| matches!(e, Event::Dashboard { .. })).await;
+}
+
+#[tokio::test]
+async fn subscribes_to_the_entities_of_an_area() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let (ids_tx, mut ids) = unbounded_channel();
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let result = match request["type"].as_str().unwrap() {
+                "lovelace/config" => json!({"views": [{"cards": [{"type": "area", "area": "a", "features": [{"type": "area-controls"}]}, {"type": "tile", "entity": "light.tile"}]}]}),
+                "config/area_registry/list" => json!([{"area_id": "a", "name": "Attic"}, {"area_id": "b", "name": "Bath"}]),
+                "config/device_registry/list" => json!([{"id": "d", "area_id": "a"}]),
+                "config/entity_registry/list_for_display" => json!({"entities": [
+                    {"ei": "light.own", "ai": "a"}, {"ei": "light.device", "di": "d"},
+                    {"ei": "light.moved", "di": "d", "ai": "b"}, {"ei": "light.tile"},
+                ]}),
+                "subscribe_entities" => {
+                    let _ = ids_tx.send(request["entity_ids"].clone());
+                    Value::Null
+                }
+                _ => json!({}),
+            };
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        }
+    });
+    wait_for(&mut events, |e| matches!(e, Event::Areas(a) if a.len() == 1 && a["a"].name == "Attic")).await;
+    for expected in [json!(["light.tile"]), json!(["light.device", "light.own"])] {
+        let next = tokio::time::timeout(Duration::from_secs(10), ids.recv()).await.expect("no subscription");
+        assert_eq!(next.unwrap(), expected);
+    }
+}
+
+#[tokio::test]
+async fn loads_statistics_in_one_unit() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let (asked_tx, mut asked) = unbounded_channel();
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let result = match request["type"].as_str().unwrap() {
+                "lovelace/config" => json!({"views": [{"cards": [
+                    {"type": "statistics-graph", "entities": ["sensor.a", "x:b"], "period": "day", "stat_types": "change"},
+                ]}]}),
+                "recorder/get_statistics_metadata" => json!([
+                    {"statistic_id": "sensor.a", "unit_class": "energy", "display_unit_of_measurement": "kWh"},
+                    {"statistic_id": "x:b", "unit_class": "energy", "display_unit_of_measurement": "Wh"},
+                ]),
+                "recorder/statistics_during_period" => {
+                    let _ = asked_tx.send(request.clone());
+                    json!({"sensor.a": [{"start": 0, "end": 1, "change": 2.5}]})
+                }
+                _ => json!({}),
+            };
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        }
+    });
+    wait_for(&mut events, |e| matches!(e, Event::Feed(_, v) if v["unit"] == "kWh" && v["statistics"]["sensor.a"][0]["change"] == 2.5)).await;
+    let request = asked.recv().await.unwrap();
+    assert_eq!(request["units"], json!({"energy": "kWh"}));
+    assert_eq!(request["period"], "day");
+    assert_eq!(request["types"], json!(["change"]));
+    assert_eq!(request["statistic_ids"], json!(["sensor.a", "x:b"]));
+}
+
+#[tokio::test]
+async fn stops_after_a_rejected_token() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_invalid", "message": "Invalid"})).await;
+    wait_for(&mut events, |e| matches!(e, Event::AuthFailed(_))).await;
+    let again = tokio::time::timeout(Duration::from_secs(3), listener.accept()).await;
+    assert!(again.is_err(), "retrying could get the device banned");
+}

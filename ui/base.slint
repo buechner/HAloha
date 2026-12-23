@@ -1,0 +1,158 @@
+// Colours follow the default themes of the Home Assistant frontend.
+export global Theme {
+    in property <bool> dark: true;
+    out property <color> background: dark ? #111111 : #fafafa;
+    out property <color> card: dark ? #1c1c1c : #ffffff;
+    out property <color> text: dark ? #e1e1e1 : #141414;
+    out property <color> secondary: dark ? #9b9b9b : #5e5e5e;
+    out property <color> divider: dark ? #e1e1e11f : #0000001f;
+    out property <color> disabled: dark ? #464646 : #bdbdbd;
+    out property <color> tooltip: dark ? #282828 : #e5e5e5;
+    out property <color> primary: #009ac7;
+    out property <color> on-primary: dark ? #37c8fd : #009ac7;
+    out property <color> switch-on: dark ? #002e3e : #dff3fc;
+    out property <color> switch-off: dark ? #202020 : #f3f3f3;
+    out property <color> switch-off-border: dark ? #7a7a7a : #989898;
+    out property <color> switch-off-thumb: dark ? #989898 : #5e5e5e;
+}
+
+export component Icon inherits Text {
+    in property <string> glyph;
+    in property <length> size: 24px;
+    text: glyph;
+    font-family: "Material Design Icons";
+    font-size: size;
+    width: size;
+    height: size;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+}
+
+// While a dial is dragged, the page must not scroll.
+export global Gesture {
+    in-out property <bool> dragging;
+}
+
+// A press is a tap, or a hold when it lasts 500 ms.
+export component Press inherits Rectangle {
+    in property <bool> enabled: true;
+    out property <bool> pressed: touch.pressed;
+    callback tap();
+    callback hold();
+    property <bool> held;
+    touch := TouchArea {
+        enabled: root.enabled;
+        changed pressed => { if self.pressed { root.held = false; } }
+        clicked => { if !root.held { root.tap(); } }
+    }
+    Timer {
+        interval: 500ms;
+        running: touch.pressed && !root.held;
+        triggered => { root.held = true; root.hold(); }
+    }
+}
+
+export component Switch inherits Rectangle {
+    in property <bool> on;
+    in property <bool> big;
+    in property <bool> enabled: true;
+    callback toggled();
+    property <length> track-w: big ? 76px : 38px;
+    property <length> track-h: big ? 40px : 20px;
+    property <length> thumb: big ? 28px : 14px;
+    Rectangle {
+        width: track-w; height: track-h; border-radius: self.height / 2;
+        opacity: root.enabled ? 1 : 0.3;
+        background: root.on ? Theme.switch-on : Theme.switch-off;
+        border-width: 1px;
+        border-color: root.on ? Theme.primary : Theme.switch-off-border;
+        animate background { duration: 100ms; }
+        Rectangle {
+            width: thumb; height: thumb; border-radius: self.height / 2; background: root.on ? Theme.on-primary : Theme.switch-off-thumb;
+            x: root.on ? track-w - thumb - (track-h - thumb) / 2 : (track-h - thumb) / 2;
+            animate x { duration: 100ms; }
+        }
+    }
+    TouchArea { enabled: root.enabled; clicked => { root.toggled(); } }
+}
+
+// Percentages from 0 to 100. The value is sent when the finger is lifted.
+export component Slider inherits Rectangle {
+    // Below 0 if there is none; the thumb is then inside the track, as in the original.
+    in property <float> value;
+    in property <float> step: 1;
+    in property <bool> enabled: true;
+    callback changed-to(float);
+    property <bool> dragged;
+    property <float> position;
+    property <float> shown: dragged ? position : clamp(value, 0, 100);
+    pure function value-at(x: length) -> float {
+        return clamp(round(clamp(x / root.width, 0, 1) * 100 / root.step) * root.step, 0, 100);
+    }
+    opacity: enabled ? 1 : 0.5;
+    Rectangle { height: 4px; border-radius: 2px; background: Theme.disabled; }
+    Rectangle { x: 0; height: 4px; width: root.width * shown / 100; border-radius: 2px; background: Theme.primary; }
+    Rectangle { x: !dragged && value < 0 ? 0px : root.width * shown / 100 - 8px; width: 16px; height: 16px; border-radius: 8px; background: Theme.primary; }
+    if dragged: Rectangle {
+        x: root.width * shown / 100 - self.width / 2; y: -20px; width: tip.preferred-width + 12px; height: 20px;
+        border-radius: 4px; background: Theme.tooltip;
+        tip := Text { text: round(shown); font-size: 12px; color: Theme.text; }
+    }
+    touch := TouchArea {
+        // The thumb reaches over both ends.
+        x: -8px; width: root.width + 16px;
+        enabled: root.enabled;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                position = value-at(self.mouse-x - 8px);
+                dragged = true;
+                Gesture.dragging = true;
+            }
+            if event.kind == PointerEventKind.up && dragged {
+                root.changed-to(position);
+            }
+            if event.kind != PointerEventKind.down && event.kind != PointerEventKind.move {
+                dragged = false;
+                Gesture.dragging = false;
+            }
+        }
+        moved => { if dragged { position = value-at(self.mouse-x - 8px); } }
+    }
+}
+
+component FlashButton inherits Rectangle {
+    in property <string> glyph;
+    in property <bool> active;
+    in property <bool> enabled;
+    callback clicked();
+    Rectangle { border-radius: self.height / 2; background: touch.pressed ? Theme.divider : transparent; }
+    Icon { glyph: root.glyph; size: 24px; color: !root.enabled ? Theme.disabled : root.active ? Theme.primary : Theme.text; }
+    touch := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+}
+
+// Replaces a switch when the state is not certain. Part 0 is off, 1 is on.
+export component OnOffButtons inherits Rectangle {
+    in property <int> state;
+    in property <bool> enabled: true;
+    in property <length> size: 40px;
+    callback clicked(int);
+    width: 2 * size;
+    FlashButton {
+        x: 0; y: (parent.height - size) / 2; width: size; height: size;
+        glyph: "\u{F0243}"; active: root.state == 1; enabled: root.enabled; clicked => { root.clicked(0); }
+    }
+    FlashButton {
+        x: size; y: (parent.height - size) / 2; width: size; height: size;
+        glyph: "\u{F0241}"; active: root.state == 2; enabled: root.enabled; clicked => { root.clicked(1); }
+    }
+}
+
+export component TextButton inherits Rectangle {
+    in property <string> text;
+    callback clicked();
+    width: max(48px, label.preferred-width + 24px);
+    height: 40px;
+    Rectangle { border-radius: self.height / 2; background: touch.pressed ? Theme.primary.with-alpha(0.12) : transparent; }
+    label := Text { width: 100%; height: 100%; text: root.text; color: Theme.on-primary; font-weight: 500; horizontal-alignment: center; vertical-alignment: center; }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}

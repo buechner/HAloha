@@ -1,0 +1,304 @@
+import { Theme, Gesture, Icon, Press } from "base.slint";
+
+export struct Dial {
+    light: bool, hidden: bool, locked: bool, inactive: bool,
+    min: float, max: float, step: float,
+    has-value: bool, value: float,
+    dual: bool, low: float, high: float,
+    has-current: bool, current: float,
+    // 0 fills from the start, 1 from the end, 2 all of it.
+    mode: int,
+    color: color, low-color: color, high-color: color, track: color, glow: color,
+    // Light
+    icon: string, icon-color: color,
+    // Thermostat
+    label: string, label-color: color, secondary: string, secondary-icon: string,
+    big: string, state-text: string, unit: string, unit-below: bool, big-decimals: string, digits: int, separator: string,
+}
+
+// The drawing has the size 320 x 320, with a circle of radius 145 that is
+// open at the bottom. Positions on it go from 0 to 1.
+component Arc inherits Path {
+    in property <float> from;
+    in property <float> to: 1;
+    in property <float> thickness: 24;
+    in property <color> tint;
+    property <angle> a: 135deg + from * 270deg;
+    property <angle> b: 135deg + to * 270deg;
+    in property <length> dial;
+    // Slint shrinks a path by its stroke width; the larger size undoes that.
+    width: dial + self.stroke-width; height: self.width;
+    viewbox-width: 320; viewbox-height: 320;
+    stroke: tint; stroke-width: thickness * dial / 320; stroke-line-cap: round;
+    fill: transparent;
+    visible: to - from > 0.001;
+    MoveTo { x: 160 + 145 * cos(a); y: 160 + 145 * sin(a); }
+    // Long curves would get uneven edges, so the arc consists of short ones.
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 1/12); y: 160 + 145 * sin(a + (b - a) * 1/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 2/12); y: 160 + 145 * sin(a + (b - a) * 2/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 3/12); y: 160 + 145 * sin(a + (b - a) * 3/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 4/12); y: 160 + 145 * sin(a + (b - a) * 4/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 5/12); y: 160 + 145 * sin(a + (b - a) * 5/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 6/12); y: 160 + 145 * sin(a + (b - a) * 6/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 7/12); y: 160 + 145 * sin(a + (b - a) * 7/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 8/12); y: 160 + 145 * sin(a + (b - a) * 8/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 9/12); y: 160 + 145 * sin(a + (b - a) * 9/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 10/12); y: 160 + 145 * sin(a + (b - a) * 10/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 11/12); y: 160 + 145 * sin(a + (b - a) * 11/12); }
+    ArcTo { radius-x: 145; radius-y: 145; sweep: true; x: 160 + 145 * cos(a + (b - a) * 12/12); y: 160 + 145 * sin(a + (b - a) * 12/12); }
+}
+
+component Dot inherits Rectangle {
+    in property <float> at;
+    in property <float> diameter;
+    in property <length> dial;
+    property <angle> a: 135deg + at * 270deg;
+    width: diameter * dial / 320; height: self.width; border-radius: self.width / 2;
+    x: (160 + 145 * cos(a)) * dial / 320 - self.width / 2;
+    y: (160 + 145 * sin(a)) * dial / 320 - self.height / 2;
+}
+
+component Handle {
+    in property <float> at;
+    in property <length> dial;
+    in property <color> tint;
+    width: dial; height: dial;
+    Dot { at: root.at; dial: root.dial; diameter: 24; background: tint; }
+    Dot { at: root.at; dial: root.dial; diameter: 18; background: white; }
+}
+
+// A large number with the unit above the decimals, or behind them.
+component BigNumber inherits Rectangle {
+    in property <string> whole;
+    in property <string> decimals;
+    in property <string> unit;
+    in property <bool> below;
+    in property <length> size: 57px;
+    in property <float> strength: 1;
+    property <length> decimal-width: decimals == "" ? 0px : a.preferred-width;
+    property <length> addon: below ? decimal-width + 2px + b.preferred-width : max(a.preferred-width, b.preferred-width);
+    width: n.preferred-width + addon;
+    height: size * 1.12;
+    opacity: strength;
+    n := Text { x: 0; y: -size * 0.045; width: self.preferred-width; height: 100%; text: whole; font-size: size; letter-spacing: -0.25px; color: Theme.text; vertical-alignment: center; }
+    a := Text { x: n.width; y: parent.height - 4.8px - size * 0.42 * 1.33; height: size * 0.42 * 1.33; text: decimals; font-size: size * 0.42; color: Theme.text; vertical-alignment: center; }
+    b := Text { x: n.width + (below ? decimal-width + 2px : 0px); y: below ? n.y + parent.height / 2 + size * 0.25 - self.height / 2 : a.y - self.height; height: size * 0.33 * 1.2; text: unit; font-size: size * 0.33; color: Theme.text; vertical-alignment: center; }
+}
+
+component RoundButton {
+    in property <string> glyph;
+    in property <color> outline;
+    callback clicked();
+    width: 48px; height: 48px;
+    Rectangle { border-radius: 24px; border-width: 1px; border-color: outline; background: touch.pressed ? Theme.divider : transparent; }
+    Icon { glyph: root.glyph; size: 24px; color: Theme.secondary; }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}
+
+export component DialView inherits Rectangle {
+    in property <Dial> dial;
+    in property <length> size;
+    width: size; height: size;
+    callback act(int, bool);
+    callback changed-to(int, float);
+    callback step(int, bool);
+
+    // What is being dragged: 1 the value, 2 the low and 3 the high end.
+    property <int> dragged;
+    property <float> position;
+    // The end that plus and minus change.
+    property <int> selected: 2;
+    property <bool> pushed-ring;
+
+    property <float> value: dragged == 1 ? position : dial.value;
+    property <float> low: dragged == 2 ? position : dragged == 3 ? min(position, dial.low) : dial.low;
+    property <float> high: dragged == 3 ? position : dragged == 2 ? max(position, dial.high) : dial.high;
+    property <float> t-value: share(value);
+    property <float> t-low: share(low);
+    property <float> t-high: share(high);
+    property <float> t-current: share(dial.current);
+    property <bool> small: size < 250px;
+    property <length> number-size: size < 190px ? 32px : size < 250px ? 44px : 57px;
+    property <length> font: size < 190px && size >= 130px ? 14px : 16px;
+    property <length> gap: size < 190px ? 2px : size < 250px ? 6px : 8px;
+
+    pure function share(v: float) -> float {
+        return clamp((v - dial.min) / (dial.max - dial.min), 0, 1);
+    }
+    pure function distance(x: length, y: length, t: float) -> length {
+        return sqrt(pow((x - size / 2 - cos(135deg + t * 270deg) * size * 0.4531) / 1px, 2)
+            + pow((y - size / 2 - sin(135deg + t * 270deg) * size * 0.4531) / 1px, 2)) * 1px;
+    }
+    pure function on-ring(x: length, y: length) -> bool {
+        return abs(sqrt(pow((x - size / 2) / size, 2) + pow((y - size / 2) / size, 2)) - 0.4531) < 0.075;
+    }
+    pure function value-at(x: length, y: length) -> float {
+        // Degrees from the start, with the opening split between both ends.
+        return clamp(round((dial.min + (dial.max - dial.min) * clamp(
+            (mod(atan2((y - size / 2) / 1px, (x - size / 2) / 1px) / 1deg - 135 + 720 + 45, 360) - 45) / 270, 0, 1))
+            / dial.step) * dial.step, dial.min, dial.max);
+    }
+    pure function whole(v: float) -> string {
+        return dial.digits == 0 ? round(v) : (v < 0 && v > -1 ? "-" : "")
+            + (v < 0 ? ceil(v - 0.0001) : floor(v + 0.0001));
+    }
+    pure function decimals(v: float) -> string {
+        return dial.digits == 0 ? "" : dial.digits == 1
+            ? dial.separator + mod(round(abs(v) * 10), 10)
+            : dial.separator + (mod(round(abs(v) * 100), 100) < 10 ? "0" : "") + mod(round(abs(v) * 100), 100);
+    }
+
+    if !dial.hidden: Rectangle {
+        width: size; height: size;
+        if !dial.light: Rectangle {
+            width: size + 16px; height: size + 16px; clip: true;
+            Rectangle {
+                width: size * 1.2; height: self.width;
+                background: @radial-gradient(circle, dial.glow 0%, dial.glow.with-alpha(0) 70.7%);
+            }
+        }
+        Arc { dial: size; tint: dial.track; }
+        if dial.has-current: Dot { at: t-current; dial: size; diameter: 8; background: Theme.text.with-alpha(0.5); }
+
+        // Coloured part. Up to the current value it is solid.
+        if !dial.dual && (dial.has-value || !dial.locked || dial.mode == 2) && !(dial.inactive && !dial.light): Rectangle {
+            property <float> from: dial.mode == 1 ? t-value : 0;
+            property <float> to: dial.mode == 0 ? t-value : 1;
+            Arc { dial: size; from: parent.from; to: parent.to; tint: Theme.background; }
+            Arc { dial: size; from: parent.from; to: parent.to; tint: dial.color.with-alpha(0.5); }
+            if dial.has-value && dial.mode == 0 && (!dial.has-current || dial.current <= value): Arc {
+                dial: size; from: dial.has-current ? t-current : 0; to: t-value; tint: dial.color;
+            }
+            if dial.has-value && dial.mode == 1 && dial.has-current && value <= dial.current: Arc {
+                dial: size; from: t-value; to: t-current; tint: dial.color;
+            }
+            if dial.has-current && (dial.mode == 2 || (dial.has-value && (dial.mode == 0 ? dial.current <= value : value <= dial.current))): Dot {
+                at: t-current; dial: size; diameter: 8; background: Theme.background.with-alpha(0.5);
+            }
+        }
+        if dial.dual && !dial.inactive: Rectangle {
+            Arc { dial: size; from: 0; to: t-low; tint: Theme.background; }
+            Arc { dial: size; from: 0; to: t-low; tint: dial.low-color.with-alpha(0.5); }
+            Arc { dial: size; from: t-high; to: 1; tint: Theme.background; }
+            Arc { dial: size; from: t-high; to: 1; tint: dial.high-color.with-alpha(0.5); }
+            if dial.has-current && dial.current <= low: Arc { dial: size; from: t-current; to: t-low; tint: dial.low-color; }
+            if dial.has-current && high <= dial.current: Arc { dial: size; from: t-high; to: t-current; tint: dial.high-color; }
+            if dial.has-current && (dial.current <= low || high <= dial.current): Dot {
+                at: t-current; dial: size; diameter: 8; background: Theme.background.with-alpha(0.5);
+            }
+        }
+        if dial.has-value: Handle { at: t-value; dial: size; tint: dial.color; }
+        if dial.dual: Handle { at: t-low; dial: size; tint: dial.low-color; }
+        if dial.dual: Handle { at: t-high; dial: size; tint: dial.high-color; }
+
+        if !dial.locked: TouchArea {
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down {
+                    root.pushed-ring = false;
+                    if dial.dual && min(distance(self.mouse-x, self.mouse-y, t-low), distance(self.mouse-x, self.mouse-y, t-high)) < 30px {
+                        // When both are at one place, take the one that can move.
+                        root.position = distance(self.mouse-x, self.mouse-y, t-low) < distance(self.mouse-x, self.mouse-y, t-high)
+                            || (t-low == t-high && t-low > 0.5) ? dial.low : dial.high;
+                        root.dragged = distance(self.mouse-x, self.mouse-y, t-low) < distance(self.mouse-x, self.mouse-y, t-high)
+                            || (t-low == t-high && t-low > 0.5) ? 2 : 3;
+                    } else if !dial.dual && distance(self.mouse-x, self.mouse-y, t-value) < 30px {
+                        root.position = dial.value;
+                        root.dragged = 1;
+                    } else {
+                        root.pushed-ring = on-ring(self.mouse-x, self.mouse-y);
+                    }
+                    Gesture.dragging = root.dragged > 0;
+                    if root.dragged > 1 { root.selected = root.dragged; }
+                }
+                if event.kind == PointerEventKind.up {
+                    if root.dragged > 0 {
+                        if root.position != (root.dragged == 1 ? dial.value : root.dragged == 2 ? dial.low : dial.high) {
+                            root.changed-to(root.dragged, root.position);
+                        }
+                    } else if root.pushed-ring && on-ring(self.mouse-x, self.mouse-y) {
+                        if dial.dual {
+                            root.selected = abs(value-at(self.mouse-x, self.mouse-y) - dial.low) <= abs(value-at(self.mouse-x, self.mouse-y) - dial.high) ? 2 : 3;
+                        }
+                        root.changed-to(dial.dual ? root.selected : 1, value-at(self.mouse-x, self.mouse-y));
+                    }
+                }
+                if event.kind != PointerEventKind.down && event.kind != PointerEventKind.move {
+                    root.dragged = 0;
+                    root.pushed-ring = false;
+                    Gesture.dragging = false;
+                }
+            }
+            moved => {
+                if root.dragged > 0 {
+                    root.position = value-at(self.mouse-x, self.mouse-y);
+                }
+            }
+        }
+    }
+
+    if dial.light: Rectangle {
+        property <length> d: min(size * 0.6, size - 40px);
+        x: (size - self.width) / 2; y: (size - self.height) / 2; width: d; height: d;
+        Rectangle { border-radius: self.width / 2; background: press.pressed ? dial.icon-color.with-alpha(0.12) : transparent; }
+        Icon { glyph: dial.icon; size: d; color: dial.icon-color; }
+        press := Press { enabled: !dial.locked; tap => { root.act(0, false); } hold => { root.act(0, true); } }
+    }
+    if dial.light && dragged > 0: Text {
+        y: size - 24px + 6px; width: size; height: 27px;
+        text: position + dial.unit; font-size: 16.8px; color: Theme.text;
+        horizontal-alignment: center; vertical-alignment: center;
+    }
+
+    if !dial.light: Rectangle {
+        // The text of small dials is a little lower.
+        property <length> line: font * 1.6;
+        property <length> middle: dial.state-text != "" ? 57.6px : number-size * 1.12;
+        property <bool> labelled: size >= 130px;
+        property <length> total: (labelled ? line + gap : 0px) + middle + gap + line;
+        x: 0; width: size; height: total;
+        y: ((small ? size - 16px + 12px : size) - total) / 2;
+        if labelled: Text {
+            x: size * 0.2; width: size * 0.6; y: -1px; height: line;
+            text: dial.label; color: dial.label-color; font-size: font; font-weight: 500;
+            horizontal-alignment: center; vertical-alignment: center; overflow: elide;
+        }
+        if dial.state-text != "": Text {
+            y: labelled ? line + gap : 0px; width: 100%; height: middle; text: dial.state-text; font-size: min(36px, size * 0.14);
+            color: Theme.text; horizontal-alignment: center; vertical-alignment: center;
+        }
+        if dial.big != "": BigNumber {
+            x: (parent.width - self.width) / 2; y: labelled ? line + gap : 0px;
+            whole: dial.big; decimals: dial.big-decimals; unit: dial.unit; below: dial.unit-below; size: number-size;
+        }
+        if dial.big == "" && dial.has-value: BigNumber {
+            x: (parent.width - self.width) / 2; y: labelled ? line + gap : 0px;
+            whole: root.whole(value); decimals: root.decimals(value); unit: dial.unit; below: dial.unit-below; size: number-size;
+        }
+        if dial.big == "" && dial.dual: Rectangle {
+            property <length> space: size < 190px ? 8px : size < 250px ? 16px : 24px;
+            x: (parent.width - self.width) / 2; y: labelled ? line + gap : 0px;
+            width: one.width + space + two.width; height: middle;
+            one := BigNumber {
+                x: 0; whole: root.whole(low); decimals: root.decimals(low); unit: dial.unit; below: dial.unit-below; size: number-size;
+                strength: selected == 2 ? 1 : 0.7;
+                TouchArea { clicked => { root.selected = 2; } }
+            }
+            two := BigNumber {
+                x: one.width + space; whole: root.whole(high); decimals: root.decimals(high); unit: dial.unit; below: dial.unit-below; size: number-size;
+                strength: selected == 3 ? 1 : 0.7;
+                TouchArea { clicked => { root.selected = 3; } }
+            }
+        }
+        if dial.secondary != "": Rectangle {
+            y: total - line; height: line; width: i.width + 4px + s.preferred-width; x: (parent.width - self.width) / 2;
+            i := Icon { x: 0; glyph: dial.secondary-icon; size: font; color: dial.label-color; }
+            s := Text { x: i.width + 4px; height: 100%; text: dial.secondary; font-size: font; font-weight: 500; color: dial.label-color; vertical-alignment: center; }
+        }
+    }
+    if !dial.light && !small && !dial.locked: Rectangle {
+        x: 0; y: size - 58px; width: size; height: 48px;
+        property <color> outline: dial.dual && !dial.inactive ? (selected == 2 ? dial.low-color : dial.high-color) : Theme.secondary;
+        RoundButton { x: size / 2 - 60px; glyph: "\u{F0374}"; outline: parent.outline; clicked => { root.step(dial.dual ? selected : 1, false); } }
+        RoundButton { x: size / 2 + 12px; glyph: "\u{F0415}"; outline: parent.outline; clicked => { root.step(dial.dual ? selected : 1, true); } }
+    }
+}

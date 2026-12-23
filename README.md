@@ -1,0 +1,96 @@
+# hm-small
+
+A small native viewer for Home Assistant dashboards, written in Rust with
+[Slint](https://slint.dev). It needs no browser. It shows and controls the
+dashboards you already have; editing them stays in Home Assistant.
+
+## Try it
+
+```sh
+cargo run --release -- --demo
+```
+
+## Connect it to Home Assistant
+
+1. Create a long-lived access token in your Home Assistant profile (Security)
+   and save it in a file named `ha_token` next to the configuration.
+2. Copy `config.example.toml` to `config.toml` and set the URL.
+3. `cargo run --release -- --config config.toml`
+
+The viewer has all rights of the user who created the token. For a wall
+display, create a separate user without administrator rights.
+
+`--screenshot out.png` renders into a file instead of opening a window, and
+`--tap x,y` taps first. `--help` lists all options.
+
+## What works
+
+| Area | Supported |
+| --- | --- |
+| Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, area, media control, grid, horizontal and vertical stack, conditional |
+| Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
+| Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers |
+| Views | sections, masonry, panel, tabs, subviews, `visibility` |
+| Actions | toggle, more-info, navigate, perform-action, confirmation; tap and hold |
+| Other | live updates, reconnect, English and German, dark and light theme |
+
+A card that is not supported shows a notice in its place.
+
+## Not yet
+
+- All other standard cards: statistic, calendar, map, alarm panel, energy, …
+- Media control: browsing media and grouping players. The buttons are shown and say so
+- Features `temperature-forecast`, `precipitation-forecast` and `date-set`, and
+  features of custom cards
+- History graph: tapping for exact values, hiding a line, a logarithmic axis,
+  and long-term statistics before the recorded states. It shows what the recorder keeps, 10 days by default.
+- Statistics graph: tapping for exact values, hiding a line, opening the history
+  by its title, the period `year`, and the date selection of the energy dashboard
+- Footers other than the graph of an entity card
+- Moving pictures: an animated GIF shows its first image. Cameras show a new
+  still image every 10 seconds, also with `camera_view: live`
+- Styles of picture elements: position, size, colours, opacity, `translate` and
+  `scale` work; rotation, blur, borders and shadows do not
+- Markdown: free CSS, `ha-qr-code`, opening websites, and folding `<details>`.
+  Text that is higher than a fixed card height is cut off
+- Double tap, entity pictures
+- View badges, view headers, section backgrounds and the sidebar view
+- History, attributes and settings in the details window
+- Dashboards that are generated in the browser, including the automatic
+  default dashboard. The viewer then lists the saved ones to choose from.
+  Set `display.dashboard` to always start with one of them.
+- `user`, `time` and `location` visibility conditions. They count as true, so
+  **cards that are hidden only by them are shown**.
+- Custom cards and custom themes
+
+## Display without a desktop
+
+```sh
+cargo build --release --no-default-features --features kiosk
+```
+
+This draws directly to the screen on Linux through KMS. It has not been tested
+on a device yet.
+
+## Memory
+
+A small footprint is a goal of this project. On macOS (2560 × 1600 pixels) the
+release build takes about 50 to 65 MB, and about half of it are two copies of
+the window contents, so a smaller display needs less. To keep it that way:
+
+- Only the open view keeps its images, in the size of the screen.
+- Texts, icons and registry entries are loaded for the entities of the dashboard only.
+- At the start, the program runs itself again with settings that return freed
+  memory to the system at once (`MallocLargeCache` on macOS, `MALLOC_…` on
+  Linux with glibc, the latter not measured yet).
+
+Measure with `footprint <pid>` on macOS before and after larger changes.
+
+## Development
+
+`cargo test` runs the tests. One of them replays events recorded from Home
+Assistant 2026.12.
+
+## License
+
+GPL-3.0-only, see `LICENSE`. For parts from other projects see `NOTICE.md`.

@@ -1,0 +1,230 @@
+//! Shapes and texts at fixed positions, for cards that are drawings.
+
+use crate::color::Rgb;
+use crate::{Label, Picture, Shape};
+use slint::Color;
+use std::fmt::Write;
+use std::hash::{DefaultHasher, Hasher};
+use std::sync::LazyLock;
+
+/// Colours of the default themes of the Home Assistant frontend.
+#[derive(Debug, Clone, Copy)]
+pub struct Palette {
+    pub background: Color,
+    pub card: Color,
+    pub text: Color,
+    pub secondary: Color,
+    pub divider: Color,
+    pub disabled: Color,
+    /// Around menus and between columns of features.
+    pub line: Color,
+    /// Empty part of the slider of a light card.
+    pub track: Color,
+}
+
+impl Palette {
+    pub fn new(dark: bool) -> Self {
+        let pick = |a: Rgb, b: Rgb| rgb(if dark { a } else { b });
+        Self {
+            background: pick(0x111111, 0xfafafa),
+            card: pick(0x1c1c1c, 0xffffff),
+            text: pick(0xe1e1e1, 0x141414),
+            secondary: pick(0x9b9b9b, 0x5e5e5e),
+            divider: if dark { Color::from_argb_u8(0x1f, 0xe1, 0xe1, 0xe1) } else { Color::from_argb_u8(0x1f, 0, 0, 0) },
+            disabled: pick(0x464646, 0xbdbdbd),
+            line: pick(0x5e5e5e, 0xcccccc),
+            track: pick(0x6e6e6e, 0xc2c2c2),
+        }
+    }
+}
+
+pub fn rgb(value: Rgb) -> Color {
+    Color::from_argb_encoded(0xff00_0000 | value)
+}
+
+/// The bundled fonts.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Face {
+    Regular,
+    Medium,
+    Bold,
+    Italic,
+    BoldItalic,
+    Mono,
+}
+
+static FACES: LazyLock<[ttf_parser::Face; 6]> = LazyLock::new(|| {
+    let fonts: [&'static [u8]; 6] = [
+        include_bytes!("../assets/fonts/Roboto-Regular.ttf"),
+        include_bytes!("../assets/fonts/Roboto-Medium.ttf"),
+        include_bytes!("../assets/fonts/Roboto-Bold.ttf"),
+        include_bytes!("../assets/fonts/Roboto-Italic.ttf"),
+        include_bytes!("../assets/fonts/Roboto-BoldItalic.ttf"),
+        include_bytes!("../assets/fonts/RobotoMono-Regular.ttf"),
+    ];
+    fonts.map(|data| ttf_parser::Face::parse(data, 0).expect("bundled font"))
+});
+
+pub fn styled_width(text: &str, size: f32, face: Face) -> f32 {
+    let face = &FACES[face as usize];
+    let em = f32::from(face.units_per_em());
+    let units: f32 = text
+        .chars()
+        .map(|c| match face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g)) {
+            Some(advance) => f32::from(advance),
+            // Joiners and variants of emoji take no space, emoji are wide.
+            None if matches!(c, '\u{200b}'..='\u{200d}' | '\u{fe00}'..='\u{fe0f}') => 0.0,
+            None if c >= '\u{2600}' => em,
+            None => 0.54 * em,
+        })
+        .sum();
+    units * size / em
+}
+
+pub fn text_width(text: &str, size: f32, medium: bool) -> f32 {
+    styled_width(text, size, if medium { Face::Medium } else { Face::Regular })
+}
+
+/// Breaks a text into lines at its spaces. A longer word sticks out.
+pub fn wrap(text: &str, size: f32, width: f32) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        if let Some(line) = lines.last_mut() {
+            let longer = format!("{line} {word}");
+            if text_width(&longer, size, false) <= width {
+                *line = longer;
+                continue;
+            }
+        }
+        lines.push(word.to_string());
+    }
+    lines
+}
+
+/// Shortens a text that does not fit.
+pub fn fit(text: &str, size: f32, medium: bool, width: f32) -> String {
+    if text_width(text, size, medium) <= width {
+        return text.to_string();
+    }
+    let mut short = text.to_string();
+    while !short.is_empty() && text_width(&short, size, medium) + text_width("…", size, medium) > width {
+        short.pop();
+    }
+    format!("{}…", short.trim_end())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Align {
+    Left,
+    Center,
+    Right,
+}
+
+#[derive(Debug, Default)]
+pub struct Canvas {
+    pub shapes: Vec<Shape>,
+    pub labels: Vec<Label>,
+    pub pictures: Vec<Picture>,
+}
+
+impl Canvas {
+    pub fn stroke(&mut self, commands: String, color: Color, width: f32) {
+        self.shapes.push(Shape { commands: commands.into(), stroke: color, stroke_width: width, fill: Color::default() });
+    }
+
+    pub fn fill(&mut self, commands: String, color: Color) {
+        self.shapes.push(Shape { commands: commands.into(), fill: color, ..Default::default() });
+    }
+
+    /// `y` is the middle of the line. Returns the width of the text.
+    #[allow(clippy::too_many_arguments)]
+    pub fn text(&mut self, text: &str, x: f32, y: f32, size: f32, color: Color, medium: bool, align: Align) -> f32 {
+        let width = text_width(text, size, medium);
+        let x = match align {
+            Align::Left => x,
+            Align::Center => x - width / 2.0,
+            Align::Right => x - width,
+        };
+        self.labels.push(Label { x, y, text: text.into(), size, color, medium, ..Default::default() });
+        width
+    }
+
+    /// Text at the left end `x` in any of the fonts.
+    pub fn styled(&mut self, text: &str, x: f32, y: f32, size: f32, color: Color, face: Face) {
+        self.labels.push(Label {
+            x,
+            y,
+            text: text.into(),
+            size,
+            color,
+            medium: face == Face::Medium,
+            bold: matches!(face, Face::Bold | Face::BoldItalic),
+            italic: matches!(face, Face::Italic | Face::BoldItalic),
+            mono: face == Face::Mono,
+            icon: false,
+        });
+    }
+
+    /// `x` and `y` are the centre.
+    pub fn icon(&mut self, glyph: &str, x: f32, y: f32, size: f32, color: Color) {
+        self.labels.push(Label { x: x - size / 2.0, y, text: glyph.into(), size, color, icon: true, ..Default::default() });
+    }
+
+    pub fn picture(&mut self, name: &str, x: f32, y: f32, size: f32) {
+        self.pictures.push(Picture { name: name.into(), x: x - size / 2.0, y: y - size / 2.0, size });
+    }
+
+    /// Identifies the content, because models are compared by address.
+    pub fn key(&self) -> String {
+        /// Hashes text as it is written, without keeping it.
+        struct Hashing(DefaultHasher);
+        impl Write for Hashing {
+            fn write_str(&mut self, text: &str) -> std::fmt::Result {
+                self.0.write(text.as_bytes());
+                Ok(())
+            }
+        }
+        let mut out = Hashing(DefaultHasher::new());
+        let _ = write!(out, "{:?}{:?}{:?}", self.shapes, self.labels, self.pictures);
+        format!("{:x}", out.0.finish())
+    }
+}
+
+/// A rectangle whose lower corners are round.
+pub fn bar(x: f32, y: f32, w: f32, h: f32, r: f32) -> String {
+    let (right, bottom, r) = (x + w, y + h, r.min(h));
+    format!(
+        "M {x:.2} {y:.2} H {right:.2} V {:.2} Q {right:.2} {bottom:.2} {:.2} {bottom:.2} H {:.2} Q {x:.2} {bottom:.2} {x:.2} {:.2} Z",
+        bottom - r, right - r, x + r, bottom - r
+    )
+}
+
+/// Part of a circle, clockwise. Degrees start at the right, so 180 is left.
+pub fn arc(cx: f32, cy: f32, r: f32, from: f32, to: f32) -> String {
+    let point = |degrees: f32| {
+        let (sin, cos) = degrees.to_radians().sin_cos();
+        (cx + r * cos, cy + r * sin)
+    };
+    let (x, y) = point(from);
+    let mut out = format!("M {x:.2} {y:.2}");
+    // Long curves would get uneven edges, so the arc consists of short ones.
+    let steps = ((to - from) / 20.0).ceil().max(1.0) as u32;
+    for step in 1..=steps {
+        let (x, y) = point(from + (to - from) * step as f32 / steps as f32);
+        let _ = write!(out, " A {r:.2} {r:.2} 0 0 1 {x:.2} {y:.2}");
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn measures_and_shortens_text() {
+        assert!((text_width("00", 100.0, false) - 112.0).abs() < 2.0);
+        assert_eq!(fit("Humidity", 14.0, false, 200.0), "Humidity");
+        let short = fit("Outside temperature", 14.0, false, 60.0);
+        assert!(short.ends_with('…') && text_width(&short, 14.0, false) <= 60.0);
+    }
+}

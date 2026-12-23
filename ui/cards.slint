@@ -1,0 +1,323 @@
+import { Theme, Icon, Press, Switch, OnOffButtons, Slider, TextButton } from "base.slint";
+import { Slide, SlideView } from "slide.slint";
+import { Canvas, Shape, Label, Picture } from "canvas.slint";
+import { Dial, DialView } from "dial.slint";
+
+export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media }
+export struct Badge { icon: string, text: string, color: color, has-color: bool }
+export struct Item {
+    kind: Kind,
+    x: float, y: float, w: float, h: float,
+    icon: string, icon-size: float, color: color, has-color: bool,
+    primary: string, secondary: string, value: string,
+    vertical: bool, fixed: bool, flat: bool, offset: float,
+    tappable: bool, icon-tappable: bool,
+    // 1 is off, 2 on, and 3 not known.
+    toggle: int, two-buttons: bool, disabled: bool, button: string,
+    // Width at the right end of a row for its labels and slider.
+    tail: float, slider-x: float, slider-w: float, slider-value: float, slider-step: float,
+    cover-open: int, cover-stop: int, cover-close: int,
+    badges: [Badge], key: string,
+    surface: bool, scroll: float, shapes: [Shape], labels: [Label], pictures: [Picture],
+    dial: Dial, slide: Slide,
+    // Colour of what is on a button.
+    ink: color,
+    // Icon in the corner of another icon; `ink` is what it stands on.
+    mark: string,
+    // 0 keeps the height, 1 covers the area, 2 fits into it, 3 fills it.
+    picture: image, picture-height: float, fit: int, radius: float, square-top: bool, square-bottom: bool, opacity: float,
+    // Space above a tile, for the picture of an area.
+    head: float,
+    clipped: bool, clip-x: float, clip-y: float, clip-w: float, clip-h: float,
+}
+
+component Surface inherits Rectangle {
+    // A card that fills the view has neither border nor round corners.
+    in property <bool> flat;
+    background: Theme.card;
+    border-radius: flat ? 0px : 12px;
+    border-width: flat ? 0px : 1px;
+    border-color: Theme.divider;
+}
+
+component Line inherits Text {
+    vertical-alignment: center;
+    overflow: elide;
+    color: Theme.text;
+}
+
+component Tile inherits Rectangle {
+    in property <Item> item;
+    callback act(int, bool);
+    property <color> tint: item.has-color ? item.color : Theme.disabled;
+    Surface { flat: item.flat; }
+    property <length> head: item.head * 1px;
+    Rectangle { y: head; height: parent.height - head; border-radius: item.flat ? 0px : 12px; background: press.pressed ? tint.with-alpha(0.12) : transparent; }
+    press := Press { y: head; height: parent.height - head; enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
+    // Features take the space below and at the right.
+    property <length> body: root.height - item.offset * 1px - head;
+    property <bool> two: item.secondary != "";
+    // Vertical tiles in a section reserve the same text height with or without a state.
+    property <bool> pinned: item.vertical && item.fixed;
+    property <length> name-h: pinned ? 32px : 22.4px;
+    property <length> space: pinned ? 2px : 0px;
+    property <length> text-h: two ? name-h + space + 14.4px : name-h;
+    property <length> icon-h: item.vertical ? (pinned ? 38px : 46px) : 0px;
+    property <length> top: (body - icon-h - (pinned ? max(48px, text-h) : text-h)) / 2;
+    property <length> text-top: top + icon-h + (pinned ? max(0px, 48px - text-h) / 2 : 0px) - 0.8px;
+    circle := Rectangle {
+        x: item.vertical ? (parent.width - 36px) / 2 : 10px;
+        y: head + (item.vertical ? top : (body - 36px) / 2);
+        width: 36px; height: 36px;
+        if item.icon-tappable: Rectangle { border-radius: 18px; background: tint.with-alpha(icon-press.pressed ? 0.35 : 0.2); }
+        Icon { glyph: item.icon; size: 24px; color: tint; }
+        icon-press := Press {
+            x: -6px; y: -6px; width: 48px; height: 48px;
+            enabled: item.icon-tappable;
+            tap => { root.act(1, false); }
+            hold => { root.act(1, true); }
+        }
+        if item.mark != "": Rectangle {
+            x: 23px; y: -3px; width: 16px; height: 16px; border-radius: 8px; background: item.ink;
+            Icon { glyph: item.mark; size: 12px; color: white; }
+        }
+    }
+    Line {
+        x: item.vertical ? 8px : 56px; width: parent.width - self.x - (item.vertical ? 8px : 10px) - item.tail * 1px;
+        y: head + text-top; height: name-h;
+        text: item.primary; font-weight: 500; letter-spacing: 0.1px;
+        horizontal-alignment: item.vertical ? center : left;
+    }
+    if two: Line {
+        x: item.vertical ? 8px : 56px; width: parent.width - self.x - (item.vertical ? 8px : 10px) - item.tail * 1px;
+        y: head + text-top + name-h + space; height: 14.4px;
+        text: item.secondary; font-size: 12px; letter-spacing: 0.4px;
+        horizontal-alignment: item.vertical ? center : left;
+    }
+}
+
+component Heading inherits Rectangle {
+    in property <Item> item;
+    callback act(int, bool);
+    property <color> ink: item.vertical ? Theme.secondary : Theme.text;
+    HorizontalLayout {
+        x: 0; width: item.w * 1px;
+        // The text of a subtitle sits at the bottom.
+        y: item.vertical ? root.height - 17px : -0.6px; height: item.vertical ? 17px : root.height;
+        padding-left: 4px; padding-right: 4px; spacing: 8px;
+        if item.icon != "": Rectangle { width: 18px; Icon { glyph: item.icon; size: 18px; color: ink; } }
+        Line {
+            text: item.primary; color: ink; horizontal-stretch: 0;
+            font-size: item.vertical ? 14px : 16px; font-weight: item.vertical ? 500 : 400; letter-spacing: 0.1px;
+        }
+        if item.button != "": Rectangle { width: 18px; Icon { glyph: item.button; size: 18px; color: ink; } }
+        Rectangle { horizontal-stretch: 1; }
+        for badge in item.badges: HorizontalLayout {
+            spacing: 3px;
+            if badge.icon != "": Rectangle { width: 14px; Icon { glyph: badge.icon; size: 14px; color: badge.has-color ? badge.color : Theme.secondary; } }
+            Line { text: badge.text; overflow: clip; color: Theme.secondary; font-weight: 500; }
+        }
+    }
+    Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
+}
+
+component Button inherits Rectangle {
+    in property <Item> item;
+    callback act(int, bool);
+    clip: true;
+    Surface { flat: item.flat; }
+    Rectangle { border-radius: item.flat ? 0px : 12px; background: press.pressed ? item.color.with-alpha(0.12) : transparent; }
+    if item.icon != "": Icon { x: (parent.width - self.width) / 2; y: item.offset * 1px; glyph: item.icon; size: item.icon-size * 1px; color: item.color; }
+    Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
+    press := Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
+}
+
+component Glance inherits Rectangle {
+    in property <Item> item;
+    callback act(int, bool);
+    property <length> name: item.primary == "" ? 0px : 22.4px;
+    property <length> icon: item.icon == "" ? 0px : 56px;
+    Rectangle { border-radius: 12px; background: press.pressed ? Theme.divider : transparent; }
+    Line { x: 4px; width: parent.width - 8px; y: 0; height: name; text: item.primary; horizontal-alignment: center; }
+    Icon { x: (parent.width - 24px) / 2; y: name + 16px; glyph: item.icon; size: 24px; color: item.color; }
+    Line { x: 4px; width: parent.width - 8px; y: name + icon; height: 22.4px; text: item.secondary; horizontal-alignment: center; }
+    press := Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
+}
+
+component CoverButton inherits Rectangle {
+    in property <string> glyph;
+    in property <int> mode;
+    callback clicked();
+    width: 51.5px;
+    Rectangle { width: 40px; height: 40px; border-radius: 20px; background: touch.pressed ? Theme.divider : transparent; }
+    Icon { visible: root.mode > 0; glyph: root.glyph; size: 24px; color: root.mode == 2 ? Theme.text : Theme.disabled; }
+    touch := TouchArea { enabled: root.mode == 2; clicked => { root.clicked(); } }
+}
+
+component Row inherits Rectangle {
+    in property <Item> item;
+    callback act(int, bool);
+    callback control(int);
+    callback slide(float);
+    Rectangle { border-radius: 8px; background: press.pressed ? Theme.divider : transparent; }
+    press := Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
+    HorizontalLayout {
+        x: 0; width: item.w * 1px; height: item.h * 1px;
+        Rectangle { width: 40px; Icon { glyph: item.icon; size: 24px; color: item.color; } }
+        VerticalLayout {
+            padding-left: 16px; padding-right: 8px; alignment: center; horizontal-stretch: 1;
+            Line { text: item.primary; height: 22.4px; min-width: item.tail > 0 ? 0px : 40px; }
+            if item.secondary != "": Line { text: item.secondary; height: 22.4px; color: Theme.secondary; min-width: item.tail > 0 ? 0px : 40px; }
+        }
+        if item.tail > 0: Rectangle { width: item.tail * 1px; }
+        if item.value != "": Line { text: item.value; horizontal-alignment: right; max-width: item.w * 0.5px; horizontal-stretch: 0; }
+        if item.toggle > 0 && !item.two-buttons: Switch { width: 38px; on: item.toggle == 2; enabled: !item.disabled; toggled => { root.control(0); } }
+        if item.two-buttons: OnOffButtons { state: item.toggle; enabled: !item.disabled; clicked(part) => { root.control(part); } }
+        if item.button != "": Rectangle {
+            width: action.width - 6px;
+            action := TextButton { x: 0; text: item.button; clicked => { root.control(0); } }
+        }
+        if item.cover-open + item.cover-stop + item.cover-close > 0: Rectangle {
+            // The icon of the last button is 16px from the edge.
+            width: 145px;
+            HorizontalLayout { x: 0; width: 154.5px;
+            CoverButton { glyph: "\u{F005D}"; mode: item.cover-open; clicked => { root.control(0); } }
+            CoverButton { glyph: "\u{F04DB}"; mode: item.cover-stop; clicked => { root.control(1); } }
+            CoverButton { glyph: "\u{F0045}"; mode: item.cover-close; clicked => { root.control(2); } }
+            }
+        }
+    }
+    // Too long texts end at the edge of the card.
+    if item.tail > 0: Canvas { x: 0; width: parent.width + 15px; height: 100%; labels: item.labels; enabled: false; }
+    if item.slider-w > 0: Slider {
+        x: item.slider-x * 1px; width: item.slider-w * 1px; height: 32px;
+        value: item.slider-value; step: item.slider-step; enabled: !item.disabled;
+        changed-to(v) => { root.slide(v); }
+    }
+}
+
+export component ItemView inherits Rectangle {
+    in property <Item> item;
+    callback act(int, bool);
+    callback control(int);
+    callback set-dial(int, float);
+    callback step-dial(int, bool);
+    // An item that can be cut off is placed inside of the visible area.
+    x: (item.clipped ? item.clip-x : item.x) * 1px; y: (item.clipped ? item.clip-y : item.y) * 1px;
+    width: (item.clipped ? item.clip-w : item.w) * 1px; height: (item.clipped ? item.clip-h : item.h) * 1px;
+    clip: item.clipped;
+
+    Rectangle {
+    x: item.clipped ? (item.x - item.clip-x) * 1px : 0px; y: item.clipped ? (item.y - item.clip-y) * 1px : 0px;
+    width: item.w * 1px; height: item.h * 1px;
+
+    if item.kind == Kind.surface: Surface { flat: item.flat; }
+    if item.kind == Kind.tile: Tile { item: root.item; act(p, h) => { root.act(p, h); } }
+    if item.kind == Kind.heading: Heading { item: root.item; act(p, h) => { root.act(p, h); } }
+    if item.kind == Kind.button: Button { item: root.item; act(p, h) => { root.act(p, h); } }
+    if item.kind == Kind.glance: Glance { item: root.item; act(p, h) => { root.act(p, h); } }
+    if item.kind == Kind.row: Row { item: root.item; act(p, h) => { root.act(p, h); } control(p) => { root.control(p); } slide(v) => { root.set-dial(1, v); } }
+    if item.kind == Kind.canvas: Rectangle {
+        if item.surface: Surface { flat: item.flat; }
+        if item.scroll == 0: Canvas {
+            width: 100%; height: 100%; border-radius: item.surface && !item.flat ? 12px : 0px;
+            shapes: item.shapes; labels: item.labels; pictures: item.pictures;
+            enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); }
+        }
+        if item.scroll > 0: Flickable {
+            content-width: item.scroll * 1px;
+            Canvas {
+                width: item.scroll * 1px; height: item.h * 1px;
+                shapes: item.shapes; labels: item.labels; pictures: item.pictures;
+                enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); }
+            }
+        }
+    }
+    if item.kind == Kind.picture: Rectangle {
+        property <length> edge: item.surface ? 1px : 0px;
+        if item.surface: Surface { flat: item.flat; }
+        Rectangle {
+            x: edge; y: edge; width: parent.width - 2 * edge; height: parent.height - 2 * edge; clip: true;
+            border-bottom-left-radius: item.square-bottom ? 0px : item.radius * 1px; border-bottom-right-radius: item.square-bottom ? 0px : item.radius * 1px;
+            border-top-left-radius: item.square-top ? 0px : item.radius * 1px; border-top-right-radius: item.square-top ? 0px : item.radius * 1px;
+            Image {
+                x: 0; y: 0; width: 100%; height: item.picture-height * 1px; source: item.picture; image-rendering: smooth;
+                image-fit: item.fit == 1 ? ImageFit.cover : item.fit == 2 ? ImageFit.contain : ImageFit.fill;
+                opacity: item.opacity;
+            }
+            Rectangle { background: photo.pressed ? Theme.divider : transparent; }
+        }
+        photo := Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
+    }
+    if item.kind == Kind.media: Rectangle {
+        Surface { flat: item.flat; }
+        Rectangle {
+            x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px; clip: true;
+            border-radius: item.flat ? 0px : 11px; background: item.color;
+            // A cover that fades into the colour, or a note in the right half.
+            if item.fit == 1: Image {
+                x: parent.width - self.width; y: 0; width: item.tail * 1px; height: 100%;
+                source: item.picture; image-fit: cover; image-rendering: smooth;
+            }
+            if item.fit == 1: Rectangle {
+                x: parent.width - self.width; y: 0; width: item.tail * 1px; height: 100%;
+                background: @linear-gradient(90deg, item.color 0%, item.color.with-alpha(0) 100%);
+            }
+            if item.fit == 2: Image {
+                x: parent.width * 0.75 - 31px; y: (parent.height - 50px) / 2; width: 62px; height: 50px;
+                source: item.picture; image-fit: fill; image-rendering: smooth;
+            }
+        }
+    }
+    if item.kind == Kind.dial: DialView {
+        dial: item.dial; size: item.w * 1px;
+        act(p, h) => { root.act(p, h); }
+        changed-to(target, value) => { root.set-dial(target, value); }
+        step(target, up) => { root.step-dial(target, up); }
+    }
+    if item.kind == Kind.icon-button: Rectangle {
+        Rectangle { border-radius: self.height / 2; background: dots.pressed ? Theme.divider : transparent; }
+        Icon { glyph: item.icon; size: item.icon-size > 0 ? item.icon-size * 1px : 24px; color: item.color; }
+        dots := Press { enabled: item.tappable; tap => { root.act(0, false); } }
+    }
+    // Also keeps taps from what is below.
+    if item.kind == Kind.pill: Rectangle { border-radius: 12px; background: item.color; TouchArea { }
+        if item.key != "": Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
+    }
+    if item.kind == Kind.option: Rectangle {
+        Rectangle { border-radius: 12px; background: item.color; }
+        Rectangle { border-radius: 12px; background: item.tappable && choice.pressed ? Theme.divider : transparent; }
+        if item.icon != "": Icon { glyph: item.icon; size: item.icon-size * 1px; color: item.ink; }
+        if item.key != "": Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
+        // Also without a function it keeps taps from the card below.
+        choice := TouchArea { clicked => { if item.tappable { root.control(0); } } }
+    }
+    if item.kind == Kind.slide: SlideView {
+        slide: item.slide; width: item.w * 1px; height: item.h * 1px;
+        changed-to(value) => { root.set-dial(item.slide.target, value); }
+    }
+    if item.kind == Kind.switch: Switch { on: item.toggle == 2; toggled => { root.control(0); } }
+    if item.kind == Kind.title: Rectangle {
+        property <length> indent: item.icon == "" ? 0px : 50px;
+        if item.icon != "": Icon { x: 24px; y: item.offset * 1px + 2px; glyph: item.icon; size: 24px; color: Theme.text; }
+        Line {
+            x: 16px + indent; y: item.offset * 1px; width: parent.width - 80px - indent; height: 28.8px;
+            text: item.primary; font-size: 24px; letter-spacing: -0.29px;
+        }
+    }
+    if item.kind == Kind.divider: Rectangle { background: Theme.divider; }
+    if item.kind == Kind.section: Rectangle {
+        // The line reaches from edge to edge of the card.
+        if item.vertical: Rectangle { x: -16px; y: 8px; width: parent.width + 32px; height: 1px; background: Theme.divider; }
+        Line { x: 8px; y: item.vertical ? 25px : 0px; width: parent.width - 8px; height: 22.4px; text: item.primary; font-weight: 500; }
+    }
+    if item.kind == Kind.notice: Rectangle {
+        border-radius: 12px; background: #ffa6001f; clip: true;
+        Icon { x: 12px; glyph: item.icon; size: 20px; color: #ffa600; }
+        Text {
+            x: 42px; width: parent.width - 50px; height: 100%; vertical-alignment: center; overflow: elide;
+            text: item.primary; color: Theme.text; font-weight: 500;
+        }
+    }
+    }
+}

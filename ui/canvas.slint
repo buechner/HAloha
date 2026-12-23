@@ -1,0 +1,60 @@
+import { Theme, Icon, Press } from "base.slint";
+
+export struct Shape { commands: string, stroke: color, stroke-width: float, fill: color }
+// `y` is the middle of the line.
+export struct Label { x: float, y: float, text: string, size: float, color: color, medium: bool, bold: bool, italic: bool, mono: bool, icon: bool }
+export struct Picture { name: string, x: float, y: float, size: float }
+
+component WeatherIcon {
+    in property <string> name;
+    if name == "sunny": Image { source: @image-url("../assets/weather/sunny.svg"); width: 100%; height: 100%; }
+    if name == "clear-night": Image { source: @image-url("../assets/weather/clear-night.svg"); width: 100%; height: 100%; }
+    if name == "partlycloudy": Image { source: @image-url("../assets/weather/partlycloudy.svg"); width: 100%; height: 100%; }
+    if name == "partlycloudy-night": Image { source: @image-url("../assets/weather/partlycloudy-night.svg"); width: 100%; height: 100%; }
+    if name == "cloudy": Image { source: @image-url("../assets/weather/cloudy.svg"); width: 100%; height: 100%; }
+    if name == "fog": Image { source: @image-url("../assets/weather/fog.svg"); width: 100%; height: 100%; }
+    if name == "windy": Image { source: @image-url("../assets/weather/windy.svg"); width: 100%; height: 100%; }
+    if name == "windy-variant": Image { source: @image-url("../assets/weather/windy-variant.svg"); width: 100%; height: 100%; }
+    if name == "hail": Image { source: @image-url("../assets/weather/hail.svg"); width: 100%; height: 100%; }
+    if name == "rainy": Image { source: @image-url("../assets/weather/rainy.svg"); width: 100%; height: 100%; }
+    if name == "pouring": Image { source: @image-url("../assets/weather/pouring.svg"); width: 100%; height: 100%; }
+    if name == "lightning": Image { source: @image-url("../assets/weather/lightning.svg"); width: 100%; height: 100%; }
+    if name == "lightning-rainy": Image { source: @image-url("../assets/weather/lightning-rainy.svg"); width: 100%; height: 100%; }
+    if name == "snowy": Image { source: @image-url("../assets/weather/snowy.svg"); width: 100%; height: 100%; }
+    if name == "snowy-rainy": Image { source: @image-url("../assets/weather/snowy-rainy.svg"); width: 100%; height: 100%; }
+    if name == "exceptional": Icon { glyph: "\u{F05D6}"; size: root.width; color: Theme.text; }
+}
+
+// Draws what the card builder has laid out.
+export component Canvas inherits Rectangle {
+    in property <[Shape]> shapes;
+    in property <[Label]> labels;
+    in property <[Picture]> pictures;
+    in property <bool> enabled;
+    callback tap();
+    callback hold();
+    clip: true;
+    Rectangle { border-radius: 12px; background: press.pressed ? Theme.divider : transparent; }
+    for shape in shapes: Path {
+        // Slint shrinks a path by its stroke width; the larger size undoes that.
+        width: root.width + self.stroke-width; height: root.height + self.stroke-width;
+        viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+        commands: shape.commands;
+        stroke: shape.stroke; stroke-width: shape.stroke-width * 1px;
+        fill: shape.fill;
+    }
+    for picture in pictures: WeatherIcon {
+        x: picture.x * 1px; y: picture.y * 1px; width: picture.size * 1px; height: picture.size * 1px;
+        name: picture.name;
+    }
+    for label in labels: Text {
+        x: label.x * 1px; y: label.y * 1px - self.height / 2 - (label.icon ? 0px : label.size * 0.06px);
+        height: label.size * 1.4px;
+        text: label.text; color: label.color; font-size: label.size * 1px;
+        font-weight: label.bold ? 700 : label.medium ? 500 : 400;
+        font-italic: label.italic;
+        font-family: label.icon ? "Material Design Icons" : label.mono ? "Roboto Mono" : "Roboto";
+        vertical-alignment: center;
+    }
+    press := Press { enabled: root.enabled; tap => { root.tap(); } hold => { root.hold(); } }
+}

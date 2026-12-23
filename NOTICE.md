@@ -1,0 +1,23 @@
+# Notices
+
+hm-small is not affiliated with Home Assistant or the Open Home Foundation.
+
+- **Home Assistant frontend and core**, Apache License 2.0
+  (`LICENSE-APACHE-home-assistant.md`). Sizes, colours, default actions and state
+  rules in `src/` and `ui/` were ported from TypeScript and CSS to Rust and
+  Slint. `assets/ha/` contains an image, icon and translation data from release 2026.12.3.
+- **Apache ECharts** 6.1.0 (https://echarts.apache.org), Apache License 2.0, the
+  same text as in `LICENSE-APACHE-home-assistant.md`. Copyright 2017-2026 The
+  Apache Software Foundation. `src/time_axis.rs`, `src/history.rs` and
+  `src/statistics.rs` port how it places ticks, labels and bars and how it
+  rounds lines.
+- **node-vibrant** 4.0.4 (https://github.com/Vibrant-Colors/node-vibrant), MIT
+  License (`LICENSE-MIT-node-vibrant.md`). `src/image_colors.rs` ports how it finds the
+  main colours of an image.
+- **Material Design Icons** 7.4.47 by Pictogrammers
+  (`assets/fonts/LICENSE-MaterialDesignIcons.txt`).
+- **Roboto**, Apache License 2.0 (`assets/fonts/LICENSE-Roboto.txt`). Bold, italic
+  and bold italic are reduced to Latin, Greek and Cyrillic characters.
+- **Roboto Mono**, SIL Open Font License 1.1
+  (`assets/fonts/LICENSE-RobotoMono.txt`), reduced in the same way.
+- **Slint**, used under GPL-3.0-only.

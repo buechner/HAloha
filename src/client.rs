@@ -1,0 +1,798 @@
+//! One WebSocket connection to Home Assistant.
+
+use crate::areas::{self, Area};
+use crate::config::websocket_url;
+use crate::features;
+use crate::history;
+use crate::markdown;
+use crate::pictures::{self, Pixels, Request};
+use crate::sparkline::Footer;
+use crate::statistics;
+use crate::store::{Feed, domain};
+use anyhow::{Context, Result, anyhow, bail};
+use futures_util::{SinkExt, StreamExt};
+use serde_json::{Value, json};
+use std::collections::{BTreeSet, HashMap};
+use std::time::Duration;
+use tokio::net::TcpStream;
+use tokio::sync::mpsc::UnboundedReceiver;
+use tokio::task::JoinSet;
+use tokio::time::{Instant, sleep, timeout};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, tungstenite::Message};
+
+const PING_EVERY: Duration = Duration::from_secs(20);
+/// Without any message for this long, the connection is considered dead.
+const SILENCE_LIMIT: Duration = Duration::from_secs(45);
+const STEP_TIMEOUT: Duration = Duration::from_secs(10);
+
+#[derive(Debug, Clone)]
+pub enum Event {
+    Connected,
+    Disconnected(String),
+    /// The token was rejected. Retrying could get the device banned.
+    AuthFailed(String),
+    Config(Value),
+    /// The registry, and the entities of the dashboard.
+    Registry(Value, BTreeSet<String>),
+    /// The areas of the dashboard, by their ID.
+    Areas(HashMap<String, Area>),
+    /// Entries of the registry with all their settings, by entity.
+    Options(Value),
+    Translations(Value),
+    ComponentIcons(Value),
+    EntityIcons(Value),
+    Dashboard {
+        url_path: Option<String>,
+        config: Value,
+    },
+    /// The dashboard cannot be shown. Without a reason, Home Assistant has no
+    /// saved configuration for it. `Dashboards` follows.
+    DashboardError {
+        url_path: Option<String>,
+        reason: Option<String>,
+    },
+    /// The dashboards that can be shown, as Home Assistant describes them.
+    Dashboards(Vec<Value>),
+    /// A new subscription starts; the next `States` event is complete.
+    StatesReset,
+    States(Value),
+    Feed(Feed, Value),
+    Image(Request, Result<Pixels, String>),
+    CallFailed(String),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Command {
+    CallService {
+        domain: String,
+        service: String,
+        data: Value,
+        target: Option<Value>,
+    },
+    OpenDashboard(Option<String>),
+    /// Answered by `Event::Image`, or not at all if the connection is lost.
+    LoadImage(Request),
+}
+
+#[derive(Debug)]
+pub struct Options {
+    pub url: String,
+    pub token: String,
+    pub language: String,
+    pub dashboard: Option<String>,
+}
+
+enum Pending {
+    Config,
+    Registry(BTreeSet<String>),
+    Options,
+    Areas,
+    Devices,
+    Translations,
+    ComponentIcons,
+    EntityIcons,
+    Dashboard(Option<String>),
+    DashboardList,
+    /// A look at a listed dashboard, to see whether it can be shown.
+    Probe(Value),
+    Subscribe,
+    Feed(Feed),
+    /// What is known about statistics, before they are requested.
+    StatisticsInfo(Feed),
+    /// The statistics, with the event that they complete.
+    Statistics(Feed, Value),
+    Media(Request),
+    Service,
+    Ignore,
+}
+
+enum End {
+    Lost(anyhow::Error),
+    Auth(String),
+    Closed,
+}
+
+impl<E: Into<anyhow::Error>> From<E> for End {
+    fn from(error: E) -> Self {
+        End::Lost(error.into())
+    }
+}
+
+pub async fn run(
+    mut options: Options,
+    emit: impl Fn(Event),
+    mut commands: UnboundedReceiver<Command>,
+) {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    // "lovelace" is the address of the default dashboard in the browser.
+    options.dashboard = options.dashboard.filter(|path| path != "lovelace");
+    let mut delay = Duration::from_secs(1);
+    loop {
+        let started = Instant::now();
+        match session(&mut options, &emit, &mut commands).await {
+            Ok(()) | Err(End::Closed) => return,
+            Err(End::Auth(message)) => {
+                emit(Event::AuthFailed(message));
+                return;
+            }
+            Err(End::Lost(error)) => emit(Event::Disconnected(format!("{error:#}"))),
+        }
+        if started.elapsed() > Duration::from_secs(60) {
+            delay = Duration::from_secs(1);
+        }
+        // A tap made while offline must not run later, when nobody expects it.
+        let wake = sleep(delay);
+        tokio::pin!(wake);
+        loop {
+            tokio::select! {
+                () = &mut wake => break,
+                command = commands.recv() => match command {
+                    Some(Command::OpenDashboard(path)) => options.dashboard = path,
+                    // The window asks again once the connection is back.
+                    Some(Command::LoadImage(_)) => {}
+                    Some(Command::CallService { .. }) => {
+                        emit(Event::CallFailed("Not connected to Home Assistant".into()));
+                    }
+                    None => return,
+                },
+            }
+        }
+        delay = (delay * 2).min(Duration::from_secs(30));
+    }
+}
+
+struct Socket {
+    stream: WebSocketStream<MaybeTlsStream<TcpStream>>,
+    last_id: u64,
+    pending: HashMap<u64, Pending>,
+    /// Name of the user, which templates can use.
+    user: Value,
+}
+
+impl Socket {
+    async fn send(&mut self, message: &Value) -> Result<()> {
+        timeout(
+            STEP_TIMEOUT,
+            self.stream.send(Message::text(message.to_string())),
+        )
+        .await
+        .context("send timed out")??;
+        Ok(())
+    }
+
+    /// IDs are assigned here, at the moment of sending, because Home Assistant
+    /// rejects a message whose ID is not higher than the previous one.
+    async fn request(&mut self, mut message: Value, pending: Pending) -> Result<u64> {
+        self.last_id += 1;
+        let id = self.last_id;
+        message["id"] = id.into();
+        self.pending.insert(id, pending);
+        self.send(&message).await?;
+        Ok(id)
+    }
+
+    async fn receive(&mut self) -> Result<Option<Value>> {
+        match self.stream.next().await {
+            Some(Ok(Message::Text(text))) => Ok(Some(serde_json::from_str(&text)?)),
+            Some(Ok(Message::Close(_))) | None => bail!("connection closed"),
+            Some(Ok(_)) => Ok(None),
+            Some(Err(error)) => Err(error.into()),
+        }
+    }
+
+    async fn receive_json(&mut self) -> Result<Value> {
+        timeout(STEP_TIMEOUT, async {
+            loop {
+                if let Some(value) = self.receive().await? {
+                    return Ok(value);
+                }
+            }
+        })
+        .await
+        .context("no answer from Home Assistant")?
+    }
+
+    /// Statistics are answered once, and not kept current.
+    async fn request_statistics_info(&mut self, feed: Feed) -> Result<()> {
+        let Feed::Statistics { ids, .. } = &feed else { return Ok(()) };
+        let message = json!({"type": "recorder/get_statistics_metadata", "statistic_ids": ids});
+        self.request(message, Pending::StatisticsInfo(feed)).await?;
+        Ok(())
+    }
+
+    async fn request_statistics(&mut self, feed: Feed, info: Value) -> Result<()> {
+        let Feed::Statistics { ids, days, period, types, unit } = &feed else { return Ok(()) };
+        let hours = days.parse::<f64>().unwrap_or(30.0) * 24.0 + 1.0;
+        let start = chrono::Utc::now() - chrono::Duration::seconds((hours * 3600.0) as i64);
+        let unit = statistics::unit(&info, ids, unit.as_deref());
+        let mut message = json!({
+            "type": "recorder/statistics_during_period",
+            "start_time": start.to_rfc3339(),
+            "statistic_ids": ids,
+            "period": if period == "auto" { "hour" } else { period },
+            "types": types,
+        });
+        if let Some((class, unit)) = &unit {
+            message["units"] = json!({class: unit});
+        }
+        let event = json!({"info": info, "unit": unit.map(|u| u.1)});
+        self.request(message, Pending::Statistics(feed, event)).await?;
+        Ok(())
+    }
+
+    async fn subscribe_feed(&mut self, feed: Feed) -> Result<u64> {
+        let message = match &feed {
+            Feed::Forecast { entity, kind } => {
+                json!({"type": "weather/subscribe_forecast", "forecast_type": kind, "entity_id": entity})
+            }
+            Feed::Template { card } => {
+                let card: Value = serde_json::from_str(card)?;
+                let mut message = json!({
+                    "type": "render_template",
+                    "template": card["content"],
+                    "variables": {"config": card, "user": self.user},
+                    "strict": true,
+                });
+                if !card["entity_id"].is_null() {
+                    message["entity_ids"] = card["entity_id"].clone();
+                }
+                message
+            }
+            Feed::Statistics { .. } => bail!("statistics have no subscription"),
+            Feed::History { entities, hours } => {
+                let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
+                let start = chrono::Utc::now() - chrono::Duration::seconds(seconds as i64);
+                let with_attributes =
+                    entities.iter().any(|e| matches!(domain(e), "climate" | "water_heater" | "humidifier"));
+                json!({
+                    "type": "history/stream",
+                    "entity_ids": entities,
+                    "start_time": start.to_rfc3339(),
+                    "minimal_response": true,
+                    "significant_changes_only": true,
+                    "no_attributes": !with_attributes,
+                })
+            }
+        };
+        self.request(message, Pending::Feed(feed)).await
+    }
+
+    /// Texts and icons for the entities of the dashboard. Those of all
+    /// integrations would be many times more.
+    async fn load_texts(&mut self, language: &str, registry: &Value, ids: &BTreeSet<String>) -> Result<()> {
+        let domains: BTreeSet<&str> = ids.iter().map(|id| domain(id)).collect();
+        let entries = registry["entities"].as_array().into_iter().flatten();
+        let platforms: BTreeSet<&str> = entries
+            .filter(|e| e["ei"].as_str().is_some_and(|id| ids.contains(id)))
+            .filter_map(|e| e["pl"].as_str())
+            .collect();
+        for (category, integrations) in [("entity_component", domains), ("entity", platforms)] {
+            if integrations.is_empty() {
+                continue;
+            }
+            let texts = json!({
+                "type": "frontend/get_translations", "language": language, "category": category, "integration": integrations,
+            });
+            self.request(texts, Pending::Translations).await?;
+            let icons = json!({"type": "frontend/get_icons", "category": category, "integration": integrations});
+            let pending = if category == "entity" { Pending::EntityIcons } else { Pending::ComponentIcons };
+            self.request(icons, pending).await?;
+        }
+        Ok(())
+    }
+
+    async fn list_dashboards(&mut self) -> Result<()> {
+        self.request(json!({"type": "lovelace/dashboards/list"}), Pending::DashboardList).await?;
+        Ok(())
+    }
+
+    async fn load_dashboard(&mut self, path: Option<String>) -> Result<()> {
+        self.request(
+            json!({"type": "lovelace/config", "url_path": path, "force": false}),
+            Pending::Dashboard(path),
+        )
+        .await?;
+        Ok(())
+    }
+}
+
+/// What is known about the areas of a dashboard until the last answer arrives.
+struct Rooms {
+    needed: HashMap<String, BTreeSet<&'static str>>,
+    areas: Option<Value>,
+    devices: Option<Value>,
+    entities: Option<(Value, BTreeSet<String>)>,
+}
+
+/// Loads an image without holding up the connection.
+fn fetch(images: &mut JoinSet<Event>, base: &str, source: &str, request: Request) {
+    let address = pictures::address(base, source);
+    images.spawn_blocking(move || {
+        let result = address.and_then(|a| pictures::load(&a, request.width, request.colors)).map_err(|e| e.to_string());
+        Event::Image(request, result)
+    });
+}
+
+async fn session(
+    options: &mut Options,
+    emit: &impl Fn(Event),
+    commands: &mut UnboundedReceiver<Command>,
+) -> Result<(), End> {
+    let url = websocket_url(&options.url)?;
+    let (stream, _) = timeout(STEP_TIMEOUT, tokio_tungstenite::connect_async(url.as_str()))
+        .await
+        .context("connection timed out")??;
+    let mut socket = Socket {
+        stream,
+        last_id: 0,
+        pending: HashMap::new(),
+        user: Value::Null,
+    };
+
+    if socket.receive_json().await?["type"] != "auth_required" {
+        return Err(anyhow!("the server is not Home Assistant").into());
+    }
+    socket
+        .send(&json!({"type": "auth", "access_token": options.token}))
+        .await?;
+    let answer = socket.receive_json().await?;
+    match answer["type"].as_str() {
+        Some("auth_ok") => {}
+        Some("auth_invalid") => {
+            let message = answer["message"].as_str().unwrap_or("invalid token");
+            return Err(End::Auth(message.to_string()));
+        }
+        _ => return Err(anyhow!("unexpected answer to the login").into()),
+    }
+    emit(Event::Connected);
+
+    let id = socket.request(json!({"type": "auth/current_user"}), Pending::Ignore).await?;
+    loop {
+        let answer = socket.receive_json().await?;
+        if answer["id"] == id {
+            socket.user = answer["result"]["name"].clone();
+            break;
+        }
+    }
+    socket.pending.remove(&id);
+
+    socket.request(json!({"type": "get_config"}), Pending::Config).await?;
+    let updates = socket
+        .request(
+            json!({"type": "subscribe_events", "event_type": "lovelace_updated"}),
+            Pending::Ignore,
+        )
+        .await?;
+    socket.load_dashboard(options.dashboard.clone()).await?;
+
+    let mut subscriptions: Vec<u64> = vec![];
+    let mut rooms: Option<Rooms> = None;
+    let mut images: JoinSet<Event> = JoinSet::new();
+    let mut feeds: HashMap<u64, Feed> = HashMap::new();
+    // Weather services may start later than Home Assistant itself.
+    let mut retry: Vec<Feed> = Vec::new();
+    // Statistics with the time when they are loaded again.
+    let mut periodic: Vec<(Feed, Instant)> = Vec::new();
+    // While no dashboard can be shown, the list of the others is kept current.
+    let mut choosing = false;
+    let mut found: Vec<Value> = Vec::new();
+    let mut last_message = Instant::now();
+    let mut ping = tokio::time::interval_at(Instant::now() + PING_EVERY, PING_EVERY);
+    loop {
+        tokio::select! {
+            message = socket.receive() => {
+                let message = message?;
+                last_message = Instant::now();
+                let Some(message) = message else { continue };
+                let id = message["id"].as_u64().unwrap_or(0);
+                if message["type"] == "event" {
+                    if subscriptions.contains(&id) {
+                        emit(Event::States(message["event"].clone()));
+                    } else if let Some(feed) = feeds.get(&id) {
+                        emit(Event::Feed(feed.clone(), message["event"].clone()));
+                    } else if id == updates && choosing {
+                        socket.load_dashboard(options.dashboard.clone()).await?;
+                    } else if id == updates
+                        && message["event"]["data"]["url_path"].as_str() == options.dashboard.as_deref()
+                    {
+                        socket.load_dashboard(options.dashboard.clone()).await?;
+                    }
+                    continue;
+                }
+                if message["type"] != "result" {
+                    continue;
+                }
+                let result = if message["success"] == true {
+                    Ok(message["result"].clone())
+                } else {
+                    Err(message["error"].clone())
+                };
+                let pending = socket.pending.remove(&id);
+                match (pending, result) {
+                    (Some(Pending::Config), Ok(r)) => emit(Event::Config(r)),
+                    // Areas come from three registries, and also decide which states are needed.
+                    (Some(Pending::Registry(ids)), Ok(r)) if rooms.is_some() => {
+                        rooms.iter_mut().for_each(|w| w.entities = Some((r.clone(), ids.clone())));
+                        finish_rooms(&mut rooms, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                    }
+                    // Without the right to see them, the areas stay empty.
+                    (Some(Pending::Areas), r) => {
+                        let r = r.unwrap_or(Value::Null);
+                        rooms.iter_mut().for_each(|w| w.areas = Some(r.clone()));
+                        finish_rooms(&mut rooms, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                    }
+                    (Some(Pending::Devices), r) => {
+                        let r = r.unwrap_or(Value::Null);
+                        rooms.iter_mut().for_each(|w| w.devices = Some(r.clone()));
+                        finish_rooms(&mut rooms, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                    }
+                    (Some(Pending::Registry(ids)), Ok(r)) => {
+                        socket.load_texts(&options.language, &r, &ids).await?;
+                        emit(Event::Registry(r, ids));
+                    }
+                    (Some(Pending::Options), Ok(r)) => emit(Event::Options(r)),
+                    (Some(Pending::Translations), Ok(r)) => emit(Event::Translations(r)),
+                    (Some(Pending::ComponentIcons), Ok(r)) => emit(Event::ComponentIcons(r["resources"].clone())),
+                    (Some(Pending::EntityIcons), Ok(r)) => emit(Event::EntityIcons(r["resources"].clone())),
+                    // An answer for a dashboard that is no longer open is dropped.
+                    (Some(Pending::Dashboard(path)), Ok(config)) if path == options.dashboard => {
+                        if config.get("strategy").is_some() {
+                            choosing = true;
+                            emit(Event::DashboardError { url_path: path, reason: None });
+                            socket.list_dashboards().await?;
+                            continue;
+                        }
+                        choosing = false;
+                        let ids = entity_ids(&config);
+                        let wanted = feeds_of(&config);
+                        let with_options = entities_with_options(&config);
+                        let needed = areas::needed(&config);
+                        emit(Event::Dashboard { url_path: path, config });
+                        for old in std::mem::take(&mut subscriptions) {
+                            socket.request(json!({"type": "unsubscribe_events", "subscription": old}), Pending::Ignore).await?;
+                        }
+                        for (old, _) in feeds.drain() {
+                            socket.request(json!({"type": "unsubscribe_events", "subscription": old}), Pending::Ignore).await?;
+                        }
+                        retry.clear();
+                        periodic.clear();
+                        emit(Event::StatesReset);
+                        // Without IDs, Home Assistant would send every entity.
+                        if !ids.is_empty() {
+                            subscriptions.push(
+                                socket.request(json!({"type": "subscribe_entities", "entity_ids": &ids}), Pending::Subscribe).await?,
+                            );
+                        }
+                        // Answers for the areas of the last dashboard no longer count.
+                        socket.pending.retain(|_, p| !matches!(p, Pending::Registry(_) | Pending::Areas | Pending::Devices));
+                        rooms = (!needed.is_empty()).then_some(Rooms { needed, areas: None, devices: None, entities: None });
+                        if rooms.is_some() {
+                            socket.request(json!({"type": "config/area_registry/list"}), Pending::Areas).await?;
+                            socket.request(json!({"type": "config/device_registry/list"}), Pending::Devices).await?;
+                        }
+                        socket
+                            .request(json!({"type": "config/entity_registry/list_for_display"}), Pending::Registry(ids))
+                            .await?;
+                        if !with_options.is_empty() {
+                            socket
+                                .request(json!({"type": "config/entity_registry/get_entries", "entity_ids": with_options}), Pending::Options)
+                                .await?;
+                        }
+                        for feed in wanted {
+                            if let Feed::Statistics { period, .. } = &feed {
+                                periodic.push((feed.clone(), Instant::now() + refresh_after(period)));
+                                socket.request_statistics_info(feed).await?;
+                                continue;
+                            }
+                            feeds.insert(socket.subscribe_feed(feed.clone()).await?, feed);
+                        }
+                    }
+                    (Some(Pending::Dashboard(path)), Err(error)) if path == options.dashboard => {
+                        choosing = true;
+                        let missing = error["code"] == "config_not_found";
+                        let reason = (!missing).then(|| error_text(&error));
+                        emit(Event::DashboardError { url_path: path, reason });
+                        socket.list_dashboards().await?;
+                    }
+                    (Some(Pending::DashboardList), result) => {
+                        let mut list = result.ok().and_then(|r| r.as_array().cloned()).unwrap_or_default();
+                        // The default dashboard is only listed in some setups.
+                        if !list.iter().any(|d| d["url_path"] == "lovelace") {
+                            list.insert(0, json!({"url_path": "lovelace"}));
+                        }
+                        // Answers to an older list no longer count.
+                        socket.pending.retain(|_, p| !matches!(p, Pending::Probe(_)));
+                        found.clear();
+                        for dashboard in list {
+                            let path = dashboard["url_path"].as_str().filter(|p| *p != "lovelace");
+                            let request = json!({"type": "lovelace/config", "url_path": path, "force": false});
+                            socket.request(request, Pending::Probe(dashboard)).await?;
+                        }
+                    }
+                    (Some(Pending::Probe(dashboard)), result) => {
+                        if result.is_ok_and(|config| config.get("strategy").is_none()) {
+                            found.push(dashboard);
+                        }
+                        if !socket.pending.values().any(|p| matches!(p, Pending::Probe(_))) {
+                            emit(Event::Dashboards(std::mem::take(&mut found)));
+                        }
+                    }
+                    (Some(Pending::Subscribe), Err(error)) => {
+                        return Err(anyhow!("cannot subscribe to entities: {}", error_text(&error)).into());
+                    }
+                    (Some(Pending::Feed(feed)), Err(error)) => {
+                        // Only if this is not left over from an earlier dashboard.
+                        if feeds.remove(&id).is_some() {
+                            if error["code"] == "invalid_entity_id" {
+                                retry.push(feed.clone());
+                            }
+                            // An empty result ends the loading message.
+                            emit(Event::Feed(feed, Value::Null));
+                        }
+                    }
+                    (Some(Pending::StatisticsInfo(feed)), result) if periodic.iter().any(|p| p.0 == feed) => {
+                        // Without the information, only names and units are missing.
+                        socket.request_statistics(feed, result.unwrap_or(Value::Null)).await?;
+                    }
+                    (Some(Pending::Statistics(feed, mut event)), result) => {
+                        if let Some(entry) = periodic.iter_mut().find(|p| p.0 == feed) {
+                            match result {
+                                Ok(statistics) => event["statistics"] = statistics,
+                                // The recorder may start later than Home Assistant itself.
+                                Err(_) => entry.1 = entry.1.min(Instant::now() + Duration::from_secs(60)),
+                            }
+                            emit(Event::Feed(feed, event));
+                        }
+                    }
+                    (Some(Pending::Media(request)), Ok(media)) => {
+                        fetch(&mut images, &options.url, media["url"].as_str().unwrap_or(""), request);
+                    }
+                    (Some(Pending::Media(request)), Err(error)) => {
+                        emit(Event::Image(request, Err(error_text(&error))));
+                    }
+                    (Some(Pending::Service), Err(error)) => emit(Event::CallFailed(error_text(&error))),
+                    _ => {}
+                }
+            }
+            Some(image) = images.join_next() => {
+                if let Ok(event) = image {
+                    emit(event);
+                }
+            }
+            command = commands.recv() => match command {
+                None => return Err(End::Closed),
+                Some(Command::LoadImage(request)) => {
+                    if request.source.starts_with("media-source://") {
+                        let message = json!({"type": "media_source/resolve_media", "media_content_id": request.source});
+                        socket.request(message, Pending::Media(request)).await?;
+                    } else {
+                        let source = request.source.clone();
+                        fetch(&mut images, &options.url, &source, request);
+                    }
+                }
+                Some(Command::OpenDashboard(path)) => {
+                    options.dashboard = path.clone();
+                    socket.load_dashboard(path).await?;
+                }
+                Some(Command::CallService { domain, service, data, target }) => {
+                    let mut message = json!({
+                        "type": "call_service", "domain": domain, "service": service, "service_data": data,
+                    });
+                    if let Some(target) = target {
+                        message["target"] = target;
+                    }
+                    socket.request(message, Pending::Service).await?;
+                }
+            },
+            _ = ping.tick() => {
+                if last_message.elapsed() > SILENCE_LIMIT {
+                    return Err(anyhow!("Home Assistant stopped answering").into());
+                }
+                socket.request(json!({"type": "ping"}), Pending::Ignore).await?;
+                for (feed, due) in &mut periodic {
+                    if *due <= Instant::now()
+                        && let Feed::Statistics { period, .. } = feed
+                    {
+                        *due = Instant::now() + refresh_after(period);
+                        socket.request_statistics_info(feed.clone()).await?;
+                    }
+                }
+                for feed in std::mem::take(&mut retry) {
+                    feeds.insert(socket.subscribe_feed(feed.clone()).await?, feed);
+                }
+            }
+        }
+    }
+}
+
+/// Once all registries are there, shows the areas and subscribes to their entities.
+async fn finish_rooms(
+    rooms: &mut Option<Rooms>,
+    socket: &mut Socket,
+    subscriptions: &mut Vec<u64>,
+    language: &str,
+    emit: &impl Fn(Event),
+) -> Result<()> {
+    let Some(Rooms { needed, areas: Some(list), devices: Some(devices), entities: Some(_) }) = rooms.as_ref() else {
+        return Ok(());
+    };
+    let Some((registry, mut ids)) = rooms.as_ref().and_then(|r| r.entities.clone()) else { return Ok(()) };
+    let areas = areas::build(needed, list, devices, &registry);
+    *rooms = None;
+    let more: BTreeSet<String> = areas::entities(&areas).difference(&ids).cloned().collect();
+    emit(Event::Areas(areas));
+    if !more.is_empty() {
+        let message = json!({"type": "subscribe_entities", "entity_ids": &more});
+        subscriptions.push(socket.request(message, Pending::Subscribe).await?);
+        ids.extend(more);
+    }
+    socket.load_texts(language, &registry, &ids).await?;
+    emit(Event::Registry(registry, ids));
+    Ok(())
+}
+
+fn error_text(error: &Value) -> String {
+    error["message"].as_str().unwrap_or("unknown error").to_string()
+}
+
+/// Entities whose features need more than their state.
+fn entities_with_options(config: &Value) -> BTreeSet<String> {
+    fn walk(value: &Value, out: &mut BTreeSet<String>) {
+        if let Some(entity) = value["entity"].as_str()
+            && features::list(value).iter().any(|f| f["type"].as_str().is_some_and(features::needs_options))
+        {
+            out.insert(entity.to_string());
+        }
+        match value {
+            Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
+            Value::Object(map) => map.values().for_each(|v| walk(v, out)),
+            _ => {}
+        }
+    }
+    let mut out = BTreeSet::new();
+    walk(config, &mut out);
+    out
+}
+
+/// Home Assistant makes new statistics after this time.
+fn refresh_after(period: &str) -> Duration {
+    Duration::from_secs(if period == "5minute" { 300 } else { 3600 })
+}
+
+/// Forecasts, histories and statistics that the cards of a dashboard need.
+pub fn feeds_of(config: &Value) -> Vec<Feed> {
+    fn walk(value: &Value, out: &mut Vec<Feed>) {
+        if let Some(entity) = value["entity"].as_str() {
+            for feature in features::list(value).iter().filter(|f| f["type"] == "trend-graph") {
+                let feed = Footer::trend(entity, feature).feed();
+                if !out.contains(&feed) {
+                    out.push(feed);
+                }
+            }
+        }
+        let feed = match value["type"].as_str() {
+            Some("weather-forecast") if value["show_forecast"] != false => {
+                match (value["entity"].as_str(), value["forecast_type"].as_str()) {
+                    (Some(entity), Some(kind)) if kind != "legacy" => {
+                        Some(Feed::Forecast { entity: entity.into(), kind: kind.into() })
+                    }
+                    _ => None,
+                }
+            }
+            Some("history-graph") => Some(history::feed(value)),
+            Some("statistics-graph") => Some(statistics::feed(value)),
+            Some("markdown") => markdown::feed(value),
+            _ => Footer::of(value).map(|f| f.feed()),
+        };
+        if let Some(feed) = feed.filter(|f| !matches!(f, Feed::History { entities: ids, .. } | Feed::Statistics { ids, .. } if ids.is_empty()))
+            && !out.contains(&feed)
+        {
+            out.push(feed);
+        }
+        match value {
+            Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
+            Value::Object(map) => map.values().for_each(|v| walk(v, out)),
+            _ => {}
+        }
+    }
+    let mut out = vec![];
+    walk(config, &mut out);
+    out
+}
+
+/// Every entity a dashboard mentions, wherever the card configuration has it.
+pub fn entity_ids(config: &Value) -> BTreeSet<String> {
+    fn walk(value: &Value, out: &mut BTreeSet<String>) {
+        match value {
+            Value::String(text) if is_entity_id(text) => {
+                out.insert(text.clone());
+            }
+            Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
+            Value::Object(map) => map
+                .iter()
+                .filter(|(key, _)| !matches!(key.as_str(), "perform_action" | "service"))
+                .for_each(|(_, v)| walk(v, out)),
+            _ => {}
+        }
+    }
+    let mut out = BTreeSet::new();
+    walk(config, &mut out);
+    out
+}
+
+fn is_entity_id(text: &str) -> bool {
+    let valid = |part: &str| {
+        !part.is_empty()
+            && !part.starts_with('_')
+            && !part.ends_with('_')
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+    };
+    text.split_once('.').is_some_and(|(domain, object)| {
+        valid(domain) && valid(object) && domain.bytes().any(|b| b.is_ascii_lowercase())
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn finds_feeds_once() {
+        let weather = json!({"type": "weather-forecast", "entity": "weather.a", "forecast_type": "daily"});
+        let graph = json!({"type": "history-graph", "entities": ["sensor.a", {"entity": "sensor.b"}], "hours_to_show": 6});
+        let config = json!({"views": [{"cards": [weather, {"type": "grid", "cards": [graph, weather]}]}]});
+        assert_eq!(
+            feeds_of(&config),
+            [
+                Feed::Forecast { entity: "weather.a".into(), kind: "daily".into() },
+                Feed::History { entities: vec!["sensor.a".into(), "sensor.b".into()], hours: "6".into() },
+            ]
+        );
+    }
+
+    #[test]
+    fn finds_what_features_need() {
+        let config = json!({"cards": [
+            {"type": "tile", "entity": "sensor.a", "features": [{"type": "trend-graph"}]},
+            {"type": "tile", "entity": "cover.a", "features": [{"type": "cover-position-favorite"}]},
+            {"type": "tile", "entity": "cover.b", "features": [{"type": "cover-position"}]},
+        ]});
+        assert_eq!(feeds_of(&config), [Feed::History { entities: vec!["sensor.a".into()], hours: "24".into() }]);
+        assert_eq!(entities_with_options(&config).into_iter().collect::<Vec<_>>(), ["cover.a"]);
+    }
+
+    #[test]
+    fn finds_entities_but_not_actions() {
+        let ids = entity_ids(&json!({"cards": [
+            {"type": "entities", "entities": ["light.a", {"entity": "sensor.b_2"}]},
+            {"tap_action": {"perform_action": "light.turn_on", "target": {"entity_id": "light.c"}}},
+            {"name": "Hello. World", "value": "12.5"},
+        ]}));
+        assert_eq!(
+            ids.into_iter().collect::<Vec<_>>(),
+            ["light.a", "light.c", "sensor.b_2"]
+        );
+    }
+}

@@ -1,0 +1,7 @@
+/target
+/config.toml
+*.token
+/ha_token
+# Local reference clone of an unlicensed third-party project; never commit it.
+/home-assistant-kiosk/
+.DS_Store

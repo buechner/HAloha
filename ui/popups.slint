@@ -1,0 +1,101 @@
+import { Theme, Icon, TextButton } from "base.slint";
+
+export struct MenuEntry { label: string, icon: string, selected: bool }
+
+// A list below the field it belongs to, or above it if there is more space.
+export component Menu inherits Rectangle {
+    in property <[MenuEntry]> entries;
+    in property <length> field-x;
+    in property <length> field-y;
+    in property <length> field-w;
+    in property <length> field-h;
+    callback choose(int);
+    property <length> wanted: entries.length * 40px + 10px;
+    property <length> below: root.height - field-y - field-h - 8px;
+    property <bool> up: wanted > below && field-y > below;
+    property <length> size: min(wanted, max(90px, up ? field-y - 8px : below));
+    TouchArea { clicked => { root.choose(-1); } }
+    Rectangle {
+        x: field-x; y: up ? field-y - size : field-y + field-h;
+        width: field-w; height: size;
+        border-radius: 8px; border-width: 1px; border-color: Theme.dark ? #5e5e5e : #cccccc; background: Theme.card;
+        drop-shadow-blur: 8px; drop-shadow-offset-y: 2px; drop-shadow-color: #00000060;
+        TouchArea { }
+        Flickable {
+            x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px;
+            content-width: self.width; content-height: wanted - 2px;
+            for entry[index] in root.entries: Rectangle {
+                x: 4px; y: 4px + index * 40px; width: parent.width - 8px; height: 40px;
+                border-radius: 4px; background: entry.selected ? (Theme.dark ? #001721 : #eff9fe) : touch.pressed ? Theme.divider : transparent;
+                if entry.icon != "": Icon { x: 13px; glyph: entry.icon; size: 20px; color: entry.selected ? Theme.primary : Theme.secondary; }
+                Text {
+                    x: entry.icon == "" ? 12px : 44px; width: parent.width - self.x - 8px; height: 100%; vertical-alignment: center; overflow: elide;
+                    text: entry.label; font-size: 14px; letter-spacing: 0.25px; font-weight: entry.selected ? 500 : 400;
+                    color: entry.selected ? Theme.primary : Theme.text;
+                }
+                touch := TouchArea { clicked => { root.choose(index); } }
+            }
+        }
+    }
+}
+
+component Key inherits Rectangle {
+    in property <string> text;
+    in property <string> glyph;
+    in property <color> tint: Theme.disabled;
+    callback clicked();
+    width: 56px; height: 56px;
+    Rectangle { border-radius: 28px; background: tint.with-alpha(0.2); }
+    Rectangle { border-radius: 28px; background: touch.pressed ? Theme.divider : transparent; }
+    Text { text: root.text; font-size: 24px; font-weight: 500; color: Theme.text; }
+    if root.glyph != "": Icon { glyph: root.glyph; size: 24px; color: tint; }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}
+
+// Asks for the code of a lock or an alarm system. An empty code cancels.
+export component CodeDialog inherits Rectangle {
+    in property <string> title;
+    in property <bool> numeric;
+    in property <string> cancel-text;
+    callback entered(string);
+    background: #00000080;
+    TouchArea { }
+    init => { input.focus(); }
+    Rectangle {
+        width: min(parent.width - 32px, 320px); height: numeric ? 456px : 200px;
+        border-radius: 24px; background: Theme.card;
+        Text {
+            x: 56px; y: 0; width: parent.width - 80px; height: 64px;
+            text: root.title; font-size: 20px; color: Theme.text; vertical-alignment: center; overflow: elide;
+        }
+        Rectangle {
+            x: 4px; y: 8px; width: 48px; height: 48px;
+            Icon { glyph: "\u{F0156}"; size: 24px; color: Theme.text; }
+            TouchArea { clicked => { root.entered(""); } }
+        }
+        Rectangle {
+            x: 24px; y: 72px; width: parent.width - 48px; height: 48px; border-radius: 8px; background: Theme.disabled.with-alpha(0.2);
+            input := TextInput {
+                x: 12px; width: parent.width - 24px; height: 100%; vertical-alignment: center;
+                font-size: 20px; color: Theme.text; input-type: InputType.password; single-line: true;
+                accepted => { root.entered(self.text); }
+                key-pressed(event) => {
+                    if event.text == Key.Escape { root.entered(""); return accept; }
+                    reject
+                }
+            }
+        }
+        if numeric: Rectangle {
+            x: (parent.width - 216px) / 2; y: 144px; width: 216px; height: 296px;
+            for digit in 9: Key {
+                x: mod(digit, 3) * 80px; y: floor(digit / 3) * 76px; text: digit + 1;
+                clicked => { input.text += digit + 1; }
+            }
+            Key { x: 0px; y: 228px; glyph: "\u{F0156}"; tint: #f44336; clicked => { input.text = ""; } }
+            Key { x: 80px; y: 228px; text: "0"; clicked => { input.text += "0"; } }
+            Key { x: 160px; y: 228px; glyph: "\u{F012C}"; tint: #4caf50; clicked => { root.entered(input.text); } }
+        }
+        if !numeric: TextButton { x: parent.width - self.width - 16px; y: parent.height - 56px; text: "OK"; clicked => { root.entered(input.text); } }
+        if !numeric: TextButton { x: parent.width - self.width - 104px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.entered(""); } }
+    }
+}

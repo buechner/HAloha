@@ -1,0 +1,140 @@
+{
+ "events": [
+  {
+   "id": 12,
+   "type": "event",
+   "event": {
+    "a": {
+     "cover.garage_door": {
+      "s": "closed",
+      "a": {
+       "is_closed": true,
+       "device_class": "garage",
+       "friendly_name": "Garage Door",
+       "supported_features": 3
+      },
+      "c": "01MAH9XQ6GXKHJ49DV8MSX2ECW",
+      "lc": 1798024649.93649
+     },
+     "light.bed_light": {
+      "s": "off",
+      "a": {
+       "min_color_temp_kelvin": 2000,
+       "max_color_temp_kelvin": 6535,
+       "effect_list": [
+        "rainbow",
+        "off"
+       ],
+       "supported_color_modes": [
+        "color_temp",
+        "hs"
+       ],
+       "effect": null,
+       "color_mode": null,
+       "brightness": null,
+       "color_temp_kelvin": null,
+       "hs_color": null,
+       "rgb_color": null,
+       "xy_color": null,
+       "friendly_name": "Bed Light",
+       "supported_features": 4
+      },
+      "c": "01MAH9XQ6JW9FFKX1MVX87WTA4",
+      "lc": 1798024649.9384801
+     },
+     "sensor.outside_temperature": {
+      "s": "15.6",
+      "a": {
+       "state_class": "measurement",
+       "unit_of_measurement": "\u00b0C",
+       "device_class": "temperature",
+       "friendly_name": "Outside Temperature"
+      },
+      "c": "01MAH9XQ6MPJQDZ7F8M2CEWCMK",
+      "lc": 1798024649.940971
+     }
+    }
+   }
+  },
+  {
+   "type": "event",
+   "event": {
+    "c": {
+     "light.bed_light": {
+      "+": {
+       "s": "on",
+       "lc": 1798024666.792335,
+       "c": {
+        "user_id": "593cbd80263743268871d35d930496ac",
+        "id": "01MAH9Y7N8YEMKZPARGWR7W20E"
+       },
+       "a": {
+        "effect": "rainbow",
+        "color_mode": "color_temp",
+        "brightness": 180,
+        "color_temp_kelvin": 2631,
+        "hs_color": [
+         28.55,
+         67.974
+        ],
+        "rgb_color": [
+         255,
+         164,
+         82
+        ],
+        "xy_color": [
+         0.532,
+         0.388
+        ]
+       }
+      }
+     }
+    }
+   },
+   "id": 12
+  },
+  {
+   "type": "event",
+   "event": {
+    "c": {
+     "light.bed_light": {
+      "+": {
+       "s": "off",
+       "lc": 1798024666.792758,
+       "c": "01MAH9Y7N833RHSQ1N090MB8Y0",
+       "a": {
+        "effect": null,
+        "color_mode": null,
+        "brightness": null,
+        "color_temp_kelvin": null,
+        "hs_color": null,
+        "rgb_color": null,
+        "xy_color": null
+       }
+      }
+     }
+    }
+   },
+   "id": 12
+  },
+  {
+   "id": 16,
+   "type": "pong"
+  }
+ ],
+ "error": {
+  "id": 15,
+  "type": "result",
+  "success": false,
+  "error": {
+   "code": "not_found",
+   "message": "Service light.nope not found.",
+   "translation_key": "service_not_found",
+   "translation_placeholders": {
+    "domain": "light",
+    "service": "nope"
+   },
+   "translation_domain": "homeassistant"
+  }
+ }
+}

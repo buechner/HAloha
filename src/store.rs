@@ -1,0 +1,437 @@
+//! Entity states and the metadata needed to show them.
+
+use crate::areas::Area;
+use crate::image_colors::Colors;
+use crate::pictures::{self, Request};
+use crate::statistics::{self, Statistics};
+use serde_json::{Map, Value};
+use std::cell::RefCell;
+use std::collections::{BTreeSet, HashMap};
+use std::rc::Rc;
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Entity {
+    pub id: String,
+    pub state: String,
+    pub attributes: Map<String, Value>,
+    pub last_changed: f64,
+    pub last_updated: f64,
+}
+
+impl Entity {
+    pub fn domain(&self) -> &str {
+        domain(&self.id)
+    }
+    pub fn attr(&self, key: &str) -> Option<&Value> {
+        self.attributes.get(key).filter(|v| !v.is_null())
+    }
+    pub fn attr_str(&self, key: &str) -> Option<&str> {
+        self.attr(key)?.as_str()
+    }
+    pub fn attr_f64(&self, key: &str) -> Option<f64> {
+        self.attr(key)?.as_f64()
+    }
+    pub fn is_missing_value(&self) -> bool {
+        self.state == "unavailable" || self.state == "unknown"
+    }
+}
+
+pub fn domain(id: &str) -> &str {
+    id.split('.').next().unwrap_or("")
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Registry {
+    pub icon: Option<String>,
+    pub platform: String,
+    pub translation_key: Option<String>,
+    pub precision: Option<usize>,
+}
+
+/// Data beside the entity states that some cards need.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum Feed {
+    Forecast { entity: String, kind: String },
+    /// `hours` is a text so that the feed can be a key.
+    History { entities: Vec<String>, hours: String },
+    /// `days` is a text for the same reason.
+    Statistics { ids: Vec<String>, days: String, period: String, types: Vec<String>, unit: Option<String> },
+    /// The text of a markdown card, with the whole card as JSON.
+    Template { card: String },
+}
+
+/// A recorded state. There can be many thousands, so it is small.
+#[derive(Debug, Clone)]
+pub struct Point {
+    pub at: f64,
+    pub state: Recorded,
+    /// Only for entities whose graph shows attributes.
+    pub attributes: Option<Box<Map<String, Value>>>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Recorded {
+    Number(f64),
+    /// Points with the same text share it.
+    Text(Rc<str>),
+}
+
+impl Recorded {
+    pub fn new(text: &str, before: Option<&Point>) -> Self {
+        // A code such as "007" is no number.
+        let code = text.len() > 1 && text.starts_with('0') && !text.starts_with("0.");
+        match text.parse::<f64>() {
+            Ok(number) if number.is_finite() && !code => Recorded::Number(number),
+            _ => match before.map(|p| &p.state) {
+                Some(Recorded::Text(last)) if **last == *text => Recorded::Text(last.clone()),
+                _ => Recorded::Text(text.into()),
+            },
+        }
+    }
+
+    pub fn number(&self) -> Option<f64> {
+        match self {
+            Recorded::Number(number) => Some(*number),
+            Recorded::Text(_) => None,
+        }
+    }
+
+    pub fn text(&self) -> String {
+        match self {
+            Recorded::Number(number) => number.to_string(),
+            Recorded::Text(text) => text.to_string(),
+        }
+    }
+}
+
+impl Point {
+    pub fn attribute(&self, key: &str) -> Option<&Value> {
+        self.attributes.as_ref()?.get(key)
+    }
+}
+
+/// An image that has been loaded, or could not be loaded.
+#[derive(Debug, Clone)]
+pub struct Picture {
+    pub request: Request,
+    pub image: Option<slint::Image>,
+    /// Width of the original in pixels.
+    pub natural: u32,
+    pub colors: Option<Colors>,
+    pub at: f64,
+}
+
+/// A changed copy of an image.
+#[derive(Debug)]
+pub struct Filtered {
+    /// Time of the original.
+    at: f64,
+    image: slint::Image,
+    /// Whether the view needed it since the last cleaning.
+    used: bool,
+}
+
+#[derive(Debug, Default)]
+pub struct Store {
+    /// Evaluated texts of markdown cards.
+    pub templates: HashMap<String, String>,
+    pub pictures: HashMap<String, Picture>,
+    /// Images with a filter, by key and filter, with the time of the original.
+    pub filtered: RefCell<HashMap<(String, String), Filtered>>,
+    /// By entity and type, for example "daily".
+    pub forecasts: HashMap<(String, String), Vec<Value>>,
+    pub history: HashMap<Feed, HashMap<String, Vec<Point>>>,
+    pub statistics: HashMap<Feed, Statistics>,
+    pub entities: HashMap<String, Entity>,
+    pub registry: HashMap<String, Registry>,
+    /// The areas that the dashboard shows, once they are known.
+    pub areas: Option<HashMap<String, Area>>,
+    pub translations: HashMap<String, String>,
+    pub component_icons: Value,
+    pub entity_icons: Value,
+    pub language: String,
+    pub temperature_unit: String,
+    /// Settings of entities that features need, such as favourite positions.
+    pub options: HashMap<String, Value>,
+    /// Locks whose door button was pressed: whether it is done, and until when to show it.
+    pub doors: HashMap<String, (bool, f64)>,
+    /// Lights whose tile shows the saturation instead of the hue.
+    pub expanded: BTreeSet<String>,
+}
+
+impl Store {
+    /// A loaded image with a CSS filter applied.
+    pub fn picture(&self, key: &str, filter: &str) -> Option<slint::Image> {
+        let picture = self.pictures.get(key)?;
+        let image = picture.image.as_ref()?;
+        if filter.is_empty() {
+            return Some(image.clone());
+        }
+        let id = (key.to_string(), filter.to_string());
+        let mut cache = self.filtered.borrow_mut();
+        if let Some(known) = cache.get_mut(&id).filter(|f| f.at == picture.at) {
+            known.used = true;
+            return Some(known.image.clone());
+        }
+        let result = pictures::filtered(image, filter)?;
+        cache.insert(id, Filtered { at: picture.at, image: result.clone(), used: true });
+        Some(result)
+    }
+
+    /// Frees all images that the open view does not show.
+    pub fn keep_pictures(&mut self, wanted: &[Request]) {
+        self.pictures.retain(|key, _| wanted.iter().any(|w| w.key == *key));
+        self.filtered.borrow_mut().retain(|_, f| std::mem::take(&mut f.used));
+    }
+
+    /// Starts with the English texts and icons of Home Assistant, so the first
+    /// frame is readable before the server has sent its own.
+    pub fn new(language: &str) -> Self {
+        Self {
+            translations: serde_json::from_str(include_str!("../assets/ha/en.json"))
+                .expect("bundled translations"),
+            component_icons: serde_json::from_str(include_str!("../assets/ha/icons.json"))
+                .expect("bundled icons"),
+            language: language.to_string(),
+            temperature_unit: "°C".into(),
+            ..Default::default()
+        }
+    }
+
+    pub fn get(&self, id: &str) -> Option<&Entity> {
+        self.entities.get(id)
+    }
+
+    /// Apply one `subscribe_entities` event: `a` adds, `c` changes, `r` removes.
+    /// Added states are objects keyed by entity ID with compressed field names.
+    pub fn apply_states(&mut self, event: &Value) {
+        if let Some(added) = event["a"].as_object() {
+            for (id, raw) in added {
+                let changed = raw["lc"].as_f64().unwrap_or_default();
+                self.entities.insert(
+                    id.clone(),
+                    Entity {
+                        id: id.clone(),
+                        state: raw["s"].as_str().unwrap_or("unknown").to_string(),
+                        attributes: raw["a"].as_object().cloned().unwrap_or_default(),
+                        last_changed: changed,
+                        // `lu` is only sent when it differs from `lc`.
+                        last_updated: raw["lu"].as_f64().unwrap_or(changed),
+                    },
+                );
+            }
+        }
+        if let Some(changed) = event["c"].as_object() {
+            for (id, diff) in changed {
+                let Some(entity) = self.entities.get_mut(id) else {
+                    continue;
+                };
+                let plus = &diff["+"];
+                if let Some(state) = plus["s"].as_str() {
+                    entity.state = state.to_string();
+                }
+                if let Some(at) = plus["lc"].as_f64() {
+                    entity.last_changed = at;
+                    entity.last_updated = at;
+                } else if let Some(at) = plus["lu"].as_f64() {
+                    entity.last_updated = at;
+                }
+                if let Some(attributes) = plus["a"].as_object() {
+                    for (key, value) in attributes {
+                        entity.attributes.insert(key.clone(), value.clone());
+                    }
+                }
+                for key in diff["-"]["a"].as_array().into_iter().flatten() {
+                    if let Some(key) = key.as_str() {
+                        entity.attributes.remove(key);
+                    }
+                }
+            }
+        }
+        for id in event["r"].as_array().into_iter().flatten() {
+            if let Some(id) = id.as_str() {
+                self.entities.remove(id);
+            }
+        }
+    }
+
+    /// Apply an event of a forecast or history subscription.
+    pub fn apply_feed(&mut self, feed: Feed, event: &Value, now: f64) {
+        match &feed {
+            Feed::Forecast { entity, kind } => {
+                let list = event["forecast"].as_array().cloned().unwrap_or_default();
+                self.forecasts.insert((entity.clone(), kind.clone()), list);
+            }
+            Feed::Template { card } => {
+                let text = match &event["result"] {
+                    // Without a result, the text is shown as it was written.
+                    Value::Null => {
+                        let card: Value = serde_json::from_str(card).unwrap_or_default();
+                        card["content"].as_str().unwrap_or("").to_string()
+                    }
+                    Value::String(text) => text.clone(),
+                    other => other.to_string(),
+                };
+                self.templates.insert(card.clone(), text);
+            }
+            Feed::Statistics { ids, .. } => {
+                // If loading them again fails, the last ones stay.
+                if event["statistics"].is_object() || !self.statistics.contains_key(&feed) {
+                    let statistics = statistics::parse(ids, event);
+                    self.statistics.insert(feed, statistics);
+                }
+            }
+            Feed::History { hours, .. } => {
+                const KEEP: [&str; 9] = [
+                    "temperature", "current_temperature", "target_temp_low", "target_temp_high", "hvac_action",
+                    "humidity", "mode", "action", "current_humidity",
+                ];
+                let start = now - hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
+                let history = self.history.entry(feed).or_default();
+                for (id, states) in event["states"].as_object().into_iter().flatten() {
+                    let list = history.entry(id.clone()).or_default();
+                    let attributes = matches!(domain(id), "climate" | "water_heater" | "humidifier");
+                    for raw in states.as_array().into_iter().flatten() {
+                        let Some(updated) = raw["lu"].as_f64() else { continue };
+                        let point = Point {
+                            // `lc` is only sent when it differs from `lu`.
+                            at: if attributes { updated } else { raw["lc"].as_f64().unwrap_or(updated) },
+                            state: Recorded::new(raw["s"].as_str().unwrap_or("unknown"), list.last()),
+                            attributes: raw["a"].as_object().filter(|_| attributes).map(|all| {
+                                let kept = all.iter().filter(|(k, v)| KEEP.contains(&k.as_str()) && !v.is_null());
+                                Box::new(kept.map(|(k, v)| (k.clone(), v.clone())).collect())
+                            }),
+                        };
+                        list.push(point);
+                    }
+                    list.sort_by(|a, b| a.at.total_cmp(&b.at));
+                    // One older state is still valid at the start of the window.
+                    let old = list.iter().take_while(|p| p.at < start).count().saturating_sub(1);
+                    list.drain(..old);
+                    if list.capacity() > 2 * list.len() {
+                        list.shrink_to_fit();
+                    }
+                }
+            }
+        }
+    }
+
+    /// Result of `config/entity_registry/list_for_display`.
+    pub fn set_registry(&mut self, result: &Value, ids: &BTreeSet<String>) {
+        let text = |v: &Value| v.as_str().map(str::to_string);
+        self.registry = result["entities"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            // A home can have thousands of entities, a dashboard shows a few.
+            .filter(|e| e["ei"].as_str().is_some_and(|id| ids.contains(id)))
+            .filter_map(|e| {
+                Some((
+                    text(&e["ei"])?,
+                    Registry {
+                        icon: text(&e["ic"]),
+                        platform: text(&e["pl"]).unwrap_or_default(),
+                        translation_key: text(&e["tk"]),
+                        precision: e["dp"].as_u64().map(|p| p as usize),
+                    },
+                ))
+            })
+            .collect();
+    }
+
+    /// Keep only what the viewer shows; the full set is several times larger.
+    pub fn add_translations(&mut self, result: &Value) {
+        for (key, value) in result["resources"].as_object().into_iter().flatten() {
+            if (key.contains(".state.")
+                || key.ends_with(".unit_of_measurement")
+                // Names of device classes, not of attributes.
+                || key.ends_with(".name") && key.contains(".entity_component.") && !key.contains(".state_attributes."))
+                && let Some(text) = value.as_str()
+            {
+                self.translations.insert(key.clone(), text.to_string());
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn history_grows_and_drops_old_states() {
+        let mut store = Store::new("en");
+        let feed = Feed::History { entities: vec!["sensor.a".into()], hours: "1".into() };
+        let event = |list: Value| serde_json::json!({"states": {"sensor.a": list}});
+        let first = event(serde_json::json!([{"s": "1", "lu": 100.0}, {"s": "2", "lu": 900.0, "lc": 800.0}, {"s": "3", "lu": 5000.0}]));
+        store.apply_feed(feed.clone(), &first, 4000.0);
+        store.apply_feed(feed.clone(), &event(serde_json::json!([{"s": "4", "lu": 6000.0}])), 6000.0);
+        let list = &store.history[&feed]["sensor.a"];
+        // The window starts at 2400. The state from 800 is still valid then.
+        let states: Vec<(f64, f64)> = list.iter().map(|p| (p.at, p.state.number().unwrap())).collect();
+        assert_eq!(states, [(800.0, 2.0), (5000.0, 3.0), (6000.0, 4.0)]);
+        assert!(std::mem::size_of::<Point>() <= 40);
+        // Texts are shared, and codes are no numbers.
+        let on = Point { at: 0.0, state: Recorded::new("on", None), attributes: None };
+        let Recorded::Text(again) = Recorded::new("on", Some(&on)) else { panic!() };
+        assert_eq!(Rc::strong_count(&again), 2);
+        assert_eq!(Recorded::new("007", None).text(), "007");
+    }
+
+    #[test]
+    fn unused_images_are_freed() {
+        let mut store = Store::new("en");
+        let request = |key: &str| Request { key: key.into(), source: key.into(), width: 1, every: 0, colors: false };
+        for key in ["a", "b"] {
+            let image = slint::Image::from_rgb8(slint::SharedPixelBuffer::new(2, 2));
+            store.pictures.insert(key.into(), Picture { request: request(key), image: Some(image), natural: 2, colors: None, at: 1.0 });
+            store.picture(key, "invert(1)").unwrap();
+        }
+        store.keep_pictures(&[request("a"), request("b")]);
+        assert_eq!((store.pictures.len(), store.filtered.borrow().len()), (2, 2));
+        store.picture("a", "invert(1)").unwrap();
+        store.keep_pictures(&[request("a")]);
+        assert_eq!((store.pictures.len(), store.filtered.borrow().len()), (1, 1));
+    }
+
+    /// Messages recorded from Home Assistant 2026.12.3 with its demo integration.
+    #[test]
+    fn applies_recorded_home_assistant_events() {
+        let capture: Value =
+            serde_json::from_str(include_str!("../tests/fixtures/ha-2026.12-events.json")).unwrap();
+        let events: Vec<&Value> = capture["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|m| m["type"] == "event")
+            .map(|m| &m["event"])
+            .collect();
+        let mut store = Store::new("en");
+
+        store.apply_states(events[0]);
+        assert_eq!(store.entities.len(), 3);
+        assert_eq!(store.get("light.bed_light").unwrap().state, "off");
+
+        store.apply_states(events[1]);
+        let light = store.get("light.bed_light").unwrap();
+        assert_eq!(light.state, "on");
+        assert_eq!(light.attr_f64("brightness"), Some(180.0));
+        assert_eq!(light.attr_str("friendly_name"), Some("Bed Light"));
+
+        store.apply_states(events[2]);
+        let light = store.get("light.bed_light").unwrap();
+        assert_eq!(light.state, "off");
+        assert_eq!(light.attr("brightness"), None);
+    }
+
+    #[test]
+    fn removes_attributes_and_entities() {
+        let mut store = Store::new("en");
+        store.apply_states(&serde_json::json!({"a": {"light.a": {"s": "on", "a": {"x": 1, "y": 2}, "lc": 1.0}}}));
+        store.apply_states(&serde_json::json!({"c": {"light.a": {"-": {"a": ["x"]}}}}));
+        assert!(store.get("light.a").unwrap().attr("x").is_none());
+        assert!(store.get("light.a").unwrap().attr("y").is_some());
+        store.apply_states(&serde_json::json!({"r": ["light.a"]}));
+        assert!(store.get("light.a").is_none());
+    }
+}

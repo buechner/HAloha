@@ -1,0 +1,20 @@
+# Copy to config.toml. Run with: hm-small --config config.toml
+
+[home_assistant]
+url = "http://homeassistant.local:8123"
+# File that contains only a long-lived access token (Profile > Security).
+# The HASS_TOKEN environment variable overrides it.
+token_file = "ha_token"
+
+[display]
+# URL path of the dashboard, for example "test-home". Leave out for the default.
+# If it cannot be shown, the viewer lists the dashboards that can.
+# dashboard = "test-home"
+# Path or index of the first view.
+# view = "home"
+theme = "dark"        # "dark" or "light"
+language = "en"       # language of states and numbers, for example "de"
+width = 1024
+height = 600
+fullscreen = false
+hide_header = false

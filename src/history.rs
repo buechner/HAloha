@@ -1,0 +1,681 @@
+//! The history graph card: recorded states as lines or coloured bars.
+
+use crate::canvas::{Align, Canvas, fit, rgb, text_width};
+use crate::cards::{Actions, BORDER, Builder, GAP, as_config, flag, none, row_count};
+use crate::color::{self, Rgb};
+use crate::format;
+use crate::grid::Rect;
+use crate::store::{Entity, Feed, Point, Recorded, Store};
+use crate::time_axis::{self, DAY, FONT, Tick};
+use serde_json::{Value, json};
+use slint::Color;
+use std::collections::HashMap;
+use std::fmt::Write;
+
+const TITLE: f32 = 48.8;
+const ROW: f32 = 30.0;
+const LEGEND_ROW: f32 = 24.0;
+/// The unit above the axis needs this much room.
+const PLOT_TOP: f32 = 19.0;
+const PLOT_BOTTOM: f32 = 20.0;
+pub(crate) const GAP_OF_DATA: f64 = 0.02;
+
+pub(crate) const COLORS: [Rgb; 54] = [
+    0x4269d0, 0xf4bd4a, 0xff725c, 0x6cc5b0, 0xa463f2, 0xff8ab7, 0x9c6b4e, 0x97bbf5, 0x01ab63, 0x094bad, 0xc99000,
+    0xd84f3e, 0x49a28f, 0x048732, 0xd96895, 0x8043ce, 0x7599d1, 0x7a4c31, 0x6989f4, 0xffd444, 0xff957c, 0x8fe9d3,
+    0x62cc71, 0xffadda, 0xc884ff, 0xbadeff, 0xbf8b6d, 0x927acc, 0x97ee3f, 0xbf3947, 0x9f5b00, 0xf48758, 0x8caed6,
+    0xf2b94f, 0xeff26e, 0xe43872, 0xd9b100, 0x9d7a00, 0x698cff, 0x00d27e, 0xd06800, 0x009f82, 0xc49200, 0xcbe8ff,
+    0xfecddf, 0xc27eb6, 0x8cd2ce, 0xc4b8d9, 0xf883b0, 0xa49100, 0xf48800, 0x27d0df, 0xa04a9b, 0x4269d0,
+];
+
+struct Row {
+    entity: String,
+    name: String,
+    color: Option<Rgb>,
+}
+
+struct Series {
+    entity: String,
+    name: String,
+    value: String,
+    color: Rgb,
+    /// Filled down to the axis instead of drawn as a line.
+    area: bool,
+    points: Vec<(f64, Option<f64>)>,
+}
+
+struct Lines {
+    unit: String,
+    series: Vec<Series>,
+}
+
+struct Content {
+    bars: Vec<Row>,
+    lines: Vec<Lines>,
+}
+
+/// The feed that a card needs.
+pub fn feed(card: &Value) -> Feed {
+    Feed::History {
+        entities: card["entities"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|e| as_config(e)["entity"].as_str().map(str::to_string))
+            .collect(),
+        hours: card["hours_to_show"].as_f64().filter(|h| *h > 0.0).unwrap_or(24.0).to_string(),
+    }
+}
+
+fn hours(card: &Value) -> f64 {
+    card["hours_to_show"].as_f64().filter(|h| *h > 0.0).unwrap_or(24.0)
+}
+
+fn points<'a>(store: &'a Store, feed: &Feed, id: &str) -> &'a [Point] {
+    store.history.get(feed).and_then(|h| h.get(id)).map_or(&[], Vec::as_slice)
+}
+
+/// A round step so that about five of them cover the range.
+pub(crate) fn nice(value: f64) -> f64 {
+    let scale = 10f64.powf(value.log10().floor());
+    let fraction = value / scale;
+    scale * match fraction {
+        f if f < 1.5 => 1.0,
+        f if f < 2.5 => 2.0,
+        f if f < 4.0 => 3.0,
+        f if f < 7.0 => 5.0,
+        _ => 10.0,
+    }
+}
+
+pub(crate) struct Axis {
+    pub min: f64,
+    pub max: f64,
+    pub ticks: Vec<f64>,
+    pub digits: usize,
+}
+
+/// `gap` is the part of the range that is free above and below the data.
+pub(crate) fn axis(low: f64, high: f64, unit: &str, card: &Value, gap: f64) -> Axis {
+    let fit_data = flag(&card["fit_y_data"], false);
+    let bound = |key: &str, data: f64, widen: fn(f64, f64) -> f64| {
+        card[key].as_f64().map(|b| if fit_data { widen(b, data) } else { b })
+    };
+    let fixed_min = bound("min_y_axis", low.floor(), f64::min);
+    let fixed_max = bound("max_y_axis", high.ceil(), f64::max);
+    let limit = if unit == "%" && high <= 100.0 { 100.0 } else { f64::INFINITY };
+    let (mut min, mut max) = if low == high {
+        // A constant value gets room on both sides.
+        if low == 0.0 { (0.0, 1.0) } else { (low - low.abs() / 2.0, high + high.abs() / 2.0) }
+    } else {
+        let gap = (high - low) * gap;
+        (
+            if low >= 0.0 { (low - gap).max(0.0) } else { low - gap },
+            if high <= 0.0 { (high + gap).min(0.0) } else { high + gap },
+        )
+    };
+    min = fixed_min.unwrap_or(min);
+    max = fixed_max.unwrap_or(max.min(limit));
+    if max <= min {
+        max = min + 1.0;
+    }
+    let step = nice((max - min) / 5.0);
+    if fixed_min.is_none() {
+        min = (min / step + 1e-9).floor() * step;
+    }
+    if fixed_max.is_none() {
+        max = (max / step - 1e-9).ceil() * step;
+    }
+    let first = (min / step - 1e-6).ceil() as i64;
+    let last = (max / step + 1e-6).floor() as i64;
+    Axis {
+        min,
+        max,
+        ticks: (first..=last).map(|n| n as f64 * step).collect(),
+        digits: (-(step.log10() + 1e-9).floor()).max(0.0) as usize,
+    }
+}
+
+/// Commands of a step line, and of the area below it. Values in between
+/// that would share a pixel column are reduced to their range.
+fn step_path(points: &[(f64, Option<f64>)], x: impl Fn(f64) -> f32, y: impl Fn(f64) -> f32, end: f64, bottom: Option<f32>) -> String {
+    let mut out = String::new();
+    let mut open = false;
+    let mut index = 0;
+    let mut last_x = 0.0;
+    while index < points.len() {
+        let column = (x(points[index].0) * 2.0).round();
+        let (mut low, mut high, mut last) = (f32::INFINITY, f32::NEG_INFINITY, None);
+        while index < points.len() && (x(points[index].0) * 2.0).round() == column {
+            last = points[index].1.map(&y);
+            if let Some(v) = last {
+                low = low.min(v);
+                high = high.max(v);
+            }
+            index += 1;
+        }
+        let at = column / 2.0;
+        last_x = at;
+        if low.is_finite() {
+            let v = last.unwrap_or(high);
+            if open {
+                let _ = write!(out, " H {at:.1}");
+            } else {
+                match bottom {
+                    Some(b) => _ = write!(out, " M {at:.1} {b:.1} L {at:.1} {v:.1}"),
+                    None => _ = write!(out, " M {at:.1} {v:.1}"),
+                }
+                open = true;
+            }
+            if high - low > 0.3 && bottom.is_none() {
+                let _ = write!(out, " V {low:.1} V {high:.1}");
+            }
+            let _ = write!(out, " V {v:.1}");
+        }
+        if last.is_none() && open {
+            if !low.is_finite() {
+                let _ = write!(out, " H {at:.1}");
+            }
+            if let Some(b) = bottom {
+                let _ = write!(out, " V {b:.1} Z");
+            }
+            open = false;
+        }
+    }
+    if open {
+        let _ = write!(out, " H {:.1}", x(end).max(last_x));
+        if let Some(b) = bottom {
+            let _ = write!(out, " V {b:.1} Z");
+        }
+    }
+    out.trim_start().to_string()
+}
+
+fn number(value: &Value) -> Option<f64> {
+    value.as_f64().or_else(|| value.as_str()?.parse().ok()).filter(|v| v.is_finite())
+}
+
+fn is_numeric(entity: &Entity) -> bool {
+    entity.attr("unit_of_measurement").is_some()
+        || entity.attr("state_class").is_some()
+        || matches!(entity.domain(), "counter" | "input_number" | "number")
+}
+
+/// Whether black text is readable on the colour.
+fn is_light(color: Rgb) -> bool {
+    let part = |shift: u32| {
+        let v = f64::from((color >> shift) & 0xff) / 255.0;
+        if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * part(16) + 0.7152 * part(8) + 0.0722 * part(0) > 0.5
+}
+
+/// An entry of a legend.
+pub(crate) struct Entry {
+    pub name: String,
+    pub value: String,
+    pub color: Color,
+    /// Shown when the entry is touched.
+    pub entity: Option<String>,
+}
+
+pub(crate) fn legend_height(entries: &[Entry], width: f32) -> f32 {
+    let rows = legend_rows(entries, width).len() as f32;
+    12.0 + rows * LEGEND_ROW + (rows - 1.0) * GAP
+}
+
+/// Rows of a legend, each with the names and widths of its entries.
+fn legend_rows(entries: &[Entry], width: f32) -> Vec<Vec<(usize, String, f32)>> {
+    let mut rows: Vec<Vec<(usize, String, f32)>> = vec![vec![]];
+    let mut used = 0.0;
+    for (index, entry) in entries.iter().enumerate() {
+        let value = if entry.value.is_empty() { 0.0 } else { 4.0 + text_width(&entry.value, FONT, false) };
+        let extra = 2.0 + 18.0 + 4.0 + value + 2.0;
+        let limit = if entries.len() > 1 { width.min(300.0) } else { width };
+        let name = fit(&entry.name, FONT, false, limit - extra);
+        let w = extra + text_width(&name, FONT, false);
+        if used > 0.0 && used + GAP + w > width + 2.0 {
+            rows.push(vec![]);
+            used = 0.0;
+        }
+        used += w + if used > 0.0 { GAP } else { 0.0 };
+        if let Some(row) = rows.last_mut() {
+            row.push((index, name, w));
+        }
+    }
+    rows
+}
+
+fn entries(lines: &Lines) -> Vec<Entry> {
+    let visible = lines.series.iter().filter(|s| !s.area);
+    visible
+        .map(|s| Entry { name: s.name.clone(), value: s.value.clone(), color: rgb(s.color), entity: Some(s.entity.clone()) })
+        .collect()
+}
+
+fn legend_of(card: &Value, lines: &Lines, width: f32) -> f32 {
+    if flag(&card["show_names"], true) { legend_height(&entries(lines), width) } else { 0.0 }
+}
+
+impl Builder<'_> {
+    /// Sorts the entities into bars and charts with a common unit.
+    fn history_content(&self, card: &Value) -> Content {
+        let store = self.context.store;
+        let feed = feed(card);
+        let mut content = Content { bars: vec![], lines: vec![] };
+        for entry in card["entities"].as_array().into_iter().flatten().map(as_config) {
+            let Some(id) = entry["entity"].as_str() else { continue };
+            let entity = store.get(id);
+            let recorded = points(store, &feed, id);
+            if entity.is_none() && recorded.is_empty() {
+                continue;
+            }
+            let configured = entry["color"].as_str().and_then(|c| color::named(c, self.disabled));
+            let name = match (entry["name"].as_str(), entity) {
+                (Some(name), _) => name.to_string(),
+                (None, Some(entity)) => format::name(entity, &Value::Null),
+                (None, None) => id.to_string(),
+            };
+            let domain = crate::store::domain(id);
+            let unit = match (domain, entity) {
+                ("climate" | "water_heater", _) => store.temperature_unit.clone(),
+                ("humidifier", _) => "%".into(),
+                (_, Some(e)) if is_numeric(e) => e.attr_str("unit_of_measurement").unwrap_or(" ").to_string(),
+                _ => {
+                    content.bars.push(Row { entity: id.to_string(), name, color: configured });
+                    continue;
+                }
+            };
+            let class = entity.and_then(|e| e.attr_str("device_class")).unwrap_or("");
+            let group = if flag(&card["split_device_classes"], false) { format!("{unit}_{class}") } else { unit };
+            // Without recorded history the current state is all there is.
+            let now;
+            let recorded = match (recorded, entity) {
+                ([], Some(e)) => {
+                    now = [Point { at: e.last_updated, state: Recorded::new(&e.state, None), attributes: Some(Box::new(e.attributes.clone())) }];
+                    &now[..]
+                }
+                (list, _) => list,
+            };
+            let lines = match content.lines.iter().position(|l| l.unit == group) {
+                Some(index) => &mut content.lines[index],
+                None => {
+                    content.lines.push(Lines { unit: group, series: vec![] });
+                    content.lines.last_mut().expect("just added")
+                }
+            };
+            self.series(&mut lines.series, id, &name, configured, entity, recorded);
+        }
+        for lines in &mut content.lines {
+            if let Some((unit, _)) = lines.unit.split_once('_') {
+                lines.unit = unit.to_string();
+            }
+        }
+        content
+    }
+
+    fn series(&self, out: &mut Vec<Series>, id: &str, name: &str, configured: Option<Rgb>, entity: Option<&Entity>, recorded: &[Point]) {
+        let store = self.context.store;
+        let domain = crate::store::domain(id);
+        let add = |out: &mut Vec<Series>, name: String, value: String, color: Option<Rgb>, area: bool, points| {
+            let used = out.iter().filter(|s: &&Series| !s.area).count();
+            let color = color.unwrap_or(COLORS[used % COLORS.len()]);
+            out.push(Series { entity: id.to_string(), name, value, color, area, points });
+        };
+        let attribute = |key: &str| -> Vec<(f64, Option<f64>)> {
+            recorded.iter().map(|p| (p.at, p.attribute(key).and_then(number))).collect()
+        };
+        let shown = |key: &str| entity.and_then(|e| format::attribute(store, e, key)).unwrap_or_default();
+        let titled = |key: &'static str| format::text(store, key).replace("{name}", name);
+        match domain {
+            "climate" | "water_heater" => {
+                let has_action = recorded.iter().any(|p| p.attribute("hvac_action").is_some());
+                let mode_of = |p: &Point| -> String {
+                    if domain == "climate" && has_action {
+                        let action = p.attribute("hvac_action").and_then(Value::as_str).unwrap_or("");
+                        color::action_mode(action).unwrap_or("off").to_string()
+                    } else {
+                        p.state.text()
+                    }
+                };
+                add(out, titled("current_temperature"), shown("current_temperature"), None, false, attribute("current_temperature"));
+                for (mode, color) in [("heat", 0xff6f22), ("cool", 0x2196f3), ("dry", 0xff9800), ("fan_only", 0x00bcd4)] {
+                    let area: Vec<_> = recorded
+                        .iter()
+                        .map(|p| (p.at, p.attribute("current_temperature").and_then(number).filter(|_| mode_of(p) == mode)))
+                        .collect();
+                    if area.iter().any(|p| p.1.is_some()) {
+                        add(out, String::new(), String::new(), Some(color), true, area);
+                    }
+                }
+                let range = recorded.iter().any(|p| {
+                    p.attribute("target_temp_high") != p.attribute("target_temp_low")
+                });
+                if range {
+                    let title = |mode| titled("target_temperature_mode").replace("{mode}", format::text(store, mode));
+                    add(out, title("high"), shown("target_temp_high"), None, false, attribute("target_temp_high"));
+                    add(out, title("low"), shown("target_temp_low"), None, false, attribute("target_temp_low"));
+                } else {
+                    add(out, titled("target_temperature"), shown("temperature"), None, false, attribute("temperature"));
+                }
+            }
+            "humidifier" => {
+                add(out, titled("target_humidity"), shown("humidity"), None, false, attribute("humidity"));
+                let current = attribute("current_humidity");
+                let has_current = current.iter().any(|p| p.1.is_some());
+                let level = if has_current { current.clone() } else { attribute("humidity") };
+                if has_current {
+                    add(out, titled("current_humidity"), shown("current_humidity"), None, false, current);
+                }
+                let has_action = recorded.iter().any(|p| p.attribute("action").is_some());
+                let area = level
+                    .into_iter()
+                    .zip(recorded)
+                    .map(|((at, v), p)| {
+                        let action = p.attribute("action").and_then(Value::as_str);
+                        let on = if has_action { matches!(action, Some("humidifying" | "drying")) } else { p.state.text() == "on" };
+                        (at, v.filter(|_| on))
+                    })
+                    .collect();
+                add(out, String::new(), String::new(), Some(0x2196f3), true, area);
+            }
+            _ => {
+                let points = recorded.iter().map(|p| (p.at, p.state.number())).collect();
+                let value = entity.map(|e| format::state(store, e)).unwrap_or_default();
+                add(out, name.to_string(), value, configured, false, points);
+            }
+        }
+    }
+
+    /// Draws a legend whose first row starts at the given place, on top of the card.
+    pub(crate) fn legend(&mut self, entries: &[Entry], x: f32, y: f32, width: f32) {
+        let palette = self.palette;
+        for (index, row) in legend_rows(entries, width).into_iter().enumerate() {
+            let total: f32 = row.iter().map(|e| e.2).sum::<f32>() + GAP * row.len().saturating_sub(1) as f32;
+            let mut at = x + (width - total) / 2.0;
+            for (entry, name, w) in row {
+                let place = Rect { x: at, y: y + index as f32 * (LEGEND_ROW + GAP), w, h: LEGEND_ROW };
+                at += w + GAP;
+                let entry = &entries[entry];
+                let mut canvas = Canvas::default();
+                canvas.icon(&format::glyph("mdi:check-circle"), 11.0, 12.0, 18.0, entry.color);
+                let used = canvas.text(&name, 24.0, 12.0, FONT, palette.text, false, Align::Left);
+                canvas.text(&entry.value, 28.0 + used, 12.0, FONT, palette.secondary, false, Align::Left);
+                let tap = if entry.entity.is_some() { json!({"action": "more-info"}) } else { none() };
+                let actions = Actions {
+                    entity: entry.entity.clone(),
+                    tap,
+                    hold: none(),
+                    icon_tap: none(),
+                    icon_hold: none(),
+                    ..Default::default()
+                };
+                self.canvas(place, canvas, false, 0.0, actions);
+            }
+        }
+    }
+
+    pub(crate) fn history_height(&self, card: &Value, w: f32) -> f32 {
+        let width = w - BORDER - 32.0;
+        let content = self.history_content(card);
+        let title = if card["title"].is_string() { TITLE } else { 0.0 };
+        if content.bars.is_empty() && content.lines.is_empty() || !self.context.store.history.contains_key(&feed(card)) {
+            return BORDER + title + 60.0 + 8.0;
+        }
+        let chart = (width / 2.0).clamp(200.0, 350.0);
+        let bars = if content.bars.is_empty() { 0.0 } else { 16.0 + bars_height(card, content.bars.len()) };
+        let lines: f32 = content.lines.iter().map(|l| 8.0 + chart + legend_of(card, l, width)).sum();
+        let blocks = content.lines.len() + usize::from(!content.bars.is_empty());
+        BORDER + title + bars + lines + 18.0 * blocks.saturating_sub(1) as f32 + 8.0
+    }
+
+    pub(crate) fn history(&mut self, card: &Value, area: Rect) {
+        let store = self.context.store;
+        let palette = self.palette;
+        let feed = feed(card);
+        let mut canvas = Canvas::default();
+        let (left, width) = (17.0, area.w - BORDER - 32.0);
+        let mut y = 1.0;
+        if let Some(title) = card["title"].as_str() {
+            canvas.text(&fit(title, 24.0, false, width), left, y + 34.4, 24.0, palette.text, false, Align::Left);
+            y += TITLE;
+        }
+        let content = self.history_content(card);
+        let quiet = Actions { tap: none(), hold: none(), icon_tap: none(), icon_hold: none(), ..Default::default() };
+        let loaded = store.history.contains_key(&feed);
+        if !loaded || content.bars.is_empty() && content.lines.is_empty() {
+            let text = format::text(store, if loaded { "no_history" } else { "loading_history" });
+            canvas.text(text, area.w / 2.0, y + 30.0, 14.0, palette.secondary, false, Align::Center);
+            return self.canvas(area, canvas, true, 0.0, quiet);
+        }
+
+        // Steps of ten seconds avoid drawing everything again for every event.
+        let newest = store.history[&feed].values().filter_map(|p| p.last()).map(|p| p.at).fold(0.0, f64::max);
+        let end = ((self.now / 10.0).floor() * 10.0).max(newest.min(self.now + 60.0));
+        let start = end - hours(card) * 3600.0;
+        let ticks = time_axis::ticks(store, start, end, (end - start) / DAY, false);
+
+        // All charts of a card share the width of the labels on the left.
+        let axes: Vec<Axis> = content
+            .lines
+            .iter()
+            .map(|lines| {
+                let values = lines.series.iter().flat_map(|s| {
+                    // The state before the window is still valid at its start.
+                    let first = s.points.iter().rposition(|p| p.0 <= start).unwrap_or(0);
+                    s.points[first..].iter().filter_map(|p| p.1)
+                });
+                let (low, high) = values.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(v), b.max(v)));
+                if low.is_finite() { axis(low, high, &lines.unit, card, GAP_OF_DATA) } else { axis(0.0, 1.0, "", card, GAP_OF_DATA) }
+            })
+            .collect();
+        let tick_text = |axis: &Axis, v: f64| {
+            let digits = if v == 0.0 { 0 } else { axis.digits };
+            format::rounded(v, digits, digits, &store.language)
+        };
+        let below = card["label_position"] == "below";
+        let names = flag(&card["show_names"], true);
+        let mut gutter = if axes.is_empty() { 0.0 } else { 25.0f32 };
+        for axis in &axes {
+            for v in &axis.ticks {
+                gutter = gutter.max(text_width(&tick_text(axis, *v), FONT, false) + 5.0);
+            }
+        }
+        if names && !below {
+            let limit = if card["grid_options"]["columns"].as_u64().unwrap_or(12) <= 12 { 105.0 } else { 185.0 };
+            for row in &content.bars {
+                gutter = gutter.max((text_width(&row.name, FONT, false) + 8.0).min(limit));
+            }
+        }
+        let plot_left = left + gutter;
+        let (window, span) = ((start, end), end - start);
+        // The last label must not leave the card.
+        let mut plot_width = left + width - 1.0 - plot_left;
+        for Tick { at, text, bold, .. } in &ticks {
+            let share = ((at - start) / span) as f32;
+            if share > 0.5 {
+                let room = left + width - text_width(text, FONT, *bold) / 2.0 - plot_left;
+                plot_width = plot_width.min(room / share);
+            }
+        }
+        let x = |t: f64| plot_left + (((t - start) / span).clamp(0.0, 1.0) as f32) * plot_width;
+        let right = plot_left + plot_width;
+        let seen = time_axis::visible(&ticks, window, x);
+        let times = |canvas: &mut Canvas, y: f32| {
+            for (tick, middle) in &seen {
+                canvas.text(&tick.text, *middle, y, FONT, palette.text, tick.bold, Align::Center);
+            }
+        };
+        let mut legends = vec![];
+
+        if !content.bars.is_empty() {
+            y += 16.0;
+            let height = bars_height(card, content.bars.len());
+            let row_height = (height - 40.0) / content.bars.len() as f32;
+            let mut generic = HashMap::new();
+            for (index, row) in content.bars.iter().enumerate() {
+                let middle = y + 10.0 + row_height * (index as f32 + 0.5);
+                if names && below {
+                    canvas.text(&fit(&row.name, FONT, false, plot_width), plot_left + 2.0, middle + 18.0, FONT, palette.text, false, Align::Left);
+                } else if names {
+                    canvas.text(&fit(&row.name, FONT, false, gutter - 5.0), plot_left - 5.0, middle, FONT, palette.text, false, Align::Right);
+                }
+                self.bar(&mut canvas, row, &feed, (start, end), &x, middle, &mut generic);
+            }
+            let bottom = y + height - 30.0;
+            let marks: String = seen.iter().map(|t| format!("M {:.1} {bottom:.1} v 5 ", t.1)).collect();
+            canvas.stroke(marks, palette.divider, 1.0);
+            times(&mut canvas, bottom + 13.0);
+            y += height;
+        }
+
+        let legend: f32 = content.lines.iter().map(|l| legend_of(card, l, width)).sum();
+        let count = content.lines.len() as f32;
+        let chart = if row_count(card).is_some() {
+            let separators = (count - f32::from(content.bars.is_empty())).max(0.0) * 18.0;
+            ((area.h - 1.0 - 8.0 - y - separators - legend) / count.max(1.0) - 8.0).max(60.0)
+        } else {
+            (width / 2.0).clamp(200.0, 350.0)
+        };
+        for (index, (lines, axis)) in content.lines.iter().zip(&axes).enumerate() {
+            if index > 0 || !content.bars.is_empty() {
+                canvas.stroke(format!("M {left:.1} {0:.1} H {1:.1}", y + 17.0, left + width), palette.divider, 2.0);
+                y += 18.0;
+            }
+            y += 8.0;
+            let (top, bottom) = (y + PLOT_TOP, y + chart - PLOT_BOTTOM);
+            let scale = |v: f64| bottom - ((v - axis.min) / (axis.max - axis.min)) as f32 * (bottom - top);
+            canvas.text(&lines.unit, plot_left, y + 5.0, FONT, palette.text, false, Align::Left);
+            let mut grid = String::new();
+            for v in &axis.ticks {
+                let _ = write!(grid, "M {:.1} {:.1} H {right:.1} ", plot_left - 5.0, scale(*v));
+                canvas.text(&tick_text(axis, *v), plot_left - 5.0, scale(*v) - 0.5, FONT, palette.text, false, Align::Right);
+            }
+            for t in &ticks {
+                let _ = write!(grid, "M {:.1} {top:.1} V {bottom:.1} ", x(t.at));
+            }
+            seen.iter().for_each(|t| _ = write!(grid, "M {:.1} {bottom:.1} v 5 ", t.1));
+            let _ = write!(grid, "M {plot_left:.1} {top:.1} V {bottom:.1} M {right:.1} {top:.1} V {bottom:.1}");
+            canvas.stroke(grid, palette.divider, 1.0);
+            times(&mut canvas, bottom + 13.0);
+            // Values outside of a fixed axis stay inside of the chart.
+            let clamped = |v: f64| scale(v).clamp(top, bottom);
+            for s in &lines.series {
+                if s.area {
+                    canvas.fill(step_path(&s.points, x, clamped, end, Some(bottom)), rgb(s.color).with_alpha(0.35));
+                }
+            }
+            for s in lines.series.iter().filter(|s| !s.area) {
+                canvas.stroke(step_path(&s.points, x, clamped, end, None), rgb(s.color), 1.5);
+            }
+            y += chart;
+            if names {
+                legends.push((y + 12.0, entries(lines)));
+                y += legend_of(card, lines, width);
+            }
+        }
+        self.canvas(area, canvas, true, 0.0, quiet);
+        for (y, entries) in legends {
+            self.legend(&entries, area.x + left, area.y + y, width);
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn bar(&self, canvas: &mut Canvas, row: &Row, feed: &Feed, window: (f64, f64), x: &dyn Fn(f64) -> f32, middle: f32, generic: &mut HashMap<String, Rgb>) {
+        let store = self.context.store;
+        let entity = store.get(&row.entity);
+        let mut list: Vec<(f64, String)> = vec![];
+        let mut last = None;
+        for p in points(store, feed, &row.entity) {
+            if last != Some(&p.state) {
+                list.push((p.at, p.state.text()));
+                last = Some(&p.state);
+            }
+        }
+        if let (true, Some(e)) = (list.is_empty(), entity) {
+            list.push((e.last_changed, e.state.clone()));
+        }
+        for (index, (from, state)) in list.iter().enumerate() {
+            let until = list.get(index + 1).map_or(window.1, |n| n.0);
+            let (a, b) = (x(*from), x(until));
+            let Some(color) = self.state_shade(entity, row, state, generic) else { continue };
+            if until < window.0 || b - a < 0.3 {
+                continue;
+            }
+            canvas.fill(format!("M {a:.1} {:.1} H {b:.1} V {:.1} H {a:.1} Z", middle - 10.0, middle + 10.0), rgb(color));
+            let text = match entity {
+                Some(e) => format::state(store, &Entity { state: state.clone(), ..e.clone() }),
+                None => state.clone(),
+            };
+            if text_width(&text, FONT, false) < b - a - 8.0 {
+                let ink = if is_light(color) { Color::from_rgb_u8(0, 0, 0) } else { Color::from_rgb_u8(255, 255, 255) };
+                canvas.text(&text, a + 4.0, middle, FONT, ink, false, Align::Left);
+            }
+        }
+    }
+
+    /// Colour of a state in a bar. Unavailable leaves a gap.
+    fn state_shade(&self, entity: Option<&Entity>, row: &Row, state: &str, generic: &mut HashMap<String, Rgb>) -> Option<Rgb> {
+        match state {
+            "unavailable" => return None,
+            "unknown" => return Some(0x606060),
+            _ => {}
+        }
+        if let Some(e) = entity {
+            let e = Entity { state: state.to_string(), ..e.clone() };
+            let zone = matches!(e.domain(), "person" | "device_tracker") && !matches!(state, "home" | "not_home");
+            if !zone && let Some(color) = color::state_color(&e, self.disabled) {
+                return Some(row.color.filter(|_| color::is_active(&e)).unwrap_or(color));
+            }
+            let options = e.attr("options").and_then(Value::as_array);
+            if let Some(index) = options.and_then(|o| o.iter().position(|v| v == state)) {
+                return Some(COLORS[index % COLORS.len()]);
+            }
+        }
+        let next = COLORS[generic.len() % COLORS.len()];
+        Some(*generic.entry(state.to_string()).or_insert(next))
+    }
+}
+
+fn bars_height(card: &Value, rows: usize) -> f32 {
+    let below = card["label_position"] == "below" && flag(&card["show_names"], true);
+    rows as f32 * if below { 64.0 } else { ROW } + 30.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn axes_have_round_steps() {
+        let a = axis(6.7, 17.3, "°C", &json!({}), 0.02);
+        assert_eq!((a.min, a.max, a.ticks.len(), a.digits), (6.0, 18.0, 7, 0));
+        let a = axis(48.0, 72.0, "%", &json!({}), 0.02);
+        assert_eq!((a.min, a.max), (45.0, 75.0));
+        // Never beyond 100 %, nor below zero.
+        let a = axis(0.0, 100.0, "%", &json!({}), 0.02);
+        assert_eq!((a.min, a.max), (0.0, 100.0));
+        let a = axis(20.0, 20.0, "°C", &json!({}), 0.02);
+        assert!(a.min < 20.0 && a.max > 20.0);
+        let a = axis(1.0, 1.2, "", &json!({}), 0.02);
+        assert_eq!(a.digits, 2);
+        let a = axis(10.0, 20.0, "", &json!({"min_y_axis": 0, "max_y_axis": 15}), 0.02);
+        assert_eq!((a.min, a.max), (0.0, 15.0));
+    }
+
+    #[test]
+    fn lines_hold_their_value_and_have_gaps() {
+        let points = [(0.0, Some(1.0)), (10.0, Some(3.0)), (20.0, None), (30.0, Some(2.0))];
+        let path = step_path(&points, |t| t as f32, |v| v as f32, 40.0, None);
+        assert_eq!(path, "M 0.0 1.0 V 1.0 H 10.0 V 3.0 H 20.0 M 30.0 2.0 V 2.0 H 40.0");
+        let area = step_path(&points[..2], |t| t as f32, |v| v as f32, 20.0, Some(9.0));
+        assert!(area.ends_with("H 20.0 V 9.0 Z"), "{area}");
+    }
+
+    #[test]
+    fn many_points_stay_a_short_path() {
+        let points: Vec<_> = (0..50_000).map(|i| (f64::from(i), Some(f64::from(i % 7)))).collect();
+        let path = step_path(&points, |t| t as f32 / 250.0, |v| v as f32, 50_000.0, None);
+        assert!(path.len() < 20_000, "{}", path.len());
+    }
+}

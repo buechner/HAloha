@@ -1,0 +1,38 @@
+#![deny(unsafe_code)]
+//! A native viewer for Home Assistant dashboards. It shows and controls
+//! dashboards; it never changes them.
+
+#[allow(unsafe_code, clippy::all)]
+mod ui {
+    slint::include_modules!();
+}
+pub use ui::*;
+
+pub mod action;
+pub mod app;
+pub mod area_card;
+pub mod areas;
+pub mod canvas;
+pub mod cards;
+pub mod client;
+pub mod color;
+pub mod condition;
+pub mod config;
+pub mod css;
+pub mod demo;
+pub mod dials;
+pub mod features;
+pub mod format;
+pub mod grid;
+pub mod headless;
+pub mod history;
+pub mod image_colors;
+pub mod markdown;
+pub mod media_card;
+pub mod picture_cards;
+pub mod pictures;
+pub mod sparkline;
+pub mod statistics;
+pub mod store;
+pub mod time_axis;
+pub mod weather;

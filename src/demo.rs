@@ -1,0 +1,218 @@
+//! A built-in dashboard that works without Home Assistant.
+
+use crate::areas;
+use crate::client::{Command, Event};
+use crate::features::hue_color;
+use crate::pictures;
+use crate::store::Feed;
+use chrono::{Duration, Timelike, Utc};
+use serde_json::{Value, json};
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+
+const RADIO: &str = "media_player.radio";
+
+pub struct Demo {
+    states: RefCell<HashMap<String, String>>,
+    /// Seconds of the song that have been played, and when that was.
+    position: Cell<(f64, f64)>,
+}
+
+fn now() -> f64 {
+    Utc::now().timestamp_millis() as f64 / 1000.0
+}
+
+impl Demo {
+    pub fn start() -> (Self, Vec<Event>) {
+        let data: Value = serde_json::from_str(include_str!("../assets/demo/demo.json")).expect("demo data");
+        let states = data["states"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(id, s)| (id.clone(), s["s"].as_str().unwrap_or("").to_string()))
+            .collect();
+        let needed = areas::needed(&data["dashboard"]);
+        let rooms = areas::build(&needed, &data["areas"], &Value::Null, &json!({"entities": data["entities"]}));
+        let mut events = vec![
+            Event::Connected,
+            Event::Dashboard { url_path: None, config: data["dashboard"].clone() },
+            Event::StatesReset,
+            Event::Areas(rooms),
+            Event::States(json!({"a": data["states"]})),
+            Event::States(json!({"c": {RADIO: {"+": {"a": {"media_position_updated_at": Utc::now().to_rfc3339()}}}}})),
+        ];
+        for feed in crate::client::feeds_of(&data["dashboard"]) {
+            let event = feed_event(&feed);
+            events.push(Event::Feed(feed, event));
+        }
+        let position = data["states"][RADIO]["a"]["media_position"].as_f64().unwrap_or(0.0);
+        (Self { states: RefCell::new(states), position: Cell::new((position, now())) }, events)
+    }
+
+    /// Answers a command the way Home Assistant would, with a state change.
+    pub fn answer(&self, command: &Command) -> Event {
+        if let Command::LoadImage(request) = command {
+            let cover = request.source.ends_with("cover");
+            let floor: &[u8] = include_bytes!("../assets/demo/floor.svg");
+            let picture = if cover { include_bytes!("../assets/demo/cover.svg") } else { floor };
+            let picture = pictures::decode(picture.to_vec(), request.width, request.colors).map_err(|e| e.to_string());
+            return Event::Image(request.clone(), picture);
+        }
+        let Command::CallService { service, data, target, .. } = command else {
+            return Event::CallFailed("The demo has only one dashboard".into());
+        };
+        let ids = target.as_ref().map_or(&data["entity_id"], |t| &t["entity_id"]);
+        let ids: Vec<&str> = match ids {
+            Value::Array(list) => list.iter().filter_map(Value::as_str).collect(),
+            id => id.as_str().into_iter().collect(),
+        };
+        let mut changes = serde_json::Map::new();
+        for id in ids {
+            let mut states = self.states.borrow_mut();
+            let Some(state) = states.get_mut(id) else { continue };
+            // A dial also sends a value, which becomes an attribute.
+            let mut value = json!({});
+            if let Some(temperature) = data.get("temperature") {
+                value["temperature"] = temperature.clone();
+            }
+            if let Some(humidity) = data.get("humidity") {
+                value["humidity"] = humidity.clone();
+            }
+            if let Some(percent) = data["brightness_pct"].as_f64() {
+                value["brightness"] = (percent * 2.55).round().into();
+            }
+            if let Some(position) = data["position"].as_f64() {
+                *state = if position > 0.0 { "open" } else { "closed" }.to_string();
+                value["current_position"] = position.into();
+            }
+            if let (Some(hue), Some(saturation)) = (data["hs_color"][0].as_f64(), data["hs_color"][1].as_f64()) {
+                value["hs_color"] = data["hs_color"].clone();
+                value["rgb_color"] = json!(hue_color(hue, saturation));
+            }
+            if let Some(percent) = data["percentage"].as_f64() {
+                *state = if percent > 0.0 { "on" } else { "off" }.to_string();
+                value["percentage"] = percent.into();
+            }
+            if let Some(mode) = data["hvac_mode"].as_str() {
+                *state = mode.to_string();
+                value["hvac_action"] = if mode == "off" { "off" } else { "heating" }.into();
+            }
+            if let Some(volume) = data.get("volume_level") {
+                value["volume_level"] = volume.clone();
+            }
+            if let Some(muted) = data.get("is_volume_muted") {
+                value["is_volume_muted"] = muted.clone();
+            }
+            if id == RADIO {
+                let (position, at) = self.position.get();
+                let position = match service.as_str() {
+                    "media_seek" => data["seek_position"].as_f64().unwrap_or(position),
+                    "media_previous_track" | "media_next_track" | "turn_on" => 0.0,
+                    _ if state == "playing" => position + now() - at,
+                    _ => position,
+                };
+                self.position.set((position, now()));
+                value["media_position"] = position.into();
+                value["media_position_updated_at"] = Utc::now().to_rfc3339().into();
+            }
+            // A lamp that is off has no brightness.
+            if id.starts_with("light.") && value.as_object().is_none_or(|v| v.is_empty()) {
+                let on = service == "turn_on" || service == "toggle" && state == "off";
+                value = if on { json!({"brightness": 181}) } else { json!({"brightness": null}) };
+            }
+            *state = match (service.as_str(), state.as_str()) {
+                ("media_play" | "turn_on", _) if id == RADIO => "playing",
+                ("media_pause", _) => "paused",
+                ("media_seek" | "media_next_track" | "media_previous_track" | "volume_set" | "volume_mute", state) => state,
+                ("set_temperature" | "set_humidity" | "set_hvac_mode" | "set_percentage" | "set_cover_position", state) => state,
+                ("turn_on", _) | ("toggle", "off") => "on",
+                ("turn_off", _) | ("toggle", "on") => "off",
+                ("open_cover", _) | ("toggle", "closed") => "open",
+                ("close_cover", _) | ("toggle", "open") => "closed",
+                ("open", _) => "open",
+                ("lock", _) => "locked",
+                ("unlock", _) => "unlocked",
+                _ => continue,
+            }
+            .to_string();
+            match state.as_str() {
+                "open" if service != "set_cover_position" => value["current_position"] = 100.into(),
+                "closed" => value["current_position"] = 0.into(),
+                _ => {}
+            }
+            changes.insert(id.into(), json!({"+": {"s": state.as_str(), "a": value, "lu": now()}}));
+        }
+        Event::States(json!({"c": changes}))
+    }
+}
+
+/// Made-up forecasts and histories that end now.
+fn feed_event(feed: &Feed) -> Value {
+    let now = Utc::now();
+    match feed {
+        Feed::Forecast { kind, .. } => {
+            let days = ["partlycloudy", "rainy", "cloudy", "snowy", "sunny"];
+            let forecast: Vec<Value> = days
+                .iter()
+                .enumerate()
+                .map(|(i, condition)| {
+                    let at = now + Duration::days(i as i64);
+                    json!({"datetime": at.to_rfc3339(), "condition": condition, "temperature": 5 - i as i64, "templow": -(i as i64)})
+                })
+                .collect();
+            json!({"type": kind, "forecast": forecast})
+        }
+        Feed::Statistics { ids, days, period, .. } => {
+            let step = if period == "day" { 24 } else { 1 };
+            let hours = days.parse::<f64>().unwrap_or(30.0) as i64 * 24;
+            let last = now.timestamp() / 3600;
+            let mut statistics = serde_json::Map::new();
+            for id in ids {
+                let energy = id.contains("energy");
+                // Days start at midnight.
+                let midnight = chrono::Local::now().time().hour() as i64;
+                let end = if step == 24 { last - midnight } else { last - 1 };
+                let rows: Vec<Value> = (0..=hours / step)
+                    .map(|i| {
+                        let hour = end - hours + i * step;
+                        let wave = (hour as f64 / 24.0 * std::f64::consts::TAU).cos();
+                        let slow = (hour as f64 / 77.0).sin();
+                        let mut row = json!({"start": hour * 3_600_000, "end": (hour + step) * 3_600_000});
+                        if energy {
+                            row["change"] = (7.0 + 3.0 * slow).into();
+                        } else {
+                            let mean = 20.8 + wave + slow;
+                            row["mean"] = mean.into();
+                            row["min"] = (mean - 0.6).into();
+                            row["max"] = (mean + 0.7).into();
+                        }
+                        row
+                    })
+                    .collect();
+                statistics.insert(id.clone(), rows.into());
+            }
+            let unit = if ids.iter().any(|id| id.contains("energy")) { "kWh" } else { "°C" };
+            json!({"unit": unit, "statistics": statistics})
+        }
+        Feed::Template { .. } => json!({"result": ""}),
+        Feed::History { entities, .. } => {
+            let now = now.timestamp() as f64;
+            let mut states = serde_json::Map::new();
+            for id in entities {
+                let list: Vec<Value> = (0..=144)
+                    .map(|i| {
+                        let state = if id.starts_with("sensor.") {
+                            let wave = (f64::from(i) / 144.0 * std::f64::consts::TAU).cos();
+                            format!("{:.1}", 20.4 + wave)
+                        } else {
+                            if (30..60).contains(&i) || i > 110 { "on" } else { "off" }.to_string()
+                        };
+                        json!({"s": state, "lu": now - f64::from(144 - i) * 600.0})
+                    })
+                    .collect();
+                states.insert(id.clone(), list.into());
+            }
+            json!({"states": states})
+        }
+    }
+}

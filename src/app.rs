@@ -1,0 +1,585 @@
+//! Connects Home Assistant events, the open dashboard and the window.
+
+use crate::action::{self, Effect};
+use crate::cards::{self, Actions, Builder};
+use crate::client::{Command, Event};
+use crate::dials::Field;
+use crate::config::{Display, Theme as ThemeChoice};
+use crate::pictures::{Pixels, Request};
+use crate::store::{Entity, Picture, Store, domain};
+use crate::features::Press;
+use crate::{Details, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, format};
+use serde_json::{Value, json};
+use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+pub struct App {
+    window: slint::Weak<MainWindow>,
+    send: Rc<dyn Fn(Command)>,
+    store: Store,
+    dark: bool,
+    hide_header: bool,
+    dashboard_path: Option<String>,
+    dashboard: Value,
+    /// Path or index of the view to open once the dashboard has arrived.
+    wanted_view: Option<String>,
+    view: usize,
+    items: Rc<VecModel<Item>>,
+    /// Controls in the open details.
+    detail_items: Rc<VecModel<Item>>,
+    /// Of the items, and then of those in the details.
+    actions: Vec<Actions>,
+    details: Option<String>,
+    question: Option<Effect>,
+    /// What the entries of the open menu do.
+    menu: Vec<Command>,
+    /// The command that waits for a code.
+    guarded: Option<Command>,
+    offline: Option<String>,
+    problem: Option<String>,
+    /// Dashboards to choose from while the wanted one cannot be shown.
+    choices: Option<Vec<Value>>,
+    toast_timer: Timer,
+    /// Images that the open view shows.
+    wanted: Vec<Request>,
+    /// Whether the view shows the progress of something.
+    ticking: bool,
+    /// Images that have been asked for, by key.
+    loading: HashMap<String, Request>,
+    /// Entities as they were before a dial was moved. The new value is shown at
+    /// once, and this one returns if Home Assistant does not confirm it.
+    unconfirmed: HashMap<String, (Entity, f64)>,
+    /// Collects several taps on plus or minus into one command.
+    step_timer: Timer,
+    /// Ends the question of the button that opens a door.
+    door_timer: Timer,
+}
+
+pub type Shared = Rc<RefCell<App>>;
+
+fn now() -> f64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())
+}
+
+pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 'static) -> Shared {
+    let dark = display.theme == ThemeChoice::Dark;
+    Theme::get(window).set_dark(dark);
+    window.set_show_header(!display.hide_header);
+    let items = Rc::new(VecModel::default());
+    window.set_cancel_text(format::text(&Store::new(&display.language), "cancel").into());
+    window.set_items(ModelRc::from(items.clone()));
+    let detail_items = Rc::new(VecModel::default());
+    window.set_details_items(ModelRc::from(detail_items.clone()));
+    let app = Rc::new(RefCell::new(App {
+        window: window.as_weak(),
+        send: Rc::new(send),
+        store: Store::new(&display.language),
+        dark,
+        hide_header: display.hide_header,
+        dashboard_path: display.dashboard.clone(),
+        dashboard: Value::Null,
+        wanted_view: display.view.clone(),
+        view: 0,
+        items,
+        detail_items,
+        actions: vec![],
+        details: None,
+        question: None,
+        menu: vec![],
+        guarded: None,
+        offline: Some("Connecting to Home Assistant …".into()),
+        problem: None,
+        choices: None,
+        toast_timer: Timer::default(),
+        wanted: vec![],
+        ticking: false,
+        loading: HashMap::new(),
+        unconfirmed: HashMap::new(),
+        step_timer: Timer::default(),
+        door_timer: Timer::default(),
+    }));
+
+    macro_rules! connect {
+        ($event:ident, |$app:ident $(, $arg:ident)*| $body:expr) => {{
+            let app = app.clone();
+            window.$event(move |$($arg),*| {
+                let mut $app = app.borrow_mut();
+                $body;
+                $app.refresh();
+            });
+        }};
+    }
+    connect!(on_act, |app, index, part, hold| app.act(index as usize, part, hold));
+    connect!(on_control, |app, index, part| app.control(index as usize, part as usize));
+    connect!(on_set_dial, |app, index, target, value| app.set_dial(index as usize, target, f64::from(value), false));
+    connect!(on_step_dial, |app, index, target, up| app.step_dial(index as usize, target, up));
+    connect!(on_select_view, |app, index| app.open_view(index as usize));
+    connect!(on_resized, |app| ());
+    connect!(on_close_details, |app| app.details = None);
+    connect!(on_toggle_details, |app, part| if let Some(entity) = app.details.as_deref().and_then(|id| app.store.get(id)) {
+        let buttons = cards::switch_look(entity).buttons;
+        if let Some(command) = action::switch_commands(&app.store, &entity.id, buttons).get(part as usize) {
+            (app.send)(command.clone());
+        }
+    });
+    connect!(on_answer, |app, yes| {
+        let effect = app.question.take();
+        if let (true, Some(effect)) = (yes, effect) {
+            app.run(effect);
+        }
+    });
+    connect!(on_choose, |app, index| {
+        let command = app.menu.get(index as usize).cloned();
+        app.menu.clear();
+        if let Some(command) = command {
+            (app.send)(command);
+        }
+    });
+    connect!(on_enter_code, |app, code| {
+        // An empty code closes the question.
+        if let (Some(Command::CallService { domain, service, mut data, target }), false) = (app.guarded.take(), code.is_empty()) {
+            data["code"] = code.as_str().into();
+            (app.send)(Command::CallService { domain, service, data, target });
+        }
+    });
+    app.borrow_mut().refresh();
+    app
+}
+
+/// Update relative times such as "5 minutes ago".
+pub fn start_clock(app: &Shared) -> Timer {
+    let timer = Timer::default();
+    let app = app.clone();
+    let mut ticks = 0;
+    timer.start(TimerMode::Repeated, Duration::from_secs(1), move || {
+        let mut app = app.borrow_mut();
+        ticks += 1;
+        if ticks % 30 == 0 || app.shows_running_timer() {
+            app.refresh();
+        } else if ticks % 5 == 0 {
+            // Cameras need new images more often than the rest changes.
+            let wanted = app.wanted.clone();
+            app.load_pictures(wanted, now());
+        }
+    });
+    timer
+}
+
+impl App {
+    /// Whether something on the screen changes every second.
+    fn shows_running_timer(&self) -> bool {
+        let timers = self.actions.iter().filter_map(|a| a.entity.as_deref()).filter(|id| id.starts_with("timer."));
+        self.ticking || timers.filter_map(|id| self.store.get(id)).any(|e| e.state == "active")
+    }
+
+    /// Apply an event. The caller refreshes afterwards, once per batch.
+    pub fn handle(&mut self, event: Event) {
+        match event {
+            Event::Connected => {
+                self.offline = None;
+                // What was on its way is lost, and failed images may work now.
+                self.loading.clear();
+                self.store.pictures.retain(|_, p| p.image.is_some());
+            }
+            Event::Image(request, result) => self.show_picture(request, result),
+            Event::Disconnected(reason) => {
+                self.offline = Some(format!("Not connected, values may be outdated: {reason}"));
+            }
+            Event::AuthFailed(reason) => {
+                self.offline = Some(format!("Login failed: {reason}. Check the access token and restart."));
+            }
+            Event::Config(config) => {
+                if let Some(unit) = config["unit_system"]["temperature"].as_str() {
+                    self.store.temperature_unit = unit.into();
+                }
+            }
+            Event::Registry(result, ids) => self.store.set_registry(&result, &ids),
+            Event::Areas(areas) => self.store.areas = Some(areas),
+            Event::Options(result) => {
+                self.store.options = result
+                    .as_object()
+                    .into_iter()
+                    .flatten()
+                    // An entity that is not registered has no entry.
+                    .filter(|(_, entry)| entry.is_object())
+                    .map(|(id, entry)| (id.clone(), entry["options"].clone()))
+                    .collect();
+            }
+            Event::Translations(result) => self.store.add_translations(&result),
+            Event::ComponentIcons(icons) => self.store.component_icons = icons,
+            Event::EntityIcons(icons) => self.store.entity_icons = icons,
+            Event::Dashboard { url_path, config } => {
+                if self.choices.take().is_some() {
+                    self.explain_start(url_path.as_deref());
+                }
+                self.dashboard_path = url_path;
+                self.problem = None;
+                self.dashboard = config;
+                if let Some(wanted) = self.wanted_view.take() {
+                    self.view = self.find_view(&wanted).unwrap_or(0);
+                }
+                let views = self.dashboard["views"].as_array().map_or(0, Vec::len);
+                self.view = self.view.min(views.saturating_sub(1));
+            }
+            Event::DashboardError { url_path, reason } => {
+                self.dashboard_path = url_path;
+                self.view = 0;
+                self.problem = Some(reason.unwrap_or_else(|| format::text(&self.store, "not_saved").into()));
+                self.dashboard = self.chooser();
+            }
+            Event::Dashboards(list) => {
+                // A dashboard may have been opened in the meantime.
+                if self.problem.is_some() {
+                    if list.is_empty() {
+                        self.problem = Some(format::text(&self.store, "no_dashboards").into());
+                    }
+                    self.choices = Some(list);
+                    self.dashboard = self.chooser();
+                }
+            }
+            Event::StatesReset => {
+                self.store.entities.clear();
+                self.store.forecasts.clear();
+                self.store.history.clear();
+                self.store.templates.clear();
+                self.store.areas = None;
+                self.unconfirmed.clear();
+            }
+            Event::Feed(feed, event) => self.store.apply_feed(feed, &event, now()),
+            Event::States(event) => self.store.apply_states(&event),
+            Event::CallFailed(error) => {
+                for (id, (entity, _)) in self.unconfirmed.drain() {
+                    self.store.entities.insert(id, entity);
+                }
+                self.toast(&error, 4);
+            }
+        }
+    }
+
+    /// A view with one button for every dashboard that can be shown.
+    fn chooser(&self) -> Value {
+        let Some(choices) = self.choices.as_ref().filter(|c| !c.is_empty()) else {
+            return Value::Null;
+        };
+        let title = format::text(&self.store, "choose_dashboard");
+        let mut cards = vec![];
+        if self.hide_header {
+            cards.push(json!({"type": "heading", "heading": title}));
+        }
+        cards.extend(choices.iter().map(|dashboard| {
+            let path = dashboard["url_path"].as_str().unwrap_or("lovelace");
+            let fallback = if path == "lovelace" { format::text(&self.store, "overview") } else { path };
+            json!({
+                "type": "button",
+                "name": dashboard["title"].as_str().unwrap_or(fallback),
+                "icon": dashboard["icon"].as_str().unwrap_or("mdi:view-dashboard"),
+                "tap_action": {"action": "navigate", "navigation_path": format!("/{path}")},
+                "hold_action": {"action": "none"},
+                "grid_options": {"rows": 3},
+            })
+        }));
+        json!({"views": [{"title": title, "sections": [{"column_span": 2, "cards": cards}]}]})
+    }
+
+    /// The choice is not saved, so tell how to make it permanent.
+    fn explain_start(&mut self, path: Option<&str>) {
+        let hint = format::text(&self.store, "open_at_start");
+        self.toast(&format!("{hint} dashboard = \"{}\"", path.unwrap_or("lovelace")), 12);
+    }
+
+    fn find_view(&self, wanted: &str) -> Option<usize> {
+        let views = self.dashboard["views"].as_array()?;
+        views
+            .iter()
+            .position(|v| v["path"] == wanted)
+            .or_else(|| wanted.parse().ok().filter(|i| *i < views.len()))
+    }
+
+    fn open_view(&mut self, index: usize) {
+        self.menu.clear();
+        self.view = index;
+        if let Some(window) = self.window.upgrade() {
+            window.set_scroll_y(0.0);
+        }
+    }
+
+    fn toast(&mut self, message: &str, seconds: u64) {
+        let Some(window) = self.window.upgrade() else { return };
+        window.set_toast(message.into());
+        let window = window.as_weak();
+        self.toast_timer.start(TimerMode::SingleShot, Duration::from_secs(seconds), move || {
+            if let Some(window) = window.upgrade() {
+                window.set_toast("".into());
+            }
+        });
+    }
+
+    fn act(&mut self, index: usize, part: i32, hold: bool) {
+        let Some(actions) = self.actions.get(index) else { return };
+        let action = match (part, hold) {
+            (0, false) => &actions.tap,
+            (0, true) => &actions.hold,
+            (_, false) => &actions.icon_tap,
+            (_, true) => &actions.icon_hold,
+        };
+        let effect = action::effect(&self.store, actions.entity.as_deref(), action);
+        match action::confirmation(&self.store, action) {
+            Some(question) if effect != Effect::None => {
+                self.question = Some(effect);
+                if let Some(window) = self.window.upgrade() {
+                    window.set_question(question.into());
+                }
+            }
+            _ => self.run(effect),
+        }
+    }
+
+    fn control(&mut self, index: usize, part: usize) {
+        let Some(actions) = self.actions.get(index) else { return };
+        if let Some(press) = actions.press.clone() {
+            self.press(index, press);
+        } else if let Some(command) = actions.controls.get(part) {
+            (self.send)(command.clone());
+        }
+    }
+
+    fn press(&mut self, index: usize, press: Press) {
+        let Some(window) = self.window.upgrade() else { return };
+        match press {
+            Press::Call(command) => (self.send)(command),
+            Press::Menu(choices) => {
+                let Some(item) = self.items.row_data(index) else { return };
+                let entries: Vec<MenuEntry> = choices
+                    .iter()
+                    .map(|c| MenuEntry { label: c.label.as_str().into(), icon: c.icon.as_str().into(), selected: c.selected })
+                    .collect();
+                window.set_menu(ModelRc::new(VecModel::from(entries)));
+                window.set_menu_x(item.x);
+                window.set_menu_y(item.y);
+                window.set_menu_w(item.w);
+                window.set_menu_h(item.h);
+                self.menu = choices.into_iter().map(|c| c.command).collect();
+            }
+            Press::Expand(entity) => {
+                if !self.store.expanded.remove(&entity) {
+                    self.store.expanded.insert(entity);
+                }
+            }
+            Press::Step { target, up } => self.step_dial(index, target, up),
+            Press::Code { title, numeric, command } => {
+                window.set_code_title(title.into());
+                window.set_code_numeric(numeric);
+                self.guarded = Some(command);
+            }
+            Press::Twice { entity, then } => {
+                let now = now();
+                let asked = self.store.doors.get(&entity).is_some_and(|(done, until)| !done && *until > now);
+                let seconds = if asked { 2 } else { 5 };
+                self.store.doors.insert(entity, (asked, now + f64::from(seconds)));
+                // The text changes back by itself.
+                let weak = self.window.clone();
+                self.door_timer.start(TimerMode::SingleShot, Duration::from_millis(u64::from(seconds as u32) * 1000 + 50), move || {
+                    if let Some(window) = weak.upgrade() {
+                        window.invoke_resized();
+                    }
+                });
+                if asked {
+                    self.press(index, *then);
+                }
+            }
+        }
+    }
+
+    /// `target` is 1 for a single value, 2 for the low and 3 for the high end.
+    fn step_dial(&mut self, index: usize, target: i32, up: bool) {
+        let Some(spec) = self.actions.get(index).and_then(|a| a.dial.clone()) else { return };
+        let Some(entity) = self.store.get(&spec.entity) else { return };
+        let fallback = if target == 3 { spec.max } else { spec.min };
+        let value = spec.field.read(entity, target).unwrap_or(fallback) + if up { spec.step } else { -spec.step };
+        // Temperatures wait for more taps, because some devices are slow.
+        self.set_dial(index, target, value, spec.field == Field::Temperature);
+    }
+
+    fn set_dial(&mut self, index: usize, target: i32, value: f64, later: bool) {
+        let Some(spec) = self.actions.get(index).and_then(|a| a.dial.clone()) else { return };
+        let Some(entity) = self.store.entities.get_mut(&spec.entity) else { return };
+        // The window calculates with less precision; remove the error.
+        let value = ((value / spec.step).round() * spec.step * 1000.0).round() / 1000.0;
+        let value = value.clamp(spec.min, spec.max);
+        if spec.field == Field::Percentage && entity.attr_f64("percentage") == Some(value) {
+            return;
+        }
+        let before = entity.clone();
+        let (service, mut data) = spec.field.write(entity, &spec, target, value);
+        data["entity_id"] = spec.entity.as_str().into();
+        let domain = domain(&spec.entity).to_string();
+        let first = self.unconfirmed.remove(&spec.entity).map_or(before, |u| u.0);
+        self.unconfirmed.insert(spec.entity.clone(), (first, now()));
+        let command = Command::CallService { domain, service: service.into(), data, target: None };
+        self.step_timer.stop();
+        if later {
+            let send = self.send.clone();
+            self.step_timer.start(TimerMode::SingleShot, Duration::from_secs(1), move || send(command.clone()));
+        } else {
+            (self.send)(command);
+        }
+    }
+
+    fn show_picture(&mut self, request: Request, result: Result<Pixels, String>) {
+        self.loading.remove(&request.key);
+        let natural = result.as_ref().map_or(0, |pixels| pixels.natural);
+        let colors = result.as_ref().ok().and_then(|pixels| pixels.colors);
+        let image = result.ok().map(|pixels| pixels.buffer.into_image());
+        // An entity keeps its last image if a newer one cannot be loaded.
+        let image = image.or_else(|| self.store.pictures.get(&request.key).filter(|_| request.source.starts_with("/api/"))?.image.clone());
+        self.store.pictures.insert(request.key.clone(), Picture { request, image, natural, colors, at: now() });
+    }
+
+    /// Ask for images that are missing, outdated or of the wrong size.
+    fn load_pictures(&mut self, wanted: Vec<Request>, now: f64) {
+        for request in wanted {
+            let known = self.store.pictures.get(&request.key).is_some_and(|p| {
+                let near = f64::from(p.request.width) / f64::from(request.width);
+                p.request.source == request.source
+                    && (p.request.colors || !request.colors)
+                    && (p.image.is_none() || (0.95..1.5).contains(&near))
+                    && match (p.image.is_some(), request.every) {
+                        (true, 0) => true,
+                        (false, 0) => now - p.at < 60.0,
+                        (_, every) => now - p.at < f64::from(every) - 0.5,
+                    }
+            });
+            if !known && !self.loading.contains_key(&request.key) {
+                self.loading.insert(request.key.clone(), request.clone());
+                (self.send)(Command::LoadImage(request));
+            }
+        }
+    }
+
+    /// Drop values that Home Assistant has not confirmed in time.
+    fn check_unconfirmed(&mut self, now: f64) {
+        let store = &mut self.store;
+        self.unconfirmed.retain(|id, (before, at)| {
+            let confirmed = store.get(id).is_none_or(|e| e.last_updated != before.last_updated);
+            if !confirmed && now - *at > 10.0 {
+                store.entities.insert(id.clone(), before.clone());
+                return false;
+            }
+            !confirmed
+        });
+    }
+
+    fn run(&mut self, effect: Effect) {
+        match effect {
+            Effect::None => {}
+            Effect::MoreInfo(entity) => self.details = Some(entity),
+            Effect::Send(command) => (self.send)(command),
+            Effect::Message(message) => self.toast(&message, 4),
+            Effect::Navigate(path) => self.navigate(&path),
+        }
+    }
+
+    /// `/dashboard/view`, or a view of the open dashboard.
+    fn navigate(&mut self, path: &str) {
+        let path = path.split(['?', '#']).next().unwrap_or("");
+        let parts: Vec<&str> = path.split('/').filter(|p| !p.is_empty()).collect();
+        let (dashboard, view) = match (path.starts_with('/'), parts.as_slice()) {
+            (true, [dashboard, view @ ..]) => {
+                (Some(*dashboard).filter(|d| *d != "lovelace").map(str::to_string), view.first().copied())
+            }
+            (false, [view, ..]) => (self.dashboard_path.clone(), Some(*view)),
+            _ => return,
+        };
+        if dashboard == self.dashboard_path {
+            match self.find_view(view.unwrap_or("0")) {
+                Some(index) => self.open_view(index),
+                None => self.toast(&format!("There is no view at {path}"), 4),
+            }
+        } else {
+            self.wanted_view = Some(view.unwrap_or("0").to_string());
+            (self.send)(Command::OpenDashboard(dashboard));
+        }
+    }
+
+    pub fn refresh(&mut self) {
+        let Some(window) = self.window.upgrade() else { return };
+        let now = now();
+        self.check_unconfirmed(now);
+        let width = window.get_view_width();
+        let scale = window.window().scale_factor();
+        let view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
+        self.actions = view.actions;
+        self.ticking = view.ticking;
+        self.store.keep_pictures(&view.pictures);
+        self.wanted = view.pictures.clone();
+        self.load_pictures(view.pictures, now);
+        update(&self.items, view.items);
+        window.set_content_height(view.height);
+
+        let tabs = cards::tabs(&self.dashboard);
+        let current = &self.dashboard["views"][self.view];
+        let title = tabs.first().map(|t| t.1.clone()).unwrap_or_default();
+        window.set_dashboard_title(current["title"].as_str().unwrap_or(&title).into());
+        let tabs: Vec<Tab> = tabs
+            .into_iter()
+            .map(|(index, title, icon)| Tab { index: index as i32, title: title.into(), icon: icon.into() })
+            .collect();
+        if window.get_tabs().iter().ne(tabs.iter().cloned()) {
+            window.set_tabs(ModelRc::new(VecModel::from(tabs)));
+        }
+        window.set_current_view(self.view as i32);
+        window.set_show_header(!self.hide_header && !self.dashboard.is_null());
+        window.set_banner(self.offline.as_ref().or(self.problem.as_ref()).cloned().unwrap_or_default().into());
+
+        window.set_menu_open(!self.menu.is_empty());
+        window.set_code_open(self.guarded.is_some());
+        if self.question.is_none() {
+            window.set_question("".into());
+        }
+        let entity = self.details.as_deref().and_then(|id| self.store.get(id));
+        window.set_details_open(entity.is_some());
+        let controls = entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity));
+        window.set_details_height(controls.as_ref().map_or(0.0, |c| c.height));
+        let (items, actions) = controls.map(|c| (c.items, c.actions)).unwrap_or_default();
+        self.actions.extend(actions);
+        update(&self.detail_items, items);
+        if let Some(entity) = entity {
+            let switch = if cards::can_switch(entity) { cards::switch_look(entity) } else { Default::default() };
+            let rgb = color::icon_color(entity, None, 0x9e9e9e);
+            window.set_details(Details {
+                name: format::name(entity, &Value::Null).into(),
+                state: format::state_content(&self.store, entity, &Value::Null, now).into(),
+                icon: format::icon(&self.store, entity, &Value::Null).into(),
+                color: slint::Color::from_argb_encoded(0xff00_0000 | rgb),
+                changed: format::relative_time(&self.store, entity.last_changed, now).into(),
+                toggle: switch.toggle,
+                two_buttons: switch.buttons,
+            });
+        }
+    }
+}
+
+/// Replace only the items that changed, so the renderer repaints less.
+fn update(model: &VecModel<Item>, items: Vec<Item>) {
+    // Models are compared by address; `key` holds their content.
+    let plain = |item: &Item| Item {
+        badges: ModelRc::default(),
+        shapes: ModelRc::default(),
+        labels: ModelRc::default(),
+        pictures: ModelRc::default(),
+        slide: Slide { colors: ModelRc::default(), slats: ModelRc::default(), ..item.slide.clone() },
+        ..item.clone()
+    };
+    if model.row_count() != items.len() {
+        model.set_vec(items);
+        return;
+    }
+    for (index, item) in items.into_iter().enumerate() {
+        if model.row_data(index).is_none_or(|old| plain(&old) != plain(&item)) {
+            model.set_row_data(index, item);
+        }
+    }
+}

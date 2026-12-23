@@ -1,0 +1,201 @@
+import "../assets/fonts/Roboto-Regular.ttf";
+import "../assets/fonts/Roboto-Medium.ttf";
+import "../assets/fonts/Roboto-Bold.ttf";
+import "../assets/fonts/Roboto-Italic.ttf";
+import "../assets/fonts/Roboto-BoldItalic.ttf";
+import "../assets/fonts/RobotoMono-Regular.ttf";
+import "../assets/fonts/MaterialDesignIcons.ttf";
+import { Theme, Gesture, Icon, Press, Switch, OnOffButtons, TextButton } from "base.slint";
+import { ItemView, Item, Kind, Badge } from "cards.slint";
+import { Slide } from "slide.slint";
+import { Menu, MenuEntry, CodeDialog } from "popups.slint";
+import { Shape, Label, Picture } from "canvas.slint";
+import { Dial } from "dial.slint";
+export { Item, Kind, Badge, Theme, Shape, Label, Picture, Dial, Slide, MenuEntry }
+
+export struct Tab { title: string, icon: string, index: int }
+export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool }
+
+export component MainWindow inherits Window {
+    in property <string> dashboard-title;
+    in property <[Tab]> tabs;
+    in property <int> current-view;
+    in property <[Item]> items;
+    in property <length> content-height;
+    in property <bool> show-header: true;
+    in property <string> banner;
+    in property <string> toast;
+    in property <bool> details-open;
+    in property <Details> details;
+    // Controls below the state. Their numbers follow those of the view's items.
+    in property <[Item]> details-items;
+    in property <length> details-height;
+    out property <length> details-width: min(root.width - 32px, 400px) - 48px;
+    in property <string> question;
+    in property <bool> menu-open;
+    in property <[MenuEntry]> menu;
+    // Place of the field that the menu belongs to, inside of the view.
+    in property <float> menu-x;
+    in property <float> menu-y;
+    in property <float> menu-w;
+    in property <float> menu-h;
+    in property <bool> code-open;
+    in property <string> code-title;
+    in property <bool> code-numeric;
+    in property <string> cancel-text: "Cancel";
+    in property <length> start-width: 1024px;
+    in property <length> start-height: 600px;
+    out property <length> view-width: root.width;
+    out property <length> view-height: flick.height;
+    in-out property <length> scroll-y <=> flick.content-y;
+
+    callback act(int, int, bool);
+    callback control(int, int);
+    callback set-dial(int, int, float);
+    callback step-dial(int, int, bool);
+    callback select-view(int);
+    callback resized();
+    callback close-details();
+    callback toggle-details(int);
+    callback answer(bool);
+    callback choose(int);
+    callback enter-code(string);
+
+    title: "hm-small";
+    preferred-width: start-width;
+    preferred-height: start-height;
+    background: Theme.background;
+    default-font-family: "Roboto";
+    default-font-size: 14px;
+    changed view-width => { root.resized(); }
+    changed view-height => { root.resized(); }
+
+    VerticalLayout {
+        if root.show-header: Rectangle {
+            height: 56px;
+            background: Theme.card;
+            Rectangle { y: parent.height - 1px; height: 1px; background: Theme.divider; }
+            if root.tabs.length <= 1: Text {
+                x: 24px; height: 100%; width: parent.width - 48px;
+                text: root.dashboard-title; font-size: 20px; color: Theme.text;
+                vertical-alignment: center; overflow: elide;
+            }
+            if root.tabs.length > 1: Flickable {
+                content-width: max(self.width, tab-row.preferred-width);
+                tab-row := HorizontalLayout {
+                    alignment: start;
+                    padding-left: 12px;
+                    for tab in root.tabs: Rectangle {
+                        property <bool> active: tab.index == root.current-view;
+                        width: max(64px, tab-text.preferred-width + 32px);
+                        if tab.icon != "": Icon { glyph: tab.icon; size: 24px; color: active ? Theme.text : Theme.text.with-alpha(0.7); }
+                        tab-text := Text {
+                            visible: tab.icon == ""; height: 100%;
+                            text: tab.icon == "" ? tab.title : ""; font-weight: 500;
+                            color: active ? Theme.text : Theme.text.with-alpha(0.7); vertical-alignment: center;
+                        }
+                        Rectangle { y: parent.height - 2px; height: 2px; background: active ? Theme.text : transparent; }
+                        TouchArea { clicked => { root.select-view(tab.index); } }
+                    }
+                }
+            }
+        }
+        if root.banner != "": Rectangle {
+            height: max(36px, banner-text.preferred-height + 16px);
+            background: #ff98002e;
+            banner-text := Text {
+                x: 16px; width: parent.width - 32px; height: 100%;
+                text: root.banner; color: Theme.text; wrap: word-wrap; vertical-alignment: center;
+            }
+        }
+        flick := Flickable {
+            content-width: self.width;
+            interactive: !Gesture.dragging;
+            content-height: max(self.height, root.content-height);
+            for item[index] in root.items: ItemView {
+                item: item;
+                act(part, hold) => { root.act(index, part, hold); }
+                control(part) => { root.control(index, part); }
+                set-dial(target, value) => { root.set-dial(index, target, value); }
+                step-dial(target, up) => { root.step-dial(index, target, up); }
+            }
+        }
+    }
+
+    if root.menu-open: Menu {
+        entries: root.menu;
+        field-x: root.menu-x * 1px; field-y: root.height - flick.height + flick.content-y + root.menu-y * 1px;
+        field-w: root.menu-w * 1px; field-h: root.menu-h * 1px;
+        choose(index) => { root.choose(index); }
+    }
+
+    if root.code-open: CodeDialog {
+        title: root.code-title; numeric: root.code-numeric; cancel-text: root.cancel-text;
+        entered(code) => { root.enter-code(code); }
+    }
+
+    if root.toast != "": Rectangle {
+        y: parent.height - self.height - 16px;
+        width: min(parent.width - 32px, toast-text.preferred-width + 32px);
+        height: 48px; border-radius: 8px;
+        background: Theme.dark ? #e1e1e1 : #323232;
+        toast-text := Text {
+            x: 16px; width: parent.width - 32px; height: 100%; vertical-alignment: center; overflow: elide;
+            text: root.toast; color: Theme.dark ? #141414 : white;
+        }
+    }
+
+    if root.details-open: Rectangle {
+        background: #00000080;
+        TouchArea { clicked => { root.close-details(); } }
+        Rectangle {
+            property <length> controls-y: root.details.toggle > 0 ? 288px : 232px;
+            width: root.details-width + 48px;
+            height: root.details-height > 0px ? min(root.height - 16px, controls-y + root.details-height + 12px) : 300px;
+            border-radius: 24px; background: Theme.card; clip: true;
+            TouchArea { }
+            Text {
+                x: 64px; y: 0; width: parent.width - 88px; height: 64px;
+                text: root.details.name; font-size: 20px; color: Theme.text; vertical-alignment: center; overflow: elide;
+            }
+            Rectangle {
+                x: 8px; y: 8px; width: 48px; height: 48px;
+                Icon { glyph: "\u{F0156}"; size: 24px; color: Theme.text; }
+                TouchArea { clicked => { root.close-details(); } }
+            }
+            Icon { y: 80px; glyph: root.details.icon; size: 56px; color: root.details.color; }
+            Text { y: 148px; width: 100%; horizontal-alignment: center; text: root.details.state; font-size: 28px; color: Theme.text; overflow: elide; }
+            Text { y: 188px; width: 100%; horizontal-alignment: center; text: root.details.changed; color: Theme.secondary; }
+            if root.details.two-buttons: OnOffButtons {
+                x: (parent.width - self.width) / 2; y: 218px; height: 56px; size: 56px;
+                state: root.details.toggle; clicked(part) => { root.toggle-details(part); }
+            }
+            if root.details.toggle > 0 && !root.details.two-buttons: Switch {
+                x: (parent.width - self.width) / 2; y: 224px; width: 76px; height: 48px; big: true;
+                on: root.details.toggle == 2;
+                toggled => { root.toggle-details(0); }
+            }
+            Rectangle {
+                x: 24px; y: controls-y; width: root.details-width; height: root.details-height;
+                for item[index] in root.details-items: ItemView {
+                    item: item;
+                    control(part) => { root.control(root.items.length + index, part); }
+                    set-dial(target, value) => { root.set-dial(root.items.length + index, target, value); }
+                    step-dial(target, up) => { root.step-dial(root.items.length + index, target, up); }
+                }
+            }
+        }
+    }
+
+    if root.question != "": Rectangle {
+        background: #00000080;
+        TouchArea { }
+        Rectangle {
+            width: min(parent.width - 32px, 400px); height: ask.preferred-height + 104px;
+            border-radius: 24px; background: Theme.card;
+            ask := Text { x: 24px; y: 24px; width: parent.width - 48px; text: root.question; font-size: 16px; color: Theme.text; wrap: word-wrap; }
+            TextButton { x: parent.width - self.width - 16px; y: parent.height - 56px; text: "OK"; clicked => { root.answer(true); } }
+            TextButton { x: parent.width - self.width - 104px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.answer(false); } }
+        }
+    }
+}
