@@ -490,6 +490,111 @@
     ]
    },
    {
+    "title": "Overview",
+    "path": "overview",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Shortcuts",
+        "icon": "mdi:link"
+       },
+       {
+        "type": "shortcut",
+        "tap_action": {
+         "action": "navigate",
+         "navigation_path": "/lovelace/climate"
+        }
+       },
+       {
+        "type": "shortcut",
+        "tap_action": {
+         "action": "navigate",
+         "navigation_path": "/lovelace/time"
+        }
+       },
+       {
+        "type": "shortcut",
+        "tap_action": {
+         "action": "navigate",
+         "navigation_path": "/lovelace/calendar"
+        },
+        "label": "Appointments",
+        "description": "This month",
+        "icon": "mdi:calendar",
+        "color": "orange"
+       },
+       {
+        "type": "shortcut",
+        "label": "Lights off",
+        "icon": "mdi:lightbulb-off",
+        "color": "amber",
+        "tap_action": {
+         "action": "perform-action",
+         "perform_action": "light.turn_off",
+         "target": {
+          "entity_id": [
+           "light.sofa",
+           "light.ceiling"
+          ]
+         }
+        }
+       },
+       {
+        "type": "shortcut",
+        "tap_action": {
+         "action": "navigate",
+         "navigation_path": "/lovelace/plan"
+        },
+        "vertical": true
+       },
+       {
+        "type": "shortcut",
+        "tap_action": {
+         "action": "navigate",
+         "navigation_path": "/lovelace/classic"
+        },
+        "vertical": true,
+        "color": "purple"
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Alerts",
+        "icon": "mdi:alert"
+       },
+       {
+        "type": "alert",
+        "entity": "binary_sensor.window",
+        "pulse": true,
+        "alert_color": "red"
+       },
+       {
+        "type": "alert",
+        "entity": "lock.front",
+        "clear_color": "green"
+       },
+       {
+        "type": "alert",
+        "entity": "cover.blinds",
+        "grid_options": {
+         "columns": 12
+        }
+       },
+       {
+        "type": "alert",
+        "entity": "alarm_control_panel.house"
+       }
+      ]
+     }
+    ]
+   },
+   {
     "title": "Plan",
     "path": "plan",
     "type": "sections",

@@ -181,6 +181,53 @@ async fn subscribes_to_the_entities_of_an_area() {
     }
 }
 
+/// Names of other dashboards, areas and actions for shortcuts and alerts.
+#[tokio::test]
+async fn finds_what_cards_point_to() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let go = |path: &str| json!({"type": "shortcut", "tap_action": {"action": "navigate", "navigation_path": path}});
+            let result = match (request["type"].as_str().unwrap(), request["category"].as_str()) {
+                ("lovelace/config", _) if request["url_path"] == "other-one" => json!({"views": [{"path": "attic", "title": "Up there"}]}),
+                ("lovelace/config", _) => json!({"views": [{"title": "Here", "cards": [
+                    go("/lovelace/0"), go("/other-one/attic"), go("/other-one"), {"type": "alert", "entity": "lock.a"},
+                    {"type": "shortcut", "tap_action": {"action": "perform-action", "perform_action": "light.turn_on"}},
+                ]}]}),
+                ("get_panels", _) => json!({"other-one": {"component_name": "lovelace", "title": "Other", "icon": null}}),
+                ("frontend/get_translations", Some("services")) => {
+                    assert_eq!(request["integration"], json!(["light"]));
+                    json!({"resources": {"component.light.services.turn_on.name": "Turn on"}})
+                }
+                ("frontend/get_icons", Some("services")) => json!({"resources": {"light": {"turn_on": {"service": "mdi:lamp"}}}}),
+                ("config/area_registry/list", _) => json!([{"area_id": "a", "name": "Hall"}]),
+                ("config/entity_registry/list_for_display", _) => json!({"entities": [{"ei": "lock.a", "ai": "a"}]}),
+                _ => json!({}),
+            };
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        }
+    });
+    let mut missing = vec![
+        ("/lovelace/0", "Here", "mdi:view-compact"), ("/other-one", "Other", "mdi:view-dashboard"), ("/other-one/attic", "Up there", "mdi:view-compact"),
+        ("lock.a", "Hall", ""), ("light.turn_on", "Turn on", ""), ("light.turn_on", "", "mdi:lamp"),
+    ];
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while !missing.is_empty() {
+            if let Event::Links(links) = events.recv().await.unwrap() {
+                let part = |text: &Option<String>| text.clone().unwrap_or_default();
+                missing.retain(|(key, label, icon)| links.get(*key).is_none_or(|l| part(&l.label) != *label || part(&l.icon) != *icon));
+            }
+        }
+    })
+    .await
+    .expect("a link did not arrive");
+}
+
 #[tokio::test]
 async fn loads_statistics_in_one_unit() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();

@@ -1,5 +1,6 @@
 //! One WebSocket connection to Home Assistant.
 
+use crate::links::{self, Links, Wanted};
 use crate::areas::{self, Area};
 use crate::calendar;
 use crate::card;
@@ -39,6 +40,8 @@ pub enum Event {
     Registry(Value, BTreeSet<String>),
     /// The areas of the dashboard, by their ID.
     Areas(HashMap<String, Area>),
+    /// Names and icons of what cards point to. More can follow.
+    Links(Links),
     /// Entries of the registry with all their settings, by entity.
     Options(Value),
     Translations(Value),
@@ -93,6 +96,11 @@ enum Pending {
     Options,
     Areas,
     Devices,
+    Panels,
+    /// The views of another dashboard.
+    Views(String),
+    ActionNames,
+    ActionIcons,
     Translations,
     ComponentIcons,
     EntityIcons,
@@ -404,6 +412,7 @@ async fn session(
 
     let mut subscriptions: Vec<u64> = vec![];
     let mut rooms: Option<Rooms> = None;
+    let mut links = Wanted::default();
     let mut images: JoinSet<Event> = JoinSet::new();
     let mut feeds: HashMap<u64, Feed> = HashMap::new();
     // Weather services may start later than Home Assistant itself.
@@ -450,23 +459,35 @@ async fn session(
                     // Areas come from three registries, and also decide which states are needed.
                     (Some(Pending::Registry(ids)), Ok(r)) if rooms.is_some() => {
                         rooms.iter_mut().for_each(|w| w.entities = Some((r.clone(), ids.clone())));
-                        finish_rooms(&mut rooms, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                        finish_rooms(&mut rooms, &links, &mut socket, &mut subscriptions, &options.language, emit).await?;
                     }
                     // Without the right to see them, the areas stay empty.
                     (Some(Pending::Areas), r) => {
                         let r = r.unwrap_or(Value::Null);
                         rooms.iter_mut().for_each(|w| w.areas = Some(r.clone()));
-                        finish_rooms(&mut rooms, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                        finish_rooms(&mut rooms, &links, &mut socket, &mut subscriptions, &options.language, emit).await?;
                     }
                     (Some(Pending::Devices), r) => {
                         let r = r.unwrap_or(Value::Null);
                         rooms.iter_mut().for_each(|w| w.devices = Some(r.clone()));
-                        finish_rooms(&mut rooms, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                        finish_rooms(&mut rooms, &links, &mut socket, &mut subscriptions, &options.language, emit).await?;
                     }
                     (Some(Pending::Registry(ids)), Ok(r)) => {
                         socket.load_texts(&options.language, &r, &ids).await?;
                         emit(Event::Registry(r, ids));
                     }
+                    (Some(Pending::Panels), r) => {
+                        let (found, dashboards) = links.panels(&r.unwrap_or_default(), &options.language);
+                        emit(Event::Links(found));
+                        for name in dashboards {
+                            let path = (name != "lovelace").then_some(&name);
+                            let request = json!({"type": "lovelace/config", "url_path": path, "force": false});
+                            socket.request(request, Pending::Views(name)).await?;
+                        }
+                    }
+                    (Some(Pending::Views(name)), Ok(r)) => emit(Event::Links(links.views(&name, &r))),
+                    (Some(Pending::ActionNames), Ok(r)) => emit(Event::Links(links.service_names(&r))),
+                    (Some(Pending::ActionIcons), Ok(r)) => emit(Event::Links(links.service_icons(&r))),
                     (Some(Pending::Options), Ok(r)) => emit(Event::Options(r)),
                     (Some(Pending::Translations), Ok(r)) => emit(Event::Translations(r)),
                     (Some(Pending::ComponentIcons), Ok(r)) => emit(Event::ComponentIcons(r["resources"].clone())),
@@ -484,6 +505,9 @@ async fn session(
                         let wanted = feeds_of(&config);
                         let with_options = entities_with_options(&config);
                         let needed = areas::needed(&config);
+                        links = links::wanted(&config);
+                        let mut known = links.take_views(options.dashboard.as_deref().unwrap_or("lovelace"), &config);
+                        known.extend(links.fixed(&options.language));
                         emit(Event::Dashboard { url_path: path, config });
                         for old in std::mem::take(&mut subscriptions) {
                             socket.request(json!({"type": "unsubscribe_events", "subscription": old}), Pending::Ignore).await?;
@@ -494,6 +518,7 @@ async fn session(
                         retry.clear();
                         periodic.clear();
                         emit(Event::StatesReset);
+                        emit(Event::Links(known));
                         // Without IDs, Home Assistant would send every entity.
                         if !ids.is_empty() {
                             subscriptions.push(
@@ -501,11 +526,26 @@ async fn session(
                             );
                         }
                         // Answers for the areas of the last dashboard no longer count.
-                        socket.pending.retain(|_, p| !matches!(p, Pending::Registry(_) | Pending::Areas | Pending::Devices));
-                        rooms = (!needed.is_empty()).then_some(Rooms { needed, areas: None, devices: None, entities: None });
+                        socket.pending.retain(|_, p| !matches!(p, Pending::Registry(_) | Pending::Areas | Pending::Devices | Pending::Panels | Pending::Views(_)));
+                        rooms = (!needed.is_empty() || links.needs_rooms()).then_some(Rooms { needed, areas: None, devices: None, entities: None });
                         if rooms.is_some() {
                             socket.request(json!({"type": "config/area_registry/list"}), Pending::Areas).await?;
                             socket.request(json!({"type": "config/device_registry/list"}), Pending::Devices).await?;
+                        }
+                        if links.needs_panels() {
+                            socket.request(json!({"type": "get_panels"}), Pending::Panels).await?;
+                        }
+                        let domains = links.domains();
+                        if !domains.is_empty() {
+                            let texts = json!({
+                                "type": "frontend/get_translations", "language": options.language, "category": "services", "integration": domains,
+                            });
+                            socket.request(texts, Pending::ActionNames).await?;
+                            // One integration that does not exist would spoil the answer for all.
+                            for domain in domains {
+                                let icons = json!({"type": "frontend/get_icons", "category": "services", "integration": domain});
+                                socket.request(icons, Pending::ActionIcons).await?;
+                            }
                         }
                         socket
                             .request(json!({"type": "config/entity_registry/list_for_display"}), Pending::Registry(ids))
@@ -662,6 +702,7 @@ async fn session(
 /// Once all registries are there, shows the areas and subscribes to their entities.
 async fn finish_rooms(
     rooms: &mut Option<Rooms>,
+    links: &Wanted,
     socket: &mut Socket,
     subscriptions: &mut Vec<u64>,
     language: &str,
@@ -672,6 +713,7 @@ async fn finish_rooms(
     };
     let Some((registry, mut ids)) = rooms.as_ref().and_then(|r| r.entities.clone()) else { return Ok(()) };
     let areas = areas::build(needed, list, devices, &registry);
+    emit(Event::Links(links.rooms(list, devices, &registry)));
     *rooms = None;
     let more: BTreeSet<String> = areas::entities(&areas).difference(&ids).cloned().collect();
     emit(Event::Areas(areas));

@@ -1,5 +1,6 @@
 //! A built-in dashboard that works without Home Assistant.
 
+use crate::links;
 use crate::areas;
 use crate::client::{Command, Event};
 use crate::features::hue_color;
@@ -33,10 +34,14 @@ impl Demo {
             .collect();
         let needed = areas::needed(&data["dashboard"]);
         let rooms = areas::build(&needed, &data["areas"], &Value::Null, &json!({"entities": data["entities"]}));
+        let mut links = links::wanted(&data["dashboard"]);
+        let mut known = links.take_views("lovelace", &data["dashboard"]);
+        known.extend(links.rooms(&data["areas"], &Value::Null, &json!({"entities": data["entities"]})));
         let mut events = vec![
             Event::Connected,
             Event::Dashboard { url_path: None, config: data["dashboard"].clone() },
             Event::StatesReset,
+            Event::Links(known),
             Event::Areas(rooms),
             Event::States(json!({"a": data["states"]})),
             Event::States(json!({"c": {RADIO: {"+": {"a": {"media_position_updated_at": Utc::now().to_rfc3339()}}}}})),

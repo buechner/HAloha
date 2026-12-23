@@ -322,7 +322,7 @@ impl<'a> Builder<'a> {
             for ((card, rect), cell) in cards.iter().zip(rects).zip(&cells) {
                 // A card with a fixed number of rows does not stretch.
                 let h = if grid_size(card).1.is_some() { cell.height } else { rect.h };
-                self.in_section = matches!(kind(card), "tile" | "sensor" | "entity" | "area");
+                self.in_section = matches!(kind(card), "tile" | "sensor" | "entity" | "area" | "shortcut" | "alert");
                 self.place(card, Rect { x: x + rect.x, y: y + rect.y, w: rect.w, h });
             }
             self.in_section = false;
@@ -434,7 +434,7 @@ impl<'a> Builder<'a> {
         }
         match kind(card) {
             "tile" => {
-                let head = if flag(&card["vertical"], false) { 102.8 } else { ROW };
+                let head = tile_height(card, !flag(&card["hide_state"], false));
                 head + self.entity(&card["entity"]).map_or(0.0, |entity| below_height(entity, card))
             }
             "heading" if card["heading_style"] == "subtitle" => 24.0,
@@ -1251,6 +1251,15 @@ pub(crate) fn inline(card: &Value) -> bool {
 pub(crate) fn feature_rows(card: &Value) -> usize {
     let count = features::list(card).len();
     if inline(card) { (count - 1).div_ceil(2) } else { count }
+}
+
+/// Natural height of a tile without features.
+pub(crate) fn tile_height(card: &Value, two_lines: bool) -> f32 {
+    match (flag(&card["vertical"], false), two_lines) {
+        (true, true) => 102.8,
+        (true, false) => 88.4,
+        _ => ROW,
+    }
 }
 
 fn tile_rows(card: &Value) -> usize {

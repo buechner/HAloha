@@ -9,7 +9,7 @@ use crate::config::{Display, Theme as ThemeChoice};
 use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::features::Press;
-use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, format};
+use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, format, links};
 use chrono::Timelike;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
@@ -221,6 +221,7 @@ impl App {
             }
             Event::Registry(result, ids) => self.store.set_registry(&result, &ids),
             Event::Areas(areas) => self.store.areas = Some(areas),
+            Event::Links(more) => links::merge(&mut self.store.links, more),
             Event::Options(result) => {
                 self.store.options = result
                     .as_object()
@@ -269,6 +270,7 @@ impl App {
                 self.store.history.clear();
                 self.store.templates.clear();
                 self.store.areas = None;
+                self.store.links.clear();
                 // The connection is new or has dropped them.
                 self.calendars.clear();
                 self.unconfirmed.clear();

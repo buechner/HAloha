@@ -27,6 +27,8 @@ export struct Item {
     surface: bool, scroll: float, shapes: [Shape], labels: [Label], pictures: [Picture], hits: [Hit],
     // Height of the content when it is higher than the item, and whether it fades in and out.
     tall: float, pulse: bool,
+    // How much of its colour lies on a tile.
+    wash: float,
     dial: Dial, slide: Slide, plate: Plate,
     // Colour of what is on a button.
     ink: color,
@@ -59,6 +61,12 @@ component Tile inherits Rectangle {
     callback act(int, bool);
     property <color> tint: item.has-color ? item.color : Theme.disabled;
     Surface { flat: item.flat; }
+    if item.wash > 0: Rectangle {
+        property <length> edge: item.flat ? 0px : 1px;
+        x: edge; y: edge; width: parent.width - 2 * edge; height: parent.height - 2 * edge;
+        border-radius: item.flat ? 0px : 11px;
+        background: tint.with-alpha(item.pulse ? item.wash * (0.5 - 0.5 * cos(Clock.seconds * 180deg)) : item.wash);
+    }
     property <length> head: item.head * 1px;
     Rectangle { y: head; height: parent.height - head; border-radius: item.flat ? 0px : 12px; background: press.pressed ? tint.with-alpha(0.12) : transparent; }
     press := Press { y: head; height: parent.height - head; enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
