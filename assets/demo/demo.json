@@ -437,6 +437,210 @@
       ]
      }
     ]
+   },
+   {
+    "title": "Custom",
+    "path": "custom",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "button-card"
+       },
+       {
+        "type": "custom:button-card",
+        "show_name": false,
+        "styles": {
+         "card": [
+          {
+           "font-size": "14px"
+          }
+         ],
+         "grid": [
+          {
+           "grid-template-areas": "\"temp humidity wind rain\""
+          },
+          {
+           "grid-template-columns": "1fr 1fr 1fr 1fr"
+          },
+          {
+           "align-items": "start"
+          }
+         ]
+        },
+        "custom_fields": {
+         "temp": "[[[\n  return `<ha-icon icon=\"mdi:thermometer\" style=\"margin-right:4px;width:30px\"></ha-icon>\n          ${states['sensor.temperature'].state} °C`\n]]]\n",
+         "humidity": "[[[\n  return `<ha-icon icon=\"mdi:water-percent\" style=\"margin-right:4px;width:30px\"></ha-icon>\n          ${states['sensor.humidity'].state} %`\n]]]\n",
+         "wind": "[[[\n  return `<ha-icon icon=\"mdi:weather-windy\" style=\"margin-right:4px;width:30px\"></ha-icon>\n          ${states['sensor.wind'].state} km/h`\n]]]\n",
+         "rain": "[[[\n  return `<ha-icon icon=\"mdi:weather-rainy\" style=\"margin-right:4px;width:30px\"></ha-icon>\n          ${states['sensor.rain'].state} mm`\n]]]\n"
+        }
+       },
+       {
+        "type": "grid",
+        "columns": 2,
+        "square": false,
+        "cards": [
+         {
+          "type": "custom:button-card",
+          "entity": "switch.window_left",
+          "name": "Left window",
+          "icon": "mdi:gift",
+          "show_state": true,
+          "tap_action": {
+           "action": "toggle"
+          },
+          "styles": {
+           "card": [
+            {
+             "border-radius": "18px",
+             "padding": "14px"
+            },
+            {
+             "background": "[[[ return entity.state === 'on' ? 'linear-gradient(160deg,#3b2a12,#8a5a1d)' : 'var(--card-background-color)'; ]]]"
+            },
+            {
+             "border": "[[[ return entity.state === 'on' ? '2px solid #f2b632' : '2px solid rgba(128,128,128,0.25)'; ]]]"
+            },
+            {
+             "box-shadow": "[[[ return entity.state === 'on' ? '0 0 24px rgba(242,182,50,0.55)' : 'none'; ]]]"
+            }
+           ],
+           "icon": [
+            {
+             "width": "42px"
+            },
+            {
+             "color": "[[[ return entity.state === 'on' ? '#ffd97a' : 'var(--disabled-text-color)'; ]]]"
+            }
+           ],
+           "name": [
+            {
+             "font-weight": "600"
+            },
+            {
+             "color": "[[[ return entity.state === 'on' ? '#ffe9b0' : 'var(--primary-text-color)'; ]]]"
+            }
+           ],
+           "state": [
+            {
+             "color": "[[[ return entity.state === 'on' ? '#ffd97a' : 'var(--secondary-text-color)'; ]]]"
+            }
+           ]
+          }
+         },
+         {
+          "type": "custom:button-card",
+          "entity": "switch.window_right",
+          "name": "Right window",
+          "icon": "mdi:gift",
+          "show_state": true,
+          "tap_action": {
+           "action": "toggle"
+          },
+          "styles": {
+           "card": [
+            {
+             "border-radius": "18px",
+             "padding": "14px"
+            },
+            {
+             "background": "[[[ return entity.state === 'on' ? 'linear-gradient(160deg,#3b2a12,#8a5a1d)' : 'var(--card-background-color)'; ]]]"
+            },
+            {
+             "border": "[[[ return entity.state === 'on' ? '2px solid #f2b632' : '2px solid rgba(128,128,128,0.25)'; ]]]"
+            },
+            {
+             "box-shadow": "[[[ return entity.state === 'on' ? '0 0 24px rgba(242,182,50,0.55)' : 'none'; ]]]"
+            }
+           ],
+           "icon": [
+            {
+             "width": "42px"
+            },
+            {
+             "color": "[[[ return entity.state === 'on' ? '#ffd97a' : 'var(--disabled-text-color)'; ]]]"
+            }
+           ],
+           "name": [
+            {
+             "font-weight": "600"
+            },
+            {
+             "color": "[[[ return entity.state === 'on' ? '#ffe9b0' : 'var(--primary-text-color)'; ]]]"
+            }
+           ],
+           "state": [
+            {
+             "color": "[[[ return entity.state === 'on' ? '#ffd97a' : 'var(--secondary-text-color)'; ]]]"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Layouts"
+       },
+       {
+        "type": "grid",
+        "columns": 2,
+        "square": false,
+        "cards": [
+         {
+          "type": "custom:button-card",
+          "entity": "light.sofa",
+          "color": "auto",
+          "show_state": true
+         },
+         {
+          "type": "custom:button-card",
+          "entity": "switch.coffee",
+          "layout": "icon_name_state2nd",
+          "show_state": true,
+          "show_label": true,
+          "label": "Kitchen"
+         },
+         {
+          "type": "custom:button-card",
+          "entity": "lock.front",
+          "layout": "icon_name",
+          "show_state": true,
+          "state": [
+           {
+            "value": "locked",
+            "color": "green",
+            "name": "Closed"
+           },
+           {
+            "value": "unlocked",
+            "color": "red",
+            "name": "Careful"
+           }
+          ]
+         },
+         {
+          "type": "custom:button-card",
+          "name": "No icon",
+          "show_icon": false,
+          "show_label": true,
+          "label": "Only text",
+          "tap_action": {
+           "action": "navigate",
+           "navigation_path": "/lovelace/home"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -604,6 +808,38 @@
     "max_humidity": 80,
     "action": "humidifying"
    }
+  },
+  "switch.window_left": {
+   "s": "on",
+   "a": {
+    "friendly_name": "Left window"
+   },
+   "lc": 1798000000.0
+  },
+  "switch.window_right": {
+   "s": "off",
+   "a": {
+    "friendly_name": "Right window"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.wind": {
+   "s": "12.3",
+   "a": {
+    "friendly_name": "Wind",
+    "unit_of_measurement": "km/h",
+    "device_class": "wind_speed"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.rain": {
+   "s": "4.2",
+   "a": {
+    "friendly_name": "Rain",
+    "unit_of_measurement": "mm",
+    "device_class": "precipitation"
+   },
+   "lc": 1798000000.0
   }
  },
  "areas": [

@@ -727,10 +727,12 @@ pub fn entity_ids(config: &Value) -> BTreeSet<String> {
                 out.insert(text.clone());
             }
             Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
-            Value::Object(map) => map
-                .iter()
-                .filter(|(key, _)| !matches!(key.as_str(), "perform_action" | "service"))
-                .for_each(|(_, v)| walk(v, out)),
+            Value::Object(map) => {
+                out.extend(value["type"].as_str().and_then(card::find).map(|c| c.entities(value)).unwrap_or_default());
+                map.iter()
+                    .filter(|(key, _)| !matches!(key.as_str(), "perform_action" | "service"))
+                    .for_each(|(_, v)| walk(v, out));
+            }
             _ => {}
         }
     }
@@ -739,7 +741,7 @@ pub fn entity_ids(config: &Value) -> BTreeSet<String> {
     out
 }
 
-fn is_entity_id(text: &str) -> bool {
+pub(crate) fn is_entity_id(text: &str) -> bool {
     let valid = |part: &str| {
         !part.is_empty()
             && !part.starts_with('_')

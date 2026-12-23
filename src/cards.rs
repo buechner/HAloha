@@ -575,6 +575,13 @@ impl<'a> Builder<'a> {
         self.actions.push(actions);
     }
 
+    /// Corners of the last item, for what lights up while it is pressed.
+    pub(crate) fn last_radius(&mut self, radius: f32) {
+        if let Some(item) = self.items.last_mut() {
+            item.radius = radius;
+        }
+    }
+
     pub(crate) fn last_picture(&mut self) -> Option<&mut Item> {
         self.items.iter_mut().rev().find(|i| i.kind == Kind::Picture)
     }

@@ -6,7 +6,7 @@
 use crate::cards::{Builder, ROW};
 use crate::grid::Rect;
 use crate::store::Feed;
-use crate::{dials, weather};
+use crate::{button_card, dials, weather};
 use serde_json::Value;
 
 /// Size of a card in a section, unless its configuration sets another one.
@@ -48,12 +48,18 @@ pub(crate) trait Card: Sync {
         vec![]
     }
 
+    /// Entities that the configuration does not name as plain values.
+    fn entities(&self, _card: &Value) -> Vec<String> {
+        vec![]
+    }
+
     fn draw(&self, ui: &mut Builder, card: &Value, area: Rect);
 }
 
 /// The card for a `type` of a dashboard configuration.
 pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
     Some(match name {
+        "custom:button-card" => &button_card::ButtonCard,
         "gauge" => &dials::Gauge,
         "weather-forecast" => &weather::Weather,
         _ => return None,

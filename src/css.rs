@@ -97,6 +97,49 @@ fn variable(name: &str, palette: &Palette) -> Option<Color> {
     })
 }
 
+/// Splits a text, but not inside of brackets.
+pub(crate) fn split(text: &str, at: impl Fn(char) -> bool) -> Vec<&str> {
+    let mut depth = 0;
+    text.split(|c: char| {
+        depth += i32::from(c == '(') - i32::from(c == ')');
+        depth == 0 && at(c)
+    })
+    .map(str::trim)
+    .filter(|part| !part.is_empty())
+    .collect()
+}
+
+/// A linear gradient: its angle, and colours with their positions from 0 to 1.
+pub(crate) fn gradient(text: &str, palette: &Palette) -> Option<(f32, Vec<(Color, f32)>)> {
+    let ("linear-gradient", arguments) = call(text)? else { return None };
+    let mut parts = split(arguments, |c| c == ',');
+    let direction = match *parts.first()? {
+        "to top" => Some(0.0),
+        "to top right" | "to right top" => Some(45.0),
+        "to right" => Some(90.0),
+        "to bottom right" | "to right bottom" => Some(135.0),
+        "to bottom" => Some(180.0),
+        "to bottom left" | "to left bottom" => Some(225.0),
+        "to left" => Some(270.0),
+        "to top left" | "to left top" => Some(315.0),
+        other => other.strip_suffix("deg").and_then(|d| d.parse().ok()),
+    };
+    if direction.is_some() {
+        parts.remove(0);
+    }
+    let last = parts.len().checked_sub(1)?.max(1) as f32;
+    let stops: Option<Vec<_>> = parts
+        .iter()
+        .enumerate()
+        .map(|(i, part)| {
+            let words = split(part, char::is_whitespace);
+            let position = words.get(1).and_then(|p| p.strip_suffix('%')?.parse::<f32>().ok()).map_or(i as f32 / last, |p| p / 100.0);
+            Some((color(words[0], palette)?, position))
+        })
+        .collect();
+    Some((direction.unwrap_or(180.0), stops?))
+}
+
 /// Splits `name(arguments)`.
 fn call(text: &str) -> Option<(&str, &str)> {
     let (name, rest) = text.split_once('(')?;

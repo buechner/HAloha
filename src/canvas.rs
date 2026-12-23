@@ -103,11 +103,15 @@ pub fn wrap(text: &str, size: f32, width: f32) -> Vec<String> {
 
 /// Shortens a text that does not fit.
 pub fn fit(text: &str, size: f32, medium: bool, width: f32) -> String {
-    if text_width(text, size, medium) <= width {
+    fit_styled(text, size, if medium { Face::Medium } else { Face::Regular }, width)
+}
+
+pub fn fit_styled(text: &str, size: f32, face: Face, width: f32) -> String {
+    if styled_width(text, size, face) <= width {
         return text.to_string();
     }
     let mut short = text.to_string();
-    while !short.is_empty() && text_width(&short, size, medium) + text_width("…", size, medium) > width {
+    while !short.is_empty() && styled_width(&short, size, face) + styled_width("…", size, face) > width {
         short.pop();
     }
     format!("{}…", short.trim_end())

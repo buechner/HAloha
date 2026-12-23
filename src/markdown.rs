@@ -170,7 +170,7 @@ fn attributes(mut text: &str) -> Vec<(String, String)> {
     }
 }
 
-fn entities(text: &str) -> String {
+pub(crate) fn entities(text: &str) -> String {
     if !text.contains('&') {
         return text.to_string();
     }

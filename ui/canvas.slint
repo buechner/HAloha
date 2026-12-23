@@ -31,10 +31,12 @@ export component Canvas inherits Rectangle {
     in property <[Label]> labels;
     in property <[Picture]> pictures;
     in property <bool> enabled;
+    // Of what lights up while it is pressed.
+    in property <length> corner: 12px;
     callback tap();
     callback hold();
     clip: true;
-    Rectangle { border-radius: 12px; background: press.pressed ? Theme.divider : transparent; }
+    Rectangle { border-radius: corner; background: press.pressed ? Theme.divider : transparent; }
     for shape in shapes: Path {
         // Slint shrinks a path by its stroke width; the larger size undoes that.
         width: root.width + self.stroke-width; height: root.height + self.stroke-width;
