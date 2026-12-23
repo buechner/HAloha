@@ -16,7 +16,7 @@ export struct Item {
     x: float, y: float, w: float, h: float,
     icon: string, icon-size: float, color: color, has-color: bool,
     primary: string, secondary: string, value: string,
-    vertical: bool, fixed: bool, flat: bool, offset: float,
+    vertical: bool, fixed: bool, flat: bool, bare: bool, offset: float,
     tappable: bool, icon-tappable: bool,
     // 1 is off, 2 on, and 3 not known.
     toggle: int, two-buttons: bool, disabled: bool, button: string,
@@ -42,9 +42,11 @@ export struct Item {
 component Surface inherits Rectangle {
     // A card that fills the view has neither border nor round corners.
     in property <bool> flat;
-    background: Theme.card;
+    // A part of another card has no background either.
+    in property <bool> bare;
+    background: bare ? transparent : Theme.card;
     border-radius: flat ? 0px : 12px;
-    border-width: flat ? 0px : 1px;
+    border-width: flat || bare ? 0px : 1px;
     border-color: Theme.divider;
 }
 
@@ -58,7 +60,7 @@ component Tile inherits Rectangle {
     in property <Item> item;
     callback act(int, bool);
     property <color> tint: item.has-color ? item.color : Theme.disabled;
-    Surface { flat: item.flat; }
+    Surface { flat: item.flat; bare: item.bare; }
     property <length> head: item.head * 1px;
     Rectangle { y: head; height: parent.height - head; border-radius: item.flat ? 0px : 12px; background: press.pressed ? tint.with-alpha(0.12) : transparent; }
     press := Press { y: head; height: parent.height - head; enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
@@ -133,7 +135,7 @@ component Button inherits Rectangle {
     in property <Item> item;
     callback act(int, bool);
     clip: true;
-    Surface { flat: item.flat; }
+    Surface { flat: item.flat; bare: item.bare; }
     Rectangle { border-radius: item.flat ? 0px : 12px; background: press.pressed ? item.color.with-alpha(0.12) : transparent; }
     if item.icon != "": Icon { x: (parent.width - self.width) / 2; y: item.offset * 1px; glyph: item.icon; size: item.icon-size * 1px; color: item.color; }
     Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
@@ -220,14 +222,14 @@ export component ItemView inherits Rectangle {
     x: item.clipped ? (item.x - item.clip-x) * 1px : 0px; y: item.clipped ? (item.y - item.clip-y) * 1px : 0px;
     width: item.w * 1px; height: item.h * 1px;
 
-    if item.kind == Kind.surface: Surface { flat: item.flat; }
+    if item.kind == Kind.surface: Surface { flat: item.flat; bare: item.bare; }
     if item.kind == Kind.tile: Tile { item: root.item; act(p, h) => { root.act(p, h); } }
     if item.kind == Kind.heading: Heading { item: root.item; act(p, h) => { root.act(p, h); } }
     if item.kind == Kind.button: Button { item: root.item; act(p, h) => { root.act(p, h); } }
     if item.kind == Kind.glance: Glance { item: root.item; act(p, h) => { root.act(p, h); } }
     if item.kind == Kind.row: Row { item: root.item; act(p, h) => { root.act(p, h); } control(p) => { root.control(p); } slide(v) => { root.set-dial(1, v); } }
     if item.kind == Kind.canvas: Rectangle {
-        if item.surface: Surface { flat: item.flat; }
+        if item.surface: Surface { flat: item.flat; bare: item.bare; }
         if item.scroll == 0 && item.tall == 0: Canvas {
             hits: item.hits; touched(index) => { root.control(index); }
             opacity: item.pulse ? (0.5 + 0.5 * cos(animation-tick() / 1s * 360deg)) : 1;
@@ -255,7 +257,7 @@ export component ItemView inherits Rectangle {
     }
     if item.kind == Kind.picture: Rectangle {
         property <length> edge: item.surface ? 1px : 0px;
-        if item.surface: Surface { flat: item.flat; }
+        if item.surface: Surface { flat: item.flat; bare: item.bare; }
         Rectangle {
             x: edge; y: edge; width: parent.width - 2 * edge; height: parent.height - 2 * edge; clip: true;
             border-bottom-left-radius: item.square-bottom ? 0px : item.radius * 1px; border-bottom-right-radius: item.square-bottom ? 0px : item.radius * 1px;
@@ -270,10 +272,13 @@ export component ItemView inherits Rectangle {
         photo := Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
     }
     if item.kind == Kind.media: Rectangle {
-        Surface { flat: item.flat; }
+        Surface { flat: item.flat; bare: item.bare; }
         Rectangle {
             x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px; clip: true;
-            border-radius: item.flat ? 0px : 11px; background: item.color;
+            property <length> corner: item.radius > 0 ? item.radius * 1px : item.flat ? 0px : 11px;
+            border-top-left-radius: item.square-top ? 0px : corner; border-top-right-radius: item.square-top ? 0px : corner;
+            border-bottom-left-radius: item.square-bottom ? 0px : corner; border-bottom-right-radius: item.square-bottom ? 0px : corner;
+            background: item.color;
             // A cover that fades into the colour, or a note in the right half.
             if item.fit == 1: Image {
                 x: parent.width - self.width; y: 0; width: item.tail * 1px; height: 100%;

@@ -85,6 +85,12 @@ pub struct Builder<'a> {
     height: f32,
     /// Whether cards have no border and square corners.
     pub(crate) flat: bool,
+    /// Whether cards are parts of another card, without border and background.
+    pub(crate) bare: bool,
+    /// Width of the borders that such cards lack. They are laid out with them.
+    pub(crate) edge: f32,
+    /// The card around them, if it cuts off their corners.
+    pub(crate) frame: Option<Rect>,
     pub(crate) ticking: bool,
     pub(crate) calendars: Vec<Feed>,
     /// Whether a card is laid out for a section, where it can have a fixed number of rows.
@@ -162,6 +168,9 @@ impl<'a> Builder<'a> {
             natural: false,
             height: 0.0,
             flat: false,
+            bare: false,
+            edge: 0.0,
+            frame: None,
             ticking: false,
             calendars: Vec::new(),
             in_grid: false,
@@ -362,7 +371,7 @@ impl<'a> Builder<'a> {
     }
 
     /// Estimated size in units of 50 pixels, used to balance masonry columns.
-    fn card_size(&self, card: &Value) -> f32 {
+    pub(crate) fn card_size(&self, card: &Value) -> f32 {
         if let Some(found) = card::find(kind(card)) {
             return found.masonry_size(self, card);
         }
@@ -421,8 +430,20 @@ impl<'a> Builder<'a> {
 
     // ----- Cards -----
 
+    /// The part of `edge` that applies to a card. Those without a border of
+    /// their own have none, and a `button-card` knows whether it has one.
+    fn outside(&self, card: &Value) -> f32 {
+        let without = ["heading", "vertical-stack", "horizontal-stack", "grid", "conditional", "custom:button-card"];
+        if without.contains(&kind(card)) { 0.0 } else { self.edge }
+    }
+
     /// Natural height of a card for the given width.
-    fn measure(&mut self, card: &Value, w: f32) -> f32 {
+    pub(crate) fn measure(&mut self, card: &Value, w: f32) -> f32 {
+        let edge = self.outside(card);
+        self.card_height(card, w + edge) - edge
+    }
+
+    fn card_height(&mut self, card: &Value, w: f32) -> f32 {
         if let Some(found) = card::find(kind(card)) {
             return found.height(self, card, w);
         }
@@ -487,7 +508,7 @@ impl<'a> Builder<'a> {
         }
     }
 
-    fn children<'c>(&self, card: &'c Value) -> Vec<&'c Value> {
+    pub(crate) fn children<'c>(&self, card: &'c Value) -> Vec<&'c Value> {
         cards(card).filter(|c| self.visible(c)).collect()
     }
 
@@ -505,7 +526,12 @@ impl<'a> Builder<'a> {
         (cells, columns)
     }
 
-    fn place(&mut self, card: &Value, area: Rect) {
+    pub(crate) fn place(&mut self, card: &Value, area: Rect) {
+        let edge = self.outside(card);
+        self.draw_card(card, Rect { x: area.x - edge / 2.0, y: area.y - edge / 2.0, w: area.w + edge, h: area.h + edge });
+    }
+
+    fn draw_card(&mut self, card: &Value, area: Rect) {
         if let Some(found) = card::find(kind(card)) {
             return found.draw(self, card, area);
         }
@@ -610,6 +636,7 @@ impl<'a> Builder<'a> {
             w: area.w,
             h: area.h,
             flat: self.flat,
+            bare: self.bare,
             tappable: has_action(&actions.tap) || has_action(&actions.hold),
             icon_tappable: has_action(&actions.icon_tap) || has_action(&actions.icon_hold),
             ..Default::default()

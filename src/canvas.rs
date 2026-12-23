@@ -234,12 +234,12 @@ impl Canvas {
     }
 }
 
-/// A rectangle whose lower corners are round.
-pub fn bar(x: f32, y: f32, w: f32, h: f32, r: f32) -> String {
-    let (right, bottom, r) = (x + w, y + h, r.min(h));
+/// A rectangle whose lower corners at the left and right are round.
+pub fn bar(x: f32, y: f32, w: f32, h: f32, corners: [f32; 2]) -> String {
+    let (right, bottom, [l, r]) = (x + w, y + h, corners.map(|c| c.min(h)));
     format!(
         "M {x:.2} {y:.2} H {right:.2} V {:.2} Q {right:.2} {bottom:.2} {:.2} {bottom:.2} H {:.2} Q {x:.2} {bottom:.2} {x:.2} {:.2} Z",
-        bottom - r, right - r, x + r, bottom - r
+        bottom - r, right - r, x + l, bottom - l
     )
 }
 

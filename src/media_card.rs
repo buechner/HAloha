@@ -242,7 +242,9 @@ impl Builder<'_> {
         }
         let photo = image.is_some();
         let note = !layout.dead && (layout.off || shown.is_none());
+        let frame = self.frame;
         self.passive(Kind::Media, area, |item| {
+            crate::picture_cards::round_like(frame, item, area);
             item.color = rgb(back);
             item.tail = area.h;
             item.fit = if photo { 1 } else if note { 2 } else { 0 };

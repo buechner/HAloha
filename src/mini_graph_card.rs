@@ -278,15 +278,18 @@ struct Frame {
     left: f32,
     right: f32,
     bottom: f32,
-    radius: f32,
+    /// At the left and at the right.
+    radius: [f32; 2],
 }
 
 impl Frame {
     /// The lowest visible place at `x`.
     fn floor(&self, x: f32) -> f32 {
-        let inside = (x - self.left).min(self.right - x).clamp(0.0, self.radius);
-        let side = self.radius - inside;
-        self.bottom - self.radius + (self.radius * self.radius - side * side).max(0.0).sqrt()
+        let cut = |radius: f32, inside: f32| {
+            let side = radius - inside.clamp(0.0, radius);
+            radius - (radius * radius - side * side).max(0.0).sqrt()
+        };
+        self.bottom - cut(self.radius[0], x - self.left).max(cut(self.radius[1], self.right - x))
     }
 
     /// The area below a line, as far as it is between two heights.
@@ -306,8 +309,8 @@ impl Frame {
         };
         line.iter().for_each(|p| add(p.0, p.1));
         add(last, bottom);
-        let corner = |from: f32| (0..=8).map(move |i| from - self.radius * i as f32 / 8.0);
-        for x in corner(self.right).chain(corner(self.left + self.radius)).filter(|x| *x > first && *x < last) {
+        let corner = |from: f32, radius: f32| (0..=8).map(move |i| from - radius * i as f32 / 8.0);
+        for x in corner(self.right, self.radius[1]).chain(corner(self.left + self.radius[0], self.radius[0])).filter(|x| *x > first && *x < last) {
             add(x, bottom);
         }
         add(first, bottom);
@@ -376,6 +379,8 @@ struct Graph<'a> {
     size: f32,
     header_size: f32,
     grouped: bool,
+    /// Whether it is laid out with a border that it does not have.
+    part: bool,
     hours: f64,
     per_hour: f64,
     line_width: f32,
@@ -421,6 +426,7 @@ impl<'a> Graph<'a> {
             size: number(&card["font_size"]).filter(|s| *s > 0.0).map_or(14.0, |s| s as f32 * 0.14),
             header_size: number(&card["font_size_header"]).filter(|s| *s > 0.0).unwrap_or(14.0) as f32,
             grouped: flag(&card["group"], false),
+            part: ui.edge > 0.0,
             hours,
             per_hour,
             line_width: number(&card["line_width"]).map_or(5.0, |w| w.max(0.0) as f32),
@@ -656,12 +662,17 @@ impl<'a> Graph<'a> {
         rows
     }
 
+    /// Width of the border, which a grouped card only has as a part of another card.
+    fn edge(&self) -> f32 {
+        if self.grouped && !self.part { 0.0 } else { BORDER / 2.0 }
+    }
+
     fn legend_row(&self) -> f32 {
         line(self.size).max(10.0) + 0.8 * self.size
     }
 
     fn layout(&self, width: f32) -> Layout {
-        let (edge, pad) = if self.grouped { (0.0, 0.0) } else { (BORDER / 2.0, PAD) };
+        let (edge, pad) = (self.edge(), if self.grouped { 0.0 } else { PAD });
         let inner = (width - 2.0 * (edge + pad)).max(1.0);
         let mut y = edge + pad;
         let header = y;
@@ -703,8 +714,8 @@ impl<'a> Graph<'a> {
     fn draw(&self, ui: &mut Builder, area: Rect) {
         let layout = self.layout(area.w);
         let mut canvas = Canvas::default();
-        let edge = if self.grouped { 0.0 } else { BORDER / 2.0 };
-        if self.grouped {
+        let edge = self.edge();
+        if self.grouped && !ui.bare {
             canvas.fill(canvas::block(0.0, 0.0, area.w, area.h, 12.0, 12.0), self.palette.card);
         }
         let action = &self.card["tap_action"];
@@ -736,8 +747,9 @@ impl<'a> Graph<'a> {
             }
         }
         if !self.kind.is_empty() && layout.graph.1 > 0.0 {
-            let radius = if ui.flat { 0.0 } else { 12.0 - edge };
-            let frame = Frame { left: edge, right: area.w - edge, bottom: area.h - edge, radius: radius.min(layout.graph.0 / 2.0) };
+            let radius = if self.grouped && !ui.bare { [12.0; 2] } else { ui.lower_corners(area) };
+            let radius = radius.map(|r| r.min(layout.graph.0 / 2.0));
+            let frame = Frame { left: edge, right: area.w - edge, bottom: area.h - edge, radius };
             // Edges between bands of colour are only invisible on whole pixels.
             let scale = ui.scale.max(0.1);
             let snap = |y: f32| ((area.y + y) * scale).round() / scale - area.y;

@@ -40,6 +40,7 @@ pub mod picture_cards;
 pub mod pictures;
 mod script;
 pub mod sparkline;
+mod stack_in_card;
 pub mod statistic_card;
 pub mod statistics;
 pub mod store;

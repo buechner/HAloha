@@ -782,6 +782,71 @@
         }
        }
       ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "stack-in-card"
+       },
+       {
+        "type": "custom:stack-in-card",
+        "title": "Weather station",
+        "cards": [
+         {
+          "type": "horizontal-stack",
+          "cards": [
+           {
+            "type": "tile",
+            "entity": "sensor.wind",
+            "name": "Wind"
+           },
+           {
+            "type": "tile",
+            "entity": "sensor.rain",
+            "name": "Rain"
+           }
+          ]
+         },
+         {
+          "type": "custom:mini-graph-card",
+          "entities": [
+           "sensor.wind"
+          ],
+          "group": true,
+          "line_width": 3,
+          "show": {
+           "name": false,
+           "icon": false,
+           "state": false
+          }
+         }
+        ]
+       },
+       {
+        "type": "custom:vertical-stack-in-card",
+        "cards": [
+         {
+          "type": "entities",
+          "entities": [
+           "switch.window_left",
+           "switch.window_right"
+          ]
+         },
+         {
+          "type": "divider"
+         },
+         {
+          "type": "custom:mini-graph-card",
+          "entities": [
+           "sensor.rain"
+          ],
+          "line_color": "#3498db",
+          "line_width": 3
+         }
+        ]
+       }
+      ]
      }
     ]
    }

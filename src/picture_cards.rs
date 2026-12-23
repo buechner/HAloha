@@ -10,7 +10,7 @@ use crate::format;
 use crate::grid::Rect;
 use crate::pictures::Request;
 use crate::store::{Entity, domain};
-use crate::Kind;
+use crate::{Item, Kind};
 use serde_json::{Value, json};
 use slint::Color;
 
@@ -71,6 +71,15 @@ fn two_lines(text: &str, size: f32, width: f32) -> Vec<String> {
         lines.push(fit(rest, size, false, width));
     }
     lines
+}
+
+/// Gives an image the corners of the card around it, where it reaches them.
+pub(crate) fn round_like(frame: Option<Rect>, item: &mut Item, area: Rect) {
+    if let Some(frame) = frame {
+        item.radius = 11.0;
+        item.square_top = area.y > frame.y + 2.0;
+        item.square_bottom = area.y + area.h < frame.y + frame.h - 2.0;
+    }
 }
 
 impl Builder<'_> {
@@ -180,6 +189,18 @@ impl Builder<'_> {
         }
     }
 
+    /// Radius of the lower corners of a card at the left and right, which can be
+    /// those of the card around it.
+    pub(crate) fn lower_corners(&self, area: Rect) -> [f32; 2] {
+        match self.frame {
+            Some(frame) if area.y + area.h > frame.y + frame.h - 2.0 => {
+                [area.x < frame.x + 2.0, area.x + area.w > frame.x + frame.w - 2.0].map(|at_edge| if at_edge { 11.0 } else { 0.0 })
+            }
+            Some(_) => [0.0; 2],
+            None => [self.corner(); 2],
+        }
+    }
+
     /// Radius of the corners inside the border of a card.
     pub(crate) fn corner(&self) -> f32 {
         if self.flat { 0.0 } else { 11.0 }
@@ -191,6 +212,7 @@ impl Builder<'_> {
         let store = self.context.store;
         let edge = if surface { BORDER } else { 0.0 };
         let (w, h) = (area.w - edge, area.h - edge);
+        let frame = self.frame;
         let mut image = None;
         let mut failed = shown.is_none();
         if let Some(shown) = &shown {
@@ -206,6 +228,7 @@ impl Builder<'_> {
             item.opacity = opacity;
             item.fit = mode;
             item.picture_height = h;
+            round_like(frame, item, area);
             if let Some(image) = image {
                 if mode == 0 {
                     let size = image.size();
@@ -304,7 +327,7 @@ impl Builder<'_> {
         };
         let mut canvas = Canvas::default();
         let (w, top) = (area.w - BORDER, area.h - 49.0);
-        canvas.fill(bar(1.0, top, w, 48.0, self.corner()), shade());
+        canvas.fill(bar(1.0, top, w, 48.0, self.lower_corners(area)), shade());
         let white = rgb(0xffffff);
         let room = w - 32.0;
         match second {
@@ -346,7 +369,7 @@ impl Builder<'_> {
         let h = 8.0 + f32::max(row, if title.is_some() { 32.0 } else { 0.0 });
         let place = Rect { x: area.x + 1.0, y: area.y + area.h - 1.0 - h, w: area.w - BORDER, h };
         let mut canvas = Canvas::default();
-        canvas.fill(bar(0.0, 0.0, place.w, h, self.corner()), shade());
+        canvas.fill(bar(0.0, 0.0, place.w, h, self.lower_corners(place)), shade());
         let white = rgb(0xffffff);
 
         // Title, entities with a dialog and switches share the free space.

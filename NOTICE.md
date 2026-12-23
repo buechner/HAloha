@@ -19,6 +19,10 @@ hm-small is not affiliated with Home Assistant or the Open Home Foundation.
 - **mini-graph-card** 0.13.0 (https://github.com/kalkih/mini-graph-card), MIT License
   (`LICENSE-MIT-mini-graph-card.md`). `src/mini_graph_card.rs` ports its sizes,
   defaults and how it groups readings.
+- **stack-in-card** 0.2.0 (https://github.com/custom-cards/stack-in-card) and
+  **vertical-stack-in-card** 1.1.4 (https://github.com/ofekashery/vertical-stack-in-card),
+  MIT License (`LICENSE-MIT-stack-in-card.md`, `LICENSE-MIT-vertical-stack-in-card.md`).
+  `src/stack_in_card.rs` ports how they place their cards.
 - **FullCalendar** 7.1.5 (https://fullcalendar.io), MIT License
   (`LICENSE-MIT-fullcalendar.md`). `src/calendar_layout.rs` ports how it places events
   in the days of a month.

@@ -404,7 +404,7 @@ impl Builder<'_> {
         let store = self.context.store;
         let readings = self.readings(footer);
         let width = area.w - BORDER;
-        if !sparkline::draw(canvas, footer, &readings, self.now, 1.0, area.h - 1.0, (width, width / 5.0), 11.0, color) {
+        if !sparkline::draw(canvas, footer, &readings, self.now, 1.0, area.h - 1.0, (width, width / 5.0), if self.frame.is_some() { self.lower_corners(area)[0] } else { 11.0 }, color) {
             let text = format::text(store, "no_history");
             canvas.text(text, area.w / 2.0, area.h - width / 10.0, 14.0, self.palette.secondary, false, Align::Center);
         }

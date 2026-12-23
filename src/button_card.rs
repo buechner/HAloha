@@ -741,7 +741,7 @@ fn plate(styles: &Styles, ui: &Builder, font: f32, width: f32) -> Plate {
     let mut plate = Plate {
         paint: palette.card,
         line: palette.divider,
-        line_width: if ui.flat { 0.0 } else { 1.0 },
+        line_width: if ui.flat || ui.bare { 0.0 } else { 1.0 },
         radius: if ui.flat { 0.0 } else { 12.0 },
         ..Plate::default()
     };
@@ -783,6 +783,19 @@ fn plate(styles: &Styles, ui: &Builder, font: f32, width: f32) -> Plate {
         plate.shadow = words.iter().find_map(|w| color(w)).unwrap_or(palette.text);
         (plate.shadow_x, plate.shadow_y) = (*x, *y);
         plate.blur = sizes.get(2).copied().unwrap_or(0.0).max(0.0);
+    }
+    if ui.bare {
+        // The card around it decides, see `stack_in_card.rs`.
+        plate.shadow = Color::default();
+        let keep = text(styles, "--keep-background").is_some_and(|t| t.trim() == "true");
+        if !ui.flat {
+            plate.line_width = 0.0;
+        } else {
+            plate.radius = 0.0;
+            if !keep {
+                (plate.paint, plate.gradient) = (Color::default(), false);
+            }
+        }
     }
     plate
 }
