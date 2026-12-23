@@ -27,7 +27,7 @@ display, create a separate user without administrator rights.
 
 | Area | Supported |
 | --- | --- |
-| Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, area, media control, grid, horizontal and vertical stack, conditional |
+| Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, grid, horizontal and vertical stack, conditional |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers |
 | Views | sections, masonry, panel, tabs, subviews, `visibility` |
@@ -38,7 +38,10 @@ A card that is not supported shows a notice in its place.
 
 ## Not yet
 
-- All other standard cards: statistic, calendar, map, alarm panel, energy, …
+- All other standard cards: map, energy, …
+- Calendar: creating, changing and deleting events. In a list, the headings of the
+  days scroll away with the events
+- Alarm panel: codes with letters need a keyboard; there is none on the screen
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features `temperature-forecast`, `precipitation-forecast` and `date-set`, and
   features of custom cards
@@ -46,7 +49,9 @@ A card that is not supported shows a notice in its place.
   and long-term statistics before the recorded states. It shows what the recorder keeps, 10 days by default.
 - Statistics graph: tapping for exact values, hiding a line, opening the history
   by its title, the period `year`, and the date selection of the energy dashboard
-- Footers other than the graph of an entity card
+- Statistic: with `energy_date_selection` it always shows today, because the card
+  for choosing other dates does not exist yet
+- Footers other than the graph of an entity or statistic card
 - Moving pictures: an animated GIF shows its first image. Cameras show a new
   still image every 10 seconds, also with `camera_view: live`
 - Styles of picture elements: position, size, colours, opacity, `translate` and
@@ -69,8 +74,10 @@ A card that is not supported shows a notice in its place.
 cargo build --release --no-default-features --features kiosk
 ```
 
-This draws directly to the screen on Linux through KMS. It has not been tested
-on a device yet.
+This draws directly to the screen on Linux through KMS. It runs well on a
+Raspberry Pi 3 with Raspberry Pi OS Bookworm (64-bit). The device needs `seatd`,
+and no desktop may be running. Build on the same or an older release of the
+system: a build made on Trixie may not start on Bookworm.
 
 ## Memory
 

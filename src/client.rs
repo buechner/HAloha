@@ -1,12 +1,14 @@
 //! One WebSocket connection to Home Assistant.
 
 use crate::areas::{self, Area};
+use crate::calendar;
 use crate::config::websocket_url;
 use crate::features;
 use crate::history;
 use crate::markdown;
 use crate::pictures::{self, Pixels, Request};
 use crate::sparkline::Footer;
+use crate::statistic_card;
 use crate::statistics;
 use crate::store::{Feed, domain};
 use anyhow::{Context, Result, anyhow, bail};
@@ -72,6 +74,8 @@ pub enum Command {
     OpenDashboard(Option<String>),
     /// Answered by `Event::Image`, or not at all if the connection is lost.
     LoadImage(Request),
+    /// All calendars that the open view shows. Others are no longer needed.
+    Calendars(Vec<Feed>),
 }
 
 #[derive(Debug)]
@@ -149,7 +153,7 @@ pub async fn run(
                 command = commands.recv() => match command {
                     Some(Command::OpenDashboard(path)) => options.dashboard = path,
                     // The window asks again once the connection is back.
-                    Some(Command::LoadImage(_)) => {}
+                    Some(Command::LoadImage(_) | Command::Calendars(_)) => {}
                     Some(Command::CallService { .. }) => {
                         emit(Event::CallFailed("Not connected to Home Assistant".into()));
                     }
@@ -214,13 +218,22 @@ impl Socket {
 
     /// Statistics are answered once, and not kept current.
     async fn request_statistics_info(&mut self, feed: Feed) -> Result<()> {
-        let Feed::Statistics { ids, .. } = &feed else { return Ok(()) };
+        let ids = match &feed {
+            Feed::Statistics { ids, .. } => json!(ids),
+            Feed::Statistic { id, .. } => json!([id]),
+            _ => return Ok(()),
+        };
         let message = json!({"type": "recorder/get_statistics_metadata", "statistic_ids": ids});
         self.request(message, Pending::StatisticsInfo(feed)).await?;
         Ok(())
     }
 
-    async fn request_statistics(&mut self, feed: Feed, info: Value) -> Result<()> {
+    async fn request_statistics(&mut self, feed: Feed, info: Value, language: &str) -> Result<()> {
+        if let Feed::Statistic { id, period } = &feed {
+            let message = statistic_card::request(id, period, language, chrono::Local::now());
+            self.request(message, Pending::Statistics(feed, json!({"info": info}))).await?;
+            return Ok(());
+        }
         let Feed::Statistics { ids, days, period, types, unit } = &feed else { return Ok(()) };
         let hours = days.parse::<f64>().unwrap_or(30.0) * 24.0 + 1.0;
         let start = chrono::Utc::now() - chrono::Duration::seconds((hours * 3600.0) as i64);
@@ -258,7 +271,10 @@ impl Socket {
                 }
                 message
             }
-            Feed::Statistics { .. } => bail!("statistics have no subscription"),
+            Feed::Calendar { entity, start, end } => {
+                json!({"type": "calendar/event/subscribe", "entity_id": entity, "start": start, "end": end})
+            }
+            Feed::Statistics { .. } | Feed::Statistic { .. } => bail!("statistics have no subscription"),
             Feed::History { entities, hours } => {
                 let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
                 let start = chrono::Utc::now() - chrono::Duration::seconds(seconds as i64);
@@ -499,8 +515,8 @@ async fn session(
                                 .await?;
                         }
                         for feed in wanted {
-                            if let Feed::Statistics { period, .. } = &feed {
-                                periodic.push((feed.clone(), Instant::now() + refresh_after(period)));
+                            if let Some(after) = refresh_after(&feed) {
+                                periodic.push((feed.clone(), Instant::now() + after));
                                 socket.request_statistics_info(feed).await?;
                                 continue;
                             }
@@ -552,14 +568,17 @@ async fn session(
                     }
                     (Some(Pending::StatisticsInfo(feed)), result) if periodic.iter().any(|p| p.0 == feed) => {
                         // Without the information, only names and units are missing.
-                        socket.request_statistics(feed, result.unwrap_or(Value::Null)).await?;
+                        socket.request_statistics(feed, result.unwrap_or(Value::Null), &options.language).await?;
                     }
                     (Some(Pending::Statistics(feed, mut event)), result) => {
                         if let Some(entry) = periodic.iter_mut().find(|p| p.0 == feed) {
                             match result {
                                 Ok(statistics) => event["statistics"] = statistics,
                                 // The recorder may start later than Home Assistant itself.
-                                Err(_) => entry.1 = entry.1.min(Instant::now() + Duration::from_secs(60)),
+                                Err(error) => {
+                                    event["error"] = error_text(&error).into();
+                                    entry.1 = entry.1.min(Instant::now() + Duration::from_secs(60));
+                                }
                             }
                             emit(Event::Feed(feed, event));
                         }
@@ -590,6 +609,20 @@ async fn session(
                         fetch(&mut images, &options.url, &source, request);
                     }
                 }
+                Some(Command::Calendars(wanted)) => {
+                    let old = |feed: &Feed| matches!(feed, Feed::Calendar { .. }) && !wanted.contains(feed);
+                    retry.retain(|feed| !old(feed));
+                    let gone: Vec<u64> = feeds.iter().filter(|(_, feed)| old(feed)).map(|(id, _)| *id).collect();
+                    for id in gone {
+                        feeds.remove(&id);
+                        socket.request(json!({"type": "unsubscribe_events", "subscription": id}), Pending::Ignore).await?;
+                    }
+                    for feed in wanted {
+                        if !retry.contains(&feed) && !feeds.values().any(|f| *f == feed) {
+                            feeds.insert(socket.subscribe_feed(feed.clone()).await?, feed);
+                        }
+                    }
+                }
                 Some(Command::OpenDashboard(path)) => {
                     options.dashboard = path.clone();
                     socket.load_dashboard(path).await?;
@@ -611,9 +644,9 @@ async fn session(
                 socket.request(json!({"type": "ping"}), Pending::Ignore).await?;
                 for (feed, due) in &mut periodic {
                     if *due <= Instant::now()
-                        && let Feed::Statistics { period, .. } = feed
+                        && let Some(after) = refresh_after(feed)
                     {
-                        *due = Instant::now() + refresh_after(period);
+                        *due = Instant::now() + after;
                         socket.request_statistics_info(feed.clone()).await?;
                     }
                 }
@@ -663,6 +696,12 @@ fn entities_with_options(config: &Value) -> BTreeSet<String> {
         {
             out.insert(entity.to_string());
         }
+        match value["type"].as_str() {
+            // The default code, and the colours.
+            Some("alarm-panel") => out.extend(value["entity"].as_str().map(str::to_string)),
+            Some("calendar") => out.extend(calendar::entities(value).map(str::to_string)),
+            _ => {}
+        }
         match value {
             Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
             Value::Object(map) => map.values().for_each(|v| walk(v, out)),
@@ -674,9 +713,13 @@ fn entities_with_options(config: &Value) -> BTreeSet<String> {
     out
 }
 
-/// Home Assistant makes new statistics after this time.
-fn refresh_after(period: &str) -> Duration {
-    Duration::from_secs(if period == "5minute" { 300 } else { 3600 })
+/// When statistics are loaded again. Other feeds are kept current by themselves.
+fn refresh_after(feed: &Feed) -> Option<Duration> {
+    match feed {
+        Feed::Statistics { period, .. } if period != "5minute" => Some(Duration::from_secs(3600)),
+        Feed::Statistics { .. } | Feed::Statistic { .. } => Some(Duration::from_secs(300)),
+        _ => None,
+    }
 }
 
 /// Forecasts, histories and statistics that the cards of a dashboard need.
@@ -702,6 +745,10 @@ pub fn feeds_of(config: &Value) -> Vec<Feed> {
             Some("history-graph") => Some(history::feed(value)),
             Some("statistics-graph") => Some(statistics::feed(value)),
             Some("markdown") => markdown::feed(value),
+            Some("statistic") => {
+                out.extend(Footer::of(value).map(|f| f.feed()).filter(|f| !out.contains(f)));
+                statistic_card::feed(value)
+            }
             _ => Footer::of(value).map(|f| f.feed()),
         };
         if let Some(feed) = feed.filter(|f| !matches!(f, Feed::History { entities: ids, .. } | Feed::Statistics { ids, .. } if ids.is_empty()))

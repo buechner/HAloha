@@ -1,7 +1,9 @@
 //! Shapes and texts at fixed positions, for cards that are drawings.
 
 use crate::color::Rgb;
-use crate::{Label, Picture, Shape};
+use crate::features::Press;
+use crate::grid::Rect;
+use crate::{Hit, Label, Picture, Shape};
 use slint::Color;
 use std::fmt::Write;
 use std::hash::{DefaultHasher, Hasher};
@@ -20,6 +22,15 @@ pub struct Palette {
     pub line: Color,
     /// Empty part of the slider of a light card.
     pub track: Color,
+    /// Text on a light button, and the button.
+    pub accent: Color,
+    pub accent_back: Color,
+    /// The same for something dangerous.
+    pub danger: Color,
+    pub danger_back: Color,
+    /// Head of a table, and of a small window.
+    pub head: Color,
+    pub popover_head: Color,
 }
 
 impl Palette {
@@ -34,6 +45,12 @@ impl Palette {
             disabled: pick(0x464646, 0xbdbdbd),
             line: pick(0x5e5e5e, 0xcccccc),
             track: pick(0x6e6e6e, 0xc2c2c2),
+            accent: pick(0x37c8fd, 0x009ac7),
+            accent_back: pick(0x002e3e, 0xdff3fc),
+            danger: pick(0xf3676c, 0xb30532),
+            danger_back: pick(0x3e0913, 0xffdedc),
+            head: pick(0x272727, 0xf5f5f5),
+            popover_head: pick(0x282828, 0xe5e5e5),
         }
     }
 }
@@ -125,9 +142,24 @@ pub struct Canvas {
     pub shapes: Vec<Shape>,
     pub labels: Vec<Label>,
     pub pictures: Vec<Picture>,
+    /// Areas that can be touched, and what they do. Later ones are on top.
+    pub hits: Vec<Hit>,
+    pub presses: Vec<Press>,
 }
 
 impl Canvas {
+    pub fn hit(&mut self, area: Rect, radius: f32, press: Press) {
+        self.hits.push(Hit { x: area.x, y: area.y, w: area.w, h: area.h, radius });
+        self.presses.push(press);
+    }
+
+    /// Cuts off the last text at this width.
+    pub fn cut(&mut self, width: f32) {
+        if let Some(label) = self.labels.last_mut() {
+            label.room = width.max(1.0);
+        }
+    }
+
     pub fn stroke(&mut self, commands: String, color: Color, width: f32) {
         self.shapes.push(Shape { commands: commands.into(), stroke: color, stroke_width: width, fill: Color::default() });
     }
@@ -161,7 +193,7 @@ impl Canvas {
             bold: matches!(face, Face::Bold | Face::BoldItalic),
             italic: matches!(face, Face::Italic | Face::BoldItalic),
             mono: face == Face::Mono,
-            icon: false,
+            ..Default::default()
         });
     }
 
@@ -185,7 +217,7 @@ impl Canvas {
             }
         }
         let mut out = Hashing(DefaultHasher::new());
-        let _ = write!(out, "{:?}{:?}{:?}", self.shapes, self.labels, self.pictures);
+        let _ = write!(out, "{:?}{:?}{:?}{:?}", self.shapes, self.labels, self.pictures, self.hits);
         format!("{:x}", out.0.finish())
     }
 }
@@ -197,6 +229,23 @@ pub fn bar(x: f32, y: f32, w: f32, h: f32, r: f32) -> String {
         "M {x:.2} {y:.2} H {right:.2} V {:.2} Q {right:.2} {bottom:.2} {:.2} {bottom:.2} H {:.2} Q {x:.2} {bottom:.2} {x:.2} {:.2} Z",
         bottom - r, right - r, x + r, bottom - r
     )
+}
+
+/// A rectangle whose corners are round at the left, at the right, or both.
+pub fn block(x: f32, y: f32, w: f32, h: f32, left: f32, right: f32) -> String {
+    let (r, b) = (x + w, y + h);
+    let (left, right) = (left.min(h / 2.0).min(w / 2.0), right.min(h / 2.0).min(w / 2.0));
+    let mut out = format!("M {:.2} {y:.2} H {:.2}", x + left, r - right);
+    if right > 0.0 {
+        let _ = write!(out, " A {right:.2} {right:.2} 0 0 1 {r:.2} {:.2} V {:.2} A {right:.2} {right:.2} 0 0 1 {:.2} {b:.2}", y + right, b - right, r - right);
+    } else {
+        let _ = write!(out, " V {b:.2}");
+    }
+    let _ = write!(out, " H {:.2}", x + left);
+    if left > 0.0 {
+        let _ = write!(out, " A {left:.2} {left:.2} 0 0 1 {x:.2} {:.2} V {:.2} A {left:.2} {left:.2} 0 0 1 {:.2} {y:.2}", b - left, y + left, x + left);
+    }
+    out + " Z"
 }
 
 /// Part of a circle, clockwise. Degrees start at the right, so 180 is left.

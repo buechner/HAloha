@@ -4,6 +4,7 @@
 //! the Home Assistant frontend (Apache-2.0), see NOTICE.md.
 
 use crate::canvas::{Align, Canvas, fit, rgb, text_width, wrap};
+use crate::calendar::{Occasion, Turn};
 use crate::cards::{Actions, Builder, View, flag, none, supports};
 use crate::client::Command;
 use crate::color::{self, Rgb};
@@ -15,6 +16,7 @@ use crate::store::{Entity, Store, domain};
 use crate::{Kind, Slide};
 use serde_json::{Value, json};
 use slint::{Color, Model, ModelRc, VecModel};
+use std::rc::Rc;
 
 pub const HEIGHT: f32 = 42.0;
 /// Between features, and between the buttons of one.
@@ -35,6 +37,15 @@ pub enum Press {
     Step { target: i32, up: bool },
     /// Asks for a code, which is added to the command.
     Code { title: String, numeric: bool, command: Command },
+    /// Opens the details of an entity.
+    Details(String),
+    /// Adds a digit to the code in an alarm card, or removes the code.
+    Digit { card: Rc<str>, digit: Option<char> },
+    /// Sends a command with the code in the card.
+    Arm { card: Rc<str>, command: Command },
+    Calendar { card: Rc<str>, turn: Turn },
+    /// Opens the details of an event with the colour of its calendar.
+    Occasion(Rc<Occasion>, Rgb),
     /// Has to be pressed twice.
     Twice { entity: String, then: Box<Press> },
 }
@@ -77,7 +88,7 @@ fn kind(feature: &Value) -> &str {
     feature["type"].as_str().unwrap_or("")
 }
 
-fn call(id: &str, service: &str, more: Value) -> Command {
+pub(crate) fn call(id: &str, service: &str, more: Value) -> Command {
     let mut data = json!({"entity_id": id});
     if let (Some(data), Value::Object(more)) = (data.as_object_mut(), more) {
         data.extend(more);

@@ -1,14 +1,15 @@
 //! Connects Home Assistant events, the open dashboard and the window.
 
 use crate::action::{self, Effect};
+use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
 use crate::client::{Command, Event};
 use crate::dials::Field;
 use crate::config::{Display, Theme as ThemeChoice};
 use crate::pictures::{Pixels, Request};
-use crate::store::{Entity, Picture, Store, domain};
+use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::features::Press;
-use crate::{Details, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, format};
+use crate::{Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, format};
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
 use std::cell::RefCell;
@@ -28,9 +29,11 @@ pub struct App {
     wanted_view: Option<String>,
     view: usize,
     items: Rc<VecModel<Item>>,
+    /// Items above the page.
+    above: Rc<VecModel<Item>>,
     /// Controls in the open details.
     detail_items: Rc<VecModel<Item>>,
-    /// Of the items, and then of those in the details.
+    /// Of the items, of those above, and then of those in the details.
     actions: Vec<Actions>,
     details: Option<String>,
     question: Option<Effect>,
@@ -45,6 +48,10 @@ pub struct App {
     toast_timer: Timer,
     /// Images that the open view shows.
     wanted: Vec<Request>,
+    /// Calendars that Home Assistant has been asked for.
+    calendars: Vec<Feed>,
+    /// The event whose details are open, with its colour.
+    occasion: Option<(Rc<Occasion>, color::Rgb)>,
     /// Whether the view shows the progress of something.
     ticking: bool,
     /// Images that have been asked for, by key.
@@ -71,6 +78,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     let items = Rc::new(VecModel::default());
     window.set_cancel_text(format::text(&Store::new(&display.language), "cancel").into());
     window.set_items(ModelRc::from(items.clone()));
+    let above = Rc::new(VecModel::default());
+    window.set_above_items(ModelRc::from(above.clone()));
     let detail_items = Rc::new(VecModel::default());
     window.set_details_items(ModelRc::from(detail_items.clone()));
     let app = Rc::new(RefCell::new(App {
@@ -84,6 +93,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         wanted_view: display.view.clone(),
         view: 0,
         items,
+        above,
         detail_items,
         actions: vec![],
         details: None,
@@ -95,6 +105,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         choices: None,
         toast_timer: Timer::default(),
         wanted: vec![],
+        calendars: vec![],
+        occasion: None,
         ticking: false,
         loading: HashMap::new(),
         unconfirmed: HashMap::new(),
@@ -119,6 +131,10 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     connect!(on_select_view, |app, index| app.open_view(index as usize));
     connect!(on_resized, |app| ());
     connect!(on_close_details, |app| app.details = None);
+    connect!(on_close_event, |app| app.occasion = None);
+    connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
+        app.store.codes.insert(card, text.into());
+    });
     connect!(on_toggle_details, |app, part| if let Some(entity) = app.details.as_deref().and_then(|id| app.store.get(id)) {
         let buttons = cards::switch_look(entity).buttons;
         if let Some(command) = action::switch_commands(&app.store, &entity.id, buttons).get(part as usize) {
@@ -246,6 +262,8 @@ impl App {
                 self.store.history.clear();
                 self.store.templates.clear();
                 self.store.areas = None;
+                // The connection is new or has dropped them.
+                self.calendars.clear();
                 self.unconfirmed.clear();
             }
             Event::Feed(feed, event) => self.store.apply_feed(feed, &event, now()),
@@ -300,6 +318,7 @@ impl App {
 
     fn open_view(&mut self, index: usize) {
         self.menu.clear();
+        self.store.codes.clear();
         self.view = index;
         if let Some(window) = self.window.upgrade() {
             window.set_scroll_y(0.0);
@@ -339,7 +358,7 @@ impl App {
 
     fn control(&mut self, index: usize, part: usize) {
         let Some(actions) = self.actions.get(index) else { return };
-        if let Some(press) = actions.press.clone() {
+        if let Some(press) = actions.press.clone().or_else(|| actions.presses.get(part).cloned()) {
             self.press(index, press);
         } else if let Some(command) = actions.controls.get(part) {
             (self.send)(command.clone());
@@ -363,6 +382,25 @@ impl App {
                 window.set_menu_h(item.h);
                 self.menu = choices.into_iter().map(|c| c.command).collect();
             }
+            Press::Details(entity) => self.details = Some(entity),
+            Press::Digit { card, digit: Some(digit) } => self.store.codes.entry(card).or_default().push(digit),
+            Press::Digit { card, digit: None } => {
+                self.store.codes.remove(&card);
+            }
+            Press::Arm { card, mut command } => {
+                if let (Some(code), Command::CallService { data, .. }) = (self.store.codes.remove(&card), &mut command)
+                    && !code.is_empty()
+                {
+                    data["code"] = code.into();
+                }
+                (self.send)(command);
+            }
+            Press::Calendar { card, turn } => {
+                let start = || Shown::start(&serde_json::from_str(&card).unwrap_or_default());
+                let today = calendar::today(now());
+                self.store.shown.entry(card.clone()).or_insert_with(start).turn(turn, today);
+            }
+            Press::Occasion(event, color) => self.occasion = Some((event, color)),
             Press::Expand(entity) => {
                 if !self.store.expanded.remove(&entity) {
                     self.store.expanded.insert(entity);
@@ -504,6 +542,26 @@ impl App {
         }
     }
 
+    fn event_details(&self, event: &Occasion, color: color::Rgb, now: f64) -> EventDetails {
+        let store = &self.store;
+        let entity = store.get(&event.calendar);
+        let mut lines = vec![event.when(store), calendar::rule_text(store, &event.rule)];
+        if event.tentative {
+            lines.push(format::text(store, "tentative").into());
+        }
+        lines.push(event.location.clone());
+        lines.retain(|line| !line.is_empty());
+        EventDetails {
+            title: event.title.as_str().into(),
+            lines: lines.join("\n").into(),
+            description: event.description.as_str().into(),
+            calendar: entity.map(|e| format::name(e, &Value::Null)).unwrap_or_default().into(),
+            changed: entity.map(|e| format::relative_time(store, e.last_changed, now)).unwrap_or_default().into(),
+            icon: entity.map(|e| format::icon(store, e, &Value::Null)).unwrap_or_default().into(),
+            color: slint::Color::from_argb_encoded(0xff00_0000 | color),
+        }
+    }
+
     pub fn refresh(&mut self) {
         let Some(window) = self.window.upgrade() else { return };
         let now = now();
@@ -516,7 +574,13 @@ impl App {
         self.store.keep_pictures(&view.pictures);
         self.wanted = view.pictures.clone();
         self.load_pictures(view.pictures, now);
+        self.store.calendars.retain(|feed, _| view.calendars.contains(feed));
+        if view.calendars != self.calendars {
+            self.calendars = view.calendars.clone();
+            (self.send)(Command::Calendars(view.calendars));
+        }
         update(&self.items, view.items);
+        update(&self.above, view.above);
         window.set_content_height(view.height);
 
         let tabs = cards::tabs(&self.dashboard);
@@ -538,6 +602,10 @@ impl App {
         window.set_code_open(self.guarded.is_some());
         if self.question.is_none() {
             window.set_question("".into());
+        }
+        window.set_event_open(self.occasion.is_some());
+        if let Some((event, color)) = &self.occasion {
+            window.set_event(self.event_details(event, *color, now));
         }
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
         window.set_details_open(entity.is_some());
@@ -568,6 +636,7 @@ fn update(model: &VecModel<Item>, items: Vec<Item>) {
     let plain = |item: &Item| Item {
         badges: ModelRc::default(),
         shapes: ModelRc::default(),
+        hits: ModelRc::default(),
         labels: ModelRc::default(),
         pictures: ModelRc::default(),
         slide: Slide { colors: ModelRc::default(), slats: ModelRc::default(), ..item.slide.clone() },

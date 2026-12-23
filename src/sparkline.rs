@@ -20,7 +20,7 @@ impl Footer {
     pub fn of(card: &Value) -> Option<Self> {
         let source = match card["type"].as_str() {
             Some("sensor") if card["graph"] == "line" => card,
-            Some("entity") if card["footer"]["type"] == "graph" => &card["footer"],
+            Some("entity" | "statistic") if card["footer"]["type"] == "graph" => &card["footer"],
             _ => return None,
         };
         let hours = &source["hours_to_show"];
@@ -209,9 +209,15 @@ pub fn draw(canvas: &mut Canvas, footer: &Footer, readings: &[(f64, Option<f64>)
     // The area follows the round corners of the card.
     let right = left + last.0;
     let corner = |y: f32| (top + y).max(bottom - radius);
+    // With readings from later on, the area rises from the corner to the first one.
+    let end = if first.0 > radius {
+        String::new()
+    } else {
+        format!("Q {left:.2} {bottom:.2} {left:.2} {:.2} ", corner(first.1))
+    };
     let area = format!(
-        "{path} L {right:.2} {:.2} Q {right:.2} {bottom:.2} {:.2} {bottom:.2} L {:.2} {bottom:.2} Q {left:.2} {bottom:.2} {left:.2} {:.2} Z",
-        corner(last.1), right - radius, left + radius, corner(first.1)
+        "{path} L {right:.2} {:.2} Q {right:.2} {bottom:.2} {:.2} {bottom:.2} L {:.2} {bottom:.2} {end}Z",
+        corner(last.1), right - radius, left + radius
     );
     canvas.fill(area, color.with_alpha(0.1));
     canvas.stroke(path, color.with_alpha(0.8), 2.0);

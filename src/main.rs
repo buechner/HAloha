@@ -148,7 +148,9 @@ fn main() -> Result<()> {
                 event_tx.send(event)?;
             }
             app::start(&window, &display, move |command: Command| {
-                let _ = event_tx.send(demo.answer(&command));
+                for event in demo.answer(&command) {
+                    let _ = event_tx.send(event);
+                }
                 wake();
             })
         }
@@ -162,7 +164,9 @@ fn main() -> Result<()> {
         }
         if let Some([x1, y1, x2, y2]) = args.drag {
             headless.press(x1, y1);
-            settle(headless, &app, &event_rx);
+            // Long enough to reach a slider, and short enough to scroll.
+            std::thread::sleep(Duration::from_millis(120));
+            headless.update();
             for step in 1..=10 {
                 let share = step as f32 / 10.0;
                 headless.move_to(x1 + (x2 - x1) * share, y1 + (y2 - y1) * share);

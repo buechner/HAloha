@@ -1,9 +1,9 @@
 import { Theme, Icon, Press, Switch, OnOffButtons, Slider, TextButton } from "base.slint";
 import { Slide, SlideView } from "slide.slint";
-import { Canvas, Shape, Label, Picture } from "canvas.slint";
+import { Canvas, Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial, DialView } from "dial.slint";
 
-export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media }
+export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code }
 export struct Badge { icon: string, text: string, color: color, has-color: bool }
 export struct Item {
     kind: Kind,
@@ -18,7 +18,9 @@ export struct Item {
     tail: float, slider-x: float, slider-w: float, slider-value: float, slider-step: float,
     cover-open: int, cover-stop: int, cover-close: int,
     badges: [Badge], key: string,
-    surface: bool, scroll: float, shapes: [Shape], labels: [Label], pictures: [Picture],
+    surface: bool, scroll: float, shapes: [Shape], labels: [Label], pictures: [Picture], hits: [Hit],
+    // Height of the content when it is higher than the item, and whether it fades in and out.
+    tall: float, pulse: bool,
     dial: Dial, slide: Slide,
     // Colour of what is on a button.
     ink: color,
@@ -202,6 +204,7 @@ export component ItemView inherits Rectangle {
     callback control(int);
     callback set-dial(int, float);
     callback step-dial(int, bool);
+    callback typed(string);
     // An item that can be cut off is placed inside of the visible area.
     x: (item.clipped ? item.clip-x : item.x) * 1px; y: (item.clipped ? item.clip-y : item.y) * 1px;
     width: (item.clipped ? item.clip-w : item.w) * 1px; height: (item.clipped ? item.clip-h : item.h) * 1px;
@@ -219,10 +222,20 @@ export component ItemView inherits Rectangle {
     if item.kind == Kind.row: Row { item: root.item; act(p, h) => { root.act(p, h); } control(p) => { root.control(p); } slide(v) => { root.set-dial(1, v); } }
     if item.kind == Kind.canvas: Rectangle {
         if item.surface: Surface { flat: item.flat; }
-        if item.scroll == 0: Canvas {
+        if item.scroll == 0 && item.tall == 0: Canvas {
+            hits: item.hits; touched(index) => { root.control(index); }
+            opacity: item.pulse ? (0.5 + 0.5 * cos(animation-tick() / 1s * 360deg)) : 1;
             width: 100%; height: 100%; border-radius: item.surface && !item.flat ? 12px : 0px;
             shapes: item.shapes; labels: item.labels; pictures: item.pictures;
             enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); }
+        }
+        if item.tall > 0: Flickable {
+            content-height: item.tall * 1px;
+            Canvas {
+                width: item.w * 1px; height: item.tall * 1px;
+                shapes: item.shapes; labels: item.labels;
+                hits: item.hits; touched(index) => { root.control(index); }
+            }
         }
         if item.scroll > 0: Flickable {
             content-width: item.scroll * 1px;
@@ -305,6 +318,31 @@ export component ItemView inherits Rectangle {
             text: item.primary; font-size: 24px; letter-spacing: -0.29px;
         }
     }
+    if item.kind == Kind.code: Rectangle {
+        property <string> known: item.value;
+        property <bool> raised: input.has-focus || input.text != "";
+        border-top-left-radius: 4px; border-top-right-radius: 4px; background: Theme.field;
+        changed known => {
+            if input.text != known {
+                input.text = known;
+                // This also takes the keyboard, so only while it is in use.
+                if input.has-focus { input.set-selection-offsets(99999, 99999); }
+            }
+        }
+        Text {
+            x: 16px; y: raised ? 8px : 0px; height: raised ? 16px : parent.height; vertical-alignment: center;
+            text: item.primary; font-size: raised ? 11px : 14px; color: input.has-focus ? Theme.on-primary : Theme.secondary;
+        }
+        input := TextInput {
+            x: 16px; y: 20px; width: parent.width - 32px; height: 32px; vertical-alignment: center;
+            font-size: 10px; color: Theme.text; input-type: InputType.password; single-line: true;
+            init => { self.text = known; }
+            edited => { root.typed(self.text); }
+        }
+        // A tap beside the line of text also starts typing.
+        TouchArea { clicked => { input.focus(); input.set-selection-offsets(99999, 99999); } }
+        Rectangle { y: parent.height - self.height; height: input.has-focus ? 2px : 1px; background: input.has-focus ? Theme.on-primary : Theme.field-line; }
+    }
     if item.kind == Kind.divider: Rectangle { background: Theme.divider; }
     if item.kind == Kind.section: Rectangle {
         // The line reaches from edge to edge of the card.
@@ -315,7 +353,7 @@ export component ItemView inherits Rectangle {
         border-radius: 12px; background: #ffa6001f; clip: true;
         Icon { x: 12px; glyph: item.icon; size: 20px; color: #ffa600; }
         Text {
-            x: 42px; width: parent.width - 50px; height: 100%; vertical-alignment: center; overflow: elide;
+            x: 42px; width: parent.width - 50px; height: 100%; vertical-alignment: center; overflow: elide; wrap: word-wrap;
             text: item.primary; color: Theme.text; font-weight: 500;
         }
     }

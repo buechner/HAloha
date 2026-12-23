@@ -14,6 +14,11 @@ hm-small is not affiliated with Home Assistant or the Open Home Foundation.
 - **node-vibrant** 4.0.4 (https://github.com/Vibrant-Colors/node-vibrant), MIT
   License (`LICENSE-MIT-node-vibrant.md`). `src/image_colors.rs` ports how it finds the
   main colours of an image.
+- **FullCalendar** 7.1.5 (https://fullcalendar.io), MIT License
+  (`LICENSE-MIT-fullcalendar.md`). `src/calendar_layout.rs` ports how it places events
+  in the days of a month.
+- **rrule.js** 2.8.1 (https://github.com/jkbrzt/rrule), BSD 3-Clause License
+  (`LICENSE-BSD-rrule.md`). `src/calendar.rs` ports how it describes repeating events.
 - **Material Design Icons** 7.4.47 by Pictogrammers
   (`assets/fonts/LICENSE-MaterialDesignIcons.txt`).
 - **Roboto**, Apache License 2.0 (`assets/fonts/LICENSE-Roboto.txt`). Bold, italic

@@ -71,6 +71,11 @@ impl Headless {
         self.window.dispatch_event(WindowEvent::PointerExited);
     }
 
+    pub fn key(&self, text: &str) {
+        self.window.dispatch_event(WindowEvent::KeyPressed { text: text.into() });
+        self.window.dispatch_event(WindowEvent::KeyReleased { text: text.into() });
+    }
+
     pub fn save(&self, path: &Path) -> Result<()> {
         self.update();
         self.window.request_redraw();

@@ -261,6 +261,28 @@
          "min",
          "max"
         ]
+       },
+       {
+        "type": "statistic",
+        "entity": "sensor.temperature",
+        "name": "Coldest",
+        "stat_type": "min",
+        "period": {
+         "calendar": {
+          "period": "month"
+         }
+        }
+       },
+       {
+        "type": "statistic",
+        "entity": "sensor.temperature",
+        "name": "Warmest",
+        "stat_type": "max",
+        "period": {
+         "calendar": {
+          "period": "month"
+         }
+        }
        }
       ]
      },
@@ -284,6 +306,65 @@
         "days_to_show": 10,
         "stat_types": [
          "change"
+        ]
+       },
+       {
+        "type": "statistic",
+        "entity": "demo:energy_grid",
+        "name": "Grid this month",
+        "icon": "mdi:transmission-tower",
+        "stat_type": "change",
+        "period": {
+         "calendar": {
+          "period": "month"
+         }
+        },
+        "grid_options": {
+         "columns": 12
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Calendar",
+    "path": "calendar",
+    "type": "sections",
+    "sections": [
+     {
+      "column_span": 2,
+      "cards": [
+       {
+        "type": "calendar",
+        "entities": [
+         "calendar.family",
+         "calendar.work"
+        ],
+        "grid_options": {
+         "columns": "full",
+         "rows": 9
+        }
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "alarm-panel",
+        "entity": "alarm_control_panel.house"
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "calendar",
+        "title": "Next days",
+        "initial_view": "listWeek",
+        "entities": [
+         "calendar.family",
+         "calendar.work"
         ]
        }
       ]
@@ -604,6 +685,30 @@
     "max_humidity": 80,
     "action": "humidifying"
    }
+  },
+  "calendar.family": {
+   "s": "off",
+   "a": {
+    "friendly_name": "Family"
+   },
+   "lc": 1798000000.0
+  },
+  "calendar.work": {
+   "s": "off",
+   "a": {
+    "friendly_name": "Work"
+   },
+   "lc": 1798000000.0
+  },
+  "alarm_control_panel.house": {
+   "s": "disarmed",
+   "a": {
+    "friendly_name": "House",
+    "code_format": "number",
+    "code_arm_required": false,
+    "supported_features": 3
+   },
+   "lc": 1798000000.0
   }
  },
  "areas": [

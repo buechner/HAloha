@@ -1,8 +1,10 @@
 //! Entity states and the metadata needed to show them.
 
 use crate::areas::Area;
+use crate::calendar::{self, Occasions, Shown};
 use crate::image_colors::Colors;
 use crate::pictures::{self, Request};
+use crate::statistic_card::{self, Figure};
 use crate::statistics::{self, Statistics};
 use serde_json::{Map, Value};
 use std::cell::RefCell;
@@ -56,6 +58,10 @@ pub enum Feed {
     History { entities: Vec<String>, hours: String },
     /// `days` is a text for the same reason.
     Statistics { ids: Vec<String>, days: String, period: String, types: Vec<String>, unit: Option<String> },
+    /// One number for a whole period, which is kept as JSON.
+    Statistic { id: String, period: String },
+    /// Events from `start` to `end`. Unlike the others, the card changes it.
+    Calendar { entity: String, start: String, end: String },
     /// The text of a markdown card, with the whole card as JSON.
     Template { card: String },
 }
@@ -142,6 +148,12 @@ pub struct Store {
     pub forecasts: HashMap<(String, String), Vec<Value>>,
     pub history: HashMap<Feed, HashMap<String, Vec<Point>>>,
     pub statistics: HashMap<Feed, Statistics>,
+    pub figures: HashMap<Feed, Figure>,
+    pub calendars: HashMap<Feed, Occasions>,
+    /// What calendar cards show, once somebody has changed it.
+    pub shown: HashMap<Rc<str>, Shown>,
+    /// Codes that have been entered into alarm cards.
+    pub codes: HashMap<Rc<str>, String>,
     pub entities: HashMap<String, Entity>,
     pub registry: HashMap<String, Registry>,
     /// The areas that the dashboard shows, once they are known.
@@ -262,6 +274,10 @@ impl Store {
                 let list = event["forecast"].as_array().cloned().unwrap_or_default();
                 self.forecasts.insert((entity.clone(), kind.clone()), list);
             }
+            Feed::Calendar { entity, .. } => {
+                let events = calendar::parse(entity, event);
+                self.calendars.insert(feed, events);
+            }
             Feed::Template { card } => {
                 let text = match &event["result"] {
                     // Without a result, the text is shown as it was written.
@@ -273,6 +289,9 @@ impl Store {
                     other => other.to_string(),
                 };
                 self.templates.insert(card.clone(), text);
+            }
+            Feed::Statistic { .. } => {
+                self.figures.insert(feed, statistic_card::parse(event));
             }
             Feed::Statistics { ids, .. } => {
                 // If loading them again fails, the last ones stay.
