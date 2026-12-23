@@ -168,6 +168,26 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "arm" => "Arm",
         "disarm" if de => "Deaktivieren",
         "disarm" => "Disarm",
+        "arm_home" if de => "Aktivieren (Zuhause)",
+        "arm_home" => "Arm home",
+        "arm_away" if de => "Aktivieren (Abwesend)",
+        "arm_away" => "Arm away",
+        "arm_night" if de => "Aktivieren (Nacht)",
+        "arm_night" => "Arm night",
+        "arm_vacation" if de => "Aktivieren (Urlaub)",
+        "arm_vacation" => "Arm vacation",
+        "arm_custom_bypass" if de => "Aktivieren (Mit Bypass)",
+        "arm_custom_bypass" => "Custom bypass",
+        "today" if de => "Heute",
+        "today" => "Today",
+        "all_day" if de => "Ganztägig",
+        "all_day" => "All-day",
+        "no_events" if de => "Keine Ereignisse anzuzeigen",
+        "no_events" => "No events to display",
+        "events_failed" if de => "Termine konnten nicht abgerufen werden",
+        "events_failed" => "Could not retrieve events for calendars",
+        "tentative" if de => "Vorläufig",
+        "tentative" => "Tentative",
         "confirm" if de => "Möchtest du diese Aktion wirklich ausführen?",
         "confirm" => "Are you sure you want to run this action?",
         other => other,
@@ -219,6 +239,11 @@ pub fn number(value: &str, precision: Option<usize>, language: &str) -> String {
     out
 }
 
+/// Whether weeks start with Sunday.
+pub fn sunday_first(language: &str) -> bool {
+    matches!(language, "en" | "en-US")
+}
+
 /// A number with at least `min` and at most `max` decimals.
 pub fn rounded(value: f64, min: usize, max: usize, language: &str) -> String {
     let mut text = format!("{value:.max$}");
@@ -245,10 +270,8 @@ pub fn time(store: &Store, at: &DateTime<Local>) -> String {
 }
 
 pub fn short_date(store: &Store, at: &DateTime<Local>) -> String {
-    const DE: [&str; 12] =
-        ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."];
     if is_german(store) {
-        format!("{}. {}", at.day(), DE[at.month0() as usize])
+        format!("{}. {}", at.day(), SHORT_MONTHS_DE[at.month0() as usize])
     } else {
         at.format("%b %-d").to_string()
     }
@@ -257,6 +280,44 @@ pub fn short_date(store: &Store, at: &DateTime<Local>) -> String {
 const MONTHS_DE: [&str; 12] = [
     "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember",
 ];
+
+const SHORT_MONTHS_DE: [&str; 12] =
+    ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."];
+
+pub fn month_name(store: &Store, day: NaiveDate) -> String {
+    if is_german(store) { MONTHS_DE[day.month0() as usize].into() } else { day.format("%B").to_string() }
+}
+
+pub fn long_date(store: &Store, day: NaiveDate) -> String {
+    if is_german(store) {
+        format!("{}. {} {}", day.day(), MONTHS_DE[day.month0() as usize], day.year())
+    } else {
+        day.format("%B %-d, %Y").to_string()
+    }
+}
+
+pub fn long_weekday(store: &Store, day: NaiveDate) -> String {
+    const DE: [&str; 7] = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+    if is_german(store) { DE[day.weekday().num_days_from_monday() as usize].into() } else { day.format("%A").to_string() }
+}
+
+/// Two dates that name the month and year only once if they are the same.
+pub fn date_range(store: &Store, first: NaiveDate, last: NaiveDate) -> String {
+    let same_year = first.year() == last.year();
+    let same_month = same_year && first.month() == last.month();
+    if is_german(store) {
+        let month = |day: NaiveDate| SHORT_MONTHS_DE[day.month0() as usize];
+        let end = format!("{}. {} {}", last.day(), month(last), last.year());
+        match (same_month, same_year) {
+            (true, _) => format!("{}.–{end}", first.day()),
+            (_, true) => format!("{}. {} – {end}", first.day(), month(first)),
+            _ => format!("{}. {} {} – {end}", first.day(), month(first), first.year()),
+        }
+    } else {
+        let start = first.format(if same_year { "%b %-d" } else { "%b %-d, %Y" });
+        format!("{start} – {}", last.format(if same_month { "%-d, %Y" } else { "%b %-d, %Y" }))
+    }
+}
 
 /// The name of the month, also with the year.
 pub fn month(store: &Store, at: &DateTime<Local>, year: bool) -> String {

@@ -8,10 +8,10 @@ import "../assets/fonts/MaterialDesignIcons.ttf";
 import { Theme, Gesture, Icon, Press, Switch, OnOffButtons, TextButton } from "base.slint";
 import { ItemView, Item, Kind, Badge, Plate } from "cards.slint";
 import { Slide } from "slide.slint";
-import { Menu, MenuEntry, CodeDialog } from "popups.slint";
-import { Shape, Label, Picture } from "canvas.slint";
+import { Menu, MenuEntry, CodeDialog, EventDialog, EventDetails } from "popups.slint";
+import { Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial } from "dial.slint";
-export { Item, Kind, Badge, Plate, Theme, Shape, Label, Picture, Dial, Slide, MenuEntry }
+export { Item, Kind, Badge, Plate, Theme, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails }
 
 export struct Tab { title: string, icon: string, index: int }
 export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool }
@@ -21,6 +21,8 @@ export component MainWindow inherits Window {
     in property <[Tab]> tabs;
     in property <int> current-view;
     in property <[Item]> items;
+    // On top of the page, and scrolling with it. Their numbers follow those of the items.
+    in property <[Item]> above-items;
     in property <length> content-height;
     in property <bool> show-header: true;
     in property <string> banner;
@@ -31,6 +33,8 @@ export component MainWindow inherits Window {
     in property <[Item]> details-items;
     in property <length> details-height;
     out property <length> details-width: min(root.width - 32px, 400px) - 48px;
+    in property <bool> event-open;
+    in property <EventDetails> event;
     in property <string> question;
     in property <bool> menu-open;
     in property <[MenuEntry]> menu;
@@ -55,6 +59,8 @@ export component MainWindow inherits Window {
     callback step-dial(int, int, bool);
     callback select-view(int);
     callback resized();
+    callback typed(int, string);
+    callback close-event();
     callback close-details();
     callback toggle-details(int);
     callback answer(bool);
@@ -116,8 +122,21 @@ export component MainWindow inherits Window {
                 item: item;
                 act(part, hold) => { root.act(index, part, hold); }
                 control(part) => { root.control(index, part); }
+                typed(text) => { root.typed(index, text); }
                 set-dial(target, value) => { root.set-dial(index, target, value); }
                 step-dial(target, up) => { root.step-dial(index, target, up); }
+            }
+        }
+    }
+
+    Rectangle {
+        y: root.height - flick.height; height: flick.height; clip: true;
+        for item[index] in root.above-items: Rectangle {
+            x: item.x * 1px; y: item.y * 1px + flick.content-y; width: item.w * 1px; height: item.h * 1px;
+            ItemView {
+                x: 0; y: 0;
+                item: item;
+                control(part) => { root.control(root.items.length + index, part); }
             }
         }
     }
@@ -128,6 +147,8 @@ export component MainWindow inherits Window {
         field-w: root.menu-w * 1px; field-h: root.menu-h * 1px;
         choose(index) => { root.choose(index); }
     }
+
+    if root.event-open: EventDialog { event: root.event; close => { root.close-event(); } }
 
     if root.code-open: CodeDialog {
         title: root.code-title; numeric: root.code-numeric; cancel-text: root.cancel-text;
@@ -179,9 +200,9 @@ export component MainWindow inherits Window {
                 x: 24px; y: controls-y; width: root.details-width; height: root.details-height;
                 for item[index] in root.details-items: ItemView {
                     item: item;
-                    control(part) => { root.control(root.items.length + index, part); }
-                    set-dial(target, value) => { root.set-dial(root.items.length + index, target, value); }
-                    step-dial(target, up) => { root.step-dial(root.items.length + index, target, up); }
+                    control(part) => { root.control(root.items.length + root.above-items.length + index, part); }
+                    set-dial(target, value) => { root.set-dial(root.items.length + root.above-items.length + index, target, value); }
+                    step-dial(target, up) => { root.step-dial(root.items.length + root.above-items.length + index, target, up); }
                 }
             }
         }

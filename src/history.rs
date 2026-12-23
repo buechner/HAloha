@@ -201,13 +201,18 @@ fn is_numeric(entity: &Entity) -> bool {
         || matches!(entity.domain(), "counter" | "input_number" | "number")
 }
 
-/// Whether black text is readable on the colour.
-fn is_light(color: Rgb) -> bool {
+/// Brightness as the eye sees it, from 0 to 1.
+pub(crate) fn luminance(color: Rgb) -> f64 {
     let part = |shift: u32| {
         let v = f64::from((color >> shift) & 0xff) / 255.0;
         if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
     };
-    0.2126 * part(16) + 0.7152 * part(8) + 0.0722 * part(0) > 0.5
+    0.2126 * part(16) + 0.7152 * part(8) + 0.0722 * part(0)
+}
+
+/// Whether black text is readable on the colour.
+fn is_light(color: Rgb) -> bool {
+    luminance(color) > 0.5
 }
 
 /// An entry of a legend.

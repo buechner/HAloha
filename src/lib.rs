@@ -9,10 +9,14 @@ mod ui {
 pub use ui::*;
 
 pub mod action;
+pub mod alarm_card;
 pub mod app;
 pub mod area_card;
 pub mod areas;
 mod button_card;
+pub mod calendar;
+pub mod calendar_card;
+pub mod calendar_layout;
 pub mod canvas;
 mod card;
 pub mod cards;
@@ -35,6 +39,7 @@ pub mod picture_cards;
 pub mod pictures;
 mod script;
 pub mod sparkline;
+pub mod statistic_card;
 pub mod statistics;
 pub mod store;
 pub mod time_axis;

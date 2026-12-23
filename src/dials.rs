@@ -353,10 +353,8 @@ impl Builder<'_> {
         let spare = (area.h - self.entity_height(card, area.w)).max(0.0);
         // In a section the graph is fixed to the bottom, and the text stays at the top.
         let y = 61.8 + if footer.is_some() && self.in_section { 0.0 } else { spare / 2.0 };
-        let mut graph_height = 0.0;
         if let Some(footer) = &footer {
             let accent = if card["color"].is_string() { rgb(icon) } else { rgb(0xff9800) };
-            graph_height = (area.w - BORDER) / 5.0;
             self.footer(&mut canvas, footer, area, accent);
         }
         let unit_width = if unit.is_empty() { 0.0 } else { text_width(unit, 16.0, false) + 4.0 };
@@ -368,11 +366,16 @@ impl Builder<'_> {
         let actions = self.entity_actions(entity, card);
         self.canvas(area, canvas, true, 0.0, actions);
         if let Some(footer) = footer {
-            // The graph always opens the details, whatever the card does.
-            let actions = Actions { entity: Some(footer.entity), hold: none(), icon_tap: none(), icon_hold: none(), ..Default::default() };
-            let place = Rect { y: area.y + area.h - graph_height, h: graph_height, ..area };
-            self.canvas(place, Canvas::default(), false, 0.0, actions);
+            self.footer_details(footer, area);
         }
+    }
+
+    /// The graph always opens the details, whatever the card does.
+    pub(crate) fn footer_details(&mut self, footer: Footer, area: Rect) {
+        let height = (area.w - BORDER) / 5.0;
+        let actions = Actions { entity: Some(footer.entity), hold: none(), icon_tap: none(), icon_hold: none(), ..Default::default() };
+        let place = Rect { y: area.y + area.h - height, h: height, ..area };
+        self.canvas(place, Canvas::default(), false, 0.0, actions);
     }
 
     pub(crate) fn entity_height(&self, card: &Value, w: f32) -> f32 {
@@ -397,7 +400,7 @@ impl Builder<'_> {
         readings
     }
 
-    fn footer(&self, canvas: &mut Canvas, footer: &Footer, area: Rect, color: slint::Color) {
+    pub(crate) fn footer(&self, canvas: &mut Canvas, footer: &Footer, area: Rect, color: slint::Color) {
         let store = self.context.store;
         let readings = self.readings(footer);
         let width = area.w - BORDER;

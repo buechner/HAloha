@@ -2,6 +2,7 @@
 
 use futures_util::{SinkExt, StreamExt};
 use hm_small::client::{Command, Event, Options, run};
+use hm_small::store::Feed;
 use serde_json::{Value, json};
 use std::time::Duration;
 use tokio::net::{TcpListener, TcpStream};
@@ -216,6 +217,39 @@ async fn loads_statistics_in_one_unit() {
     assert_eq!(request["statistic_ids"], json!(["sensor.a", "x:b"]));
 }
 
+/// A single value, and the reason if there is none.
+#[tokio::test]
+async fn loads_single_statistics() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let card = |id: &str| json!({"type": "statistic", "entity": id, "stat_type": "change", "period": {"calendar": {"period": "week"}}});
+            let result = match request["type"].as_str().unwrap() {
+                "lovelace/config" => json!({"views": [{"cards": [card("x:a"), card("x:b")]}]}),
+                "recorder/get_statistics_metadata" => json!([{"statistic_id": request["statistic_ids"][0], "name": "Gas"}]),
+                "recorder/statistic_during_period" => {
+                    assert_eq!(request["calendar"], json!({"period": "week", "first_weekday": "sun"}));
+                    if request["statistic_id"] == "x:b" {
+                        let error = json!({"code": "unknown_error", "message": "Broken"});
+                        send(&mut socket, json!({"id": request["id"], "type": "result", "success": false, "error": error})).await;
+                        continue;
+                    }
+                    json!({"change": 2.5})
+                }
+                _ => json!({}),
+            };
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        }
+    });
+    wait_for(&mut events, |e| matches!(e, Event::Feed(_, v) if v["statistics"]["change"] == 2.5 && v["info"][0]["name"] == "Gas")).await;
+    wait_for(&mut events, |e| matches!(e, Event::Feed(_, v) if v["error"] == "Broken")).await;
+}
+
 #[tokio::test]
 async fn stops_after_a_rejected_token() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -225,4 +259,30 @@ async fn stops_after_a_rejected_token() {
     wait_for(&mut events, |e| matches!(e, Event::AuthFailed(_))).await;
     let again = tokio::time::timeout(Duration::from_secs(3), listener.accept()).await;
     assert!(again.is_err(), "retrying could get the device banned");
+}
+
+/// A calendar card asks for other days while it is used.
+#[tokio::test]
+async fn follows_the_days_of_calendars() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let mut last_id = 0;
+    serve_until(&mut socket, "config/entity_registry/list_for_display", &mut last_id).await;
+    let feed = |start: &str| Feed::Calendar { entity: "calendar.a".into(), start: start.into(), end: "x".into() };
+
+    commands.send(Command::Calendars(vec![feed("a"), feed("b")])).unwrap();
+    let first = serve_until(&mut socket, "calendar/event/subscribe", &mut last_id).await;
+    assert_eq!((&first["entity_id"], &first["start"], &first["end"]), (&json!("calendar.a"), &json!("a"), &json!("x")));
+    serve_until(&mut socket, "calendar/event/subscribe", &mut last_id).await;
+    send(&mut socket, json!({"id": first["id"], "type": "event", "event": {"events": []}})).await;
+    wait_for(&mut events, |e| matches!(e, Event::Feed(f, _) if *f == feed("a"))).await;
+
+    // What is still shown stays, what is not shown ends.
+    commands.send(Command::Calendars(vec![feed("b"), feed("c")])).unwrap();
+    let old = serve_until(&mut socket, "unsubscribe_events", &mut last_id).await;
+    assert_eq!(old["subscription"], first["id"]);
+    let new = receive(&mut socket).await;
+    assert_eq!((&new["type"], &new["start"]), (&json!("calendar/event/subscribe"), &json!("c")));
 }

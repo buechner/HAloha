@@ -50,7 +50,14 @@ impl Demo {
     }
 
     /// Answers a command the way Home Assistant would, with a state change.
-    pub fn answer(&self, command: &Command) -> Event {
+    pub fn answer(&self, command: &Command) -> Vec<Event> {
+        if let Command::Calendars(feeds) = command {
+            return feeds.iter().map(|feed| Event::Feed(feed.clone(), feed_event(feed))).collect();
+        }
+        vec![self.answer_one(command)]
+    }
+
+    fn answer_one(&self, command: &Command) -> Event {
         if let Command::LoadImage(request) = command {
             let cover = request.source.ends_with("cover");
             let floor: &[u8] = include_bytes!("../assets/demo/floor.svg");
@@ -130,6 +137,9 @@ impl Demo {
                 ("open_cover", _) | ("toggle", "closed") => "open",
                 ("close_cover", _) | ("toggle", "open") => "closed",
                 ("open", _) => "open",
+                ("alarm_arm_home", _) => "armed_home",
+                ("alarm_arm_away", _) => "armed_away",
+                ("alarm_disarm", _) => "disarmed",
                 ("lock", _) => "locked",
                 ("unlock", _) => "unlocked",
                 _ => continue,
@@ -139,6 +149,9 @@ impl Demo {
                 "open" if service != "set_cover_position" => value["current_position"] = 100.into(),
                 "closed" => value["current_position"] = 0.into(),
                 _ => {}
+            }
+            if id.starts_with("humidifier.") {
+                value["action"] = if state == "on" { "humidifying" } else { "off" }.into();
             }
             changes.insert(id.into(), json!({"+": {"s": state.as_str(), "a": value, "lu": now()}}));
         }
@@ -193,6 +206,39 @@ fn feed_event(feed: &Feed) -> Value {
             }
             let unit = if ids.iter().any(|id| id.contains("energy")) { "kWh" } else { "°C" };
             json!({"unit": unit, "statistics": statistics})
+        }
+        Feed::Statistic { id, .. } => {
+            let values = if id.contains("energy") {
+                json!({"max": null, "mean": null, "min": null, "change": 186.42})
+            } else {
+                json!({"max": 23.1, "mean": 20.84, "min": 18.2, "change": null})
+            };
+            let info = json!([{"name": "Energy", "statistics_unit_of_measurement": "kWh"}]);
+            json!({"info": info, "statistics": values})
+        }
+        Feed::Calendar { entity, .. } => {
+            let today = chrono::Local::now().date_naive();
+            let day = |days: i64| (today + Duration::days(days)).to_string();
+            let at = |days: i64, time: &str| {
+                let at = (today + Duration::days(days)).and_time(time.parse().unwrap_or_default());
+                at.and_local_timezone(chrono::Local).earliest().map(|at| at.to_rfc3339())
+            };
+            let events = if entity.ends_with("family") {
+                json!([
+                    {"summary": "Paper bin", "start": day(-6), "end": day(-5), "rrule": "FREQ=WEEKLY;INTERVAL=2"},
+                    {"summary": "Weekend trip", "start": day(3), "end": day(6), "status": "TENTATIVE"},
+                    {"summary": "Dentist", "start": at(1, "09:00:00"), "end": at(1, "09:45:00"), "location": "12 Market Street", "description": "Bring the card"},
+                    {"summary": "Cinema", "start": at(0, "20:00:00"), "end": at(0, "22:30:00")},
+                    {"summary": "Birthday", "start": day(9), "end": day(10)},
+                ])
+            } else {
+                json!([
+                    {"summary": "Team meeting", "start": at(0, "10:00:00"), "end": at(0, "11:00:00")},
+                    {"summary": "Trade fair", "start": day(-4), "end": day(-1)},
+                    {"summary": "Review", "start": at(1, "14:00:00"), "end": at(1, "15:00:00")},
+                ])
+            };
+            json!({"events": events})
         }
         Feed::Template { .. } => json!({"result": ""}),
         Feed::History { entities, .. } => {

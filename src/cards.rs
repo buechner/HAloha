@@ -16,10 +16,11 @@ use crate::features::{self, Press};
 use crate::format;
 use crate::grid::{self, Cell, Rect};
 use crate::pictures::Request;
-use crate::store::{Entity, Store, domain};
+use crate::store::{Entity, Feed, Store, domain};
 use crate::{Badge, Item, Kind};
 use serde_json::{Value, json};
 use slint::{ModelRc, VecModel};
+use std::rc::Rc;
 
 pub(crate) const GAP: f32 = 8.0;
 pub(crate) const ROW: f32 = 56.0;
@@ -42,16 +43,25 @@ pub struct Actions {
     pub dial: Option<DialSpec>,
     /// What a button inside of a card does.
     pub press: Option<Press>,
+    /// What the parts of a drawing do.
+    pub presses: Vec<Press>,
+    /// The alarm card whose code is entered here.
+    pub code: Option<Rc<str>>,
 }
 
 pub struct View {
     pub items: Vec<Item>,
+    /// Items above the page: lists that scroll by themselves, and small windows.
+    pub above: Vec<Item>,
+    /// Of the items, and then of those above.
     pub actions: Vec<Actions>,
     pub height: f32,
     /// Images that the view shows.
     pub pictures: Vec<Request>,
     /// Whether something in it changes every second.
     pub ticking: bool,
+    /// Calendars that the view shows.
+    pub calendars: Vec<Feed>,
 }
 
 pub struct Builder<'a> {
@@ -64,6 +74,7 @@ pub struct Builder<'a> {
     pub(crate) in_section: bool,
     items: Vec<Item>,
     actions: Vec<Actions>,
+    above: Vec<(Item, Actions)>,
     /// Items pushed now are cut off at this area.
     pub(crate) clip: Option<Rect>,
     pub(crate) pictures: Vec<Request>,
@@ -75,6 +86,11 @@ pub struct Builder<'a> {
     /// Whether cards have no border and square corners.
     pub(crate) flat: bool,
     pub(crate) ticking: bool,
+    pub(crate) calendars: Vec<Feed>,
+    /// Whether a card is laid out for a section, where it can have a fixed number of rows.
+    pub(crate) in_grid: bool,
+    /// A small window above all cards, and what a tap beside it does.
+    pub(crate) popover: Option<(Rect, Canvas, Press)>,
 }
 
 /// Line heights of the texts in a button card.
@@ -139,6 +155,7 @@ impl<'a> Builder<'a> {
             in_section: false,
             items: Vec::new(),
             actions: Vec::new(),
+            above: Vec::new(),
             clip: None,
             pictures: Vec::new(),
             scale: 1.0,
@@ -146,6 +163,9 @@ impl<'a> Builder<'a> {
             height: 0.0,
             flat: false,
             ticking: false,
+            calendars: Vec::new(),
+            in_grid: false,
+            popover: None,
         }
     }
 
@@ -182,8 +202,21 @@ impl<'a> Builder<'a> {
         self.finish(height)
     }
 
-    pub(crate) fn finish(self, height: f32) -> View {
-        View { items: self.items, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking }
+    pub(crate) fn finish(mut self, height: f32) -> View {
+        if let Some((mut area, canvas, close)) = self.popover.take() {
+            let all = Rect { x: 0.0, y: 0.0, w: self.context.width, h: height.max(self.height) };
+            let mut behind = Canvas::default();
+            behind.hit(all, -1.0, close);
+            self.canvas(all, behind, false, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
+            self.rise();
+            area.x = area.x.min(all.w - area.w).max(0.0);
+            area.y = area.y.min(all.h - area.h).max(0.0);
+            self.canvas(area, canvas, false, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
+            self.rise();
+        }
+        let (above, actions): (Vec<Item>, Vec<Actions>) = self.above.into_iter().unzip();
+        self.actions.extend(actions);
+        View { items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, calendars: self.calendars }
     }
 
     pub(crate) fn entity(&self, id: &Value) -> Option<&'a Entity> {
@@ -264,6 +297,7 @@ impl<'a> Builder<'a> {
     fn section(&mut self, section: &Value, x: f32, y: f32, width: f32, span: usize, draw: bool) -> f32 {
         let total = 12 * span;
         let track = (width - GAP * (total - 1) as f32) / total as f32;
+        self.in_grid = true;
         let cards: Vec<&Value> = cards(section).filter(|c| self.visible(c)).collect();
         let cells: Vec<Cell> = cards
             .iter()
@@ -287,6 +321,7 @@ impl<'a> Builder<'a> {
             }
             self.in_section = false;
         }
+        self.in_grid = false;
         height
     }
 
@@ -356,7 +391,12 @@ impl<'a> Builder<'a> {
             "conditional" => self.card_size(&card["card"]),
             "area" => area_card::card_size(card),
             "media-control" => 3.0,
-            "entity" | "sensor" => 2.0 + if crate::sparkline::Footer::of(card).is_some() { 3.0 } else { 0.0 },
+            "calendar" => 12.0,
+            "alarm-panel" => {
+                let numeric = self.entity(&card["entity"]).is_some_and(|e| e.attr_str("code_format") == Some("number"));
+                if numeric { 10.0 } else { 4.0 }
+            }
+            "entity" | "sensor" | "statistic" => 2.0 + if crate::sparkline::Footer::of(card).is_some() { 3.0 } else { 0.0 },
             "picture" => 5.0,
             "markdown" => card["card_size"].as_f64().map_or_else(
                 || {
@@ -424,9 +464,11 @@ impl<'a> Builder<'a> {
             }
             "conditional" => self.measure(&card["card"], w),
             // A message instead of the card has a fixed height.
-            "entity" | "sensor" | "picture-entity" | "light" | "thermostat" | "humidifier" if self.entity(&card["entity"]).is_none() => ROW,
+            "alarm-panel" | "entity" | "sensor" | "picture-entity" | "light" | "thermostat" | "humidifier" if self.entity(&card["entity"]).is_none() => ROW,
             "area" => self.area_height(card, w),
             "media-control" => self.media_height(card, w),
+            "alarm-panel" => self.alarm_height(card, w),
+            "calendar" => self.calendar_height(card, w),
             "entity" | "sensor" => self.entity_height(card, w),
             "picture" => self.picture_height(card, w),
             "markdown" => self.markdown_height(card, w),
@@ -438,6 +480,7 @@ impl<'a> Builder<'a> {
             }
             "light" => self.light_height(w),
             "thermostat" | "humidifier" => self.thermostat_height(card, w),
+            "statistic" => self.statistic_height(card, w),
             "statistics-graph" => self.statistics_height(card, w),
             "history-graph" => self.history_height(card, w),
             _ => ROW,
@@ -475,6 +518,8 @@ impl<'a> Builder<'a> {
             "conditional" => self.place(&card["card"], area),
             "area" => self.area_card(card, area),
             "media-control" => self.media_control(card, area),
+            "alarm-panel" => self.alarm_panel(card, area),
+            "calendar" => self.calendar(card, area),
             "entity" | "sensor" => self.entity_card(card, area),
             "picture" => self.picture(card, area),
             "markdown" => self.markdown(card, area),
@@ -484,6 +529,7 @@ impl<'a> Builder<'a> {
             "light" => self.light(card, area),
             "thermostat" => self.thermostat(card, area),
             "humidifier" => self.humidifier(card, area),
+            "statistic" => self.statistic(card, area),
             "statistics-graph" => self.statistics_graph(card, area),
             "history-graph" => self.history(card, area),
             "vertical-stack" | "horizontal-stack" | "grid" => self.stack(card, area),
@@ -543,13 +589,15 @@ impl<'a> Builder<'a> {
     }
 
     /// `scroll` is the width of the content when it is wider than the area.
-    pub(crate) fn canvas(&mut self, area: Rect, canvas: Canvas, surface: bool, scroll: f32, actions: Actions) {
+    pub(crate) fn canvas(&mut self, area: Rect, canvas: Canvas, surface: bool, scroll: f32, mut actions: Actions) {
+        actions.presses = canvas.presses.clone();
         self.push(Kind::Canvas, area, |item| {
             item.surface = surface;
             item.scroll = scroll;
             item.key = canvas.key().into();
             item.shapes = ModelRc::new(VecModel::from(canvas.shapes));
             item.labels = ModelRc::new(VecModel::from(canvas.labels));
+            item.hits = ModelRc::new(VecModel::from(canvas.hits));
             item.pictures = ModelRc::new(VecModel::from(canvas.pictures));
         }, actions);
     }
@@ -580,6 +628,26 @@ impl<'a> Builder<'a> {
         if let Some(item) = self.items.last_mut() {
             item.radius = radius;
         }
+    }
+
+    /// The last item fades in and out.
+    pub(crate) fn pulse(&mut self) {
+        if let Some(item) = self.items.last_mut() {
+            item.pulse = true;
+        }
+    }
+
+    /// The content of the last item is higher than the item.
+    pub(crate) fn scrolls(&mut self, height: f32) {
+        if let Some(item) = self.items.last_mut() {
+            item.tall = height;
+        }
+        self.rise();
+    }
+
+    /// Moves the last item above the page, which would otherwise take its drags.
+    fn rise(&mut self) {
+        self.above.extend(self.items.pop().zip(self.actions.pop()));
     }
 
     pub(crate) fn last_picture(&mut self) -> Option<&mut Item> {
@@ -1091,6 +1159,7 @@ impl<'a> Builder<'a> {
             controls,
             dial,
             press: None,
+            ..Default::default()
         };
         self.push(Kind::Row, area, |item| {
             item.icon = format::icon(store, entity, &row["icon"]).into();
@@ -1206,7 +1275,8 @@ pub(crate) fn grid_size(card: &Value) -> (Option<usize>, Option<usize>) {
                 (Some(3), Some(1), 2, 1)
             }
         }
-        "entity" | "sensor" => (Some(6), Some(2), 6, 2),
+        "calendar" => (Some(12), Some(6), 4, 4),
+        "entity" | "sensor" | "statistic" => (Some(6), Some(2), 6, 2),
         "thermostat" | "humidifier" => {
             let more = dials::thermostat_rows(card);
             (Some(12), Some(5 + more), 6, 2 + more)

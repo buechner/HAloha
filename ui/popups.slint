@@ -99,3 +99,53 @@ export component CodeDialog inherits Rectangle {
         if !numeric: TextButton { x: parent.width - self.width - 104px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.entered(""); } }
     }
 }
+
+export struct EventDetails { title: string, lines: string, description: string, calendar: string, changed: string, icon: string, color: color }
+
+// The details of an event in a calendar.
+export component EventDialog inherits Rectangle {
+    in property <EventDetails> event;
+    callback close();
+    background: #00000080;
+    TouchArea { clicked => { root.close(); } }
+    Rectangle {
+        width: min(parent.width - 32px, 580px); height: min(parent.height - 32px, 68px + content.preferred-height);
+        border-radius: 24px; background: Theme.card; clip: true;
+        TouchArea { }
+        Text {
+            x: 60px; y: 0; width: parent.width - 76px; height: 68px;
+            text: root.event.title; font-size: 20px; font-weight: 500; color: Theme.text; vertical-alignment: center; overflow: elide;
+        }
+        Rectangle {
+            x: 8px; y: 10px; width: 48px; height: 48px;
+            Icon { glyph: "\u{F0156}"; size: 24px; color: Theme.text; }
+            TouchArea { clicked => { root.close(); } }
+        }
+        Flickable {
+            y: 68px; height: parent.height - 68px; content-width: self.width; content-height: content.preferred-height;
+            content := VerticalLayout {
+                width: parent.width; alignment: start; padding-left: 24px; padding-right: 24px; padding-bottom: 24px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Rectangle { width: 40px; Icon { y: 0; glyph: "\u{F00F0}"; size: 24px; color: Theme.text; } }
+                    VerticalLayout {
+                        alignment: start;
+                        Text { text: root.event.lines; color: Theme.text; wrap: word-wrap; }
+                        if root.event.description != "": Rectangle { height: 16px; }
+                        if root.event.description != "": Text { text: root.event.description; color: Theme.secondary; wrap: word-wrap; max-width: 300px; }
+                    }
+                }
+                Rectangle { height: 24px; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    Rectangle { width: 40px; height: 40px; Icon { glyph: root.event.icon; size: 24px; color: root.event.color; } }
+                    VerticalLayout {
+                        alignment: center;
+                        Text { text: root.event.calendar; color: Theme.text; overflow: elide; }
+                        Text { text: root.event.changed; color: Theme.secondary; overflow: elide; }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,8 +1,10 @@
 import { Theme, Icon, Press } from "base.slint";
 
 export struct Shape { commands: string, stroke: color, stroke-width: float, fill: color }
-// `y` is the middle of the line.
-export struct Label { x: float, y: float, text: string, size: float, color: color, medium: bool, bold: bool, italic: bool, mono: bool, icon: bool }
+// An area that can be touched. Below 0, the radius means that it does not light up.
+export struct Hit { x: float, y: float, w: float, h: float, radius: float }
+// `y` is the middle of the line. A text is cut off at `room`, if that is not 0.
+export struct Label { x: float, y: float, text: string, size: float, color: color, medium: bool, bold: bool, italic: bool, mono: bool, icon: bool, room: float }
 export struct Picture { name: string, x: float, y: float, size: float }
 
 component WeatherIcon {
@@ -30,6 +32,8 @@ export component Canvas inherits Rectangle {
     in property <[Shape]> shapes;
     in property <[Label]> labels;
     in property <[Picture]> pictures;
+    in property <[Hit]> hits;
+    callback touched(int);
     in property <bool> enabled;
     // Of what lights up while it is pressed.
     in property <length> corner: 12px;
@@ -57,6 +61,12 @@ export component Canvas inherits Rectangle {
         font-italic: label.italic;
         font-family: label.icon ? "Material Design Icons" : label.mono ? "Roboto Mono" : "Roboto";
         vertical-alignment: center;
+        width: label.room > 0 ? label.room * 1px : self.preferred-width;
     }
     press := Press { enabled: root.enabled; tap => { root.tap(); } hold => { root.hold(); } }
+    for hit[index] in hits: Rectangle {
+        x: hit.x * 1px; y: hit.y * 1px; width: hit.w * 1px; height: hit.h * 1px;
+        border-radius: max(0, hit.radius) * 1px; background: hit.radius >= 0 && area.pressed ? Theme.divider : transparent;
+        area := TouchArea { clicked => { root.touched(index); } }
+    }
 }
