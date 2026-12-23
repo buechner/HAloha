@@ -227,7 +227,7 @@ impl Builder<'_> {
     }
 
     /// Something in the view moves, and needs an update after this time.
-    fn beats(&mut self, milliseconds: u64) {
+    pub(crate) fn beats(&mut self, milliseconds: u64) {
         self.beat = Some(self.beat.map_or(milliseconds, |b| b.min(milliseconds)));
     }
 

@@ -1,5 +1,6 @@
 //! Entity states and the metadata needed to show them.
 
+use crate::links::Links;
 use crate::areas::Area;
 use crate::calendar::{self, Occasions, Shown};
 use crate::image_colors::Colors;
@@ -161,6 +162,8 @@ pub struct Store {
     pub registry: HashMap<String, Registry>,
     /// The areas that the dashboard shows, once they are known.
     pub areas: Option<HashMap<String, Area>>,
+    /// What shortcuts and alerts show about their targets.
+    pub links: Links,
     pub translations: HashMap<String, String>,
     pub component_icons: Value,
     pub entity_icons: Value,

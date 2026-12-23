@@ -562,6 +562,23 @@ pub fn relative_time(store: &Store, at: f64, now: f64) -> String {
     relative(store, (now - at).max(0.0), local(at), local(now))
 }
 
+/// The same with abbreviations, for the middle of a text.
+pub fn short_relative_time(store: &Store, at: f64, now: f64) -> String {
+    const SHORT: [(&str, &str); 14] = [
+        ("Sekunden", "Sek."), ("Sekunde", "Sek."), ("Minuten", "Min."), ("Minute", "Min."), ("Stunden", "Std."), ("Stunde", "Std."),
+        ("seconds", "sec."), ("second", "sec."), ("minutes", "min."), ("minute", "min."), ("hours", "hr."), ("hour", "hr."),
+        ("weeks", "wk."), ("months", "mo."),
+    ];
+    const LAST: [(&str, &str); 4] = [("week", "wk."), ("month", "mo."), ("years", "yr."), ("year", "yr.")];
+    let long = relative_time(store, at, now);
+    let words = long.split(' ').enumerate().map(|(index, word)| match SHORT.iter().chain(&LAST).find(|(from, _)| *from == word) {
+        Some((_, short)) => short.to_string(),
+        None if index == 0 => word.to_lowercase(),
+        None => word.to_string(),
+    });
+    words.collect::<Vec<_>>().join(" ")
+}
+
 /// Same limits and rounding as the original: "4.6 minutes" are 5, and days,
 /// weeks and months follow the calendar.
 fn relative(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> String {
@@ -798,5 +815,18 @@ mod tests {
         assert_eq!(icon(&store, &off, &Value::Null), glyph("mdi:lightbulb-off"));
         assert_eq!(icon(&store, &off, &json!("mdi:sofa")), glyph("mdi:sofa"));
         assert_ne!(glyph("mdi:sofa"), glyph("mdi:does-not-exist"));
+    }
+
+    #[test]
+    fn abbreviates_relative_times() {
+        let (de, en) = (Store::new("de"), Store::new("en"));
+        let now = 1_767_614_400.0;
+        for (seconds, german, english) in [
+            (0.0, "jetzt", "now"), (1.0, "vor 1 Sek.", "1 sec. ago"), (300.0, "vor 5 Min.", "5 min. ago"), (7200.0, "vor 2 Std.", "2 hr. ago"),
+            (86400.0, "gestern", "yesterday"), (18.0 * 86400.0, "vor 3 Wochen", "3 wk. ago"), (800.0 * 86400.0, "vor 3 Jahren", "3 yr. ago"),
+        ] {
+            assert_eq!(short_relative_time(&de, now - seconds, now), german);
+            assert_eq!(short_relative_time(&en, now - seconds, now), english);
+        }
     }
 }
