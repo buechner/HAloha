@@ -42,9 +42,8 @@ A card that is not supported shows a notice in its place.
 - All other standard cards: map, energy, …
 - Calendar: creating, changing and deleting events. In a list, the headings of the
   days scroll away with the events
-- Alarm panel: codes with letters need a keyboard; there is none on the screen
 - To-do list: changing the text, date or order of items. A tap on an item shows its
-  details. Adding items needs a keyboard; there is none on the screen
+  details
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features `temperature-forecast`, `precipitation-forecast` and `date-set`, and
   features of custom cards
@@ -97,6 +96,12 @@ This draws directly to the screen on Linux through KMS. It runs well on a
 Raspberry Pi 3 with Raspberry Pi OS Bookworm (64-bit). The device needs `seatd`,
 and no desktop may be running. Build on the same or an older release of the
 system: a build made on Trixie may not start on Bookworm.
+
+In this build, a keyboard opens on the screen when a text field is touched, for
+new to-do items and codes with letters. It has the German layout if `language` is
+German, and otherwise the English one. With a real keyboard, turn it off with
+`keyboard = false` under `[display]`. On a desktop, `keyboard = true` or
+`--keyboard` turns it on.
 
 ## Memory
 

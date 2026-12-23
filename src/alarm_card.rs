@@ -149,6 +149,8 @@ impl Builder<'_> {
             self.push(Kind::Code, field, |item| {
                 item.primary = "Code".into();
                 item.value = entered.into();
+                // The keypad is enough for digits.
+                item.fixed = numeric;
             }, actions);
         }
     }

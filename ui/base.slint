@@ -31,7 +31,6 @@ export component Icon inherits Text {
     vertical-alignment: center;
 }
 
-// Seconds since midnight. Only set while something in the view moves by itself.
 // The button that was touched last, in the window.
 export global Touched {
     in-out property <length> x;
@@ -40,6 +39,7 @@ export global Touched {
     in-out property <length> height;
 }
 
+// Seconds since midnight. Only set while something in the view moves by itself.
 export global Clock {
     in property <float> seconds;
 }
