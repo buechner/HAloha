@@ -54,6 +54,8 @@ export component MainWindow inherits Window {
     in-out property <length> scroll-y <=> flick.content-y;
 
     callback act(int, int, bool);
+    // No second tap has followed the first.
+    callback single-tap();
     callback control(int, int);
     callback set-dial(int, int, float);
     callback step-dial(int, int, bool);

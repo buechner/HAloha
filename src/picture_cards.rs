@@ -258,6 +258,7 @@ impl Builder<'_> {
             entity: entity.map(str::to_string),
             tap: or(&card["tap_action"], json!({"action": if entity.is_some() { "more-info" } else { "none" }})),
             hold: or(&card["hold_action"], none()),
+            double: card["double_tap_action"].clone(),
             ..silent()
         };
         self.image(shown, area, 0, true, self.corner(), 1.0, actions);
@@ -291,6 +292,7 @@ impl Builder<'_> {
             entity: Some(entity.id.clone()),
             tap: card["tap_action"].clone(),
             hold: or(&card["hold_action"], none()),
+            double: card["double_tap_action"].clone(),
             ..silent()
         };
         self.card_image(card, area, actions);
@@ -328,6 +330,7 @@ impl Builder<'_> {
             entity: entity.map(str::to_string),
             tap: or(&card["tap_action"], json!({"action": if entity.is_some() { "more-info" } else { "none" }})),
             hold: or(&card["hold_action"], none()),
+            double: card["double_tap_action"].clone(),
             ..silent()
         };
         self.card_image(card, area, actions);
@@ -392,6 +395,7 @@ impl Builder<'_> {
                     entity: Some(entity.id.clone()),
                     tap: or(&entry["tap_action"], json!({"action": default})),
                     hold: entry["hold_action"].clone(),
+                    double: entry["double_tap_action"].clone(),
                     ..silent()
                 };
                 self.canvas(spot, canvas, false, 0.0, actions);
@@ -459,6 +463,7 @@ impl Builder<'_> {
             entity: ["entity", "camera_image", "image_entity"].iter().find_map(|n| config[*n].as_str()).map(str::to_string),
             tap: config["tap_action"].clone(),
             hold: config["hold_action"].clone(),
+            double: config["double_tap_action"].clone(),
             ..silent()
         };
         // Without an entity there are no details to open.
@@ -528,6 +533,7 @@ impl Builder<'_> {
                     "target": config["target"],
                 });
                 actions.hold = none();
+                actions.double = none();
                 let ink = style.color.unwrap_or(rgb(if self.dark { 0x37c8fd } else { 0x009ac7 }));
                 let style = Style { bold: true, ..style.clone() };
                 self.text_element(config["title"].as_str().unwrap_or(""), fade(ink), &style, picture, actions);

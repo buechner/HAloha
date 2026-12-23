@@ -39,6 +39,9 @@ pub struct Actions {
     pub hold: Value,
     pub icon_tap: Value,
     pub icon_hold: Value,
+    /// Double taps do nothing unless they are configured.
+    pub double: Value,
+    pub icon_double: Value,
     /// Switch, text button or cover buttons of a row.
     pub controls: Vec<Command>,
     pub dial: Option<DialSpec>,
@@ -129,6 +132,11 @@ pub(crate) fn or(value: &Value, default: Value) -> Value {
 
 fn has_action(action: &Value) -> bool {
     action["action"] != "none"
+}
+
+/// The same for an action that is not there by default.
+pub(crate) fn is_action(action: &Value) -> bool {
+    action.is_object() && has_action(action)
 }
 
 fn cards(config: &Value) -> impl Iterator<Item = &Value> {
@@ -588,6 +596,7 @@ impl<'a> Builder<'a> {
             entity: Some(entity.id.clone()),
             tap: card["tap_action"].clone(),
             hold: or(&card["hold_action"], none()),
+            double: card["double_tap_action"].clone(),
             icon_tap: none(),
             icon_hold: none(),
             ..Default::default()
@@ -623,8 +632,8 @@ impl<'a> Builder<'a> {
             w: area.w,
             h: area.h,
             flat: self.flat,
-            tappable: has_action(&actions.tap) || has_action(&actions.hold),
-            icon_tappable: has_action(&actions.icon_tap) || has_action(&actions.icon_hold),
+            tappable: has_action(&actions.tap) || has_action(&actions.hold) || is_action(&actions.double),
+            icon_tappable: has_action(&actions.icon_tap) || has_action(&actions.icon_hold) || is_action(&actions.icon_double),
             ..Default::default()
         };
         if let Some(clip) = self.clip {
@@ -715,8 +724,10 @@ impl<'a> Builder<'a> {
             entity: Some(entity.id.clone()),
             tap: card["tap_action"].clone(),
             hold: card["hold_action"].clone(),
+            double: card["double_tap_action"].clone(),
             icon_tap: or(&card["icon_tap_action"], if toggles { json!({"action": "toggle"}) } else { none() }),
             icon_hold: or(&card["icon_hold_action"], none()),
+            icon_double: card["icon_double_tap_action"].clone(),
             ..Default::default()
         };
         let badge = self.tile_badge(entity);
@@ -888,6 +899,7 @@ impl<'a> Builder<'a> {
             entity: id,
             tap: or(&card["tap_action"], json!({"action": if toggles { "toggle" } else { "more-info" }})),
             hold: card["hold_action"].clone(),
+            double: card["double_tap_action"].clone(),
             icon_tap: none(),
             icon_hold: none(),
             ..Default::default()
@@ -938,6 +950,7 @@ impl<'a> Builder<'a> {
                 entity: Some(entity.id.clone()),
                 tap: entry["tap_action"].clone(),
                 hold: entry["hold_action"].clone(),
+                double: entry["double_tap_action"].clone(),
                 icon_tap: none(),
                 icon_hold: none(),
                 ..Default::default()
@@ -1167,6 +1180,7 @@ impl<'a> Builder<'a> {
             entity: Some(id.to_string()),
             tap: row["tap_action"].clone(),
             hold: row["hold_action"].clone(),
+            double: row["double_tap_action"].clone(),
             icon_tap: none(),
             icon_hold: none(),
             controls,
@@ -1753,5 +1767,26 @@ mod tests {
         assert_eq!(view.items.len(), 3);
         assert_eq!(view.items[0].w, view.items[0].h);
         assert_eq!(view.items[2].x, view.items[0].x);
+    }
+
+    #[test]
+    fn cards_take_double_taps() {
+        let mut store = Store::new("en");
+        let light = json!({"s": "on", "a": {"friendly_name": "A", "brightness": 100}});
+        store.apply_states(&json!({"a": {"light.a": light, "sensor.t": {"s": "21", "a": {"unit_of_measurement": "°C"}}, "lock.a": {"s": "locked", "a": {}},
+            "weather.a": {"s": "sunny", "a": {"temperature": 20}}}}));
+        let double = json!({"action": "toggle"});
+        let own = |kind: &str, entity: &str| json!({"type": kind, "entity": entity, "double_tap_action": double, "content": "Text", "image": "/a.png"});
+        let entry = |kind: &str| json!({"type": kind, "image": "/a.png", "entities": [{"entity": "light.a", "double_tap_action": double}]});
+        let mut configs = vec![entry("glance"), entry("entities"), entry("picture-glance")];
+        configs.push(json!({"type": "picture-elements", "image": "/a.png", "elements": [{"type": "state-icon", "entity": "light.a", "double_tap_action": double, "style": {}}]}));
+        configs.extend(["tile", "button", "light", "picture-entity", "picture", "picture-glance", "markdown", "shortcut", "custom:button-card"].map(|k| own(k, "light.a")));
+        configs.extend(["entity", "sensor", "gauge"].map(|k| own(k, "sensor.t")));
+        configs.extend([own("alert", "lock.a"), own("weather-forecast", "weather.a")]);
+        for config in configs {
+            let view = Builder::new(&store, 400.0, true, 0.0).view(&json!({"cards": [config]}));
+            let found = view.actions.iter().zip(&view.items).any(|(a, i)| a.double == double && i.tappable);
+            assert!(found, "{config}");
+        }
     }
 }

@@ -1038,6 +1038,7 @@ impl Builder<'_> {
             entity: card["entity"].as_str().map(str::to_string),
             tap: or(&card["tap_action"], none()),
             hold: or(&card["hold_action"], none()),
+            double: card["double_tap_action"].clone(),
             icon_tap: none(),
             icon_hold: none(),
             ..Default::default()

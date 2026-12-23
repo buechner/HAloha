@@ -534,6 +534,7 @@ impl Button {
                 entity: id.as_str().map(str::to_string),
                 tap: or(&config["tap_action"], json!({"action": tap})),
                 hold: or(&config["hold_action"], none()),
+                double: config["double_tap_action"].clone(),
                 icon_tap: none(),
                 icon_hold: none(),
                 ..Default::default()
