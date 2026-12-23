@@ -1,7 +1,8 @@
 //! The gauge, light, thermostat, humidifier and entity cards.
 
 use crate::canvas::{Align, Canvas, arc, fit, rgb, text_width};
-use crate::cards::{Actions, BORDER, Builder, flag, none, or, row_count, supports};
+use crate::card::{Card, GridSize};
+use crate::cards::{Actions, BORDER, Builder, ROW, flag, none, or, row_count, supports};
 use crate::color::{self, Rgb};
 use crate::features;
 use crate::format;
@@ -14,6 +15,27 @@ use serde_json::{Value, json};
 const INFO: Rgb = 0x039be5;
 /// Line spacing of the page around the drawing of a gauge.
 const GAUGE_GAP: f32 = 5.4;
+
+pub(crate) struct Gauge;
+
+impl Card for Gauge {
+    fn masonry_size(&self, _ui: &Builder, _card: &Value) -> f32 {
+        4.0
+    }
+
+    fn grid_size(&self, _card: &Value) -> GridSize {
+        GridSize { min_rows: 2, ..Default::default() }
+    }
+
+    fn height(&self, ui: &mut Builder, card: &Value, width: f32) -> f32 {
+        // A message instead of the card has a fixed height.
+        if ui.entity(&card["entity"]).is_none() { ROW } else { ui.gauge_height(width) }
+    }
+
+    fn draw(&self, ui: &mut Builder, card: &Value, area: Rect) {
+        ui.gauge(card, area);
+    }
+}
 
 /// What a dial, slider or pair of buttons changes.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -208,11 +230,11 @@ pub fn dims(entity: &Entity) -> bool {
 impl Builder<'_> {
     // ----- Gauge -----
 
-    pub(crate) fn gauge_height(&self, w: f32) -> f32 {
+    fn gauge_height(&self, w: f32) -> f32 {
         (w - BORDER - 24.0).min(250.0) * 0.55 + GAUGE_GAP + 24.0 + 28.0 + BORDER
     }
 
-    pub(crate) fn gauge(&mut self, card: &Value, area: Rect) {
+    fn gauge(&mut self, card: &Value, area: Rect) {
         let Some(entity) = self.entity(&card["entity"]) else {
             return self.missing(area, &card["entity"]);
         };

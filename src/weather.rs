@@ -1,15 +1,62 @@
 //! The weather forecast card.
 
 use crate::canvas::{Align, Canvas, fit, text_width};
-use crate::cards::{Actions, BORDER, Builder, flag, none};
+use crate::card::{Card, GridSize};
+use crate::cards::{Actions, BORDER, Builder, ROW, flag, none};
 use crate::format;
 use crate::grid::Rect;
-use crate::store::{Entity, Store};
+use crate::store::{Entity, Feed, Store};
 use chrono::{DateTime, Datelike, Local, NaiveDate};
 use serde_json::Value;
 
 /// Width of a forecast slot with its padding.
 const SLOT: f32 = 64.0;
+
+pub(crate) struct Weather;
+
+impl Card for Weather {
+    fn masonry_size(&self, _ui: &Builder, card: &Value) -> f32 {
+        rows(card) as f32
+    }
+
+    fn grid_size(&self, card: &Value) -> GridSize {
+        let both = flag(&card["show_current"], true) && flag(&card["show_forecast"], true);
+        GridSize {
+            columns: Some(12),
+            rows: Some(rows(card)),
+            min_columns: if both { 5 } else { 4 },
+            min_rows: rows(card) - usize::from(daily(card)),
+        }
+    }
+
+    fn height(&self, ui: &mut Builder, card: &Value, _width: f32) -> f32 {
+        // A message instead of the card has a fixed height.
+        if ui.entity(&card["entity"]).is_none() { ROW } else { ui.weather_height(card) }
+    }
+
+    fn feeds(&self, card: &Value) -> Vec<Feed> {
+        match (card["entity"].as_str(), kind(card)) {
+            (Some(entity), kind) if card["show_forecast"] != false && !matches!(kind, "" | "legacy") => {
+                vec![Feed::Forecast { entity: entity.into(), kind: kind.into() }]
+            }
+            _ => vec![],
+        }
+    }
+
+    fn draw(&self, ui: &mut Builder, card: &Value, area: Rect) {
+        ui.weather(card, area);
+    }
+}
+
+fn daily(card: &Value) -> bool {
+    flag(&card["show_forecast"], true) && kind(card) == "daily"
+}
+
+fn rows(card: &Value) -> usize {
+    1 + usize::from(flag(&card["show_current"], true))
+        + usize::from(flag(&card["show_forecast"], true))
+        + usize::from(daily(card))
+}
 
 struct Slot<'a> {
     raw: &'a Value,
@@ -87,7 +134,7 @@ impl Builder<'_> {
         (header, gap, forecast)
     }
 
-    pub(crate) fn weather_height(&self, card: &Value) -> f32 {
+    fn weather_height(&self, card: &Value) -> f32 {
         let slots = slots(self.context.store, card);
         let total = |short| {
             let (a, b, c) = self.weather_heights(card, &slots, short);
@@ -97,7 +144,7 @@ impl Builder<'_> {
         if total(false) < 235.0 { total(true) } else { total(false) }
     }
 
-    pub(crate) fn weather(&mut self, card: &Value, area: Rect) {
+    fn weather(&mut self, card: &Value, area: Rect) {
         let Some(entity) = self.entity(&card["entity"]) else {
             return self.missing(area, &card["entity"]);
         };

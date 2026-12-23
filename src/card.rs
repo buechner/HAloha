@@ -1,0 +1,83 @@
+//! What every type of card has to provide.
+//!
+//! To add a card, implement [`Card`] in a file of its own and name it in
+//! [`find`]. Cards that are not listed there are still handled in `cards.rs`.
+
+use crate::cards::{Builder, ROW};
+use crate::grid::Rect;
+use crate::store::Feed;
+use crate::{dials, weather};
+use serde_json::Value;
+
+/// Size of a card in a section, unless its configuration sets another one.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct GridSize {
+    /// `None` is the full width.
+    pub columns: Option<usize>,
+    /// `None` is the natural height.
+    pub rows: Option<usize>,
+    pub min_columns: usize,
+    pub min_rows: usize,
+}
+
+impl Default for GridSize {
+    fn default() -> Self {
+        Self { columns: Some(12), rows: None, min_columns: 1, min_rows: 1 }
+    }
+}
+
+/// A type of card. `card` is always its configuration.
+pub(crate) trait Card: Sync {
+    /// Estimated height in units of 50 pixels, which balances the columns of a
+    /// masonry view.
+    fn masonry_size(&self, _ui: &Builder, _card: &Value) -> f32 {
+        1.0
+    }
+
+    fn grid_size(&self, _card: &Value) -> GridSize {
+        GridSize::default()
+    }
+
+    /// Natural height for a width. It has to match what `draw` needs.
+    fn height(&self, _ui: &mut Builder, _card: &Value, _width: f32) -> f32 {
+        ROW
+    }
+
+    /// Data that the card needs beside the states of its entities.
+    fn feeds(&self, _card: &Value) -> Vec<Feed> {
+        vec![]
+    }
+
+    fn draw(&self, ui: &mut Builder, card: &Value, area: Rect);
+}
+
+/// The card for a `type` of a dashboard configuration.
+pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
+    Some(match name {
+        "gauge" => &dials::Gauge,
+        "weather-forecast" => &weather::Weather,
+        _ => return None,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn cards_describe_their_size_and_data() {
+        assert!(find("custom:unknown").is_none() && find("").is_none());
+        let gauge = find("gauge").unwrap();
+        assert_eq!(gauge.grid_size(&json!({})), GridSize { min_rows: 2, ..Default::default() });
+        assert_eq!(gauge.feeds(&json!({"entity": "sensor.a"})), []);
+
+        let weather = find("weather-forecast").unwrap();
+        let mut card = json!({"entity": "weather.a", "forecast_type": "daily"});
+        let size = GridSize { columns: Some(12), rows: Some(4), min_columns: 5, min_rows: 3 };
+        assert_eq!(weather.grid_size(&card), size);
+        assert_eq!(weather.feeds(&card), [Feed::Forecast { entity: "weather.a".into(), kind: "daily".into() }]);
+        card["show_forecast"] = false.into();
+        assert_eq!(weather.feeds(&card), []);
+    }
+}

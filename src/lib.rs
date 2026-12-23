@@ -13,6 +13,7 @@ pub mod app;
 pub mod area_card;
 pub mod areas;
 pub mod canvas;
+mod card;
 pub mod cards;
 pub mod client;
 pub mod color;

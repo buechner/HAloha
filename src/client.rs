@@ -1,6 +1,7 @@
 //! One WebSocket connection to Home Assistant.
 
 use crate::areas::{self, Area};
+use crate::card;
 use crate::config::websocket_url;
 use crate::features;
 use crate::history;
@@ -690,15 +691,13 @@ pub fn feeds_of(config: &Value) -> Vec<Feed> {
                 }
             }
         }
-        let feed = match value["type"].as_str() {
-            Some("weather-forecast") if value["show_forecast"] != false => {
-                match (value["entity"].as_str(), value["forecast_type"].as_str()) {
-                    (Some(entity), Some(kind)) if kind != "legacy" => {
-                        Some(Feed::Forecast { entity: entity.into(), kind: kind.into() })
-                    }
-                    _ => None,
-                }
+        let name = value["type"].as_str();
+        for feed in name.and_then(card::find).map(|c| c.feeds(value)).unwrap_or_default() {
+            if !out.contains(&feed) {
+                out.push(feed);
             }
+        }
+        let feed = match name {
             Some("history-graph") => Some(history::feed(value)),
             Some("statistics-graph") => Some(statistics::feed(value)),
             Some("markdown") => markdown::feed(value),

@@ -6,6 +6,7 @@
 use crate::canvas::{Align, Canvas, Face, Palette, rgb, styled_width, text_width, wrap};
 use crate::action::{self, toggles_by_default};
 use crate::area_card;
+use crate::card::{self, GridSize};
 use crate::client::Command;
 use crate::color::{self, Rgb};
 use crate::condition::{self, Context};
@@ -327,6 +328,9 @@ impl<'a> Builder<'a> {
 
     /// Estimated size in units of 50 pixels, used to balance masonry columns.
     fn card_size(&self, card: &Value) -> f32 {
+        if let Some(found) = card::find(kind(card)) {
+            return found.masonry_size(self, card);
+        }
         let list = |key: &str| card[key].as_array().map_or(0, Vec::len);
         match kind(card) {
             "tile" => tile_rows(card) as f32,
@@ -352,7 +356,6 @@ impl<'a> Builder<'a> {
             "conditional" => self.card_size(&card["card"]),
             "area" => area_card::card_size(card),
             "media-control" => 3.0,
-            "gauge" => 4.0,
             "entity" | "sensor" => 2.0 + if crate::sparkline::Footer::of(card).is_some() { 3.0 } else { 0.0 },
             "picture" => 5.0,
             "markdown" => card["card_size"].as_f64().map_or_else(
@@ -370,7 +373,6 @@ impl<'a> Builder<'a> {
                 let legend = if flag(&card["hide_legend"], false) { 0 } else { list("entities") };
                 5.0 + if card["title"].is_string() { 2.0 } else { 0.0 } + legend as f32
             }
-            "weather-forecast" => weather_rows(card) as f32,
             "history-graph" if card["title"].is_string() => 2.0,
             "history-graph" => 2.0 * list("entities").max(1) as f32,
             _ => 1.0,
@@ -381,6 +383,9 @@ impl<'a> Builder<'a> {
 
     /// Natural height of a card for the given width.
     fn measure(&mut self, card: &Value, w: f32) -> f32 {
+        if let Some(found) = card::find(kind(card)) {
+            return found.height(self, card, w);
+        }
         match kind(card) {
             "tile" => {
                 let head = if flag(&card["vertical"], false) { 102.8 } else { ROW };
@@ -419,10 +424,9 @@ impl<'a> Builder<'a> {
             }
             "conditional" => self.measure(&card["card"], w),
             // A message instead of the card has a fixed height.
-            "gauge" | "entity" | "sensor" | "picture-entity" | "light" | "thermostat" | "humidifier" | "weather-forecast" if self.entity(&card["entity"]).is_none() => ROW,
+            "entity" | "sensor" | "picture-entity" | "light" | "thermostat" | "humidifier" if self.entity(&card["entity"]).is_none() => ROW,
             "area" => self.area_height(card, w),
             "media-control" => self.media_height(card, w),
-            "gauge" => self.gauge_height(w),
             "entity" | "sensor" => self.entity_height(card, w),
             "picture" => self.picture_height(card, w),
             "markdown" => self.markdown_height(card, w),
@@ -435,7 +439,6 @@ impl<'a> Builder<'a> {
             "light" => self.light_height(w),
             "thermostat" | "humidifier" => self.thermostat_height(card, w),
             "statistics-graph" => self.statistics_height(card, w),
-            "weather-forecast" => self.weather_height(card),
             "history-graph" => self.history_height(card, w),
             _ => ROW,
         }
@@ -460,6 +463,9 @@ impl<'a> Builder<'a> {
     }
 
     fn place(&mut self, card: &Value, area: Rect) {
+        if let Some(found) = card::find(kind(card)) {
+            return found.draw(self, card, area);
+        }
         match kind(card) {
             "tile" => self.tile(card, area),
             "heading" => self.heading(card, area),
@@ -469,7 +475,6 @@ impl<'a> Builder<'a> {
             "conditional" => self.place(&card["card"], area),
             "area" => self.area_card(card, area),
             "media-control" => self.media_control(card, area),
-            "gauge" => self.gauge(card, area),
             "entity" | "sensor" => self.entity_card(card, area),
             "picture" => self.picture(card, area),
             "markdown" => self.markdown(card, area),
@@ -480,7 +485,6 @@ impl<'a> Builder<'a> {
             "thermostat" => self.thermostat(card, area),
             "humidifier" => self.humidifier(card, area),
             "statistics-graph" => self.statistics_graph(card, area),
-            "weather-forecast" => self.weather(card, area),
             "history-graph" => self.history(card, area),
             "vertical-stack" | "horizontal-stack" | "grid" => self.stack(card, area),
             "" => self.notice(area, "This card has no type"),
@@ -1124,16 +1128,6 @@ fn row_height(row: &Value, first: bool) -> f32 {
     }
 }
 
-fn daily_forecast(card: &Value) -> bool {
-    flag(&card["show_forecast"], true) && card["forecast_type"] == "daily"
-}
-
-fn weather_rows(card: &Value) -> usize {
-    1 + usize::from(flag(&card["show_current"], true))
-        + usize::from(flag(&card["show_forecast"], true))
-        + usize::from(daily_forecast(card))
-}
-
 /// The number of rows, if the card sets one itself.
 pub(crate) fn row_count(card: &Value) -> Option<u64> {
     card["grid_options"]["rows"].as_u64()
@@ -1205,20 +1199,17 @@ pub(crate) fn grid_size(card: &Value) -> (Option<usize>, Option<usize>) {
                 (Some(3), Some(1), 2, 1)
             }
         }
-        "gauge" => (Some(12), None, 1, 2),
         "entity" | "sensor" => (Some(6), Some(2), 6, 2),
         "thermostat" | "humidifier" => {
             let more = dials::thermostat_rows(card);
             (Some(12), Some(5 + more), 6, 2 + more)
         }
-        "weather-forecast" => {
-            let both = flag(&card["show_current"], true) && flag(&card["show_forecast"], true);
-            let least = weather_rows(card) - usize::from(daily_forecast(card));
-            (Some(12), Some(weather_rows(card)), if both { 5 } else { 4 }, least)
-        }
         "history-graph" => (Some(12), None, 6, 2),
         "statistics-graph" => (Some(12), None, 6, 3),
-        _ => (Some(12), None, 1, 1),
+        other => {
+            let size = card::find(other).map_or_else(GridSize::default, |found| found.grid_size(card));
+            (size.columns, size.rows, size.min_columns, size.min_rows)
+        }
     };
     let options = &card["grid_options"];
     let legacy = &card["layout_options"];
