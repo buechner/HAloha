@@ -6,7 +6,7 @@
 use crate::cards::{Builder, ROW};
 use crate::grid::Rect;
 use crate::store::Feed;
-use crate::{button_card, clock_card, dials, entity_filter, mini_graph_card, mushroom, mushroom_chips, mushroom_template, stack_in_card, tile_cards, weather};
+use crate::{button_card, clock_card, dials, entity_filter, mini_graph_card, mushroom, mushroom_chips, mushroom_devices, mushroom_template, stack_in_card, tile_cards, weather};
 use serde_json::Value;
 
 /// Size of a card in a section, unless its configuration sets another one.
@@ -61,12 +61,25 @@ pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
     Some(match name {
         "custom:button-card" => &button_card::ButtonCard,
         "custom:mini-graph-card" => &mini_graph_card::MiniGraphCard,
+        "custom:mushroom-alarm-control-panel-card" => &mushroom_devices::Device::Alarm,
         "custom:mushroom-chips-card" => &mushroom_chips::Chips,
+        "custom:mushroom-climate-card" => &mushroom_devices::Device::Climate,
+        "custom:mushroom-cover-card" => &mushroom_devices::Device::Cover,
+        "custom:mushroom-empty-card" => &mushroom_devices::Empty,
         "custom:mushroom-entity-card" => &mushroom::EntityCard,
+        "custom:mushroom-fan-card" => &mushroom_devices::Device::Fan,
+        "custom:mushroom-humidifier-card" => &mushroom_devices::Device::Humidifier,
         "custom:mushroom-legacy-template-card" => &mushroom::LegacyTemplate,
         "custom:mushroom-light-card" => &mushroom::Light,
+        "custom:mushroom-lock-card" => &mushroom_devices::Device::Lock,
+        "custom:mushroom-media-player-card" => &mushroom_devices::Device::Media,
+        "custom:mushroom-number-card" => &mushroom_devices::Device::Number,
+        "custom:mushroom-person-card" => &mushroom_devices::Device::Person,
+        "custom:mushroom-select-card" => &mushroom_devices::Device::Select,
         "custom:mushroom-template-card" => &mushroom_template::Template,
         "custom:mushroom-title-card" => &mushroom::Title,
+        "custom:mushroom-update-card" => &mushroom_devices::Device::Update,
+        "custom:mushroom-vacuum-card" => &mushroom_devices::Device::Vacuum,
         "custom:stack-in-card" => &stack_in_card::StackInCard::Stack,
         "custom:vertical-stack-in-card" => &stack_in_card::StackInCard::Vertical,
         "alert" => &tile_cards::Alert,

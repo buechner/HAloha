@@ -43,6 +43,7 @@ mod media_card;
 mod mini_graph_card;
 mod mushroom;
 mod mushroom_chips;
+mod mushroom_devices;
 mod mushroom_template;
 pub mod picture_cards;
 pub mod pictures;

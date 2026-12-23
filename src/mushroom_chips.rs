@@ -166,7 +166,7 @@ fn entry(ui: &Builder, card: &Value) -> Option<Entry> {
     Some(Entry::Chip(chip))
 }
 
-fn alarm_color(state: &str) -> Rgb {
+pub(crate) fn alarm_color(state: &str) -> Rgb {
     match state.split('_').next().unwrap_or("") {
         "disarmed" => 0x2196f3,
         "armed" => 0x4caf50,

@@ -26,6 +26,16 @@ const ERROR_HEIGHT: f32 = 56.0;
 /// Features of the original that are not built yet.
 const MISSING: [&str; 4] = ["temperature-forecast", "precipitation-forecast", "date-set", "area-controls"];
 
+/// State, feature, icon and service of the modes of an alarm.
+const ALARM_MODES: [(&str, u64, &str, &str); 6] = [
+    ("disarmed", 0, "mdi:shield-off", "alarm_disarm"),
+    ("armed_custom_bypass", 16, "mdi:shield", "alarm_arm_custom_bypass"),
+    ("armed_vacation", 32, "mdi:airplane", "alarm_arm_vacation"),
+    ("armed_night", 4, "mdi:moon-waning-crescent", "alarm_arm_night"),
+    ("armed_away", 2, "mdi:lock", "alarm_arm_away"),
+    ("armed_home", 1, "mdi:home", "alarm_arm_home"),
+];
+
 /// What a button does, if it is not a plain service call.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Press {
@@ -98,7 +108,7 @@ pub(crate) fn call(id: &str, service: &str, more: Value) -> Command {
     Command::CallService { domain: domain(id).into(), service: service.into(), data, target: None }
 }
 
-fn texts<'v>(entity: &'v Entity, key: &str) -> Vec<&'v str> {
+pub(crate) fn texts<'v>(entity: &'v Entity, key: &str) -> Vec<&'v str> {
     entity.attr(key).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).collect()
 }
 
@@ -114,7 +124,7 @@ fn in_order(order: &[&'static str], available: &[&str]) -> Vec<&'static str> {
     order.iter().copied().filter(|o| available.contains(o)).collect()
 }
 
-fn assumed(entity: &Entity) -> bool {
+pub(crate) fn assumed(entity: &Entity) -> bool {
     entity.attr("assumed_state") == Some(&Value::Bool(true))
 }
 
@@ -928,7 +938,7 @@ impl Builder<'_> {
     }
 
     /// A field that opens a list. `label` is a small line above the value.
-    fn dropdown(&mut self, spot: &Spot, choices: Vec<Choice>, icon: &str, label: Option<&'static str>) {
+    pub(crate) fn dropdown(&mut self, spot: &Spot, choices: Vec<Choice>, icon: &str, label: Option<&'static str>) {
         let area = spot.area;
         let (text, ink) = if spot.unavailable {
             (self.palette.disabled, self.palette.disabled)
@@ -967,7 +977,7 @@ impl Builder<'_> {
         self.press(area, self.track(), ink, "", 20.0, labels, press, None);
     }
 
-    fn state_choice(&self, spot: &Spot, state: &str, icon: &str, command: Command) -> Choice {
+    pub(crate) fn state_choice(&self, spot: &Spot, state: &str, icon: &str, command: Command) -> Choice {
         let other = Entity { state: state.to_string(), ..spot.entity.clone() };
         Choice {
             label: format::state(self.context.store, &other),
@@ -1171,36 +1181,31 @@ impl Builder<'_> {
         self.select(spot, choices, Some(rgb(spot.color).with_alpha(0.2)));
     }
 
-    fn alarm(&mut self, spot: &Spot) {
-        const MODES: [(&str, u64, &str, &str); 6] = [
-            ("disarmed", 0, "mdi:shield-off", "alarm_disarm"),
-            ("armed_custom_bypass", 16, "mdi:shield", "alarm_arm_custom_bypass"),
-            ("armed_vacation", 32, "mdi:airplane", "alarm_arm_vacation"),
-            ("armed_night", 4, "mdi:moon-waning-crescent", "alarm_arm_night"),
-            ("armed_away", 2, "mdi:lock", "alarm_arm_away"),
-            ("armed_home", 1, "mdi:home", "alarm_arm_home"),
-        ];
-        let (entity, store) = (spot.entity, self.context.store);
+    /// Icon and action for a mode of an alarm.
+    pub(crate) fn alarm_press(&self, entity: &Entity, mode: &str) -> Option<(&'static str, Press)> {
+        let store = self.context.store;
+        let (_, _, icon, service) = ALARM_MODES.into_iter().find(|m| m.0 == mode)?;
         let has_default = store.options.get(&entity.id).is_some_and(|o| !o["alarm_control_panel"]["default_code"].is_null());
-        let press = |mode: &str, service: &str| {
-            let command = call(&entity.id, service, Value::Null);
-            let format = entity.attr_str("code_format");
-            let disarm = mode == "disarmed";
-            let required = disarm || entity.attr("code_arm_required") == Some(&Value::Bool(true));
-            match format {
-                Some(format) if required && !has_default => Press::Code {
-                    title: format::text(store, if disarm { "disarm" } else { "arm" }).to_string(),
-                    numeric: format == "number",
-                    command,
-                },
-                _ => Press::Call(command),
-            }
-        };
+        let command = call(&entity.id, service, Value::Null);
+        let disarm = mode == "disarmed";
+        let required = disarm || entity.attr("code_arm_required") == Some(&Value::Bool(true));
+        Some((icon, match entity.attr_str("code_format") {
+            Some(format) if required && !has_default => Press::Code {
+                title: format::text(store, if disarm { "disarm" } else { "arm" }).to_string(),
+                numeric: format == "number",
+                command,
+            },
+            _ => Press::Call(command),
+        }))
+    }
+
+    fn alarm(&mut self, spot: &Spot) {
+        let entity = spot.entity;
         if matches!(entity.state.as_str(), "triggered" | "arming" | "pending") {
-            let press = Some(press("disarmed", "alarm_disarm"));
+            let press = self.alarm_press(entity, "disarmed").map(|(_, press)| press);
             return self.buttons(spot.area, vec![Button { icon: "mdi:shield-off", press, ..Default::default() }]);
         }
-        let available: Vec<&str> = MODES.iter().filter(|m| m.1 == 0 || supports(entity, m.1)).map(|m| m.0).collect();
+        let available: Vec<&str> = ALARM_MODES.iter().filter(|m| m.1 == 0 || supports(entity, m.1)).map(|m| m.0).collect();
         let modes = filtered(available, &spot.config["modes"]);
         let color = color::state_color(entity, self.disabled).unwrap_or(spot.color);
         let track = self.track();
@@ -1208,7 +1213,7 @@ impl Builder<'_> {
         self.passive(Kind::Pill, area, |item| item.color = track);
         let w = area.w / modes.len().max(1) as f32;
         for (index, mode) in modes.into_iter().enumerate() {
-            let Some((_, _, icon, service)) = MODES.iter().find(|m| m.0 == mode) else { continue };
+            let Some((icon, press)) = self.alarm_press(entity, mode) else { continue };
             let selected = entity.state == mode;
             let place = Rect { x: area.x + w * index as f32, w, ..area };
             let (back, ink) = match (selected, spot.unavailable) {
@@ -1216,12 +1221,12 @@ impl Builder<'_> {
                 (false, true) => (Color::default(), self.palette.disabled),
                 (false, false) => (Color::default(), self.palette.text),
             };
-            let press = (!selected && !spot.unavailable).then(|| press(mode, service));
+            let press = Some(press).filter(|_| !selected && !spot.unavailable);
             self.press(place, back, ink, &format::glyph(icon), 20.0, Canvas::default(), press, None);
         }
     }
 
-    fn lock_press(&self, entity: &Entity, service: &'static str) -> Press {
+    pub(crate) fn lock_press(&self, entity: &Entity, service: &'static str) -> Press {
         let store = self.context.store;
         let command = call(&entity.id, service, Value::Null);
         let has_default = store.options.get(&entity.id).is_some_and(|o| !o["lock"]["default_code"].is_null());

@@ -1251,6 +1251,174 @@
       ]
      }
     ]
+   },
+   {
+    "title": "Devices",
+    "path": "devices",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Climate"
+       },
+       {
+        "type": "custom:mushroom-climate-card",
+        "entity": "climate.living",
+        "show_temperature_control": true,
+        "hvac_modes": [
+         "heat",
+         "auto",
+         "off"
+        ],
+        "grid_options": {
+         "columns": 12
+        }
+       },
+       {
+        "type": "custom:mushroom-climate-card",
+        "entity": "climate.living",
+        "layout": "horizontal",
+        "hvac_modes": [
+         "heat",
+         "auto",
+         "off"
+        ]
+       },
+       {
+        "type": "custom:mushroom-humidifier-card",
+        "entity": "humidifier.bedroom",
+        "show_target_humidity_control": true
+       },
+       {
+        "type": "custom:mushroom-fan-card",
+        "entity": "fan.bedroom",
+        "show_percentage_control": true,
+        "show_oscillate_control": true
+       },
+       {
+        "type": "custom:mushroom-fan-card",
+        "entity": "fan.bedroom",
+        "layout": "horizontal",
+        "show_oscillate_control": true,
+        "show_direction_control": true
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Covers and media"
+       },
+       {
+        "type": "custom:mushroom-cover-card",
+        "entity": "cover.terrace",
+        "show_buttons_control": true,
+        "show_position_control": true
+       },
+       {
+        "type": "custom:mushroom-cover-card",
+        "entity": "cover.terrace",
+        "show_tilt_position_control": true,
+        "icon_color": "teal"
+       },
+       {
+        "type": "custom:mushroom-media-player-card",
+        "entity": "media_player.radio",
+        "use_media_info": true,
+        "use_entity_picture": true,
+        "show_volume_level": true,
+        "media_controls": [
+         "on_off",
+         "previous",
+         "play_pause_stop",
+         "next"
+        ],
+        "volume_controls": [
+         "volume_set",
+         "volume_mute"
+        ],
+        "grid_options": {
+         "columns": 12
+        }
+       },
+       {
+        "type": "custom:mushroom-media-player-card",
+        "entity": "media_player.radio",
+        "layout": "horizontal",
+        "volume_controls": [
+         "volume_set",
+         "volume_mute"
+        ]
+       },
+       {
+        "type": "custom:mushroom-person-card",
+        "entity": "person.anna"
+       },
+       {
+        "type": "custom:mushroom-vacuum-card",
+        "entity": "vacuum.robot",
+        "commands": [
+         "start_pause",
+         "stop",
+         "locate",
+         "return_home"
+        ],
+        "grid_options": {
+         "columns": 12
+        }
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Everything else"
+       },
+       {
+        "type": "custom:mushroom-lock-card",
+        "entity": "lock.front"
+       },
+       {
+        "type": "custom:mushroom-alarm-control-panel-card",
+        "entity": "alarm_control_panel.house",
+        "states": [
+         "armed_home",
+         "armed_away"
+        ]
+       },
+       {
+        "type": "custom:mushroom-number-card",
+        "entity": "input_number.volume_limit"
+       },
+       {
+        "type": "custom:mushroom-number-card",
+        "entity": "input_number.volume_limit",
+        "display_mode": "buttons"
+       },
+       {
+        "type": "custom:mushroom-select-card",
+        "entity": "input_select.house_mode"
+       },
+       {
+        "type": "custom:mushroom-update-card",
+        "entity": "update.router",
+        "show_buttons_control": true
+       },
+       {
+        "type": "custom:mushroom-empty-card"
+       },
+       {
+        "type": "custom:mushroom-lock-card",
+        "entity": "lock.front",
+        "layout": "vertical"
+       }
+      ]
+     }
+    ]
    }
   ]
  },
@@ -1472,6 +1640,71 @@
     "code_format": "number",
     "code_arm_required": false,
     "supported_features": 3
+   },
+   "lc": 1798000000.0
+  },
+  "cover.terrace": {
+   "s": "open",
+   "a": {
+    "friendly_name": "Terrace blinds",
+    "current_position": 60,
+    "current_tilt_position": 35,
+    "supported_features": 143,
+    "device_class": "blind"
+   },
+   "lc": 1798000000.0
+  },
+  "fan.bedroom": {
+   "s": "on",
+   "a": {
+    "friendly_name": "Bedroom fan",
+    "percentage": 50,
+    "percentage_step": 25,
+    "oscillating": true,
+    "direction": "forward",
+    "supported_features": 7
+   },
+   "lc": 1798000000.0
+  },
+  "input_number.volume_limit": {
+   "s": "30",
+   "a": {
+    "friendly_name": "Volume limit",
+    "min": 0,
+    "max": 50,
+    "step": 1,
+    "icon": "mdi:tune"
+   },
+   "lc": 1798000000.0
+  },
+  "input_select.house_mode": {
+   "s": "At home",
+   "a": {
+    "friendly_name": "House mode",
+    "options": [
+     "At home",
+     "Away",
+     "Guests"
+    ],
+    "icon": "mdi:home-switch"
+   },
+   "lc": 1798000000.0
+  },
+  "update.router": {
+   "s": "on",
+   "a": {
+    "friendly_name": "Router firmware",
+    "latest_version": "2.1",
+    "installed_version": "2.0",
+    "supported_features": 1
+   },
+   "lc": 1798000000.0
+  },
+  "vacuum.robot": {
+   "s": "cleaning",
+   "a": {
+    "friendly_name": "Robot",
+    "supported_features": 14236
    },
    "lc": 1798000000.0
   }

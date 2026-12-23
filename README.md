@@ -28,7 +28,7 @@ display, create a separate user without administrator rights.
 | Area | Supported |
 | --- | --- |
 | Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, clock, date, entity filter, shortcut, alert, grid, horizontal and vertical stack, conditional |
-| Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and of Mushroom the entity, light, template, legacy template, title and chips cards, without the need to install them for the viewer |
+| Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers |
 | Views | sections, masonry, panel, tabs, subviews, `visibility` |
@@ -81,9 +81,9 @@ A card that is not supported shows a notice in its place.
 - `mini-graph-card`: animations, `icon_image`, and what only shows under a mouse,
   such as the value of a single point
 - `vertical-stack-in-card`: `styles`
-- Mushroom: the other cards (cover, climate, fan, person, …), styles by `card_mod` and by
-  themes. The chips for the side menu and the search only say that there is none. Templates
-  need a connection, so the demo shows none
+- Mushroom: `icon_animation`, and styles by `card_mod` and by themes. The chips for the
+  side menu and the search only say that there is none. Templates need a connection, so
+  the demo shows none
 
 ## Display without a desktop
 

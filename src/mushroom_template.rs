@@ -46,6 +46,7 @@ fn head(ui: &Builder, card: &Value, fixed: bool) -> (Head, Color) {
     let (badge, badge_text) = (value("badge_icon"), value("badge_text"));
     let back = css_color(ui, &value("badge_color")).unwrap_or(ui.palette.secondary);
     let head = Head {
+        pulse: false,
         symbol: Symbol::new(&value("picture"), &value("icon")),
         ink: tint,
         circle: if icon_actions(card).is_some() { tint.with_alpha(0.2) } else { Color::default() },

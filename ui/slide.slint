@@ -75,8 +75,8 @@ export component SlideView inherits Rectangle {
         if slide.mode == 1 || slide.mode == 6: Gradient { width: 100%; height: 100%; colors: slide.colors; }
         for width[index] in slide.slats: Rectangle {
             property <length> slat: root.width / slide.slats.length;
-            x: slat * (index + (1 - width) / 2); y: 0; width: slat * width; height: 100%;
-            background: slide.color.with-alpha(0.6);
+            x: slat * (index + (1 - width) / (slide.mode == 6 ? 1 : 2)); y: 0; width: slat * width; height: 100%;
+            background: slide.color.with-alpha(slide.mode == 6 ? 0.2 : 0.6);
         }
         if slide.mode == 2: Rectangle {
             for copy in 3: Gradient {
@@ -90,7 +90,7 @@ export component SlideView inherits Rectangle {
         }
         if slide.has-value && (slide.mode == 1 || slide.mode == 6): Rectangle {
             x: cursor; y: 0; width: thumb; height: 100%; border-radius: slide.mode == 6 ? 3px : 4px; background: white;
-            Rectangle { width: slide.mode == 6 ? 2px : 4px; height: slide.mode == 6 ? 20px : parent.height * 0.5; border-radius: 2px; background: Theme.secondary; }
+            Rectangle { width: slide.mode == 6 ? 2px : 4px; height: slide.mode == 6 ? 20px : parent.height * 0.5; border-radius: 2px; background: slide.slats.length > 0 && slide.mode == 6 ? slide.color : Theme.secondary; }
         }
         if slide.has-value && slide.mode == 2: Rectangle {
             width: 16.8px; height: 100%; border-radius: 8px; border-width: 2px; border-color: white;

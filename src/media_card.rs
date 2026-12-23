@@ -125,7 +125,7 @@ fn plain(entity: &Entity, key: &str) -> String {
 }
 
 /// The artist, series or app.
-fn description(entity: &Entity) -> String {
+pub(crate) fn description(entity: &Entity) -> String {
     match entity.attr_str("media_content_type").unwrap_or("") {
         "music" | "image" => plain(entity, "media_artist"),
         "playlist" => Some(plain(entity, "media_playlist")).filter(|p| !p.is_empty()).unwrap_or_else(|| plain(entity, "media_artist")),
@@ -146,7 +146,7 @@ fn description(entity: &Entity) -> String {
 }
 
 /// Players without a title send the address, which may contain a signature.
-fn title(entity: &Entity) -> String {
+pub(crate) fn title(entity: &Entity) -> String {
     let title = plain(entity, "media_title");
     let title = title.split_once("?authSig=").filter(|(start, _)| !start.is_empty()).map_or(title.as_str(), |(start, _)| start);
     if title.starts_with("http") { unescape(title.rsplit('/').next().unwrap_or("")) } else { title.to_string() }

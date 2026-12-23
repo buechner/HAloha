@@ -19,13 +19,13 @@ pub(crate) struct Light;
 pub(crate) struct LegacyTemplate;
 pub(crate) struct Title;
 
-const PAD: f32 = 10.0;
+pub(crate) const PAD: f32 = 10.0;
 const ICON: f32 = 36.0;
 const CONTROL: f32 = 42.0;
 const EDGE: f32 = 12.0;
-const BLUE: Rgb = 0x2196f3;
-const RED: Rgb = 0xf44336;
-const ORANGE: Rgb = 0xff9800;
+pub(crate) const BLUE: Rgb = 0x2196f3;
+pub(crate) const RED: Rgb = 0xf44336;
+pub(crate) const ORANGE: Rgb = 0xff9800;
 pub(crate) const WHITE: Color = Color::from_rgb_u8(255, 255, 255);
 
 pub(crate) fn text<'v>(card: &'v Value, key: &str) -> &'v str {
@@ -197,6 +197,8 @@ pub(crate) struct Head {
     /// Whether the text has a fixed height, as in vertical tiles of a section.
     pub pinned: bool,
     pub lines: Lines,
+    /// Whether the icon fades in and out.
+    pub pulse: bool,
 }
 
 impl Head {
@@ -212,6 +214,7 @@ impl Head {
             vertical,
             pinned: false,
             lines: MUSHROOM,
+            pulse: false,
         }
     }
 
@@ -278,7 +281,7 @@ impl Head {
             }
         }
         let icon_x = if below { middle - ICON / 2.0 } else { area.x + PAD };
-        if has_icon {
+        if has_icon && !self.pulse {
             self.icon(canvas, icon_x, icon_y);
         }
         let mut line = |text: &str, y: f32, size: f32, face: Face, spacing: f32| {
@@ -333,17 +336,17 @@ impl Head {
 // ----- Layout -----
 
 /// Settings that all cards share.
-struct Look<'v> {
-    horizontal: bool,
+pub(crate) struct Look<'v> {
+    pub horizontal: bool,
     vertical: bool,
-    icon: bool,
+    pub icon: bool,
     picture: bool,
     name: &'v str,
     detail: &'v str,
 }
 
 impl<'v> Look<'v> {
-    fn of(card: &'v Value) -> Self {
+    pub fn of(card: &'v Value) -> Self {
         let layout = if flag(&card["vertical"], false) { "vertical" } else { text(card, "layout") };
         let info = |key: &str, hide: &str, default: &'static str| {
             let default = if flag(&card[hide], false) { "none" } else { default };
@@ -368,7 +371,7 @@ impl<'v> Look<'v> {
         self.name != "none" || self.detail != "none"
     }
 
-    fn grid(&self, controls: bool) -> GridSize {
+    pub fn grid(&self, controls: bool) -> GridSize {
         let (icon, info, controls) = (usize::from(self.icon), usize::from(self.info()), usize::from(controls));
         let (columns, min_columns, rows) = match () {
             () if self.horizontal => (12, 4, 1),
@@ -384,9 +387,30 @@ impl<'v> Look<'v> {
     fn small(&self) -> bool {
         self.horizontal || !self.icon && !self.info()
     }
+
+    /// `known` is whether the entity exists.
+    pub fn height(&self, head: &Head, known: bool, controls: bool, width: f32) -> f32 {
+        match (self.small() && known, controls) {
+            (true, false) if !self.icon && !self.info() => 0.0,
+            (true, true) => 2.0 * PAD + head.height(width / 2.0).max(ICON),
+            _ => 2.0 * PAD + head.height(width) + if controls { CONTROL + EDGE } else { 0.0 },
+        }
+    }
 }
 
-fn masonry(card: &Value, controls: bool) -> f32 {
+/// Space between controls of this height.
+pub(crate) fn gap(height: f32) -> f32 {
+    if height == ICON { PAD } else { EDGE }
+}
+
+impl GridSize {
+    /// If controls come and go, the height follows the content.
+    pub(crate) fn changing(self, changes: bool) -> Self {
+        if changes { Self { rows: None, min_rows: 1, ..self } } else { self }
+    }
+}
+
+pub(crate) fn masonry(card: &Value, controls: bool) -> f32 {
     let look = Look::of(card);
     1.0 + f32::from(look.vertical) + f32::from(controls && !look.horizontal)
 }
@@ -433,7 +457,7 @@ impl Builder<'_> {
             Symbol::Picture(key, source) => Some(Shown { key: key.clone(), source: source.clone(), ..Default::default() }),
             _ => None,
         };
-        let over = picture.is_some() && head.mark.is_some();
+        let over = (picture.is_some() || head.pulse) && head.mark.is_some();
         if !over && head.has_icon() {
             head.mark(&mut canvas, x, y);
         }
@@ -442,6 +466,11 @@ impl Builder<'_> {
         let silent = crate::picture_cards::silent;
         if picture.is_some() {
             self.image(picture, spot, COVER, false, ICON / 2.0, 1.0, silent());
+        } else if head.pulse && head.has_icon() {
+            let mut canvas = Canvas::default();
+            head.icon(&mut canvas, 0.0, 0.0);
+            self.canvas(spot, canvas, false, 0.0, silent());
+            self.last_pulse();
         }
         if over {
             let mut canvas = Canvas::default();
@@ -455,7 +484,7 @@ impl Builder<'_> {
     }
 
     /// Head of a card about an entity, and the places for it and for controls.
-    fn entity_head(&self, card: &Value, look: &Look, entity: Option<&Entity>, tint: Option<Rgb>, strength: f32, state: &str) -> Head {
+    pub(crate) fn entity_head(&self, card: &Value, look: &Look, entity: Option<&Entity>, tint: Option<Rgb>, strength: f32, state: &str) -> Head {
         let mut head = Head::new(look.vertical);
         let grey = rgb(self.disabled);
         let (ink, strength) = tint.map_or((grey, 0.2), |tint| (rgb(tint), strength));
@@ -481,6 +510,45 @@ impl Builder<'_> {
         head.name = self.info(look.name, entity, card, state);
         head.detail = self.info(look.detail, entity, card, state);
         head
+    }
+
+    /// Draws a card with one of its controls, and buttons for the other ones,
+    /// or only for the next one. `draw` gets the entity, the control and its place.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn controlled(&mut self, card: &Value, look: &Look, head: Head, area: Rect, actions: Actions, controls: &[(u8, &str)], cycle: bool, draw: impl FnOnce(&mut Self, &Entity, u8, Rect)) {
+        let mut place = area;
+        let (Some(entity), Some(first)) = (self.entity(&card["entity"]), controls.first()) else {
+            return self.head(head, area, area, actions, None);
+        };
+        let below = if look.small() {
+            place.w = match (look.info(), look.icon) {
+                (true, _) => (area.w - PAD) / 2.0,
+                (false, true) => ICON + 2.0 * PAD,
+                (false, false) => PAD,
+            };
+            Rect { x: area.x + place.w, y: area.y + (area.h - ICON) / 2.0, w: area.w - place.w - PAD, h: ICON }
+        } else {
+            place.h -= CONTROL + EDGE;
+            Rect { x: area.x + EDGE, y: area.y + place.h, w: area.w - 2.0 * EDGE, h: CONTROL }
+        };
+        self.head(head, area, place, actions, None);
+        let chosen = self.context.store.controls.get(&entity.id);
+        let chosen = controls.iter().position(|c| Some(&c.0) == chosen).unwrap_or(0);
+        let current = controls.get(chosen).unwrap_or(first).0;
+        let others: Vec<_> = if cycle {
+            controls.iter().cycle().skip(chosen + 1).take(1).filter(|c| c.0 != current).collect()
+        } else {
+            controls.iter().filter(|c| c.0 != current).collect()
+        };
+        let step = below.h + gap(below.h);
+        let wide = below.w - others.len() as f32 * step;
+        draw(self, entity, current, Rect { w: wide, ..below });
+        let ink = self.palette.text;
+        for (index, (control, icon)) in others.into_iter().enumerate() {
+            let place = Rect { x: below.x + wide + step - below.h + index as f32 * step, w: below.h, ..below };
+            let press = Press::Control { entity: entity.id.clone(), control: *control };
+            self.press(place, ink.with_alpha(0.05), ink, &format::glyph(icon), below.h / 2.0, Canvas::default(), Some(press), None);
+        }
     }
 }
 
@@ -519,12 +587,9 @@ impl Card for EntityCard {
 
 // ----- Light -----
 
-#[derive(Clone, Copy, PartialEq)]
-enum Control {
-    Brightness,
-    Temperature,
-    Color,
-}
+const BRIGHTNESS: u8 = 0;
+const TEMPERATURE: u8 = 1;
+const COLOR: u8 = 2;
 
 /// The brightness in percent, or the state.
 fn light_state(ui: &Builder, entity: &Entity) -> String {
@@ -536,18 +601,18 @@ fn light_state(ui: &Builder, entity: &Entity) -> String {
 }
 
 impl Light {
-    fn controls(card: &Value, entity: &Entity) -> Vec<Control> {
+    fn controls(card: &Value, entity: &Entity) -> Vec<(u8, &'static str)> {
         if flag(&card["collapsible_controls"], false) && !is_active(entity) {
             return vec![];
         }
         let on = |key: &str, supported: bool| supported && flag(&card[key], false);
         [
-            (Control::Brightness, on("show_brightness_control", dials::dims(entity))),
-            (Control::Temperature, on("show_color_temp_control", features::shows_temperatures(entity))),
-            (Control::Color, on("show_color_control", features::shows_colors(entity))),
+            (BRIGHTNESS, "mdi:brightness-4", on("show_brightness_control", dials::dims(entity))),
+            (TEMPERATURE, "mdi:thermometer", on("show_color_temp_control", features::shows_temperatures(entity))),
+            (COLOR, "mdi:palette", on("show_color_control", features::shows_colors(entity))),
         ]
         .into_iter()
-        .filter_map(|(control, shown)| shown.then_some(control))
+        .filter_map(|(control, icon, shown)| shown.then_some((control, icon)))
         .collect()
     }
 
@@ -571,7 +636,7 @@ impl Light {
         ui.entity_head(card, look, entity, entity.filter(|e| is_active(e)).map(|_| color), strength, &state)
     }
 
-    fn slider(ui: &mut Builder, card: &Value, entity: &Entity, control: Control, area: Rect) {
+    fn slider(ui: &mut Builder, card: &Value, entity: &Entity, control: u8, area: Rect) {
         let active = is_active(entity);
         let color = if active { Self::color(card, entity, ui.disabled).0 } else { ui.disabled };
         let spot = Spot { entity, config: card, area, color, unavailable: entity.state == "unavailable", turn: 1.0 };
@@ -581,11 +646,11 @@ impl Light {
             ModelRc::new(VecModel::from(colors))
         };
         match control {
-            Control::Brightness => {
+            BRIGHTNESS => {
                 let value = entity.attr_f64("brightness").map(|b| (b * 100.0 / 255.0).round().max(1.0));
                 ui.slider(&spot, Field::Brightness, 1, (1.0, 100.0, 1.0), value, color, |slide| slide.mode = 5);
             }
-            Control::Temperature => {
+            TEMPERATURE => {
                 let limit = |key: &str, other: f64| entity.attr_f64(key).unwrap_or(other);
                 let (min, max) = (limit("min_color_temp_kelvin", 2700.0), limit("max_color_temp_kelvin", 6500.0));
                 let colors = (0..=10).map(|i| features::kelvin(min + (max - min) * f64::from(i) / 10.0)).collect();
@@ -596,7 +661,7 @@ impl Light {
                     slide.track = back;
                 });
             }
-            Control::Color => {
+            _ => {
                 let hue = entity.attr("hs_color").and_then(|c| c.get(0)).and_then(Value::as_f64);
                 let colors = (0..=6).map(|i| features::hue_color(f64::from(i % 6) * 60.0, 100.0)).collect();
                 ui.slider(&spot, Field::PureHue, 1, (0.0, 360.0, 1.0), Some(hue.unwrap_or(0.0)), color, |slide| {
@@ -617,10 +682,7 @@ impl Card for Light {
 
     fn grid_size(&self, card: &Value) -> GridSize {
         let controls = Self::has_controls(card);
-        let size = Look::of(card).grid(controls);
-        // The controls come and go, so the height follows the content.
-        let changes = controls && flag(&card["collapsible_controls"], false);
-        if changes { GridSize { rows: None, min_rows: 1, ..size } } else { size }
+        Look::of(card).grid(controls).changing(controls && flag(&card["collapsible_controls"], false))
     }
 
     fn height(&self, ui: &mut Builder, card: &Value, width: f32) -> f32 {
@@ -628,14 +690,9 @@ impl Card for Light {
             return 0.0;
         }
         let look = Look::of(card);
-        let controls = ui.entity(&card["entity"]).is_some_and(|e| !Self::controls(card, e).is_empty());
-        let head = Self::head(ui, card, &look);
-        let small = look.small() && ui.entity(&card["entity"]).is_some();
-        match (small, controls) {
-            (true, false) if !look.icon && !look.info() => 0.0,
-            (true, true) => 2.0 * PAD + head.height(width / 2.0).max(ICON),
-            _ => 2.0 * PAD + head.height(width) + if controls { CONTROL + EDGE } else { 0.0 },
-        }
+        let entity = ui.entity(&card["entity"]);
+        let controls = entity.is_some_and(|e| !Self::controls(card, e).is_empty());
+        look.height(&Self::head(ui, card, &look), entity.is_some(), controls, width)
     }
 
     fn draw(&self, ui: &mut Builder, card: &Value, area: Rect) {
@@ -643,41 +700,11 @@ impl Card for Light {
             return;
         }
         let look = Look::of(card);
-        let entity = ui.entity(&card["entity"]);
-        let controls = entity.map_or(vec![], |e| Self::controls(card, e));
+        let controls = ui.entity(&card["entity"]).map_or(vec![], |e| Self::controls(card, e));
         let head = Self::head(ui, card, &look);
-        let (mut place, mut below) = (area, None);
-        if !controls.is_empty() && look.small() {
-            let width = match (look.info(), look.icon) {
-                (true, _) => (area.w - PAD) / 2.0,
-                (false, true) => ICON + 2.0 * PAD,
-                (false, false) => PAD,
-            };
-            place.w = width;
-            below = Some(Rect { x: area.x + width, y: area.y + (area.h - ICON) / 2.0, w: area.w - width - PAD, h: ICON });
-        } else if !controls.is_empty() {
-            place.h -= CONTROL + EDGE;
-            below = Some(Rect { x: area.x + EDGE, y: area.y + place.h, w: area.w - 2.0 * EDGE, h: CONTROL });
-        }
-        ui.head(head, area, place, taps(card, "toggle"), None);
-        let (Some(below), Some(entity)) = (below, entity) else { return };
-        let gap = if below.h == ICON { PAD } else { EDGE };
-        let chosen = ui.context.store.controls.get(&entity.id).copied();
-        let chosen = controls.iter().copied().find(|c| Some(*c as u8) == chosen).unwrap_or(controls[0]);
-        let wide = below.w - (controls.len() - 1) as f32 * (below.h + gap);
-        Self::slider(ui, card, entity, chosen, Rect { w: wide, ..below });
-        let ink = ui.palette.text;
-        for (index, control) in controls.into_iter().filter(|c| *c != chosen).enumerate() {
-            let icon = match control {
-                Control::Brightness => "mdi:brightness-4",
-                Control::Temperature => "mdi:thermometer",
-                Control::Color => "mdi:palette",
-            };
-            let x = below.x + wide + gap + index as f32 * (below.h + gap);
-            let press = Press::Control { entity: entity.id.clone(), control: control as u8 };
-            let place = Rect { x, y: below.y, w: below.h, h: below.h };
-            ui.press(place, ink.with_alpha(0.05), ink, &format::glyph(icon), below.h / 2.0, Canvas::default(), Some(press), None);
-        }
+        ui.controlled(card, &look, head, area, taps(card, "toggle"), &controls, false, |ui, entity, control, area| {
+            Self::slider(ui, card, entity, control, area);
+        });
     }
 }
 
