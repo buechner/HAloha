@@ -10,10 +10,11 @@ use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::todo_card::{self, Task};
 use crate::features::{self, Press};
-use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, condition, format, links};
+use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, Typing, color, condition, format, links};
 use chrono::Timelike;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
+use slint::platform::WindowEvent;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -94,6 +95,17 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     let dark = display.theme == ThemeChoice::Dark;
     Theme::get(window).set_dark(dark);
     window.set_show_header(!display.hide_header);
+    let typing = Typing::get(window);
+    typing.set_enabled(display.keyboard);
+    typing.set_german(display.language.starts_with("de"));
+    // Without the app, because a key can change it through the field.
+    let weak = window.as_weak();
+    window.on_key(move |text| {
+        if let Some(window) = weak.upgrade() {
+            let _ = window.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+            let _ = window.window().dispatch_event(WindowEvent::KeyReleased { text });
+        }
+    });
     let items = Rc::new(VecModel::default());
     window.set_cancel_text(format::text(&Store::new(&display.language), "cancel").into());
     window.set_items(ModelRc::from(items.clone()));

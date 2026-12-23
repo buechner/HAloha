@@ -19,7 +19,8 @@ const HELP: &str = "Usage: hm-small (--config <file> | --demo) [options]
   --screenshot <file>    write a PNG and exit, without opening a window
   --tap <x>,<y>          tap here before the screenshot; may be repeated
   --drag <x>,<y>,<x>,<y> drag before the screenshot, after all taps
-  --light                use the light theme";
+  --light                use the light theme
+  --keyboard             open a keyboard on the screen for text fields";
 
 #[derive(Default)]
 struct Args {
@@ -30,6 +31,7 @@ struct Args {
     taps: Vec<(f32, f32)>,
     drag: Option<[f32; 4]>,
     light: bool,
+    keyboard: bool,
 }
 
 fn parse_args() -> Result<Args> {
@@ -43,6 +45,7 @@ fn parse_args() -> Result<Args> {
             "--view" => args.view = Some(value()?),
             "--screenshot" => args.screenshot = Some(value()?.into()),
             "--light" => args.light = true,
+            "--keyboard" => args.keyboard = true,
             "--tap" => {
                 let text = value()?;
                 let (x, y) = text.split_once(',').context("--tap needs x,y")?;
@@ -106,6 +109,7 @@ fn main() -> Result<()> {
     if args.view.is_some() {
         display.view = args.view.clone();
     }
+    display.keyboard |= args.keyboard;
     if args.light {
         display.theme = hm_small::config::Theme::Light;
     }

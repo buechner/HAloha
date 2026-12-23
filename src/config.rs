@@ -28,6 +28,8 @@ pub struct Display {
     pub height: u32,
     pub fullscreen: bool,
     pub hide_header: bool,
+    /// Whether a keyboard opens on the screen for text fields.
+    pub keyboard: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -48,6 +50,8 @@ impl Default for Display {
             height: 600,
             fullscreen: false,
             hide_header: false,
+            // Without a desktop, there is probably only a touchscreen.
+            keyboard: cfg!(feature = "kiosk"),
         }
     }
 }

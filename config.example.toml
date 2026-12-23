@@ -18,3 +18,5 @@ width = 1024
 height = 600
 fullscreen = false
 hide_header = false
+# Keyboard on the screen for text fields. On by default only in the kiosk build.
+# keyboard = true

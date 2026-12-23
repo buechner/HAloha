@@ -11,7 +11,8 @@ import { Slide } from "slide.slint";
 import { Menu, MenuEntry, CodeDialog, EventDialog, EventDetails } from "popups.slint";
 import { Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial } from "dial.slint";
-export { Item, Kind, Badge, Plate, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails }
+import { Typing, Keyboard } from "keyboard.slint";
+export { Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails }
 
 export struct Tab { title: string, icon: string, index: int }
 export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool }
@@ -69,6 +70,8 @@ export component MainWindow inherits Window {
     callback answer(bool);
     callback choose(int);
     callback enter-code(string);
+    // A key of the keyboard on the screen.
+    callback key(string);
 
     title: "hm-small";
     preferred-width: start-width;
@@ -78,8 +81,13 @@ export component MainWindow inherits Window {
     default-font-size: 14px;
     changed view-width => { root.resized(); }
     changed view-height => { root.resized(); }
+    property <bool> writing: TextInputInterface.text-input-focused;
+    changed writing => { Typing.focused = root.writing; }
+    init => { Typing.window-height = self.height; }
+    changed height => { Typing.window-height = self.height; }
 
     VerticalLayout {
+        y: -Typing.lift; width: 100%; height: 100%;
         if root.show-header: Rectangle {
             height: 56px;
             background: Theme.card;
@@ -133,7 +141,7 @@ export component MainWindow inherits Window {
     }
 
     Rectangle {
-        y: root.height - flick.height; height: flick.height; clip: true;
+        y: root.height - flick.height - Typing.lift; height: flick.height; clip: true;
         for item[index] in root.above-items: Rectangle {
             x: item.x * 1px; y: item.y * 1px + flick.content-y; width: item.w * 1px; height: item.h * 1px;
             ItemView {
@@ -162,8 +170,16 @@ export component MainWindow inherits Window {
         entered(code) => { root.enter-code(code); }
     }
 
+    // Takes the keyboard away from a field, which closes the one on the screen.
+    nothing := FocusScope { width: 0px; height: 0px; }
+    if Typing.open: Keyboard {
+        y: parent.height - self.height; width: 100%; height: Typing.height;
+        key(text) => { root.key(text); }
+        close => { nothing.focus(); }
+    }
+
     if root.toast != "": Rectangle {
-        y: parent.height - self.height - 16px;
+        y: parent.height - self.height - 16px - Typing.height;
         width: min(parent.width - 32px, toast-text.preferred-width + 32px);
         height: 48px; border-radius: 8px;
         background: Theme.dark ? #e1e1e1 : #323232;
