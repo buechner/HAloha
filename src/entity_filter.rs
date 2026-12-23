@@ -42,7 +42,8 @@ fn inner(card: &Value, entities: Vec<Value>) -> Value {
 /// Conditions without an entity are about the one that is checked.
 fn about(condition: &Value, id: &str) -> Value {
     let mut condition = condition.clone();
-    match &mut condition["conditions"] {
+    // Its text is the key of an answer, so nothing may be added to other conditions.
+    match condition.get_mut("conditions").unwrap_or(&mut Value::Null) {
         Value::Array(list) => list.iter_mut().for_each(|c| *c = about(c, id)),
         nested @ Value::Object(_) => *nested = json!([about(nested, id)]),
         _ => {

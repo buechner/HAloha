@@ -1,6 +1,7 @@
 //! Visibility conditions of cards, sections and conditional cards.
 
-use crate::store::{Entity, Store};
+use crate::client::is_entity_id;
+use crate::store::{Entity, Feed, Store};
 use chrono::{DateTime, Datelike, Local, NaiveDateTime, NaiveTime};
 use serde_json::{Value, json};
 use std::collections::{BTreeSet, HashMap};
@@ -11,16 +12,58 @@ pub struct Context<'a> {
     pub width: f32,
     /// Seconds since 1970, for `time` conditions.
     pub now: f64,
+    /// How many columns a view with sections has space for, for `view_columns`
+    /// conditions. Other views have no such number.
+    pub columns: Option<usize>,
 }
 
-/// A condition that cannot be evaluated here does not hide anything. That is
-/// safer than a card that is missing without a reason.
+/// While the answer depends on Home Assistant and is not there yet, or is an
+/// error, the card is hidden like in the original.
 pub fn all(context: &Context, conditions: &Value) -> bool {
-    every(context, conditions) != Some(false)
+    every(context, conditions) == Some(true)
 }
 
-/// Whether a condition is met, or nothing if this viewer cannot tell.
+/// Whether only Home Assistant can evaluate a condition, such as `template` or `sun`.
+fn is_remote(condition: &Value) -> bool {
+    let given = |keys: &[&str]| keys.iter().any(|key| !condition[*key].is_null());
+    match condition["condition"].as_str().unwrap_or("state") {
+        "screen" | "user" | "view_columns" | "location" | "time" | "and" | "or" | "not" => false,
+        // With `entity_id` it is written like in an automation, which can do more.
+        kind @ ("state" | "numeric_state") => given(&["entity_id"]) && {
+            let names_entity = |v: &Value| v.as_str().is_some_and(is_entity_id);
+            let special = if kind == "state" {
+                names_entity(&condition["state"]) || condition["state"].as_array().is_some_and(|list| list.iter().any(names_entity))
+            } else {
+                condition["above"].is_string() || condition["below"].is_string()
+            };
+            special || !condition["entity_id"].is_string() || given(&["attribute", "for", "match", "value_template"])
+        },
+        _ => true,
+    }
+}
+
+/// The conditions in a part of a dashboard that Home Assistant has to evaluate.
+pub fn feeds(config: &Value) -> Vec<Feed> {
+    fn walk(conditions: &Value, out: &mut Vec<Feed>) {
+        for condition in listed(conditions) {
+            if is_remote(condition) {
+                out.push(Feed::Condition { condition: condition.to_string() });
+            } else {
+                walk(&condition["conditions"], out);
+            }
+        }
+    }
+    let mut out = vec![];
+    walk(&config["visibility"], &mut out);
+    walk(&config["conditions"], &mut out);
+    out
+}
+
+/// Whether a condition is met, or nothing if that is not known.
 fn check(context: &Context, condition: &Value) -> Option<bool> {
+    if is_remote(condition) {
+        return context.store.conditions.get(&condition.to_string()).copied();
+    }
     Some(match condition["condition"].as_str().unwrap_or("state") {
         "state" => state(context, condition),
         "numeric_state" => numeric(context, condition),
@@ -28,6 +71,10 @@ fn check(context: &Context, condition: &Value) -> Option<bool> {
         "user" => context.store.user.as_deref().is_some_and(|user| names(&condition["users"], user)),
         "time" => time(condition, context.now),
         "location" => location(context.store, condition),
+        "view_columns" => context.columns.is_none_or(|columns| {
+            let limit = |key: &str| condition[key].as_f64();
+            limit("min").is_none_or(|min| columns as f64 >= min) && limit("max").is_none_or(|max| columns as f64 <= max)
+        }),
         "and" | "or" | "not" if condition["conditions"].is_null() => true,
         "and" => return every(context, &condition["conditions"]),
         "or" => return some(context, &condition["conditions"]),
@@ -291,7 +338,7 @@ mod tests {
         store.apply_states(&json!({"a": {
             "switch.a": {"s": "on", "a": {}}, "sensor.t": {"s": "21.5", "a": {"level": 3}},
         }}));
-        all(&Context { store: &store, width, now: 0.0 }, &conditions)
+        all(&Context { store: &store, width, now: 0.0, columns: None }, &conditions)
     }
 
     #[test]
@@ -324,10 +371,68 @@ mod tests {
         assert!(check(json!({"condition": "not"})) && check(json!({"condition": "or"})));
         assert!(!check(json!({"condition": "and", "conditions": [on, off]})));
         assert!(check(json!({"condition": "and", "conditions": [on, {"entity": "switch.a", "state": "off", "enabled": false}]})));
-        // Nothing that depends on an unknown condition is hidden.
-        assert!(check(sun.clone()) && check(json!({"condition": "not", "conditions": [sun]})));
-        assert!(!check(json!({"condition": "and", "conditions": [sun, off]})));
-        assert!(check(json!({"condition": "or", "conditions": [off, sun]})));
+        // Everything that depends on an unknown condition is hidden.
+        assert!(!check(sun.clone()) && !check(json!({"condition": "not", "conditions": [sun]})));
+        assert!(!check(json!({"condition": "or", "conditions": [off, sun]})) && check(json!({"condition": "or", "conditions": [on, sun]})));
+        assert!(check(json!({"condition": "not", "conditions": [off, sun]})));
+    }
+
+    #[test]
+    fn uses_the_answers_of_home_assistant() {
+        let sun = json!({"condition": "sun", "after": "sunset"});
+        let not = json!({"visibility": [{"condition": "not", "conditions": [sun]}]});
+        let feed = feeds(&not).remove(0);
+        let mut store = Store::new("en");
+        let mut check = |event: Value| {
+            store.apply_feed(feed.clone(), &event, 0.0);
+            let check = |c: &Value| all(&Context { store: &store, width: 800.0, now: 0.0, columns: None }, c);
+            (check(&sun), check(&not["visibility"]))
+        };
+        assert_eq!(check(json!({"result": true})), (true, false));
+        assert_eq!(check(json!({"result": false})), (false, true));
+        // After an error the last answer no longer counts.
+        assert_eq!(check(json!({"error": "gone"})), (false, false));
+        assert_eq!(check(json!({"result": true, "template_errors": ["x"]})), (true, false));
+        assert_eq!(check(Value::Null), (false, false));
+    }
+
+    #[test]
+    fn asks_only_for_what_it_cannot_tell() {
+        let count = |condition: Value| feeds(&json!({"conditions": [condition]})).len();
+        for own in [
+            json!({"entity": "sensor.a", "state": "on"}),
+            json!({"condition": "state", "entity": "sensor.a", "attribute": "x", "state": "sensor.b"}),
+            json!({"condition": "state", "entity_id": "sensor.a", "state": ["on", "off"]}),
+            json!({"condition": "numeric_state", "entity_id": "sensor.a", "above": 3}),
+            json!({"condition": "numeric_state", "entity": "sensor.a", "above": "sensor.b"}),
+            json!({"condition": "view_columns", "min": 2}),
+            json!({"condition": "sun", "after": "sunset", "enabled": false}),
+        ] {
+            assert_eq!(count(own.clone()), 0, "{own}");
+        }
+        for remote in [
+            json!({"condition": "template", "value_template": "{{ true }}"}),
+            json!({"condition": "zone", "entity_id": "person.a", "zone": "zone.home"}),
+            json!({"condition": "light.is_on", "target": {"entity_id": "light.a"}}),
+            json!({"condition": "state", "entity_id": "sensor.a", "state": "on", "for": "00:05:00"}),
+            json!({"condition": "state", "entity_id": ["sensor.a", "sensor.b"], "state": "on"}),
+            json!({"condition": "state", "entity_id": "sensor.a", "state": ["sensor.b"]}),
+            json!({"condition": "numeric_state", "entity_id": "sensor.a", "below": "sensor.b"}),
+        ] {
+            assert_eq!(count(remote.clone()), 1, "{remote}");
+        }
+    }
+
+    #[test]
+    fn counts_the_columns() {
+        let store = Store::new("en");
+        let check = |columns, c: Value| {
+            let mut c = c;
+            c["condition"] = "view_columns".into();
+            all(&Context { store: &store, width: 800.0, now: 0.0, columns }, &c)
+        };
+        assert_eq!([1, 2, 3, 4].map(|n| check(Some(n), json!({"min": 2, "max": 3}))), [false, true, true, false]);
+        assert!(check(Some(4), json!({"min": 2})) && check(None, json!({"min": 2})));
     }
 
     #[test]
@@ -348,7 +453,7 @@ mod tests {
     #[test]
     fn evaluates_the_user() {
         let mut store = Store::new("en");
-        let check = |store: &Store, users: Value| all(&Context { store, width: 800.0, now: 0.0 }, &json!([{"condition": "user", "users": users}]));
+        let check = |store: &Store, users: Value| all(&Context { store, width: 800.0, now: 0.0, columns: None }, &json!([{"condition": "user", "users": users}]));
         assert!(!check(&store, json!(["u1"])));
         store.user = Some("u1".into());
         assert!(check(&store, json!(["u2", "u1"])) && !check(&store, json!(["u2"])) && !check(&store, Value::Null));
@@ -375,7 +480,7 @@ mod tests {
             let mut condition = condition;
             condition["condition"] = "location".into();
             store.zones = Places::of(&condition).zones(&registry, &areas);
-            all(&Context { store: &store, width: 800.0, now: 0.0 }, &condition)
+            all(&Context { store: &store, width: 800.0, now: 0.0, columns: None }, &condition)
         };
         let target = |target: Value| json!({"target": target});
         assert!(check("Work", json!([]), json!({"locations": ["home", "Work"]})) && !check("Gym", json!([]), json!({"locations": ["home"]})));

@@ -418,6 +418,43 @@ async fn follows_the_days_of_calendars() {
 
 /// Home Assistant fills in the templates of cards, each with its own variables.
 #[tokio::test]
+async fn asks_for_conditions() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let sun = json!({"condition": "sun", "after": "sunset"});
+    let wrong = json!({"condition": "template"});
+    let cards = json!([
+        {"type": "markdown", "content": "a", "visibility": [{"condition": "not", "conditions": [sun]}]},
+        {"type": "conditional", "conditions": [sun, wrong], "card": {"type": "markdown", "content": "b"}},
+    ]);
+    let mut asked = vec![];
+    while asked.len() < 2 {
+        let request = receive(&mut socket).await;
+        let result = match request["type"].as_str().unwrap() {
+            "lovelace/config" => json!({"views": [{"cards": cards}]}),
+            _ => json!({}),
+        };
+        if request["type"] == "subscribe_condition" {
+            asked.push(request["condition"].clone());
+            if request["condition"] == wrong {
+                send(&mut socket, json!({"id": request["id"], "type": "result", "success": false, "error": {"code": "invalid_format", "message": "x"}})).await;
+                continue;
+            }
+        }
+        send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        if request["type"] == "subscribe_condition" {
+            send(&mut socket, json!({"id": request["id"], "type": "event", "event": {"result": true}})).await;
+        }
+    }
+    // The same condition is asked for only once.
+    assert!(asked.contains(&sun) && asked.contains(&wrong));
+    wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::Condition { .. }, v) if v["result"] == true)).await;
+    wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::Condition { .. }, Value::Null))).await;
+}
+
+#[tokio::test]
 async fn renders_templates_of_cards() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let (mut events, _commands) = start(listener.local_addr().unwrap().port());

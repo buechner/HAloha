@@ -301,6 +301,7 @@ impl App {
                 self.store.forecasts.clear();
                 self.store.history.clear();
                 self.store.templates.clear();
+                self.store.conditions.clear();
                 self.store.tasks.clear();
                 self.store.areas = None;
                 self.store.links.clear();

@@ -72,6 +72,8 @@ pub enum Feed {
     Todo { entity: String },
     /// The text of a markdown card, with the whole card as JSON.
     Template { card: String },
+    /// Whether a visibility condition is met, which is kept as JSON.
+    Condition { condition: String },
 }
 
 /// A recorded state. There can be many thousands, so it is small.
@@ -149,6 +151,8 @@ pub struct Filtered {
 pub struct Store {
     /// Evaluated texts of markdown cards.
     pub templates: HashMap<String, String>,
+    /// The answers to conditions, without those that are not known.
+    pub conditions: HashMap<String, bool>,
     pub pictures: HashMap<String, Picture>,
     /// Images with a filter, by key and filter, with the time of the original.
     pub filtered: RefCell<HashMap<(String, String), Filtered>>,
@@ -323,6 +327,13 @@ impl Store {
                     other => other.to_string(),
                 };
                 self.templates.insert(card.clone(), text);
+            }
+            // A condition that is switched off by a template has the result null.
+            Feed::Condition { condition } => {
+                match event.get("result") {
+                    Some(result) => self.conditions.insert(condition.clone(), *result != false),
+                    None => self.conditions.remove(condition),
+                };
             }
             Feed::Statistic { .. } => {
                 self.figures.insert(feed, statistic_card::parse(event));

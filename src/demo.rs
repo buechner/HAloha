@@ -212,6 +212,7 @@ fn tasks() -> Vec<Value> {
 fn feed_event(feed: &Feed) -> Value {
     let now = Utc::now();
     match feed {
+        Feed::Condition { .. } => json!({"result": true}),
         Feed::Forecast { kind, .. } => {
             let days = ["partlycloudy", "rainy", "cloudy", "snowy", "sunny"];
             let forecast: Vec<Value> = days

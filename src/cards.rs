@@ -175,7 +175,7 @@ pub(crate) fn as_config(entry: &Value) -> Value {
 impl<'a> Builder<'a> {
     pub fn new(store: &'a Store, width: f32, dark: bool, now: f64) -> Self {
         Self {
-            context: Context { store, width, now },
+            context: Context { store, width, now, columns: None },
             palette: Palette::new(dark),
             dark,
             disabled: if dark { 0x6f6f6f } else { 0xbdbdbd },
@@ -290,6 +290,9 @@ impl<'a> Builder<'a> {
         const MAX: f32 = 500.0;
         const ROW_GAP: f32 = 24.0;
         let gap = if width <= 600.0 { 8.0 } else { 32.0 };
+        let available = ((width - gap) / (MIN + gap)).floor().max(1.0) as usize;
+        let available = available.min(view["max_columns"].as_u64().unwrap_or(4).max(1) as usize);
+        self.context.columns = Some(available);
         let sections: Vec<&Value> = view["sections"]
             .as_array()
             .into_iter()
@@ -298,9 +301,7 @@ impl<'a> Builder<'a> {
             .filter(|s| cards(s).any(|c| self.visible(c)))
             .collect();
         let span = |s: &Value| s["column_span"].as_u64().unwrap_or(1).max(1) as usize;
-        let available = ((width - gap) / (MIN + gap)).floor().max(1.0) as usize;
         let columns = available
-            .min(view["max_columns"].as_u64().unwrap_or(4).max(1) as usize)
             .min(sections.iter().map(|s| span(s)).sum())
             .max(1);
         let limit = columns as f32 * MAX + (columns - 1) as f32 * gap;

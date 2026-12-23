@@ -1,6 +1,6 @@
 //! One WebSocket connection to Home Assistant.
 
-use crate::condition::{Places, Zones};
+use crate::condition::{self, Places, Zones};
 use crate::links::{self, Links, Wanted};
 use crate::areas::{self, Area};
 use crate::calendar;
@@ -288,6 +288,9 @@ impl Socket {
                     message["entity_ids"] = card["entity_id"].clone();
                 }
                 message
+            }
+            Feed::Condition { condition } => {
+                json!({"type": "subscribe_condition", "condition": serde_json::from_str::<Value>(condition)?})
             }
             Feed::Attribute { entity, hours, .. } => {
                 let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
@@ -813,7 +816,7 @@ fn refresh_after(feed: &Feed) -> Option<Duration> {
     }
 }
 
-/// Forecasts, histories and statistics that the cards of a dashboard need.
+/// Forecasts, histories, statistics and conditions that the cards of a dashboard need.
 pub fn feeds_of(config: &Value) -> Vec<Feed> {
     fn walk(value: &Value, out: &mut Vec<Feed>) {
         if let Some(entity) = value["entity"].as_str() {
@@ -825,7 +828,8 @@ pub fn feeds_of(config: &Value) -> Vec<Feed> {
             }
         }
         let name = value["type"].as_str();
-        for feed in name.and_then(card::find).map(|c| c.feeds(value)).unwrap_or_default() {
+        let own = name.and_then(card::find).map(|c| c.feeds(value)).unwrap_or_default();
+        for feed in own.into_iter().chain(condition::feeds(value)) {
             if !out.contains(&feed) {
                 out.push(feed);
             }
