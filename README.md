@@ -1,16 +1,23 @@
-# hm-small
+![HAloha](assets/banner.svg)
 
-A small native viewer for Home Assistant dashboards, written in Rust with
-[Slint](https://slint.dev). It needs no browser. It shows and controls the
+# HAloha 🌺
+
+**HA** + **aloha**: a small native viewer for Home Assistant dashboards, written in
+Rust with [Slint](https://slint.dev). It needs no browser. It shows and controls the
 dashboards you already have; editing them stays in Home Assistant.
 
-## Try it
+Say aloha to your home from the tablet on the wall or the Raspberry Pi in the drawer.
+HAloha travels light: *wikiwiki* (quick) to respond, and easy on memory.
+
+## Dip a toe in 🏖️
+
+The demo needs no Home Assistant:
 
 ```sh
 cargo run --release -- --demo
 ```
 
-## Connect it to Home Assistant
+## Connect it to Home Assistant 🌴
 
 1. Create a long-lived access token in your Home Assistant profile (Security)
    and save it in a file named `ha_token` next to the configuration.
@@ -23,7 +30,7 @@ display, create a separate user without administrator rights.
 `--screenshot out.png` renders into a file instead of opening a window, and
 `--tap x,y` taps first. `--help` lists all options.
 
-## What works
+## What works 🏄
 
 | Area | Supported |
 | --- | --- |
@@ -37,7 +44,9 @@ display, create a separate user without administrator rights.
 
 A card that is not supported shows a notice in its place.
 
-## Not yet
+## Not yet 🐢
+
+No rush, we are on island time. These are still missing or differ from the original:
 
 - All other standard cards: map, energy, …
 - Calendar: creating, changing and deleting events. In a list, the headings of the
@@ -86,7 +95,7 @@ A card that is not supported shows a notice in its place.
   side menu and the search only say that there is none. Templates need a connection, so
   the demo shows none
 
-## Display without a desktop
+## Display without a desktop 🌋
 
 ```sh
 cargo build --release --no-default-features --features kiosk
@@ -103,7 +112,7 @@ German, and otherwise the English one. With a real keyboard, turn it off with
 `keyboard = false` under `[display]`. On a desktop, `keyboard = true` or
 `--keyboard` turns it on.
 
-## Memory
+## Memory 🐚
 
 A small footprint is a goal of this project. On macOS (2560 × 1600 pixels) the
 release build takes about 50 to 65 MB, and about half of it are two copies of
@@ -117,11 +126,14 @@ the window contents, so a smaller display needs less. To keep it that way:
 
 Measure with `footprint <pid>` on macOS before and after larger changes.
 
-## Development
+## Development 🤙
 
 `cargo test` runs the tests. One of them replays events recorded from Home
 Assistant 2026.12.
 
-## License
+## License 📜
 
 GPL-3.0-only, see `LICENSE`. For parts from other projects see `NOTICE.md`.
+
+*Mahalo* (thank you) to the people behind Home Assistant, Slint and the custom cards.
+HAloha is not affiliated with Home Assistant or the Open Home Foundation.

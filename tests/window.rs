@@ -1,5 +1,5 @@
-use hm_small::MainWindow;
-use hm_small::headless::Headless;
+use haloha::MainWindow;
+use haloha::headless::Headless;
 use slint::ComponentHandle;
 use std::cell::Cell;
 use std::path::Path;

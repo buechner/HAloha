@@ -1,4 +1,4 @@
-# Copy to config.toml. Run with: hm-small --config config.toml
+# Copy to config.toml. Run with: haloha --config config.toml
 
 [home_assistant]
 url = "http://homeassistant.local:8123"

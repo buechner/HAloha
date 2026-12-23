@@ -1,8 +1,8 @@
 //! Runs the real client against a small imitation of Home Assistant.
 
 use futures_util::{SinkExt, StreamExt};
-use hm_small::client::{Command, Event, Options, run};
-use hm_small::store::Feed;
+use haloha::client::{Command, Event, Options, run};
+use haloha::store::Feed;
 use serde_json::{Value, json};
 use std::time::Duration;
 use tokio::net::{TcpListener, TcpStream};

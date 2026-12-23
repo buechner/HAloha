@@ -1,9 +1,9 @@
-use hm_small::app::{self, Shared};
-use hm_small::client::{Command, Event};
-use hm_small::config::Config;
-use hm_small::headless::Headless;
-use hm_small::store::Feed;
-use hm_small::{Kind, MainWindow, Typing};
+use haloha::app::{self, Shared};
+use haloha::client::{Command, Event};
+use haloha::config::Config;
+use haloha::headless::Headless;
+use haloha::store::Feed;
+use haloha::{Kind, MainWindow, Typing};
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model};
 use std::cell::RefCell;

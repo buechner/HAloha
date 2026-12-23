@@ -1,10 +1,10 @@
 use anyhow::{Context, Result, bail};
-use hm_small::app::{self, Shared};
-use hm_small::client::{self, Command, Event, Options};
-use hm_small::config::{Config, Display};
-use hm_small::demo::Demo;
-use hm_small::headless::Headless;
-use hm_small::MainWindow;
+use haloha::app::{self, Shared};
+use haloha::client::{self, Command, Event, Options};
+use haloha::config::{Config, Display};
+use haloha::demo::Demo;
+use haloha::headless::Headless;
+use haloha::MainWindow;
 use slint::{ComponentHandle, LogicalSize, Timer};
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 
-const HELP: &str = "Usage: hm-small (--config <file> | --demo) [options]
+const HELP: &str = "Usage: haloha (--config <file> | --demo) [options]
 
   --view <path>          open this view first
   --screenshot <file>    write a PNG and exit, without opening a window
@@ -111,7 +111,7 @@ fn main() -> Result<()> {
     }
     display.keyboard |= args.keyboard;
     if args.light {
-        display.theme = hm_small::config::Theme::Light;
+        display.theme = haloha::config::Theme::Light;
     }
 
     let headless = args

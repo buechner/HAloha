@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="HAloha: a sunset behind the sea, with a palm tree">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b1d5e"/>
+      <stop offset=".55" stop-color="#d9486e"/>
+      <stop offset="1" stop-color="#ffb35c"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="320" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="320" fill="url(#sky)"/>
+    <circle cx="860" cy="215" r="80" fill="#ffe08a"/>
+    <path d="M0 240 Q150 190 260 200 T470 240Z" fill="#6b2a63"/>
+    <path d="M0 236 Q200 222 400 236 T800 236 T1200 236 V320 H0Z" fill="#14808c"/>
+    <path d="M0 264 Q150 250 300 264 T600 264 T900 264 T1200 264 V320 H0Z" fill="#0f6673"/>
+    <path d="M0 292 Q200 278 400 292 T800 292 T1200 292 V320 H0Z" fill="#0b4c58"/>
+    <g fill="none" stroke="#1d1230" stroke-linecap="round">
+      <path d="M1075 320 Q1070 200 1035 110" stroke-width="13"/>
+      <g stroke-width="11">
+        <path d="M1035 110 Q985 70 925 105"/>
+        <path d="M1035 110 Q975 100 945 165"/>
+        <path d="M1035 110 Q1010 50 960 45"/>
+        <path d="M1035 110 Q1060 45 1115 45"/>
+        <path d="M1035 110 Q1095 75 1145 115"/>
+        <path d="M1035 110 Q1095 110 1110 170"/>
+      </g>
+    </g>
+    <g fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+      <text x="70" y="140" font-size="96" font-weight="700"><tspan fill="#ffe08a">HA</tspan>loha</text>
+      <text x="74" y="186" font-size="26">Your Home Assistant dashboards, light as a sea breeze</text>
+    </g>
+  </g>
+</svg>

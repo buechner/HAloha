@@ -1,6 +1,6 @@
 # Notices
 
-hm-small is not affiliated with Home Assistant or the Open Home Foundation.
+HAloha is not affiliated with Home Assistant or the Open Home Foundation.
 
 - **Home Assistant frontend and core**, Apache License 2.0
   (`LICENSE-APACHE-home-assistant.md`). Sizes, colours, default actions and state

@@ -1,5 +1,5 @@
-use hm_small::headless::Headless;
-use hm_small::{Item, Kind, MainWindow, Slide};
+use haloha::headless::Headless;
+use haloha::{Item, Kind, MainWindow, Slide};
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::cell::RefCell;
 use std::path::Path;
