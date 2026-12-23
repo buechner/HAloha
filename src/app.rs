@@ -9,7 +9,7 @@ use crate::config::{Display, Theme as ThemeChoice};
 use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::features::Press;
-use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, format, links};
+use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, color, condition, format, links};
 use chrono::Timelike;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
@@ -68,7 +68,20 @@ pub struct App {
     step_timer: Timer,
     /// Ends the question of the button that opens a door.
     door_timer: Timer,
+    /// A tap that may still become a double tap.
+    first_tap: Option<FirstTap>,
+    tap_timer: Timer,
 }
+
+struct FirstTap {
+    index: usize,
+    part: i32,
+    entity: Option<String>,
+    action: Value,
+}
+
+/// How long a second tap may take, as in Home Assistant.
+const DOUBLE_TAP: Duration = Duration::from_millis(250);
 
 pub type Shared = Rc<RefCell<App>>;
 
@@ -119,6 +132,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         unconfirmed: HashMap::new(),
         step_timer: Timer::default(),
         door_timer: Timer::default(),
+        first_tap: None,
+        tap_timer: Timer::default(),
     }));
 
     macro_rules! connect {
@@ -132,6 +147,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         }};
     }
     connect!(on_act, |app, index, part, hold| app.act(index as usize, part, hold));
+    connect!(on_single_tap, |app| app.end_tap());
     connect!(on_control, |app, index, part| app.control(index as usize, part as usize));
     connect!(on_set_dial, |app, index, target, value| app.set_dial(index as usize, target, f64::from(value), false));
     connect!(on_step_dial, |app, index, target, up| app.step_dial(index as usize, target, up));
@@ -227,6 +243,8 @@ impl App {
             }
             Event::Registry(result, ids) => self.store.set_registry(&result, &ids),
             Event::Areas(areas) => self.store.areas = Some(areas),
+            Event::User(id) => self.store.user = id,
+            Event::Zones(zones) => self.store.zones = zones,
             Event::Links(more) => links::merge(&mut self.store.links, more),
             Event::Options(result) => {
                 self.store.options = result
@@ -250,6 +268,10 @@ impl App {
                 self.dashboard = config;
                 if let Some(wanted) = self.wanted_view.take() {
                     self.view = self.find_view(&wanted).unwrap_or(0);
+                } else if self.view == 0 {
+                    let user = self.store.user.as_deref();
+                    let first = self.dashboard["views"].as_array().and_then(|views| views.iter().position(|v| condition::has_tab(v, user)));
+                    self.view = first.unwrap_or(0);
                 }
                 let views = self.dashboard["views"].as_array().map_or(0, Vec::len);
                 self.view = self.view.min(views.saturating_sub(1));
@@ -277,6 +299,7 @@ impl App {
                 self.store.templates.clear();
                 self.store.areas = None;
                 self.store.links.clear();
+                self.store.zones.clear();
                 // The connection is new or has dropped them.
                 self.calendars.clear();
                 self.unconfirmed.clear();
@@ -370,7 +393,37 @@ impl App {
             (_, false) => &actions.icon_tap,
             (_, true) => &actions.icon_hold,
         };
-        let effect = action::effect(&self.store, actions.entity.as_deref(), action);
+        let double = if part == 0 { &actions.double } else { &actions.icon_double };
+        let entity = actions.entity.clone();
+        if hold || !cards::is_action(double) {
+            let action = action.clone();
+            return self.perform(entity.as_deref(), &action);
+        }
+        if self.first_tap.take_if(|tap| (tap.index, tap.part) == (index, part)).is_some() {
+            self.tap_timer.stop();
+            let action = double.clone();
+            return self.perform(entity.as_deref(), &action);
+        }
+        let tap = FirstTap { index, part, entity, action: action.clone() };
+        // A tap on something else is not the second one.
+        self.end_tap();
+        self.first_tap = Some(tap);
+        let window = self.window.clone();
+        self.tap_timer.start(TimerMode::SingleShot, DOUBLE_TAP, move || {
+            if let Some(window) = window.upgrade() {
+                window.invoke_single_tap();
+            }
+        });
+    }
+
+    fn end_tap(&mut self) {
+        if let Some(tap) = self.first_tap.take() {
+            self.perform(tap.entity.as_deref(), &tap.action);
+        }
+    }
+
+    fn perform(&mut self, entity: Option<&str>, action: &Value) {
+        let effect = action::effect(&self.store, entity, action);
         match action::confirmation(&self.store, action) {
             Some(question) if effect != Effect::None => {
                 self.question = Some(effect);
@@ -639,7 +692,7 @@ impl App {
         update(&self.above, view.above);
         window.set_content_height(view.height);
 
-        let tabs = cards::tabs(&self.dashboard);
+        let tabs = cards::tabs(&self.dashboard, self.store.user.as_deref());
         let current = &self.dashboard["views"][self.view];
         let title = tabs.first().map(|t| t.1.clone()).unwrap_or_default();
         window.set_dashboard_title(current["title"].as_str().unwrap_or(&title).into());

@@ -43,6 +43,7 @@ pub(crate) fn taps(card: &Value, tap: &str) -> Actions {
     Actions {
         tap: or(&card["tap_action"], default(tap)),
         hold: or(&card["hold_action"], default("more-info")),
+        double: card["double_tap_action"].clone(),
         icon_tap: none(),
         icon_hold: none(),
         entity,

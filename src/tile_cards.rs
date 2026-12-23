@@ -58,7 +58,7 @@ impl Card for Shortcut {
         let icon = filled(&card["icon"]).map_or(icon, str::to_string);
         let color = filled(&card["color"]).and_then(|name| ui.any_color(name)).unwrap_or(rgb(0x009ac7));
         let fixed = ui.in_section && grid_size(card).1.is_some();
-        let actions = Actions { tap: or(&card["tap_action"], none()), hold: or(&card["hold_action"], none()), icon_tap: none(), icon_hold: none(), ..Default::default() };
+        let actions = Actions { tap: or(&card["tap_action"], none()), hold: or(&card["hold_action"], none()), double: card["double_tap_action"].clone(), icon_tap: none(), icon_hold: none(), ..Default::default() };
         ui.push(Kind::Tile, area, |item| {
             item.icon = format::glyph(&icon).into();
             item.has_color = true;
@@ -155,6 +155,7 @@ impl Card for Alert {
             entity: Some(entity.id.clone()),
             tap: card["tap_action"].clone(),
             hold: or(&card["hold_action"], none()),
+            double: card["double_tap_action"].clone(),
             icon_tap: none(),
             icon_hold: none(),
             ..Default::default()

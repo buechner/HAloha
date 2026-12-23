@@ -32,7 +32,7 @@ display, create a separate user without administrator rights.
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers |
 | Views | sections, masonry, panel, tabs, subviews, `visibility` |
-| Actions | toggle, more-info, navigate, perform-action, confirmation; tap and hold |
+| Actions | toggle, more-info, navigate, perform-action, confirmation; tap, double tap and hold |
 | Other | live updates, reconnect, English and German, dark and light theme |
 
 A card that is not supported shows a notice in its place.
@@ -63,14 +63,15 @@ A card that is not supported shows a notice in its place.
   `scale` work; rotation, blur, borders and shadows do not
 - Markdown: free CSS, `ha-qr-code`, opening websites, and folding `<details>`.
   Text that is higher than a fixed card height is cut off
-- Double tap, entity pictures
+- Entity pictures
 - View badges, view headers, section backgrounds and the sidebar view
 - History, attributes and settings in the details window
 - Dashboards that are generated in the browser, including the automatic
   default dashboard. The viewer then lists the saved ones to choose from.
   Set `display.dashboard` to always start with one of them.
-- `user`, `time` and `location` visibility conditions. They count as true, so
-  **cards that are hidden only by them are shown**.
+- Visibility conditions that only Home Assistant can evaluate, such as `template`, `sun`
+  and `zone`, and `view_columns`. **Cards that are hidden only by them are shown**.
+  Times are those of this computer
 - Other custom cards, and custom themes
 - `button-card`: templates from other files (`button_card_templates_url`), cards
   inside of it, animations and HTML other than icons. Its scripts can be `return`

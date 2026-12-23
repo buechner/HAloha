@@ -3,7 +3,7 @@
 use crate::action::toggles_by_default;
 use crate::canvas::rgb;
 use crate::card::{Card, GridSize};
-use crate::cards::{Actions, Builder, below_height, feature_rows, flag, inline, none, or, tile_features};
+use crate::cards::{Actions, Builder, below_height, feature_rows, flag, inline, is_action, none, or, tile_features};
 use crate::grid::Rect;
 use crate::mushroom::{self, Head, Lines, Mark, Symbol, action, css_color, text};
 use crate::store::{Entity, Feed, domain};
@@ -74,7 +74,8 @@ fn icon_actions(card: &Value) -> Option<Actions> {
     let tap = or(&card["icon_tap_action"], if toggles { action("toggle") } else { none() });
     let hold = or(&card["icon_hold_action"], none());
     let used = |action: &Value| action["action"] != "none";
-    (used(&tap) || used(&hold)).then(|| Actions { entity: entity.map(str::to_string), tap, hold, icon_tap: none(), icon_hold: none(), ..Default::default() })
+    let double = card["icon_double_tap_action"].clone();
+    (used(&tap) || used(&hold) || is_action(&double)).then(|| Actions { entity: entity.map(str::to_string), tap, hold, double, icon_tap: none(), icon_hold: none(), ..Default::default() })
 }
 
 /// Height of the features, and the space above them if there is nothing else.
@@ -130,6 +131,7 @@ impl Card for Template {
             entity: card["entity"].as_str().map(str::to_string),
             tap: or(&card["tap_action"], default),
             hold: or(&card["hold_action"], none()),
+            double: card["double_tap_action"].clone(),
             icon_tap: none(),
             icon_hold: none(),
             ..Default::default()

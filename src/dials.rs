@@ -477,6 +477,7 @@ impl Builder<'_> {
             entity: Some(entity.id.clone()),
             tap: or(&card["tap_action"], json!({"action": "toggle"})),
             hold: card["hold_action"].clone(),
+            double: card["double_tap_action"].clone(),
             icon_tap: none(),
             icon_hold: none(),
             dial: Some(DialSpec { entity: entity.id.clone(), field: Field::Brightness, min: 1.0, max: 100.0, step: 1.0 }),

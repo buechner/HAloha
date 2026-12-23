@@ -1,5 +1,6 @@
 //! One WebSocket connection to Home Assistant.
 
+use crate::condition::{Places, Zones};
 use crate::links::{self, Links, Wanted};
 use crate::areas::{self, Area};
 use crate::calendar;
@@ -40,6 +41,10 @@ pub enum Event {
     Registry(Value, BTreeSet<String>),
     /// The areas of the dashboard, by their ID.
     Areas(HashMap<String, Area>),
+    /// ID of the user who is logged in.
+    User(Option<String>),
+    /// Zones that location conditions ask for.
+    Zones(Zones),
     /// Names and icons of what cards point to. More can follow.
     Links(Links),
     /// Entries of the registry with all their settings, by entity.
@@ -412,6 +417,7 @@ async fn session(
         let answer = socket.receive_json().await?;
         if answer["id"] == id {
             socket.user = answer["result"]["name"].clone();
+            emit(Event::User(answer["result"]["id"].as_str().map(str::to_string)));
             break;
         }
     }
@@ -429,6 +435,7 @@ async fn session(
     let mut subscriptions: Vec<u64> = vec![];
     let mut rooms: Option<Rooms> = None;
     let mut links = Wanted::default();
+    let mut places = Places::default();
     let mut images: JoinSet<Event> = JoinSet::new();
     let mut feeds: HashMap<u64, Feed> = HashMap::new();
     // Weather services may start later than Home Assistant itself.
@@ -475,20 +482,21 @@ async fn session(
                     // Areas come from three registries, and also decide which states are needed.
                     (Some(Pending::Registry(ids)), Ok(r)) if rooms.is_some() => {
                         rooms.iter_mut().for_each(|w| w.entities = Some((r.clone(), ids.clone())));
-                        finish_rooms(&mut rooms, &links, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                        finish_rooms(&mut rooms, &links, &places, &mut socket, &mut subscriptions, &options.language, emit).await?;
                     }
                     // Without the right to see them, the areas stay empty.
                     (Some(Pending::Areas), r) => {
                         let r = r.unwrap_or(Value::Null);
                         rooms.iter_mut().for_each(|w| w.areas = Some(r.clone()));
-                        finish_rooms(&mut rooms, &links, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                        finish_rooms(&mut rooms, &links, &places, &mut socket, &mut subscriptions, &options.language, emit).await?;
                     }
                     (Some(Pending::Devices), r) => {
                         let r = r.unwrap_or(Value::Null);
                         rooms.iter_mut().for_each(|w| w.devices = Some(r.clone()));
-                        finish_rooms(&mut rooms, &links, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                        finish_rooms(&mut rooms, &links, &places, &mut socket, &mut subscriptions, &options.language, emit).await?;
                     }
                     (Some(Pending::Registry(ids)), Ok(r)) => {
+                        find_places(&places, &r, &Value::Null, &ids, &mut socket, &mut subscriptions, emit).await?;
                         socket.load_texts(&options.language, &r, &ids).await?;
                         emit(Event::Registry(r, ids));
                     }
@@ -523,6 +531,7 @@ async fn session(
                         let with_options = entities_with_options(&config);
                         let needed = areas::needed(&config);
                         links = links::wanted(&config);
+                        places = Places::of(&config);
                         let mut known = links.take_views(options.dashboard.as_deref().unwrap_or("lovelace"), &config);
                         known.extend(links.fixed(&options.language));
                         emit(Event::Dashboard { url_path: path, config });
@@ -544,7 +553,7 @@ async fn session(
                         }
                         // Answers for the areas of the last dashboard no longer count.
                         socket.pending.retain(|_, p| !matches!(p, Pending::Registry(_) | Pending::Areas | Pending::Devices | Pending::Panels | Pending::Views(_)));
-                        rooms = (!needed.is_empty() || links.needs_rooms()).then_some(Rooms { needed, areas: None, devices: None, entities: None });
+                        rooms = (!needed.is_empty() || links.needs_rooms() || places.needs_areas()).then_some(Rooms { needed, areas: None, devices: None, entities: None });
                         if rooms.is_some() {
                             socket.request(json!({"type": "config/area_registry/list"}), Pending::Areas).await?;
                             socket.request(json!({"type": "config/device_registry/list"}), Pending::Devices).await?;
@@ -720,6 +729,7 @@ async fn session(
 async fn finish_rooms(
     rooms: &mut Option<Rooms>,
     links: &Wanted,
+    places: &Places,
     socket: &mut Socket,
     subscriptions: &mut Vec<u64>,
     language: &str,
@@ -731,6 +741,7 @@ async fn finish_rooms(
     let Some((registry, mut ids)) = rooms.as_ref().and_then(|r| r.entities.clone()) else { return Ok(()) };
     let areas = areas::build(needed, list, devices, &registry);
     emit(Event::Links(links.rooms(list, devices, &registry)));
+    find_places(places, &registry, list, &ids, socket, subscriptions, emit).await?;
     *rooms = None;
     let more: BTreeSet<String> = areas::entities(&areas).difference(&ids).cloned().collect();
     emit(Event::Areas(areas));
@@ -741,6 +752,25 @@ async fn finish_rooms(
     }
     socket.load_texts(language, &registry, &ids).await?;
     emit(Event::Registry(registry, ids));
+    Ok(())
+}
+
+/// Looks up what location conditions need. The persons and zones are not part of
+/// the dashboard, so they do not count as its entities.
+async fn find_places(
+    places: &Places,
+    registry: &Value,
+    areas: &Value,
+    known: &BTreeSet<String>,
+    socket: &mut Socket,
+    subscriptions: &mut Vec<u64>,
+    emit: &impl Fn(Event),
+) -> Result<()> {
+    let more: Vec<String> = places.entities(registry).difference(known).cloned().collect();
+    if !more.is_empty() {
+        subscriptions.push(socket.request(json!({"type": "subscribe_entities", "entity_ids": more}), Pending::Subscribe).await?);
+    }
+    emit(Event::Zones(places.zones(registry, areas)));
     Ok(())
 }
 
