@@ -51,6 +51,7 @@ display, create a separate user without administrator rights.
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
 | To-do lists | checking off, adding, changing and deleting items, with description, due date and time; moving items by their handles, after choosing "Reorder items" in the menu |
+| Calendars | adding events with `show_add_event`, changing and deleting them from their details, with place, description, whole days and repetitions; "only this event" or all future ones |
 | Views | sections, masonry, panel and sidebar, with badges, headers, footers, section backgrounds, tabs, subviews and `visibility` |
 | Actions | toggle, more-info, navigate, perform-action, confirmation; tap, double tap and hold |
 | Other | live updates, reconnect, English and German, dark and light theme |
@@ -67,8 +68,7 @@ No rush, we are on island time. These are still missing or differ from the origi
   that comes from a sensor. After a restart the cards show today again. The energy dashboard itself
   cannot be opened, because Home Assistant generates it in the browser. The dots
   of the distribution move ten times a second, to save power
-- Calendar: creating, changing and deleting events. In a list, the headings of the
-  days scroll away with the events
+- Calendar: in a list, the headings of the days scroll away with the events
 - To-do list: while an item is moved, a long list does not scroll by itself
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features `temperature-forecast`, `precipitation-forecast` and `date-set`, and
@@ -150,7 +150,7 @@ first console is off meanwhile; Ctrl+Alt+F2 opens another one.
 | Remove | `sudo ./install.sh --uninstall`; the settings stay in `/etc/haloha` |
 
 In this build, a keyboard opens on the screen when a text field is touched, for
-new to-do items and codes with letters. It has the German layout if `language` is
+new to-do items, events and codes with letters. It has the German layout if `language` is
 German, and otherwise the English one. With a real keyboard, turn it off with
 `keyboard = false` under `[display]`. On a desktop, `keyboard = true` or
 `--keyboard` turns it on.

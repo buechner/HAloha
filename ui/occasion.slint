@@ -1,0 +1,202 @@
+// The window to change an event of a calendar, and the question which of its repetitions are meant.
+import { Theme, Switch, TextButton } from "base.slint";
+import { Typing } from "keyboard.slint";
+import { Menu, MenuEntry } from "popups.slint";
+import { FormWindow, Field, When, Alert, Select, DatePicker, PickerButton, PickerView, FormDay, RoundButton, MainButton, DangerButton } from "form.slint";
+
+export enum OccasionText { name, location, description, start-hour, start-minute, end-hour, end-minute, interval, count }
+// `beside` is a tap beside the window, and `settle` the end of typing a time.
+export enum OccasionButton { close, beside, info, calendar, all-day, start-day, start-half, end-day, end-half, repeat, weekday, monthly, ends, until-day, choose, settle, save, delete }
+// Parts without a value are not shown.
+export struct OccasionForm {
+    title: string, error: string, info: string,
+    name-label: string, name: string, location-label: string, location: string, description-label: string, description: string,
+    calendar-label: string, calendar: string, calendar-icon: string, new: bool,
+    all-day-label: string, all-day: bool,
+    start-label: string, start-date: string, start-hour: string, start-minute: string, start-half: string,
+    end-label: string, end-date: string, end-hour: string, end-minute: string, end-half: string,
+    repeat-label: string, repeat: string,
+    interval-label: string, interval: string, interval-unit: string,
+    monthly-label: string, monthly: string,
+    ends-label: string, ends: string,
+    count-label: string, count: string, count-unit: string,
+    until-label: string, until: string,
+    save: string, can-save: bool, delete: string,
+    picker: PickerView,
+}
+export struct RangeForm { title: string, text: string, first: string, second: string, later: bool, confirm: string, danger: bool }
+
+component Chip inherits Rectangle {
+    in property <FormDay> day;
+    callback clicked();
+    width: label.preferred-width + 28px; height: 32px; border-radius: 8px;
+    border-width: day.chosen ? 0px : 1px; border-color: Theme.divider;
+    background: day.chosen ? Theme.divider.with-alpha(0.25) : transparent;
+    label := Text { text: day.text; font-weight: 500; color: Theme.text; }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+export component OccasionDialog inherits Rectangle {
+    in property <OccasionForm> form;
+    in property <[FormDay]> days;
+    in property <[FormDay]> weekdays;
+    // The entries of the open list.
+    in property <[MenuEntry]> entries;
+    in property <string> cancel-text;
+    callback typed(OccasionText, string);
+    callback press(OccasionButton, int);
+    callback pick(PickerButton, int);
+
+    // The field of the open list, in the content.
+    property <length> list-y;
+    // The keyboard closes, and the window then moves with the field and its list.
+    function open(button: OccasionButton, y: length) {
+        window.rest();
+        list-y = y;
+        root.press(button, 0);
+    }
+
+    // An error is at the top.
+    property <string> error: form.error;
+    changed error => { if error != "" { window.to-top(); } }
+    property <length> after-error: form.error != "" ? problem.height + 16px : 0px;
+    property <length> after-info: after-error + (form.info != "" ? note.height + 16px : 0px);
+    property <length> calendar-y: after-info + 148px + description.height + 16px;
+    property <length> start-y: calendar-y + 24px + 56px + 56px;
+    property <length> repeat-y: start-y + 80px + 72px + 24px;
+    property <length> interval-y: repeat-y + 72px;
+    property <length> days-y: interval-y + (form.interval-unit != "" ? 72px : 0px);
+    property <length> monthly-y: days-y + (root.weekdays.length > 0 ? 48px : 0px);
+    property <length> ends-y: monthly-y + (form.monthly != "" ? 72px : 0px);
+    property <length> count-y: ends-y + (form.ends != "" ? 72px : 0px);
+    property <length> last-y: count-y + (form.count-unit != "" || form.until != "" ? 72px : 0px);
+
+    window := FormWindow {
+        title: form.title; save: form.save; can-save: form.can-save; delete: form.delete;
+        content: last-y - 16px;
+        closed => { root.press(OccasionButton.close, 0); }
+        beside => { root.press(OccasionButton.beside, 0); }
+        saved => { root.press(OccasionButton.save, 0); }
+        deleted => { root.press(OccasionButton.delete, 0); }
+        problem := Alert { visible: form.error != ""; x: 24px; y: 0; width: window.inner; text: form.error; }
+        note := Alert { visible: form.info != ""; info: true; x: 24px; y: after-error; width: window.inner; text: form.info; clicked => { root.press(OccasionButton.info, 0); } }
+        Field {
+            x: 24px; y: after-info; width: window.inner; label: form.name-label; known: form.name; enabled: true;
+            // On a device without keys, the keyboard would hide much of the window.
+            starts: !Typing.enabled;
+            typed(text) => { root.typed(OccasionText.name, text); }
+            cursor(at) => { window.show(self.y + at); }
+        }
+        Field {
+            x: 24px; y: after-info + 84px; width: window.inner; label: form.location-label; known: form.location; enabled: true;
+            typed(text) => { root.typed(OccasionText.location, text); }
+            cursor(at) => { window.show(self.y + at); }
+        }
+        description := Field {
+            x: 24px; y: after-info + 148px; width: window.inner; several: true; label: form.description-label; known: form.description; enabled: true;
+            typed(text) => { root.typed(OccasionText.description, text); }
+            cursor(at) => { window.show(self.y + at); }
+        }
+        Text { x: 24px; y: calendar-y - 2px; height: 20px; vertical-alignment: center; text: form.calendar-label; color: form.new ? Theme.text : Theme.secondary; }
+        Select {
+            x: 24px; y: calendar-y + 24px; width: window.inner; value: form.calendar; glyph: form.calendar-icon; enabled: form.new;
+            open => { root.open(OccasionButton.calendar, calendar-y + 24px); }
+        }
+        Switch { x: 24px; y: start-y - 40px; width: 48px; height: 24px; track-w: 48px; track-h: 24px; thumb: 18px; on: form.all-day; }
+        Text { x: 80px; y: start-y - 40px; height: 24px; vertical-alignment: center; text: form.all-day-label; color: Theme.text; }
+        TouchArea { x: 24px; y: start-y - 46px; width: 220px; height: 40px; clicked => { window.rest(); root.press(OccasionButton.all-day, 0); } }
+        When {
+            x: 24px; y: start-y; width: window.inner;
+            label: form.start-label; date: form.start-date; has-time: !form.all-day; hour: form.start-hour; minute: form.start-minute; half: form.start-half;
+            pick => { window.rest(); root.press(OccasionButton.start-day, 0); }
+            typed-hour(text) => { root.typed(OccasionText.start-hour, text); }
+            typed-minute(text) => { root.typed(OccasionText.start-minute, text); }
+            turn-half => { root.press(OccasionButton.start-half, 0); }
+            left => { root.press(OccasionButton.settle, 0); }
+            cursor(at) => { window.show(self.y + at); }
+        }
+        When {
+            x: 24px; y: start-y + 80px; width: window.inner;
+            label: form.end-label; date: form.end-date; has-time: !form.all-day; hour: form.end-hour; minute: form.end-minute; half: form.end-half;
+            pick => { window.rest(); root.press(OccasionButton.end-day, 0); }
+            typed-hour(text) => { root.typed(OccasionText.end-hour, text); }
+            typed-minute(text) => { root.typed(OccasionText.end-minute, text); }
+            turn-half => { root.press(OccasionButton.end-half, 0); }
+            left => { root.press(OccasionButton.settle, 0); }
+            cursor(at) => { window.show(self.y + at); }
+        }
+        Select {
+            x: 24px; y: repeat-y; width: window.inner; label: form.repeat-label; value: form.repeat;
+            open => { root.open(OccasionButton.repeat, repeat-y); }
+        }
+        if form.interval-unit != "": Field {
+            x: 24px; y: interval-y; width: window.inner; digits: true; label: form.interval-label; suffix: form.interval-unit; known: form.interval; enabled: true;
+            typed(text) => { root.typed(OccasionText.interval, text); }
+            cursor(at) => { window.show(self.y + at); }
+        }
+        if root.weekdays.length > 0: HorizontalLayout {
+            x: 24px; y: days-y; height: 32px; spacing: 8px; alignment: start;
+            for day[index] in root.weekdays: Chip { day: day; clicked => { root.press(OccasionButton.weekday, index); } }
+        }
+        if form.monthly != "": Select {
+            x: 24px; y: monthly-y; width: window.inner; label: form.monthly-label; value: form.monthly;
+            open => { root.open(OccasionButton.monthly, monthly-y); }
+        }
+        if form.ends != "": Select {
+            x: 24px; y: ends-y; width: window.inner; label: form.ends-label; value: form.ends;
+            open => { root.open(OccasionButton.ends, ends-y); }
+        }
+        if form.count-unit != "": Field {
+            x: 24px; y: count-y; width: window.inner; digits: true; label: form.count-label; suffix: form.count-unit; known: form.count; enabled: true;
+            typed(text) => { root.typed(OccasionText.count, text); }
+            cursor(at) => { window.show(self.y + at); }
+        }
+        if form.until != "": Select {
+            x: 24px; y: count-y; width: window.inner; label: form.until-label; value: form.until; date: true;
+            open => { root.open(OccasionButton.until-day, count-y); }
+        }
+    }
+    if root.entries.length > 0: Menu {
+        entries: root.entries; field-x: window.content-x + 24px; field-y: window.content-y + list-y; field-w: window.inner; field-h: 56px;
+        choose(index) => { root.press(OccasionButton.choose, index); }
+    }
+    if form.picker.open: DatePicker { view: form.picker; days: root.days; cancel-text: root.cancel-text; press(button, index) => { root.pick(button, index); } }
+}
+
+component Choice inherits Rectangle {
+    in property <string> text;
+    in property <bool> chosen;
+    callback clicked();
+    height: 40px;
+    Rectangle {
+        x: 12px; width: 20px; height: 20px; border-radius: 10px; border-width: 2px; border-color: chosen ? Theme.primary : Theme.secondary;
+        if chosen: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.primary; }
+    }
+    Text { x: 40px; width: parent.width - 40px; height: 100%; vertical-alignment: center; text: root.text; color: Theme.text; wrap: word-wrap; }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+export component RangeDialog inherits Rectangle {
+    in property <RangeForm> form;
+    in property <string> cancel-text;
+    callback choose(bool);
+    callback answer(bool);
+    background: #00000080;
+    TouchArea { clicked => { root.answer(false); } }
+    Rectangle {
+        width: min(parent.width - 32px, 320px); height: 68px + ask.preferred-height + (form.first != "" ? 104px : 0px) + 92px;
+        border-radius: 24px; background: Theme.card;
+        TouchArea { }
+        RoundButton { x: 8px; y: 10px; glyph: "\u{F0156}"; clicked => { root.answer(false); } }
+        Text { x: 60px; y: 21px; width: parent.width - 76px; height: 26px; vertical-alignment: center; text: form.title; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide; }
+        ask := Text { x: 24px; y: 68px; width: parent.width - 48px; text: form.text; font-weight: 500; color: Theme.text; wrap: word-wrap; }
+        if form.first != "": Choice { x: 24px; y: ask.y + ask.preferred-height + 8px; width: parent.width - 40px; text: form.first; chosen: !form.later; clicked => { root.choose(false); } }
+        if form.first != "": Choice { x: 24px; y: ask.y + ask.preferred-height + 62px; width: parent.width - 40px; text: form.second; chosen: form.later; clicked => { root.choose(true); } }
+        sure := Rectangle {
+            x: parent.width - self.width - 16px; y: parent.height - 56px; height: 40px; width: form.danger ? red.width : blue.width;
+            red := DangerButton { x: 0; main: true; visible: form.danger; text: form.confirm; clicked => { root.answer(true); } }
+            blue := MainButton { x: 0; visible: !form.danger; enabled: true; text: form.confirm; clicked => { root.answer(true); } }
+        }
+        TextButton { x: sure.x - self.width - 12px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.answer(false); } }
+    }
+}

@@ -6,12 +6,13 @@
 use crate::calendar::{self, Mode, Occasion, Shown, Turn};
 use crate::calendar_layout::{self, Slice, Span};
 use crate::canvas::{Align, Canvas, Face, block, rgb, styled_width, text_width, wrap};
-use crate::cards::{Actions, Builder, none};
+use crate::cards::{Actions, Builder, none, supports};
 use crate::color::{self, Rgb};
 use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
 use crate::history::{COLORS, luminance};
+use crate::occasion_edit::CREATE;
 use crate::store::Feed;
 use chrono::{Datelike, Days, NaiveDate};
 use serde_json::Value;
@@ -31,8 +32,20 @@ const NOTICE: f32 = 56.0;
 const EVENT: f32 = 24.2;
 const DOT: f32 = 8.0;
 const POPOVER: f32 = 220.0;
+/// The filled buttons.
+const BRAND: Rgb = 0x009ac7;
 
 type Entry = (Rc<Occasion>, Rgb);
+
+/// The button to add an event.
+#[derive(Clone, Copy, PartialEq)]
+enum Add {
+    /// Below the days, with its height.
+    Below(f32),
+    /// Over the lower right corner of the days.
+    OnTop(f32),
+    Header,
+}
 
 /// What a card shows, and what is known about it.
 struct Content {
@@ -175,6 +188,34 @@ impl Builder<'_> {
         self.in_grid && crate::cards::grid_size(card).1.is_none()
     }
 
+    /// The button that the card wants, and the calendar that it adds to.
+    fn calendar_add(&self, card: &Value) -> Option<(Add, String)> {
+        if card["show_add_event"].as_bool() != Some(true) {
+            return None;
+        }
+        let store = self.context.store;
+        let calendar = calendar::entities(card).find(|id| store.get(id).is_some_and(|e| supports(e, CREATE)))?;
+        let size = match card["add_event_size"].as_str() {
+            Some("medium") => 40.0,
+            Some("large") => 48.0,
+            _ => 32.0,
+        };
+        let add = match card["add_event_style"].as_str() {
+            Some("header") => Add::Header,
+            Some("on_top") => Add::OnTop(size),
+            _ => Add::Below(size),
+        };
+        Some((add, calendar.into()))
+    }
+
+    /// Height of the button and its distance, below the days.
+    fn calendar_foot(&self, card: &Value) -> f32 {
+        match self.calendar_add(card) {
+            Some((Add::Below(size), _)) => size + 8.0,
+            _ => 0.0,
+        }
+    }
+
     pub(crate) fn calendar_height(&self, card: &Value, w: f32) -> f32 {
         let content = self.calendar_content(card);
         let body = if self.calendar_grows(card) {
@@ -189,7 +230,7 @@ impl Builder<'_> {
         } else {
             LEAST
         };
-        10.0 + self.calendar_head(card, &content, w) + body
+        10.0 + self.calendar_head(card, &content, w) + body + self.calendar_foot(card)
     }
 
     /// Height above the days, inside of the border.
@@ -211,8 +252,9 @@ impl Builder<'_> {
         let narrow = area.w < NARROW;
         let head = self.calendar_head(card, &content, area.w);
         let header = if narrow { SMALL_HEADER } else { WIDE_HEADER };
-        let body = Rect { x: 9.0, y: 1.0 + head, w: area.w - 18.0, h: (area.h - 10.0 - head).max(0.0) };
+        let body = Rect { x: 9.0, y: 1.0 + head, w: area.w - 18.0, h: (area.h - 10.0 - head - self.calendar_foot(card)).max(0.0) };
         let grows = self.calendar_grows(card);
+        let add = self.calendar_add(card);
         let list = (content.shown.mode == Mode::List).then(|| self.list(&content, body.w, narrow));
         let mut canvas = match list {
             Some(_) => Canvas::default(),
@@ -222,7 +264,9 @@ impl Builder<'_> {
             canvas.text(title, 17.0, 1.0 + 16.0 + 14.4, 24.0, self.palette.text, false, Align::Left);
             canvas.cut(area.w - 34.0);
         }
-        self.calendar_header(&mut canvas, &content, area.w, body.y - header, narrow);
+        let press = add.as_ref().map(|(_, calendar)| Press::NewOccasion(calendar.clone(), content.shown.new_day(content.today)));
+        let in_header = press.clone().filter(|_| matches!(add, Some((Add::Header, _))));
+        self.calendar_header(&mut canvas, &content, area.w, body.y - header, narrow, in_header);
         let passive = || Actions { tap: none(), hold: none(), ..Default::default() };
         self.canvas(area, canvas, true, 0.0, passive());
         if content.failed {
@@ -243,23 +287,39 @@ impl Builder<'_> {
                 self.scrolls(height);
             }
         }
+        if let (Some((Add::Below(size) | Add::OnTop(size), _)), Some(press)) = (&add, press) {
+            let below = matches!(add, Some((Add::Below(_), _)));
+            self.add_button(area, *size, below, press);
+            // A list that scrolls is above the page.
+            if !below && content.shown.mode == Mode::List {
+                self.rise();
+            }
+        }
         if let Some(day) = content.shown.all_of {
             self.all_events(&content, day, area, body, narrow, grows);
         }
     }
 
-    fn calendar_header(&self, canvas: &mut Canvas, content: &Content, w: f32, top: f32, narrow: bool) {
+    fn calendar_header(&self, canvas: &mut Canvas, content: &Content, w: f32, top: f32, narrow: bool, add: Option<Press>) {
         let store = self.context.store;
         let palette = self.palette;
         let title = content.shown.title(store, content.today);
         let today = format::text(store, "today");
         let today_w = text_width(today, 14.0, true) + 26.0;
         let toggles = 140.0;
-        let (left, right) = if narrow { (17.0, w - 17.0) } else { (9.0, w - 9.0) };
+        let (left, mut right) = if narrow { (17.0, w - 17.0) } else { (9.0, w - 9.0) };
+        let arrows = right;
         let middle = top + 30.5;
+        if let Some(press) = add {
+            let y = if narrow { top + 61.0 } else { middle - 16.0 };
+            canvas.fill(block(right - 50.0, y, 50.0, 32.0, 16.0, 16.0), rgb(BRAND));
+            canvas.icon(&format::glyph("mdi:plus"), right - 25.0, y + 16.0, 24.0, Color::from_rgb_u8(255, 255, 255));
+            canvas.hit(Rect { x: right - 50.0, y, w: 50.0, h: 32.0 }, 16.0, press);
+            right -= 53.0;
+        }
         let (today_at, previous, next, toggle_y);
         if narrow {
-            (today_at, previous, next, toggle_y) = ((left, top + 61.0), right - 67.5, right - 32.0, top + 61.0);
+            (today_at, previous, next, toggle_y) = ((left, top + 61.0), arrows - 67.5, arrows - 32.0, top + 61.0);
             canvas.text(&title, left, middle, 24.0, palette.text, false, Align::Left);
             canvas.cut(previous - left);
         } else {
@@ -278,12 +338,38 @@ impl Builder<'_> {
         for (index, (mode, icon)) in modes.into_iter().enumerate() {
             let x = right - toggles + 47.0 * index as f32;
             let active = content.shown.mode == mode;
-            let (back, ink) = if active { (rgb(0x009ac7), Color::from_rgb_u8(255, 255, 255)) } else { (palette.accent_back, palette.accent) };
+            let (back, ink) = if active { (rgb(BRAND), Color::from_rgb_u8(255, 255, 255)) } else { (palette.accent_back, palette.accent) };
             let round = |at| if index == at { 16.0 } else { 0.0 };
             canvas.fill(block(x, toggle_y, 46.0, 32.0, round(0), round(2)), back);
             canvas.icon(&format::glyph(icon), x + 23.0, toggle_y + 16.0, 20.0, ink);
             canvas.hit(Rect { x, y: toggle_y, w: 46.0, h: 32.0 }, 0.0, content.turn(Turn::Mode(mode)));
         }
+    }
+
+    /// The button to add an event, at the lower right.
+    fn add_button(&mut self, card: Rect, size: f32, below: bool, press: Press) {
+        const SHADOW: f32 = 8.0;
+        let text = format::text(self.context.store, "event.add");
+        let font = if size > 40.0 { 16.0 } else { 14.0 };
+        let left = 12.0 + 24.0 + 1.0;
+        let w = left + text_width(text, font, true) + if size > 32.0 { 16.0 } else { 13.0 };
+        let gap = if below { 9.0 } else { 25.0 };
+        let area = Rect { x: card.x + card.w - gap - w - SHADOW, y: card.y + card.h - gap - size - SHADOW, w: w + 2.0 * SHADOW, h: size + 2.0 * SHADOW };
+        let mut canvas = Canvas::default();
+        if !below {
+            for step in 1..=4 {
+                let edge = step as f32 * 1.5;
+                let around = block(SHADOW - edge, SHADOW + 2.0 - edge, w + 2.0 * edge, size + 2.0 * edge, size / 2.0 + edge, size / 2.0 + edge);
+                canvas.fill(around, Color::from_argb_u8(18, 0, 0, 0));
+            }
+        }
+        let white = Color::from_rgb_u8(255, 255, 255);
+        let middle = SHADOW + size / 2.0;
+        canvas.fill(block(SHADOW, SHADOW, w, size, size / 2.0, size / 2.0), rgb(BRAND));
+        canvas.icon(&format::glyph("mdi:plus"), SHADOW + 20.5, middle, 24.0, white);
+        canvas.text(text, SHADOW + left, middle, font, white, true, Align::Left);
+        canvas.hit(Rect { x: SHADOW, y: SHADOW, w, h: size }, size / 2.0, press);
+        self.canvas(area, canvas, false, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
     }
 
     /// The month or a single day. Also returns the height that it needs.
@@ -734,6 +820,32 @@ mod tests {
         assert_eq!(titles(&open).len() - titles(&closed).len(), 5);
         let window = open.above.last().unwrap();
         assert!(window.x >= 0.0 && window.x + window.w <= 500.0);
+    }
+
+    #[test]
+    fn has_a_button_to_add_events() {
+        let mut store = Store::new("de");
+        let look = |store: &Store, options: Value| {
+            let mut card = json!({"type": "calendar", "entities": ["calendar.a", "calendar.b"]});
+            card.as_object_mut().unwrap().extend(options.as_object().unwrap().clone());
+            let view = view(store, &card, 500.0);
+            let adds: Vec<_> = view.actions.iter().flat_map(|a| &a.presses).filter(|p| matches!(p, Press::NewOccasion(..))).cloned().collect();
+            (view.items[0].h, labels(&view).contains(&"Termin hinzufügen".to_string()), adds)
+        };
+        let on = json!({"show_add_event": true});
+        // Not every calendar takes new events.
+        store.apply_states(&json!({"a": {"calendar.a": {"s": "off", "a": {}}, "calendar.b": {"s": "off", "a": {}}}}));
+        assert_eq!(look(&store, on.clone()), (516.0, false, vec![]));
+        store.apply_states(&json!({"a": {"calendar.b": {"s": "off", "a": {"supported_features": 1}}}}));
+        assert_eq!(look(&store, json!({})).2, []);
+        let add = vec![Press::NewOccasion("calendar.b".into(), None)];
+        assert_eq!(look(&store, on), (556.0, true, add.clone()));
+        assert_eq!(look(&store, json!({"show_add_event": true, "add_event_size": "large"})).0, 572.0);
+        assert_eq!(look(&store, json!({"show_add_event": true, "add_event_style": "on_top"})), (516.0, true, add.clone()));
+        assert_eq!(look(&store, json!({"show_add_event": true, "add_event_style": "header"})), (516.0, false, add));
+        // A day that is shown is the day of the new event.
+        let day = Press::NewOccasion("calendar.b".into(), Some(date(23)));
+        assert_eq!(look(&store, json!({"show_add_event": true, "initial_view": "dayGridDay"})).2, [day]);
     }
 
     #[test]

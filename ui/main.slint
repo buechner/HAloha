@@ -13,8 +13,10 @@ import { Menu, MenuEntry, CodeDialog, EventDialog, EventDetails } from "popups.s
 import { Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial } from "dial.slint";
 import { Typing, Keyboard } from "keyboard.slint";
-import { TaskDialog, TaskForm, TaskDay, TaskText, TaskButton } from "task.slint";
-export { Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, TaskForm, TaskDay, TaskText, TaskButton, GripMove }
+import { FormDay, PickerButton, PickerView } from "form.slint";
+import { TaskDialog, TaskForm, TaskText, TaskButton } from "task.slint";
+import { OccasionDialog, OccasionForm, OccasionText, OccasionButton, RangeDialog, RangeForm } from "occasion.slint";
+export { Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, FormDay, PickerButton, PickerView, TaskForm, TaskText, TaskButton, OccasionForm, OccasionText, OccasionButton, RangeForm, GripMove }
 
 export struct Tab { title: string, icon: string, index: int }
 export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool, page: string }
@@ -88,9 +90,24 @@ export component MainWindow inherits Window {
     callback grip(int, GripMove, float);
     in property <bool> task-open;
     in property <TaskForm> task;
-    in property <[TaskDay]> task-days;
     callback task-typed(TaskText, string);
-    callback task-press(TaskButton, int);
+    callback task-press(TaskButton);
+    in property <bool> occasion-open;
+    in property <OccasionForm> occasion;
+    in property <[FormDay]> occasion-weekdays;
+    in property <[MenuEntry]> occasion-entries;
+    callback occasion-typed(OccasionText, string);
+    callback occasion-press(OccasionButton, int);
+    // The days of the calendar in either window.
+    in property <[FormDay]> picker-days;
+    callback pick(PickerButton, int);
+    callback edit-event();
+    callback delete-event();
+    // Which repetitions of an event are meant.
+    in property <bool> range-open;
+    in property <RangeForm> range;
+    callback range-choose(bool);
+    callback range-answer(bool);
     callback close-details();
     callback toggle-details(int);
     // 0 is the first page, 1 the history and 2 the attributes.
@@ -222,9 +239,17 @@ export component MainWindow inherits Window {
     }
 
     if root.task-open: TaskDialog {
-        form: root.task; days: root.task-days; cancel-text: root.cancel-text;
+        form: root.task; days: root.picker-days; cancel-text: root.cancel-text;
         typed(part, text) => { root.task-typed(part, text); }
-        press(button, index) => { root.task-press(button, index); }
+        press(button) => { root.task-press(button); }
+        pick(button, index) => { root.pick(button, index); }
+    }
+
+    if root.occasion-open: OccasionDialog {
+        form: root.occasion; days: root.picker-days; weekdays: root.occasion-weekdays; entries: root.occasion-entries; cancel-text: root.cancel-text;
+        typed(part, text) => { root.occasion-typed(part, text); }
+        press(button, index) => { root.occasion-press(button, index); }
+        pick(button, index) => { root.pick(button, index); }
     }
 
     // Takes the keyboard away from a field, which closes the one on the screen.
@@ -335,5 +360,14 @@ export component MainWindow inherits Window {
     }
 
     // It can belong to an entry in the details.
-    if root.event-open: EventDialog { event: root.event; close => { root.close-event(); } }
+    if root.event-open: EventDialog {
+        event: root.event; close => { root.close-event(); }
+        edit => { root.edit-event(); }
+        delete => { root.delete-event(); }
+    }
+    if root.range-open: RangeDialog {
+        form: root.range; cancel-text: root.cancel-text;
+        choose(later) => { root.range-choose(later); }
+        answer(yes) => { root.range-answer(yes); }
+    }
 }

@@ -21,6 +21,10 @@ pub struct Demo {
     position: Cell<(f64, f64)>,
     /// The tasks of the to-do list.
     tasks: RefCell<Vec<Value>>,
+    /// The events, with their calendars.
+    occasions: RefCell<Vec<(String, Value)>>,
+    /// What the open view asked for.
+    feeds: RefCell<Vec<Feed>>,
 }
 
 fn now() -> f64 {
@@ -56,24 +60,54 @@ impl Demo {
             events.push(Event::Feed(feed, event));
         }
         let position = data["states"][RADIO]["a"]["media_position"].as_f64().unwrap_or(0.0);
-        (Self { states: RefCell::new(states), position: Cell::new((position, now())), tasks: RefCell::new(tasks()) }, events)
+        (Self { states: RefCell::new(states), position: Cell::new((position, now())), tasks: RefCell::new(tasks()), occasions: RefCell::new(occasions()), feeds: Default::default() }, events)
     }
 
     /// Answers a command the way Home Assistant would, with a state change.
     pub fn answer(&self, command: &Command) -> Vec<Event> {
         if let Command::Feeds(feeds) = command {
-            return feeds.iter().map(|feed| Event::Feed(feed.clone(), feed_event(feed))).collect();
+            self.feeds.replace(feeds.clone());
+            return feeds.iter().map(|feed| self.feed(feed)).collect();
         }
-        if let Command::Todo { message, moves } = command {
+        if let Command::Change { message, moves } = command {
+            if let Some(kind) = message["type"].as_str().and_then(|t| t.strip_prefix("calendar/event/")) {
+                self.change_occasions(kind, message);
+                let feeds = self.feeds.borrow();
+                let changed = feeds.iter().filter(|f| matches!(f, Feed::Calendar { .. })).map(|f| self.feed(f));
+                return changed.chain([Event::Change { moves: None, result: Ok(()) }]).collect();
+            }
             let (service, data) = match message["service"].as_str() {
                 Some(service) => (service, &message["service_data"]),
                 None => ("move", message),
             };
             let entity = data["entity_id"].as_str().unwrap_or("").to_string();
             let change = Event::Feed(Feed::Todo { entity }, self.change_tasks(service, data));
-            return vec![change, Event::Todo { moves: moves.clone(), result: Ok(()) }];
+            return vec![change, Event::Change { moves: moves.clone(), result: Ok(()) }];
         }
         vec![self.answer_one(command)]
+    }
+
+    fn feed(&self, feed: &Feed) -> Event {
+        let event = match feed {
+            Feed::Calendar { entity, .. } => occasions_of(&self.occasions.borrow(), entity),
+            _ => feed_event(feed),
+        };
+        Event::Feed(feed.clone(), event)
+    }
+
+    /// The demo shows an event that repeats only once.
+    fn change_occasions(&self, kind: &str, message: &Value) {
+        let mut occasions = self.occasions.borrow_mut();
+        if kind != "create" {
+            occasions.retain(|(_, event)| event["uid"] != message["uid"]);
+        }
+        if kind != "delete" {
+            let mut event = message["event"].clone();
+            event["start"] = event["dtstart"].take();
+            event["end"] = event["dtend"].take();
+            event["uid"] = format!("{}", now()).into();
+            occasions.push((message["entity_id"].as_str().unwrap_or("").into(), event));
+        }
     }
 
     fn change_tasks(&self, service: &str, data: &Value) -> Value {
@@ -236,6 +270,38 @@ fn tasks() -> Vec<Value> {
     list
 }
 
+/// The events of both calendars.
+fn occasions() -> Vec<(String, Value)> {
+    let today = chrono::Local::now().date_naive();
+    let day = |days: i64| (today + Duration::days(days)).to_string();
+    let at = |days: i64, time: &str| {
+        let at = (today + Duration::days(days)).and_time(time.parse().unwrap_or_default());
+        at.and_local_timezone(chrono::Local).earliest().map(|at| at.to_rfc3339())
+    };
+    let family = [
+        json!({"summary": "Paper bin", "start": day(-6), "end": day(-5), "rrule": "FREQ=WEEKLY;INTERVAL=2", "recurrence_id": "1"}),
+        json!({"summary": "Weekend trip", "start": day(3), "end": day(6), "status": "TENTATIVE"}),
+        json!({"summary": "Dentist", "start": at(1, "09:00:00"), "end": at(1, "09:45:00"), "location": "12 Market Street", "description": "Bring the card"}),
+        json!({"summary": "Cinema", "start": at(0, "20:00:00"), "end": at(0, "22:30:00")}),
+        json!({"summary": "Birthday", "start": day(9), "end": day(10)}),
+    ];
+    let work = [
+        json!({"summary": "Team meeting", "start": at(0, "10:00:00"), "end": at(0, "11:00:00")}),
+        json!({"summary": "Trade fair", "start": day(-4), "end": day(-1)}),
+        json!({"summary": "Review", "start": at(1, "14:00:00"), "end": at(1, "15:00:00")}),
+    ];
+    let family = family.into_iter().map(|event| ("calendar.family", event));
+    let all = family.chain(work.into_iter().map(|event| ("calendar.work", event)));
+    all.enumerate().map(|(index, (calendar, mut event))| {
+        event["uid"] = index.to_string().into();
+        (calendar.into(), event)
+    }).collect()
+}
+
+fn occasions_of(all: &[(String, Value)], calendar: &str) -> Value {
+    json!({"events": all.iter().filter(|(id, _)| id == calendar).map(|(_, event)| event).collect::<Vec<_>>()})
+}
+
 /// Made-up forecasts and histories that end now.
 fn feed_event(feed: &Feed) -> Value {
     let now = Utc::now();
@@ -294,30 +360,7 @@ fn feed_event(feed: &Feed) -> Value {
             let info = json!([{"name": "Energy", "statistics_unit_of_measurement": "kWh"}]);
             json!({"info": info, "statistics": values})
         }
-        Feed::Calendar { entity, .. } => {
-            let today = chrono::Local::now().date_naive();
-            let day = |days: i64| (today + Duration::days(days)).to_string();
-            let at = |days: i64, time: &str| {
-                let at = (today + Duration::days(days)).and_time(time.parse().unwrap_or_default());
-                at.and_local_timezone(chrono::Local).earliest().map(|at| at.to_rfc3339())
-            };
-            let events = if entity.ends_with("family") {
-                json!([
-                    {"summary": "Paper bin", "start": day(-6), "end": day(-5), "rrule": "FREQ=WEEKLY;INTERVAL=2"},
-                    {"summary": "Weekend trip", "start": day(3), "end": day(6), "status": "TENTATIVE"},
-                    {"summary": "Dentist", "start": at(1, "09:00:00"), "end": at(1, "09:45:00"), "location": "12 Market Street", "description": "Bring the card"},
-                    {"summary": "Cinema", "start": at(0, "20:00:00"), "end": at(0, "22:30:00")},
-                    {"summary": "Birthday", "start": day(9), "end": day(10)},
-                ])
-            } else {
-                json!([
-                    {"summary": "Team meeting", "start": at(0, "10:00:00"), "end": at(0, "11:00:00")},
-                    {"summary": "Trade fair", "start": day(-4), "end": day(-1)},
-                    {"summary": "Review", "start": at(1, "14:00:00"), "end": at(1, "15:00:00")},
-                ])
-            };
-            json!({"events": events})
-        }
+        Feed::Calendar { entity, .. } => occasions_of(&occasions(), entity),
         Feed::Attribute { entity, path, .. } => {
             let now = now.timestamp() as f64;
             let list = (0..=24).map(|i| json!({"s": "", "a": {path: 20 + i % 5}, "lu": now - f64::from(24 - i) * 3600.0}));

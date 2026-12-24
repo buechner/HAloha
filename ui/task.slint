@@ -1,11 +1,11 @@
-// The window to change a task of a to-do list, with a calendar for its date.
-import { Theme, Icon, TextButton } from "base.slint";
+// The window to change a task of a to-do list.
+import { Theme } from "base.slint";
 import { Typing } from "keyboard.slint";
+import { FormWindow, Field, When, Alert, DatePicker, PickerButton, PickerView, FormDay } from "form.slint";
 
 export enum TaskText { name, description, hour, minute }
-// `beside` is a tap beside the window. The last ones belong to the calendar.
-export enum TaskButton { close, beside, done, half, save, delete, calendar, cancel, clear, choose, previous, next, today, day }
-export struct TaskDay { text: string, today: bool, chosen: bool }
+// `beside` is a tap beside the window.
+export enum TaskButton { close, beside, done, half, save, delete, calendar }
 export struct TaskForm {
     title: string, list: string, error: string,
     name-label: string, name: string, done: bool, can-check: bool, can-change: bool,
@@ -16,292 +16,66 @@ export struct TaskForm {
     // Before or after noon, if there are 12 hours.
     half: string,
     save: string, can-save: bool, delete: string,
-    picking: bool, picked: string, picked-year: string, month: string,
-}
-
-component RoundButton inherits Rectangle {
-    in property <string> glyph;
-    in property <length> size: 24px;
-    in property <color> ink: Theme.text;
-    callback clicked();
-    width: 48px; height: 48px; border-radius: 24px;
-    background: touch.pressed ? Theme.divider : transparent;
-    Icon { glyph: root.glyph; size: root.size; color: root.ink; }
-    touch := TouchArea { clicked => { root.clicked(); } }
-}
-
-component MainButton inherits Rectangle {
-    in property <string> text;
-    in property <bool> enabled: true;
-    callback clicked();
-    width: label.preferred-width + 34px; height: 40px; border-radius: 20px;
-    background: enabled ? Theme.primary : Theme.divider;
-    label := Text { text: root.text; font-weight: 500; color: root.enabled ? white : Theme.disabled; }
-    Rectangle { border-radius: 20px; background: touch.pressed ? #00000030 : transparent; }
-    touch := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
-}
-
-component Line inherits Rectangle {
-    in property <bool> active;
-    height: active ? 2px : 1px;
-    background: active ? Theme.on-primary : Theme.field-line;
-}
-
-component Field inherits Rectangle {
-    in property <string> label;
-    in property <string> known;
-    in property <bool> several;
-    // Whether typing starts at once, which replaces the text.
-    in property <bool> starts;
-    in property <bool> enabled;
-    out property <bool> active: input.has-focus;
-    callback typed(string);
-    // Where the cursor is, in this field.
-    callback cursor(length);
-    property <bool> raised: input.has-focus || input.text != "";
-    height: several ? max(96px, input.preferred-height + 40px) : 56px;
-    border-top-left-radius: 4px; border-top-right-radius: 4px; background: Theme.field;
-    opacity: enabled ? 1 : 0.6;
-    changed known => { if input.text != known { input.text = known; } }
-    Text {
-        x: 16px; y: root.raised ? 9px : root.several ? 16px : 0px; height: root.raised ? 16px : root.several ? 24px : parent.height;
-        vertical-alignment: center; text: root.label; font-size: root.raised ? 11px : 14px;
-        color: input.has-focus ? Theme.on-primary : Theme.secondary;
-    }
-    // A tap beside the text also starts typing.
-    TouchArea { enabled: root.enabled; clicked => { input.focus(); input.set-selection-offsets(99999, 99999); } }
-    input := TextInput {
-        x: 16px; y: 24px; width: parent.width - 32px; height: root.several ? max(20px, self.preferred-height) : 21px;
-        vertical-alignment: root.several ? top : center; wrap: root.several ? word-wrap : no-wrap;
-        font-size: 14px; color: Theme.text; single-line: !root.several; read-only: !root.enabled; enabled: root.enabled;
-        init => {
-            self.text = known;
-            if root.starts {
-                self.focus();
-                self.select-all();
-            }
-        }
-        edited => { root.typed(self.text); }
-        accepted => { self.clear-focus(); }
-        cursor-position-changed(at) => { if self.has-focus { root.cursor(self.y + at.y); } }
-        changed has-focus => {
-            if self.has-focus {
-                // The window makes room for the keyboard by itself.
-                Typing.start(0px, false, self.text == "");
-                root.cursor(self.y + self.cursor-y());
-            }
-        }
-        pure function cursor-y() -> length { return root.several ? 0px : 4px; }
-    }
-    Line { y: parent.height - self.height; active: input.has-focus; }
-}
-
-// Two digits of a time.
-component Digits inherits Rectangle {
-    in property <string> label;
-    in property <string> known;
-    in property <int> highest;
-    in property <bool> enabled;
-    out property <bool> active: input.has-focus;
-    callback typed(string);
-    callback cursor(length);
-    property <string> last;
-    width: 32px; height: 56px;
-    changed known => { if input.text != known { input.text = known; last = known; } }
-    Text { x: 0px; y: 9px; height: 16px; text: root.label; font-size: 11px; color: Theme.secondary; vertical-alignment: center; }
-    TouchArea { x: -14px; width: parent.width + 24px; enabled: root.enabled; clicked => { input.focus(); input.select-all(); } }
-    input := TextInput {
-        x: 0px; y: 24px; width: 24px; height: 21px; vertical-alignment: center; horizontal-alignment: right;
-        font-size: 14px; color: Theme.text; single-line: true; read-only: !root.enabled; enabled: root.enabled;
-        init => { self.text = known; last = known; }
-        edited => {
-            if self.text != "" && (!self.text.is-float() || self.text.character-count > 2 || self.text.to-float() < 0 || self.text.to-float() > root.highest) {
-                self.text = last;
-            } else {
-                last = self.text;
-                root.typed(self.text);
-            }
-        }
-        accepted => { self.clear-focus(); }
-        changed has-focus => {
-            if self.has-focus {
-                Typing.start(0px, false, false);
-                Typing.page = 1;
-                root.cursor(28px);
-            }
-        }
-    }
-}
-
-component DatePicker inherits Rectangle {
-    in property <TaskForm> form;
-    in property <[TaskDay]> days;
-    in property <string> cancel-text;
-    callback press(TaskButton, int);
-    background: #00000080;
-    TouchArea { clicked => { root.press(TaskButton.cancel, 0); } }
-    Rectangle {
-        // On a low screen, everything comes closer together.
-        property <length> room: root.height - 16px;
-        property <length> week: clamp((room - 278px) / 6, 30px, 42px);
-        property <length> top: room < 525px ? 64px : 84px;
-        property <length> head: top + (room < 525px ? 28px : 41px);
-        property <length> names: head + (room < 525px ? 38px : 54px);
-        width: min(parent.width - 16px, 320px); height: names + 37px + 5 * week + 99px;
-        border-radius: 24px; background: Theme.card;
-        drop-shadow-blur: 16px; drop-shadow-color: #00000060;
-        TouchArea { }
-        RoundButton { x: 8px; y: top / 2 - 32px; glyph: "\u{F0156}"; clicked => { root.press(TaskButton.cancel, 0); } }
-        if root.form.picked-year != "": Text { x: 60px; y: top / 2 - 28px; height: 16px; vertical-alignment: center; text: root.form.picked-year; color: Theme.secondary; }
-        Text {
-            x: 60px; y: root.form.picked-year != "" ? top / 2 - 10px : top / 2 - 20px; width: parent.width - 116px; height: 26px; vertical-alignment: center;
-            text: root.form.picked; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide;
-        }
-        RoundButton { x: parent.width - 56px; y: top / 2 - 32px; glyph: "\u{F006E}"; clicked => { root.press(TaskButton.clear, 0); } }
-        Rectangle { x: 0; y: top; height: 1px; background: Theme.divider; }
-        RoundButton { x: 0px; y: head - 24px; glyph: "\u{F0141}"; clicked => { root.press(TaskButton.previous, 0); } }
-        Text { x: 48px; y: head - 12px; width: 161px; height: 24px; horizontal-alignment: right; vertical-alignment: center; text: root.form.month; font-weight: 500; color: Theme.text; }
-        RoundButton { x: 224px; y: head - 24px; glyph: "\u{F00F6}"; clicked => { root.press(TaskButton.today, 0); } }
-        RoundButton { x: parent.width - 48px; y: head - 24px; glyph: "\u{F0142}"; clicked => { root.press(TaskButton.next, 0); } }
-        for day[index] in root.days: Rectangle {
-            property <bool> name: index < 7;
-            x: 20px + mod(index, 7) * 40px; width: 40px; height: name ? 24px : min(week, 40px);
-            y: (name ? names : names + 37px + (floor(index / 7) - 1) * week) - self.height / 2;
-            Rectangle {
-                width: self.height; border-radius: self.height / 2;
-                background: day.chosen ? Theme.primary : touch.pressed && day.text != "" ? Theme.divider : transparent;
-            }
-            Text { text: day.text; font-weight: name ? 500 : 400; color: name ? Theme.secondary : day.chosen ? white : day.today ? Theme.primary : Theme.text; }
-            touch := TouchArea { enabled: !name && day.text != ""; clicked => { root.press(TaskButton.day, index - 7); } }
-        }
-        ok := MainButton { x: parent.width - self.width - 16px; y: parent.height - 56px; text: "OK"; clicked => { root.press(TaskButton.choose, 0); } }
-        TextButton { x: ok.x - self.width - 8px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.press(TaskButton.cancel, 0); } }
-    }
+    picker: PickerView,
 }
 
 export component TaskDialog inherits Rectangle {
     in property <TaskForm> form;
-    in property <[TaskDay]> days;
+    in property <[FormDay]> days;
     in property <string> cancel-text;
     callback typed(TaskText, string);
-    callback press(TaskButton, int);
-    background: #00000080;
+    callback press(TaskButton);
+    callback pick(PickerButton, int);
 
-    property <length> room: root.height - Typing.height;
-    // Then the buttons at the end scroll with the rest.
-    property <bool> low: room < 400px;
-    property <length> wanted: 68px + content + 92px;
-    property <length> after-error: form.error != "" ? max(40px, problem.preferred-height + 16px) + 16px : 0px;
+    // An error is at the top.
+    property <string> error: form.error;
+    changed error => { if error != "" { window.to-top(); } }
+    property <length> after-error: form.error != "" ? problem.height + 16px : 0px;
     property <length> after-name: after-error + 84px + (form.completed != "" ? 16px : 0px);
     property <length> after-description: after-name + (form.has-description ? description.height + 36px : 0px);
-    property <length> content: after-description + (form.has-date ? 80px : 0px);
-    // The line with the cursor, in the scrolled content.
-    property <length> cursor-y;
-    function reveal() {
-        if Typing.open {
-            flick.content-y = max(min(0px, flick.height - flick.content-height), min(0px, max(min(flick.content-y, 32px - root.cursor-y), flick.height - 40px - root.cursor-y)));
-        }
-    }
-    function show(y: length) { root.cursor-y = y; root.reveal(); }
-    function press-button(button: TaskButton) {
-        // Also closes the keyboard.
-        nothing.focus();
-        root.press(button, 0);
-    }
 
-    TouchArea { clicked => { root.press-button(TaskButton.beside); } }
-    nothing := FocusScope { width: 0px; height: 0px; }
-    Rectangle {
-        width: min(parent.width - 32px, 580px); height: min(room - 16px, wanted); y: (room - self.height) / 2;
-        border-radius: 24px; background: Theme.card; clip: true;
-        TouchArea { }
-        RoundButton { x: 8px; y: 10px; glyph: "\u{F0156}"; clicked => { root.press-button(TaskButton.close); } }
-        Text { x: 60px; y: 11px; width: parent.width - 76px; height: 26px; vertical-alignment: center; text: form.title; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide; }
-        Text { x: 60px; y: 37px; width: parent.width - 76px; height: 20px; vertical-alignment: center; text: form.list; color: Theme.secondary; overflow: elide; }
-        body := Rectangle {
-            y: 68px; height: parent.height - 68px; clip: true;
-            flick := Flickable {
-                y: 0; height: parent.height - (low ? 0px : 92px);
-                content-width: self.width; content-height: max(self.height, content + (low ? 92px : 0px));
-                interactive: self.content-height > self.height;
-                changed height => { root.reveal(); }
-                Rectangle {
-                    visible: form.error != "";
-                    x: 24px; y: 0; width: parent.width - 48px; height: after-error - 16px; border-radius: 4px; background: #db44371f;
-                    Icon { x: 8px; glyph: "\u{F05D6}"; size: 24px; color: #db4437; }
-                    problem := Text { x: 40px; width: parent.width - 52px; height: 100%; vertical-alignment: center; wrap: word-wrap; text: form.error; color: Theme.text; }
-                }
-                Rectangle {
-                    x: 12px; y: after-error; width: 40px; height: 56px; opacity: form.can-check ? 1 : 0.5;
-                    Rectangle {
-                        width: 20px; height: 20px; border-radius: 4px; border-width: form.done ? 0px : 2px;
-                        border-color: Theme.dark ? #7a7a7a : #989898; background: form.done ? Theme.primary : transparent;
-                        if form.done: Path { x: 0; y: 0; width: 20px; height: 20px; viewbox-width: 20; viewbox-height: 20; commands: "M 5 11.3 L 8.4 14.6 L 14.8 5.9"; stroke: white; stroke-width: 1.8px; }
-                    }
-                    TouchArea { enabled: form.can-check; clicked => { root.press(TaskButton.done, 0); } }
-                }
-                name := Field {
-                    x: 52px; y: after-error; width: parent.width - 76px; label: form.name-label; known: form.name; enabled: form.can-change;
-                    // On a device without keys, the keyboard would hide much of the window.
-                    starts: form.can-change && !Typing.enabled;
-                    typed(text) => { root.typed(TaskText.name, text); }
-                    cursor(at) => { root.show(self.y + at); }
-                }
-                if form.completed != "": Text { x: 24px; y: after-error + 84px; height: 16px; vertical-alignment: center; text: form.completed; font-italic: true; color: Theme.text; }
-                description := Field {
-                    visible: form.has-description;
-                    x: 24px; y: after-name; width: parent.width - 48px; several: true; label: form.description-label; known: form.description;
-                    enabled: form.can-change && form.has-description;
-                    typed(text) => { root.typed(TaskText.description, text); }
-                    cursor(at) => { root.show(self.y + at); }
-                }
-                if form.has-description: Text { x: 36px; y: after-name + description.height; height: 20px; vertical-alignment: center; text: form.hint; font-size: 12px; color: Theme.text; }
-                if form.has-date: Rectangle {
-                    x: 24px; y: after-description; width: parent.width - 48px; height: 72px; opacity: form.can-change ? 1 : 0.6;
-                    property <length> time-width: !form.has-time ? 0px : form.half != "" ? 204px : 124px;
-                    Text { x: 0; y: 0; height: 16px; vertical-alignment: center; text: form.due-label; font-size: 12px; font-weight: 500; color: Theme.secondary; }
-                    Rectangle {
-                        x: 0; y: 16px; width: parent.width - (form.has-time ? time-width + 16px : 0px); height: 56px;
-                        border-top-left-radius: 4px; border-top-right-radius: 4px; background: day.pressed ? Theme.divider : Theme.field;
-                        Text { x: 16px; width: parent.width - 64px; height: 100%; vertical-alignment: center; text: form.date; color: Theme.text; overflow: elide; }
-                        Icon { x: parent.width - 40px; glyph: "\u{F00ED}"; size: 24px; color: Theme.secondary; }
-                        Line { y: parent.height - self.height; }
-                        day := TouchArea { enabled: form.can-change; clicked => { root.press-button(TaskButton.calendar); } }
-                    }
-                    if form.has-time: Rectangle {
-                        x: parent.width - self.width; y: 16px; width: time-width; height: 56px;
-                        border-top-left-radius: 4px; border-top-right-radius: 4px; background: Theme.field;
-                        hour := Digits {
-                            x: 16px; y: 0; label: "hh"; known: form.hour; highest: form.half != "" ? 12 : 23; enabled: form.can-change;
-                            typed(text) => { root.typed(TaskText.hour, text); }
-                            cursor(at) => { root.show(after-description + 16px + at); }
-                        }
-                        Text { x: 60px; height: 100%; vertical-alignment: center; text: ":"; color: Theme.text; }
-                        minute := Digits {
-                            x: 80px; y: 0; label: "mm"; known: form.minute; highest: 59; enabled: form.can-change;
-                            typed(text) => { root.typed(TaskText.minute, text); }
-                            cursor(at) => { root.show(after-description + 16px + at); }
-                        }
-                        if form.half != "": Rectangle {
-                            x: 124px; width: 80px; height: 100%; background: half.pressed ? Theme.divider : transparent;
-                            Text { text: form.half; color: Theme.text; }
-                            half := TouchArea { enabled: form.can-change; clicked => { root.press(TaskButton.half, 0); } }
-                        }
-                        Line { y: parent.height - self.height; active: hour.active || minute.active; }
-                    }
-                }
-            }
+    window := FormWindow {
+        title: form.title; subtitle: form.list; save: form.save; can-save: form.can-save; delete: form.delete;
+        content: after-description + (form.has-date ? 80px : 0px);
+        closed => { root.press(TaskButton.close); }
+        beside => { root.press(TaskButton.beside); }
+        saved => { root.press(TaskButton.save); }
+        deleted => { root.press(TaskButton.delete); }
+        problem := Alert { visible: form.error != ""; x: 24px; y: 0; width: window.inner; text: form.error; }
+        Rectangle {
+            x: 12px; y: after-error; width: 40px; height: 56px; opacity: form.can-check ? 1 : 0.5;
             Rectangle {
-                y: low ? content + flick.content-y : parent.height - 92px; height: 92px;
-                save := MainButton { x: parent.width - self.width - 16px; y: 36px; text: form.save; enabled: form.can-save; clicked => { root.press-button(TaskButton.save); } }
-                if form.delete != "": Rectangle {
-                    x: save.x - self.width - 12px; y: 36px; width: remove.preferred-width + 34px; height: 40px; border-radius: 20px;
-                    background: erase.pressed ? Theme.danger.with-alpha(0.12) : transparent;
-                    remove := Text { text: form.delete; font-weight: 500; color: Theme.danger; }
-                    erase := TouchArea { clicked => { root.press-button(TaskButton.delete); } }
-                }
+                width: 20px; height: 20px; border-radius: 4px; border-width: form.done ? 0px : 2px;
+                border-color: Theme.dark ? #7a7a7a : #989898; background: form.done ? Theme.primary : transparent;
+                if form.done: Path { x: 0; y: 0; width: 20px; height: 20px; viewbox-width: 20; viewbox-height: 20; commands: "M 5 11.3 L 8.4 14.6 L 14.8 5.9"; stroke: white; stroke-width: 1.8px; }
             }
+            TouchArea { enabled: form.can-check; clicked => { root.press(TaskButton.done); } }
+        }
+        Field {
+            x: 52px; y: after-error; width: window.inner - 28px; label: form.name-label; known: form.name; enabled: form.can-change;
+            // On a device without keys, the keyboard would hide much of the window.
+            starts: form.can-change && !Typing.enabled;
+            typed(text) => { root.typed(TaskText.name, text); }
+            cursor(at) => { window.show(self.y + at); }
+        }
+        if form.completed != "": Text { x: 24px; y: after-error + 84px; height: 16px; vertical-alignment: center; text: form.completed; font-italic: true; color: Theme.text; }
+        description := Field {
+            visible: form.has-description;
+            x: 24px; y: after-name; width: window.inner; several: true; label: form.description-label; known: form.description;
+            enabled: form.can-change && form.has-description;
+            typed(text) => { root.typed(TaskText.description, text); }
+            cursor(at) => { window.show(self.y + at); }
+        }
+        if form.has-description: Text { x: 36px; y: after-name + description.height; height: 20px; vertical-alignment: center; text: form.hint; font-size: 12px; color: Theme.text; }
+        if form.has-date: When {
+            x: 24px; y: after-description; width: window.inner; enabled: form.can-change;
+            label: form.due-label; date: form.date; has-time: form.has-time; hour: form.hour; minute: form.minute; half: form.half;
+            pick => { window.rest(); root.press(TaskButton.calendar); }
+            typed-hour(text) => { root.typed(TaskText.hour, text); }
+            typed-minute(text) => { root.typed(TaskText.minute, text); }
+            turn-half => { root.press(TaskButton.half); }
+            cursor(at) => { window.show(self.y + at); }
         }
     }
-    if form.picking: DatePicker { form: root.form; days: root.days; cancel-text: root.cancel-text; press(button, index) => { root.press(button, index); } }
+    if form.picker.open: DatePicker { view: form.picker; days: root.days; cancel-text: root.cancel-text; press(button, index) => { root.pick(button, index); } }
 }

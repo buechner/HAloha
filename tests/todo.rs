@@ -22,7 +22,7 @@ fn a_list_can_be_used() {
     let app: Shared = app::start(&window, &config.display, move |command| {
         match command {
             Command::CallService { service, data, .. } => seen.borrow_mut().push((service, data["item"].clone())),
-            Command::Todo { message, .. } => {
+            Command::Change { message, .. } => {
                 let name = message["service"].as_str().unwrap_or("move").to_string();
                 let data = message.get("service_data").unwrap_or(&message).clone();
                 seen.borrow_mut().push((name, data));
@@ -90,7 +90,7 @@ fn a_list_can_be_used() {
     let (save, delete) = ((300.0, 420.0), (190.0, 420.0));
     let answer = |moves: Option<&str>, result: Result<(), &str>| {
         let mut app = app.borrow_mut();
-        app.handle(Event::Todo { moves: moves.map(String::from), result: result.map_err(String::from) });
+        app.handle(Event::Change { moves: moves.map(String::from), result: result.map_err(String::from) });
         app.refresh();
         drop(app);
         headless.update();
@@ -119,12 +119,12 @@ fn a_list_can_be_used() {
     assert_eq!(window.get_task().half, "PM");
     // The calendar, where today is chosen.
     form(40.0, 340.0);
-    assert!(window.get_task().picking);
+    assert!(window.get_task().picker.open);
     let bottom = 350.0 + 525.0 / 2.0;
     headless.tap(40.0 + 248.0, 350.0 - 525.0 / 2.0 + 125.0);
     headless.tap(40.0 + 278.0, bottom - 36.0);
     headless.update();
-    assert!(!window.get_task().picking);
+    assert!(!window.get_task().picker.open);
     form(save.0, save.1);
     form(save.0, save.1);
     let all = sent.take();
@@ -137,7 +137,7 @@ fn a_list_can_be_used() {
     // An error keeps the window open.
     answer(None, Err("List is locked"));
     assert!(window.get_task_open() && window.get_task().error == "List is locked");
-    window.invoke_task_press(TaskButton::Save, 0);
+    window.invoke_task_press(TaskButton::Save);
     answer(None, Ok(()));
     assert!(!window.get_task_open());
     sent.take();

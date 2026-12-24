@@ -73,9 +73,9 @@ export component Switch inherits Rectangle {
     in property <bool> big;
     in property <bool> enabled: true;
     callback toggled();
-    property <length> track-w: big ? 76px : 38px;
-    property <length> track-h: big ? 40px : 20px;
-    property <length> thumb: big ? 28px : 14px;
+    in property <length> track-w: big ? 76px : 38px;
+    in property <length> track-h: big ? 40px : 20px;
+    in property <length> thumb: big ? 28px : 14px;
     Rectangle {
         width: track-w; height: track-h; border-radius: self.height / 2;
         opacity: root.enabled ? 1 : 0.3;

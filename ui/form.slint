@@ -1,0 +1,348 @@
+// What the windows with text fields and dates have in common.
+import { Theme, Icon, TextButton } from "base.slint";
+import { Typing } from "keyboard.slint";
+
+export enum PickerButton { cancel, clear, choose, previous, next, today, day }
+// `off` is a day that cannot be chosen.
+export struct FormDay { text: string, today: bool, chosen: bool, off: bool }
+export struct PickerView { open: bool, picked: string, year: string, month: string, clears: bool }
+
+export component RoundButton inherits Rectangle {
+    in property <string> glyph;
+    in property <length> size: 24px;
+    in property <color> ink: Theme.text;
+    callback clicked();
+    width: 48px; height: 48px; border-radius: 24px;
+    background: touch.pressed ? Theme.divider : transparent;
+    Icon { glyph: root.glyph; size: root.size; color: root.ink; }
+    touch := TouchArea { clicked => { root.clicked(); } }
+}
+
+export component MainButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    callback clicked();
+    width: label.preferred-width + 34px; height: 40px; border-radius: 20px;
+    background: enabled ? Theme.primary : Theme.divider;
+    label := Text { text: root.text; font-weight: 500; color: root.enabled ? white : Theme.disabled; }
+    Rectangle { border-radius: 20px; background: touch.pressed ? #00000030 : transparent; }
+    touch := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+}
+
+export component DangerButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> enabled: true;
+    // Filled instead of plain.
+    in property <bool> main;
+    callback clicked();
+    width: label.preferred-width + 34px; height: 40px; border-radius: 20px;
+    background: main ? #b30532 : touch.pressed ? Theme.danger.with-alpha(0.12) : transparent;
+    label := Text { text: root.text; font-weight: 500; color: !root.enabled ? Theme.disabled : root.main ? white : Theme.danger; }
+    touch := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+}
+
+export component Line inherits Rectangle {
+    in property <bool> active;
+    height: active ? 2px : 1px;
+    background: active ? Theme.on-primary : Theme.field-line;
+}
+
+export component Field inherits Rectangle {
+    in property <string> label;
+    in property <string> known;
+    in property <bool> several;
+    // Takes only digits.
+    in property <bool> digits;
+    // At the right end, such as a unit.
+    in property <string> suffix;
+    // Whether typing starts at once, which replaces the text.
+    in property <bool> starts;
+    in property <bool> enabled;
+    out property <bool> active: input.has-focus;
+    callback typed(string);
+    // Where the cursor is, in this field.
+    callback cursor(length);
+    property <string> last;
+    property <bool> raised: input.has-focus || input.text != "";
+    height: several ? max(96px, input.preferred-height + 40px) : 56px;
+    border-top-left-radius: 4px; border-top-right-radius: 4px; background: Theme.field;
+    opacity: enabled ? 1 : 0.6;
+    changed known => { if input.text != known { input.text = known; last = known; } }
+    if root.suffix != "": Text { x: parent.width - self.width - 16px; height: 100%; vertical-alignment: center; text: root.suffix; color: Theme.text; }
+    Text {
+        x: 16px; y: root.raised ? 9px : root.several ? 16px : 0px; height: root.raised ? 16px : root.several ? 24px : parent.height;
+        vertical-alignment: center; text: root.label; font-size: root.raised ? 11px : 14px;
+        color: input.has-focus ? Theme.on-primary : Theme.secondary;
+    }
+    // A tap beside the text also starts typing.
+    TouchArea { enabled: root.enabled; clicked => { input.focus(); input.set-selection-offsets(99999, 99999); } }
+    input := TextInput {
+        x: 16px; y: 24px; width: parent.width - (root.suffix != "" ? 116px : 32px); height: root.several ? max(20px, self.preferred-height) : 21px;
+        vertical-alignment: root.several ? top : center; wrap: root.several ? word-wrap : no-wrap;
+        font-size: 14px; color: Theme.text; single-line: !root.several; read-only: !root.enabled; enabled: root.enabled;
+        init => {
+            self.text = known;
+            last = known;
+            if root.starts {
+                self.focus();
+                self.select-all();
+            }
+        }
+        edited => {
+            if root.digits && self.text != "" && (!self.text.is-float() || self.text.to-float() < 0 || self.text.character-count > 4) {
+                self.text = last;
+            } else {
+                last = self.text;
+                root.typed(self.text);
+            }
+        }
+        accepted => { self.clear-focus(); }
+        cursor-position-changed(at) => { if self.has-focus { root.cursor(self.y + at.y); } }
+        changed has-focus => {
+            if self.has-focus {
+                // The window makes room for the keyboard by itself.
+                Typing.start(0px, false, self.text == "" && !root.digits);
+                if root.digits { Typing.page = 1; }
+                root.cursor(self.y + self.cursor-y());
+            }
+        }
+        pure function cursor-y() -> length { return root.several ? 0px : 4px; }
+    }
+    Line { y: parent.height - self.height; active: input.has-focus; }
+}
+
+// Two digits of a time.
+export component Digits inherits Rectangle {
+    in property <string> label;
+    in property <string> known;
+    in property <int> highest;
+    in property <bool> enabled;
+    out property <bool> active: input.has-focus;
+    callback typed(string);
+    // The cursor has left it.
+    callback left();
+    callback cursor(length);
+    property <string> last;
+    width: 32px; height: 56px;
+    changed known => { if input.text != known { input.text = known; last = known; } }
+    Text { x: 0px; y: 9px; height: 16px; text: root.label; font-size: 11px; color: Theme.secondary; vertical-alignment: center; }
+    TouchArea { x: -14px; width: parent.width + 24px; enabled: root.enabled; clicked => { input.focus(); input.select-all(); } }
+    input := TextInput {
+        x: 0px; y: 24px; width: 24px; height: 21px; vertical-alignment: center; horizontal-alignment: right;
+        font-size: 14px; color: Theme.text; single-line: true; read-only: !root.enabled; enabled: root.enabled;
+        init => { self.text = known; last = known; }
+        edited => {
+            if self.text != "" && (!self.text.is-float() || self.text.character-count > 2 || self.text.to-float() < 0 || self.text.to-float() > root.highest) {
+                self.text = last;
+            } else {
+                last = self.text;
+                root.typed(self.text);
+            }
+        }
+        accepted => { self.clear-focus(); }
+        changed has-focus => {
+            if self.has-focus {
+                Typing.start(0px, false, false);
+                Typing.page = 1;
+                root.cursor(28px);
+            } else {
+                root.left();
+            }
+        }
+    }
+}
+
+export component DatePicker inherits Rectangle {
+    in property <PickerView> view;
+    in property <[FormDay]> days;
+    in property <string> cancel-text;
+    callback press(PickerButton, int);
+    background: #00000080;
+    TouchArea { clicked => { root.press(PickerButton.cancel, 0); } }
+    Rectangle {
+        // On a low screen, everything comes closer together.
+        property <length> room: root.height - 16px;
+        property <length> week: clamp((room - 278px) / 6, 30px, 42px);
+        property <length> top: room < 525px ? 64px : 84px;
+        property <length> head: top + (room < 525px ? 28px : 41px);
+        property <length> names: head + (room < 525px ? 38px : 54px);
+        width: min(parent.width - 16px, 320px); height: names + 37px + 5 * week + 99px;
+        border-radius: 24px; background: Theme.card;
+        drop-shadow-blur: 16px; drop-shadow-color: #00000060;
+        TouchArea { }
+        RoundButton { x: 8px; y: top / 2 - 32px; glyph: "\u{F0156}"; clicked => { root.press(PickerButton.cancel, 0); } }
+        if root.view.year != "": Text { x: 60px; y: top / 2 - 28px; height: 16px; vertical-alignment: center; text: root.view.year; color: Theme.secondary; }
+        Text {
+            x: 60px; y: root.view.year != "" ? top / 2 - 10px : top / 2 - 20px; width: parent.width - 116px; height: 26px; vertical-alignment: center;
+            text: root.view.picked; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide;
+        }
+        if root.view.clears: RoundButton { x: parent.width - 56px; y: top / 2 - 32px; glyph: "\u{F006E}"; clicked => { root.press(PickerButton.clear, 0); } }
+        Rectangle { x: 0; y: top; height: 1px; background: Theme.divider; }
+        RoundButton { x: 0px; y: head - 24px; glyph: "\u{F0141}"; clicked => { root.press(PickerButton.previous, 0); } }
+        Text { x: 48px; y: head - 12px; width: 161px; height: 24px; horizontal-alignment: right; vertical-alignment: center; text: root.view.month; font-weight: 500; color: Theme.text; }
+        RoundButton { x: 224px; y: head - 24px; glyph: "\u{F00F6}"; clicked => { root.press(PickerButton.today, 0); } }
+        RoundButton { x: parent.width - 48px; y: head - 24px; glyph: "\u{F0142}"; clicked => { root.press(PickerButton.next, 0); } }
+        for day[index] in root.days: Rectangle {
+            property <bool> name: index < 7;
+            x: 20px + mod(index, 7) * 40px; width: 40px; height: name ? 24px : min(week, 40px);
+            y: (name ? names : names + 37px + (floor(index / 7) - 1) * week) - self.height / 2;
+            Rectangle {
+                width: self.height; border-radius: self.height / 2;
+                background: day.chosen ? Theme.primary : touch.pressed && day.text != "" ? Theme.divider : transparent;
+            }
+            Text { text: day.text; font-weight: name ? 500 : 400; color: name ? Theme.secondary : day.chosen ? white : day.off ? Theme.disabled : day.today ? Theme.primary : Theme.text; }
+            touch := TouchArea { enabled: !name && day.text != "" && !day.off; clicked => { root.press(PickerButton.day, index - 7); } }
+        }
+        ok := MainButton { x: parent.width - self.width - 16px; y: parent.height - 56px; text: "OK"; clicked => { root.press(PickerButton.choose, 0); } }
+        TextButton { x: ok.x - self.width - 8px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.press(PickerButton.cancel, 0); } }
+    }
+}
+
+// A date and, if there is one, a time of day. A tap on the date is to open a calendar.
+export component When inherits Rectangle {
+    in property <string> label;
+    in property <string> date;
+    in property <bool> has-time;
+    in property <string> hour;
+    in property <string> minute;
+    // Before or after noon, if there are 12 hours.
+    in property <string> half;
+    in property <bool> enabled: true;
+    callback pick();
+    callback typed-hour(string);
+    callback typed-minute(string);
+    callback turn-half();
+    callback left();
+    callback cursor(length);
+    property <length> time-width: !has-time ? 0px : half != "" ? 204px : 124px;
+    height: 72px; opacity: enabled ? 1 : 0.6;
+    Text { x: 0; y: 0; height: 16px; vertical-alignment: center; text: root.label; font-size: 12px; font-weight: 500; color: Theme.secondary; }
+    Rectangle {
+        x: 0; y: 16px; width: parent.width - (root.has-time ? time-width + 16px : 0px); height: 56px;
+        border-top-left-radius: 4px; border-top-right-radius: 4px; background: day.pressed ? Theme.divider : Theme.field;
+        Text { x: 16px; width: parent.width - 64px; height: 100%; vertical-alignment: center; text: root.date; color: Theme.text; overflow: elide; }
+        Icon { x: parent.width - 40px; glyph: "\u{F00ED}"; size: 24px; color: Theme.secondary; }
+        Line { y: parent.height - self.height; }
+        day := TouchArea { enabled: root.enabled; clicked => { root.pick(); } }
+    }
+    if root.has-time: Rectangle {
+        x: parent.width - self.width; y: 16px; width: time-width; height: 56px;
+        border-top-left-radius: 4px; border-top-right-radius: 4px; background: Theme.field;
+        hours := Digits {
+            x: 16px; y: 0; label: "hh"; known: root.hour; highest: root.half != "" ? 12 : 23; enabled: root.enabled;
+            typed(text) => { root.typed-hour(text); }
+            left => { root.left(); }
+            cursor(at) => { root.cursor(16px + at); }
+        }
+        Text { x: 60px; height: 100%; vertical-alignment: center; text: ":"; color: Theme.text; }
+        minutes := Digits {
+            x: 80px; y: 0; label: "mm"; known: root.minute; highest: 59; enabled: root.enabled;
+            typed(text) => { root.typed-minute(text); }
+            left => { root.left(); }
+            cursor(at) => { root.cursor(16px + at); }
+        }
+        if root.half != "": Rectangle {
+            x: 124px; width: 80px; height: 100%; background: turn.pressed ? Theme.divider : transparent;
+            Text { text: root.half; color: Theme.text; }
+            turn := TouchArea { enabled: root.enabled; clicked => { root.turn-half(); } }
+        }
+        Line { y: parent.height - self.height; active: hours.active || minutes.active; }
+    }
+}
+
+// Shows what is chosen from a list. The list itself is opened by the owner.
+export component Select inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <string> glyph;
+    // Opens a calendar instead of a list.
+    in property <bool> date;
+    in property <bool> enabled: true;
+    callback open();
+    height: 56px; opacity: enabled ? 1 : 0.5;
+    border-top-left-radius: 4px; border-top-right-radius: 4px; background: touch.pressed ? Theme.divider : Theme.field;
+    if root.label != "": Text { x: 16px; y: 8px; width: parent.width - 64px; height: 16px; vertical-alignment: center; text: root.label; font-size: 11px; color: Theme.secondary; overflow: elide; }
+    if root.glyph != "": Icon { x: 20px; glyph: root.glyph; size: 24px; color: Theme.secondary; }
+    Text {
+        x: root.glyph != "" ? 56px : 16px; y: root.label != "" ? 26px : 0px; width: parent.width - self.x - 48px; height: root.label != "" ? 20px : parent.height;
+        vertical-alignment: center; text: root.value; color: Theme.text; overflow: elide;
+    }
+    Icon { x: parent.width - (root.date ? 40px : 36px); glyph: root.date ? "\u{F00ED}" : "\u{F035D}"; size: 24px; color: Theme.secondary; }
+    Line { y: parent.height - self.height; }
+    touch := TouchArea { enabled: root.enabled; clicked => { root.open(); } }
+}
+
+// A message above the fields.
+export component Alert inherits Rectangle {
+    in property <string> text;
+    in property <bool> info;
+    callback clicked();
+    height: max(40px, message.preferred-height + 16px); border-radius: 4px; background: info ? #039be51f : #db44371f;
+    Icon { x: 8px; glyph: root.info ? "\u{F02FD}" : "\u{F05D6}"; size: 24px; color: root.info ? #039be5 : #db4437; }
+    message := Text { x: 40px; width: parent.width - (root.info ? 88px : 52px); height: 100%; vertical-alignment: center; wrap: word-wrap; text: root.text; color: Theme.text; }
+    if root.info: Icon { x: parent.width - 32px; glyph: "\u{F0156}"; size: 20px; color: Theme.text; }
+    if root.info: TouchArea { clicked => { root.clicked(); } }
+}
+
+// The window around the fields. They are placed from x = 24 on, and `content` is their height.
+export component FormWindow inherits Rectangle {
+    in property <string> title;
+    in property <string> subtitle;
+    in property <length> content;
+    // The width of the fields.
+    out property <length> inner: box.width - 48px;
+    // Where the content begins in the whole window.
+    out property <length> content-x: box.x;
+    out property <length> content-y: box.y + 68px + flick.content-y;
+    in property <string> save;
+    in property <bool> can-save;
+    // Empty if it cannot be deleted.
+    in property <string> delete;
+    callback closed();
+    callback beside();
+    callback saved();
+    callback deleted();
+    background: #00000080;
+
+    property <length> room: root.height - Typing.height;
+    // Then the buttons at the end scroll with the rest.
+    property <bool> low: room < 400px;
+    // The line with the cursor, in the scrolled content.
+    property <length> cursor-y;
+    function reveal() {
+        if Typing.open {
+            flick.content-y = max(min(0px, flick.height - flick.content-height), min(0px, max(min(flick.content-y, 32px - root.cursor-y), flick.height - 40px - root.cursor-y)));
+        }
+    }
+    public function show(y: length) { root.cursor-y = y; root.reveal(); }
+    // Back to the first field, where messages are.
+    public function to-top() { flick.content-y = 0; }
+    // Also closes the keyboard.
+    public function rest() { nothing.focus(); }
+
+    TouchArea { clicked => { root.rest(); root.beside(); } }
+    nothing := FocusScope { width: 0px; height: 0px; }
+    box := Rectangle {
+        width: min(parent.width - 32px, 580px); height: min(room - 16px, 160px + root.content); y: (room - self.height) / 2;
+        border-radius: 24px; background: Theme.card; clip: true;
+        TouchArea { }
+        RoundButton { x: 8px; y: 10px; glyph: "\u{F0156}"; clicked => { root.rest(); root.closed(); } }
+        Text { x: 60px; y: root.subtitle != "" ? 11px : 21px; width: parent.width - 76px; height: 26px; vertical-alignment: center; text: root.title; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide; }
+        if root.subtitle != "": Text { x: 60px; y: 37px; width: parent.width - 76px; height: 20px; vertical-alignment: center; text: root.subtitle; color: Theme.secondary; overflow: elide; }
+        Rectangle {
+            y: 68px; height: parent.height - 68px; clip: true;
+            flick := Flickable {
+                y: 0; height: parent.height - (low ? 0px : 92px);
+                content-width: self.width; content-height: max(self.height, root.content + (low ? 92px : 0px));
+                interactive: self.content-height > self.height;
+                changed height => { root.reveal(); }
+                @children
+            }
+            Rectangle {
+                y: low ? root.content + flick.content-y : parent.height - 92px; height: 92px;
+                main := MainButton { x: parent.width - self.width - 16px; y: 36px; text: root.save; enabled: root.can-save; clicked => { root.rest(); root.saved(); } }
+                if root.delete != "": DangerButton { x: main.x - self.width - 12px; y: 36px; text: root.delete; clicked => { root.rest(); root.deleted(); } }
+            }
+        }
+    }
+}

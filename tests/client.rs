@@ -564,7 +564,7 @@ async fn changes_of_a_list_are_answered() {
     serve_until(&mut socket, "subscribe_entities", &mut last_id).await;
     let message = json!({"type": "todo/item/move", "entity_id": "todo.a", "uid": "1"});
     for good in [true, false] {
-        commands.send(Command::Todo { message: message.clone(), moves: Some("todo.a".into()) }).unwrap();
+        commands.send(Command::Change { message: message.clone(), moves: Some("todo.a".into()) }).unwrap();
         let request = loop {
             let request = receive(&mut socket).await;
             if request["type"] == "todo/item/move" {
@@ -580,7 +580,7 @@ async fn changes_of_a_list_are_answered() {
             send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": null})).await;
         }
         wait_for(&mut events, |e| {
-            matches!(e, Event::Todo { moves: Some(list), result } if list == "todo.a" && result.is_ok() == good
+            matches!(e, Event::Change { moves: Some(list), result } if list == "todo.a" && result.is_ok() == good
                 && result.as_ref().err().is_none_or(|e| e.contains("No such item")))
         })
         .await;

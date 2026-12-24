@@ -5,37 +5,27 @@
 use crate::action::Effect;
 use crate::cards::supports;
 use crate::client::Command;
-use crate::energy::month_start;
+use crate::day_picker::{DayPicker, Pick, TypedTime};
 use crate::features::call;
 use crate::format;
 use crate::store::{Entity, Store};
 use crate::todo_card::{CREATE, DELETE, Task, UPDATE};
-use crate::{TaskButton, TaskDay, TaskForm, TaskText};
-use chrono::{DateTime, Datelike, Days, Local, NaiveDate, NaiveTime, TimeZone, Timelike};
+use crate::{FormDay, PickerButton, TaskButton, TaskForm, TaskText};
+use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
 use serde_json::{Value, json};
 
 const DUE_DATE: u64 = 16;
 const DUE_TIME: u64 = 32;
 const DESCRIPTION: u64 = 64;
 
-/// What can be changed. The time is kept as it is typed.
+/// What can be changed.
 #[derive(Debug, Clone, Default, PartialEq)]
 struct Draft {
     name: String,
     description: String,
     done: bool,
     date: Option<NaiveDate>,
-    hour: String,
-    minute: String,
-    /// Only with 12 hours.
-    afternoon: bool,
-}
-
-/// The open calendar.
-#[derive(Debug, Clone, PartialEq)]
-struct Picker {
-    month: NaiveDate,
-    day: Option<NaiveDate>,
+    time: TypedTime,
 }
 
 #[derive(Debug, Clone)]
@@ -46,7 +36,7 @@ pub struct Editor {
     completed: Option<f64>,
     before: Draft,
     draft: Draft,
-    picker: Option<Picker>,
+    picker: Option<DayPicker>,
     error: String,
     /// Home Assistant has not answered yet.
     waiting: bool,
@@ -65,10 +55,6 @@ fn local(seconds: f64) -> Option<DateTime<Local>> {
     Some(DateTime::from_timestamp(seconds as i64, 0)?.with_timezone(&Local))
 }
 
-fn number(text: &str) -> u32 {
-    text.chars().filter(char::is_ascii_digit).collect::<String>().parse().unwrap_or(0)
-}
-
 impl Editor {
     pub fn change(store: &Store, entity: &str, task: &Task) -> Self {
         let mut draft = Draft {
@@ -81,10 +67,7 @@ impl Editor {
             let at = local(due.at);
             draft.date = due.day.or(at.map(|at| at.date_naive()));
             if let Some(at) = at.filter(|_| due.day.is_none()) {
-                let (afternoon, hour) = at.hour12();
-                draft.hour = if format::is_german(store) { at.hour() } else { hour }.to_string();
-                draft.minute = format!("{:02}", at.minute());
-                draft.afternoon = afternoon;
+                draft.time = TypedTime::new(store, at.time());
             }
         }
         Self {
@@ -117,8 +100,8 @@ impl Editor {
         match part {
             TaskText::Name => self.draft.name = text.into(),
             TaskText::Description => self.draft.description = text.into(),
-            TaskText::Hour => self.draft.hour = text.into(),
-            TaskText::Minute => self.draft.minute = text.into(),
+            TaskText::Hour => self.draft.time.hour = text.into(),
+            TaskText::Minute => self.draft.time.minute = text.into(),
         }
         // A time alone means today.
         if self.has_time() && self.draft.date.is_none() {
@@ -141,7 +124,7 @@ impl Editor {
     }
 
     fn has_time(&self) -> bool {
-        !(self.draft.hour.is_empty() && self.draft.minute.is_empty())
+        !self.draft.time.is_empty()
     }
 
     fn can_change(&self, entity: &Entity) -> bool {
@@ -151,12 +134,7 @@ impl Editor {
     /// The moment of a task with a time.
     fn moment(&self, store: &Store) -> Option<DateTime<Local>> {
         let day = self.draft.date.filter(|_| self.has_time())?;
-        let mut hour = number(&self.draft.hour);
-        if !format::is_german(store) && hour <= 12 {
-            hour = hour % 12 + if self.draft.afternoon { 12 } else { 0 };
-        }
-        let time = NaiveTime::from_hms_opt(hour.min(23), number(&self.draft.minute).min(59), 0)?;
-        Local.from_local_datetime(&day.and_time(time)).earliest()
+        Local.from_local_datetime(&day.and_time(self.draft.time.time(store))).earliest()
     }
 
     fn save(&self, store: &Store, entity: &Entity) -> Command {
@@ -188,7 +166,7 @@ impl Editor {
         saving(call(&entity.id, service, data))
     }
 
-    pub fn press(&mut self, store: &Store, button: TaskButton, index: usize, now: f64) -> Step {
+    pub fn press(&mut self, store: &Store, button: TaskButton, now: f64) -> Step {
         let Some(entity) = store.get(&self.entity) else { return Step::Close };
         let today = crate::calendar::today(now);
         match button {
@@ -197,7 +175,7 @@ impl Editor {
             TaskButton::Beside if self.draft == self.before && !self.waiting => return Step::Close,
             TaskButton::Beside => {}
             TaskButton::Done => self.draft.done = !self.draft.done,
-            TaskButton::Half => self.draft.afternoon = !self.draft.afternoon,
+            TaskButton::Half => self.draft.time.afternoon = !self.draft.time.afternoon,
             TaskButton::Save if self.waiting || self.draft == self.before || !self.can_change(entity) => {}
             TaskButton::Save if self.draft.name.trim().is_empty() => {
                 self.error = format::text(store, "task.required").into();
@@ -208,36 +186,24 @@ impl Editor {
                 let command = saving(call(&entity.id, "remove_item", json!({"item": [id]})));
                 return Step::Ask(Effect::Send(command), format::text(store, "task.question").into());
             }
-            TaskButton::Calendar => {
-                let day = self.draft.date;
-                self.picker = Some(Picker { month: month_start(day.unwrap_or(today), 0), day });
-            }
-            TaskButton::Cancel => self.picker = None,
-            TaskButton::Clear => {
-                self.picker = None;
-                self.draft.date = None;
-                self.draft.hour.clear();
-                self.draft.minute.clear();
-            }
-            TaskButton::Choose => {
-                if let Some(day) = self.picker.take().and_then(|p| p.day) {
-                    self.draft.date = Some(day);
-                }
-            }
-            TaskButton::Previous | TaskButton::Next => {
-                if let Some(picker) = &mut self.picker {
-                    picker.month = month_start(picker.month, if button == TaskButton::Next { 1 } else { -1 });
-                }
-            }
-            TaskButton::Today => self.picker = Some(Picker { month: month_start(today, 0), day: Some(today) }),
-            TaskButton::Day => {
-                if let Some(picker) = &mut self.picker {
-                    let day = first_cell(store, picker.month) + Days::new(index as u64);
-                    picker.day = Some(day).filter(|d| d.month() == picker.month.month()).or(picker.day);
-                }
-            }
+            TaskButton::Calendar => self.picker = Some(DayPicker::open(self.draft.date, today, None, true)),
         }
         Step::Stay
+    }
+
+    /// A button of the open calendar.
+    pub fn pick(&mut self, store: &Store, button: PickerButton, index: usize, now: f64) {
+        let Some(picker) = &mut self.picker else { return };
+        match picker.press(store, button, index, crate::calendar::today(now)) {
+            Pick::Stay => return,
+            Pick::Cancel => {}
+            Pick::Clear => {
+                self.draft.date = None;
+                self.draft.time = TypedTime::default();
+            }
+            Pick::Day(day) => self.draft.date = Some(day),
+        }
+        self.picker = None;
     }
 
     pub fn form(&self, store: &Store, entity: &Entity, now: f64) -> TaskForm {
@@ -246,7 +212,7 @@ impl Editor {
         let new = self.id.is_none();
         let can_change = self.can_change(entity);
         let times = supports(entity, DUE_TIME);
-        let half = if !times || format::is_german(store) { "" } else if draft.afternoon { "PM" } else { "AM" };
+        let half = if times { draft.time.half(store) } else { "" };
         let completed = self.completed.and_then(local).map(|at| {
             let mut date = format::short_date(store, &at);
             if at.year() != crate::calendar::today(now).year() {
@@ -255,7 +221,6 @@ impl Editor {
             }
             format!("{} {date}, {}", format::text(store, "todo_done"), format::time(store, &at))
         });
-        let picker = self.picker.as_ref();
         TaskForm {
             title: text(if new { "todo_add" } else { "task.edit" }),
             list: format::name(entity, &Value::Null).into(),
@@ -274,52 +239,25 @@ impl Editor {
             has_time: times,
             due_label: text("task.due"),
             date: draft.date.map(|day| format::numeric_date(store, day)).unwrap_or_default().into(),
-            hour: draft.hour.as_str().into(),
-            minute: draft.minute.as_str().into(),
+            hour: draft.time.hour.as_str().into(),
+            minute: draft.time.minute.as_str().into(),
             half: half.into(),
             save: text(if new { "todo_add" } else { "task.save" }),
             can_save: can_change && !self.waiting && draft != &self.before,
             delete: if !new && supports(entity, DELETE) { text("task.delete") } else { "".into() },
-            picking: picker.is_some(),
-            picked: match picker.and_then(|p| p.day) {
-                Some(day) => format::medium_date(store, day).into(),
-                None => text("task.pick"),
-            },
-            picked_year: picker.and_then(|p| p.day).map(|d| d.year().to_string()).unwrap_or_default().into(),
-            month: picker.map(|p| format!("{} {}", format::month_name(store, p.month), p.month.year())).unwrap_or_default().into(),
+            picker: self.picker.as_ref().map(|p| p.view(store)).unwrap_or_default(),
         }
     }
 
-    /// The first letters of the weekdays, and then the days of the open month.
-    pub fn days(&self, store: &Store, now: f64) -> Vec<TaskDay> {
-        let Some(picker) = &self.picker else { return vec![] };
-        let first = first_cell(store, picker.month);
-        let today = crate::calendar::today(now);
-        let cell = |index| first + Days::new(index);
-        let names = (0..7).map(|i| format::weekday(store, cell(i).weekday()).chars().take(1).collect::<String>());
-        let names = names.map(|name| TaskDay { text: name.into(), ..Default::default() });
-        let days = (0..42).map(|i| {
-            let day = cell(i);
-            let inside = day.month() == picker.month.month();
-            TaskDay {
-                text: if inside { day.day().to_string().into() } else { "".into() },
-                today: inside && day == today,
-                chosen: inside && picker.day == Some(day),
-            }
-        });
-        names.chain(days).collect()
+    pub fn days(&self, store: &Store, now: f64) -> Vec<FormDay> {
+        self.picker.as_ref().map(|p| p.days(store, crate::calendar::today(now))).unwrap_or_default()
     }
-}
-
-/// The day at the upper left of a month.
-fn first_cell(store: &Store, month: NaiveDate) -> NaiveDate {
-    month - Days::new(format::weekday_index(store, month))
 }
 
 /// The window waits for the answer to this.
 fn saving(command: Command) -> Command {
     match command {
-        Command::CallService { domain, service, data, .. } => Command::Todo {
+        Command::CallService { domain, service, data, .. } => Command::Change {
             message: json!({"type": "call_service", "domain": domain, "service": service, "service_data": data}),
             moves: None,
         },
@@ -357,13 +295,13 @@ mod tests {
     }
 
     fn press(editor: &mut Editor, store: &Store, button: TaskButton) -> Step {
-        editor.press(store, button, 0, noon())
+        editor.press(store, button, noon())
     }
 
     /// Service and data of what is sent.
     fn sent(step: Step) -> (String, Value) {
         match step {
-            Step::Send(Command::Todo { message, moves: None }) | Step::Ask(Effect::Send(Command::Todo { message, moves: None }), _) => {
+            Step::Send(Command::Change { message, moves: None }) | Step::Ask(Effect::Send(Command::Change { message, moves: None }), _) => {
                 assert_eq!((&message["type"], &message["domain"]), (&json!("call_service"), &json!("todo")));
                 (message["service"].as_str().unwrap().into(), message["service_data"].clone())
             }
@@ -418,7 +356,7 @@ mod tests {
         // Midnight and noon with 12 hours.
         for (afternoon, wanted) in [(false, "T00:05:00"), (true, "T12:05:00")] {
             editor.typed(TaskText::Hour, "12", noon());
-            editor.draft.afternoon = afternoon;
+            editor.draft.time.afternoon = afternoon;
             assert!(sent(press(&mut editor, &store, TaskButton::Save)).1["due_datetime"].as_str().unwrap().contains(wanted));
         }
         editor.wait();
@@ -427,7 +365,7 @@ mod tests {
         assert!(form(&editor, &store).error == "No" && !editor.is_waiting());
 
         press(&mut editor, &store, TaskButton::Calendar);
-        press(&mut editor, &store, TaskButton::Clear);
+        editor.pick(&store, PickerButton::Clear, 0, noon());
         let data = sent(press(&mut editor, &store, TaskButton::Save)).1;
         assert!(data["due_date"].is_null() && data.as_object().unwrap().contains_key("due_date") && data.get("due_datetime").is_none());
         // Without a status it stays so.
@@ -459,22 +397,22 @@ mod tests {
         let mut editor = open(&store, 0);
         press(&mut editor, &store, TaskButton::Calendar);
         let shown = form(&editor, &store);
-        assert_eq!((shown.picked.as_str(), shown.month.as_str()), ("Datum auswählen", "Dezember 2026"));
+        assert_eq!((shown.picker.picked.as_str(), shown.picker.month.as_str()), ("Datum auswählen", "Dezember 2026"));
         let days = editor.days(&store, noon());
         // December 2026 starts on a Tuesday.
         assert_eq!((days[0].text.as_str(), days[7].text.as_str(), days[8].text.as_str()), ("M", "", "1"));
         assert!(days[7 + 23].today && days[7 + 32].text.is_empty());
-        press(&mut editor, &store, TaskButton::Next);
-        editor.press(&store, TaskButton::Day, 0, noon());
-        assert_eq!(form(&editor, &store).picked, "Datum auswählen", "not a day of this month");
+        editor.pick(&store, PickerButton::Next, 0, noon());
+        editor.pick(&store, PickerButton::Day, 0, noon());
+        assert_eq!(form(&editor, &store).picker.picked, "Datum auswählen", "not a day of this month");
         // January 2027 starts on a Friday.
-        editor.press(&store, TaskButton::Day, 4, noon());
-        assert_eq!((form(&editor, &store).picked.as_str(), form(&editor, &store).picked_year.as_str()), ("1. Jan. 2027", "2027"));
-        press(&mut editor, &store, TaskButton::Cancel);
+        editor.pick(&store, PickerButton::Day, 4, noon());
+        assert_eq!((form(&editor, &store).picker.picked.as_str(), form(&editor, &store).picker.year.as_str()), ("1. Jan. 2027", "2027"));
+        editor.pick(&store, PickerButton::Cancel, 0, noon());
         assert!(form(&editor, &store).date.is_empty());
         press(&mut editor, &store, TaskButton::Calendar);
-        press(&mut editor, &store, TaskButton::Today);
-        press(&mut editor, &store, TaskButton::Choose);
+        editor.pick(&store, PickerButton::Today, 0, noon());
+        editor.pick(&store, PickerButton::Choose, 0, noon());
         assert_eq!(sent(press(&mut editor, &store, TaskButton::Save)).1["due_date"], "2026-12-23");
     }
 }

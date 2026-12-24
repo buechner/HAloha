@@ -15,7 +15,8 @@ use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::todo_card::{self, Task};
 use crate::todo_edit::{Editor, Step};
 use crate::features::{self, Press};
-use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, links};
+use crate::occasion_edit::{self, Question};
+use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, OccasionButton, PickerButton, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, links};
 use chrono::Timelike;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
@@ -24,6 +25,15 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+/// The event whose details are open.
+struct OpenOccasion {
+    event: Rc<Occasion>,
+    color: color::Rgb,
+    /// It is being deleted.
+    waiting: bool,
+    error: String,
+}
 
 pub struct App {
     window: slint::Weak<MainWindow>,
@@ -68,7 +78,11 @@ pub struct App {
     /// What Home Assistant has been asked for beside the feeds of the dashboard.
     feeds: Vec<Feed>,
     /// The event whose details are open, with its colour.
-    occasion: Option<(Rc<Occasion>, color::Rgb)>,
+    occasion: Option<OpenOccasion>,
+    /// The open window to change an event of a calendar.
+    occasion_editor: Option<occasion_edit::Editor>,
+    /// Asks which repetitions of an event are meant.
+    range: Option<Question>,
     /// What happened to an entity.
     activity: Option<(String, Rc<Entry>)>,
     /// The open window to change a task of a to-do list.
@@ -165,6 +179,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         wanted: vec![],
         feeds: vec![],
         occasion: None,
+        occasion_editor: None,
+        range: None,
         activity: None,
         editor: None,
         order: None,
@@ -219,7 +235,24 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     connect!(on_task_typed, |app, part, text| if let Some(editor) = &mut app.editor {
         editor.typed(part, &text, now());
     });
-    connect!(on_task_press, |app, button, index| app.edit(button, index as usize));
+    connect!(on_task_press, |app, button| app.edit(button));
+    connect!(on_occasion_typed, |app, part, text| if let Some(editor) = &mut app.occasion_editor {
+        editor.typed(part, &text);
+    });
+    connect!(on_occasion_press, |app, button, index| app.edit_occasion(button, index));
+    connect!(on_pick, |app, button, index| app.pick(button, index as usize));
+    connect!(on_edit_event, |app| if let Some(open) = app.occasion.take_if(|open| !open.waiting) {
+        app.occasion_editor = Some(occasion_edit::Editor::change(&app.store, &open.event));
+    });
+    connect!(on_delete_event, |app| if let Some(open) = app.occasion.as_ref().filter(|open| !open.waiting) {
+        app.range = Some(Question::delete(&open.event));
+    });
+    connect!(on_range_choose, |app, later| if let Some(question) = &mut app.range {
+        question.later = later;
+    });
+    connect!(on_range_answer, |app, yes| if let Some(question) = app.range.take().filter(|_| yes) {
+        app.confirm(&question);
+    });
     connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
         app.store.codes.insert(card, text.into());
     });
@@ -294,9 +327,7 @@ impl App {
             Event::Image(request, result) => self.show_picture(request, result),
             Event::Disconnected(reason) => {
                 // The answer will not arrive any more.
-                if let Some(editor) = self.editor.as_mut().filter(|e| e.is_waiting()) {
-                    editor.failed(&reason);
-                }
+                self.refused(&reason);
                 self.order = None;
                 self.offline = Some(format!("Not connected, values may be outdated: {reason}"));
             }
@@ -396,13 +427,17 @@ impl App {
                 }
                 self.toast(&error, 4);
             }
-            Event::Todo { moves: None, result } => match (result, self.editor.as_mut().filter(|e| e.is_waiting())) {
-                (Ok(()), Some(_)) => self.editor = None,
-                (Err(error), Some(editor)) => editor.failed(&error),
-                (Err(error), None) => self.toast(&error, 4),
-                (Ok(()), None) => {}
-            },
-            Event::Todo { moves: Some(entity), result } => {
+            Event::Change { moves: None, result: Ok(()) } => {
+                self.editor.take_if(|e| e.is_waiting());
+                self.occasion_editor.take_if(|e| e.is_waiting());
+                self.occasion.take_if(|open| open.waiting);
+            }
+            Event::Change { moves: None, result: Err(error) } => {
+                if !self.refused(&error) {
+                    self.toast(&error, 4);
+                }
+            }
+            Event::Change { moves: Some(entity), result } => {
                 let before = self.order.take_if(|(id, _)| *id == entity);
                 if let Err(error) = result {
                     if let Some((_, tasks)) = before {
@@ -419,10 +454,61 @@ impl App {
         self.store.tasks.get(entity).into_iter().flatten().map(|t| t.name.clone()).collect()
     }
 
-    /// A button of the window to change a task.
-    fn edit(&mut self, button: TaskButton, index: usize) {
-        let Some(editor) = &mut self.editor else { return };
+    /// Shows an error in the window that waits for an answer, if there is one.
+    fn refused(&mut self, error: &str) -> bool {
+        if let Some(editor) = self.editor.as_mut().filter(|e| e.is_waiting()) {
+            editor.failed(error);
+        } else if let Some(editor) = self.occasion_editor.as_mut().filter(|e| e.is_waiting()) {
+            editor.failed(error);
+        } else if let Some(open) = self.occasion.as_mut().filter(|open| open.waiting) {
+            (open.waiting, open.error) = (false, error.into());
+        } else {
+            return false;
+        }
+        true
+    }
+
+    /// A button of the calendar in one of the windows.
+    fn pick(&mut self, button: PickerButton, index: usize) {
+        if let Some(editor) = &mut self.occasion_editor {
+            editor.pick(&self.store, button, index, now());
+        } else if let Some(editor) = &mut self.editor {
+            editor.pick(&self.store, button, index, now());
+        }
+    }
+
+    /// A button of the window to change an event.
+    fn edit_occasion(&mut self, button: OccasionButton, index: i32) {
+        let Some(editor) = &mut self.occasion_editor else { return };
         match editor.press(&self.store, button, index, now()) {
+            occasion_edit::Step::Stay => {}
+            occasion_edit::Step::Close => self.occasion_editor = None,
+            occasion_edit::Step::Send(command) => {
+                editor.wait();
+                (self.send)(command);
+            }
+            occasion_edit::Step::Ask(question) => self.range = Some(question),
+        }
+    }
+
+    /// Deletes or saves an event after the question about it.
+    fn confirm(&mut self, question: &Question) {
+        let command = match &self.occasion_editor {
+            Some(editor) if !question.delete => editor.save(&self.store, question.later),
+            _ => question.command(),
+        };
+        if let Some(editor) = &mut self.occasion_editor {
+            editor.wait();
+        } else if let Some(open) = &mut self.occasion {
+            (open.waiting, open.error) = (true, String::new());
+        }
+        (self.send)(command);
+    }
+
+    /// A button of the window to change a task.
+    fn edit(&mut self, button: TaskButton) {
+        let Some(editor) = &mut self.editor else { return };
+        match editor.press(&self.store, button, now()) {
             Step::Stay => {}
             Step::Close => self.editor = None,
             Step::Send(command) => self.run(Effect::Send(command)),
@@ -445,7 +531,7 @@ impl App {
             }
             todo_card::reorder(tasks, &id, above.as_deref());
         }
-        (self.send)(Command::Todo { message, moves: Some(grip.entity.clone()) });
+        (self.send)(Command::Change { message, moves: Some(grip.entity.clone()) });
     }
 
     /// A view with one button for every dashboard that can be shown.
@@ -662,7 +748,10 @@ impl App {
             }
             Press::Note(text) => self.toast(text, 10),
             Press::Energy { key, turn } => self.select_energy(key, turn),
-            Press::Occasion(event, color) => self.occasion = Some((event, color)),
+            Press::Occasion(event, color) => self.occasion = Some(OpenOccasion { event, color, waiting: false, error: String::new() }),
+            Press::NewOccasion(calendar, day) => {
+                self.occasion_editor = Some(occasion_edit::Editor::add(&self.store, &calendar, day, now()));
+            }
             Press::Activity(entity, entry) => self.activity = Some((entity, entry)),
             Press::Expand(entity) => {
                 if !self.store.expanded.remove(&entity) {
@@ -781,7 +870,7 @@ impl App {
             Effect::None => {}
             Effect::MoreInfo(entity) => (self.details, self.page) = (Some(entity), Page::Main),
             Effect::Send(command) => {
-                if let (Command::Todo { moves: None, .. }, Some(editor)) = (&command, &mut self.editor) {
+                if let (Command::Change { moves: None, .. }, Some(editor)) = (&command, &mut self.editor) {
                     editor.wait();
                 }
                 (self.send)(command);
@@ -833,8 +922,10 @@ impl App {
         }
     }
 
-    fn event_details(&self, event: &Occasion, color: color::Rgb, now: f64) -> EventDetails {
+    fn event_details(&self, open: &OpenOccasion, now: f64) -> EventDetails {
         let store = &self.store;
+        let event = &open.event;
+        let button = |feature, key| if occasion_edit::allows(store, event, feature) { format::text(store, key) } else { "" };
         let entity = store.get(&event.calendar);
         let mut lines = vec![event.when(store), calendar::rule_text(store, &event.rule)];
         if event.tentative {
@@ -850,7 +941,10 @@ impl App {
             calendar: entity.map(|e| format::name(e, &Value::Null)).unwrap_or_default().into(),
             changed: entity.map(|e| format::relative_time(store, e.last_changed, now)).unwrap_or_default().into(),
             icon: entity.map(|e| format::icon(store, e, &Value::Null)).unwrap_or_default().into(),
-            color: slint::Color::from_argb_encoded(0xff00_0000 | color),
+            color: slint::Color::from_argb_encoded(0xff00_0000 | open.color),
+            error: open.error.as_str().into(),
+            edit: button(occasion_edit::UPDATE, "event.edit").into(),
+            delete: button(occasion_edit::DELETE, "event.delete").into(),
         }
     }
 
@@ -955,15 +1049,33 @@ impl App {
         let editor = self.editor.as_ref().and_then(|editor| Some((editor, self.store.get(&editor.entity)?)));
         if let Some((editor, entity)) = editor {
             window.set_task(editor.form(&self.store, entity, now));
-            let days = editor.days(&self.store, now);
-            if window.get_task_days().iter().ne(days.iter().cloned()) {
-                window.set_task_days(ModelRc::new(VecModel::from(days)));
-            }
         }
         window.set_task_open(editor.is_some());
-        if let Some((event, color)) = &self.occasion {
-            window.set_event(self.event_details(event, *color, now));
+        if let Some(open) = &self.occasion {
+            window.set_event(self.event_details(open, now));
         }
+        if let Some(editor) = &self.occasion_editor {
+            window.set_occasion(editor.form(&self.store));
+            // Unchanged parts keep their touch.
+            let weekdays = editor.weekdays(&self.store);
+            if window.get_occasion_weekdays().iter().ne(weekdays.iter().cloned()) {
+                window.set_occasion_weekdays(ModelRc::new(VecModel::from(weekdays)));
+            }
+            let entries = editor.entries(&self.store);
+            if window.get_occasion_entries().iter().ne(entries.iter().cloned()) {
+                window.set_occasion_entries(ModelRc::new(VecModel::from(entries)));
+            }
+        }
+        window.set_occasion_open(self.occasion_editor.is_some());
+        let tasks = || self.editor.as_ref().map(|e| e.days(&self.store, now)).unwrap_or_default();
+        let days = self.occasion_editor.as_ref().map_or_else(tasks, |e| e.days(&self.store, now));
+        if window.get_picker_days().iter().ne(days.iter().cloned()) {
+            window.set_picker_days(ModelRc::new(VecModel::from(days)));
+        }
+        if let Some(question) = &self.range {
+            window.set_range(question.form(&self.store));
+        }
+        window.set_range_open(self.range.is_some());
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
         window.set_details_open(entity.is_some());
         window.set_details_height(controls.as_ref().map_or(0.0, |c| c.height));

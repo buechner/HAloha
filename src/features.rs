@@ -17,6 +17,7 @@ use crate::grid::Rect;
 use crate::sparkline::{self, Footer};
 use crate::store::{Entity, Store, domain};
 use crate::{Kind, Slide};
+use chrono::NaiveDate;
 use serde_json::{Value, json};
 use slint::{Color, Model, ModelRc, VecModel};
 use std::rc::Rc;
@@ -75,6 +76,8 @@ pub enum Press {
     Energy { key: String, turn: energy::Turn },
     /// Opens the details of an event with the colour of its calendar.
     Occasion(Rc<Occasion>, Rgb),
+    /// Adds an event to a calendar, on a day or else now.
+    NewOccasion(String, Option<NaiveDate>),
     /// A small menu next to the button.
     More(Vec<Entry>),
     /// Opens the details of what happened to this entity.

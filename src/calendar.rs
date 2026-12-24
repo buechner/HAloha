@@ -11,6 +11,10 @@ use std::rc::Rc;
 #[derive(Debug, Clone, PartialEq)]
 pub struct Occasion {
     pub calendar: String,
+    /// Needed to change it. Not every calendar has one.
+    pub id: String,
+    /// Which one of the repetitions it is.
+    pub repetition: String,
     pub title: String,
     pub location: String,
     pub description: String,
@@ -47,6 +51,8 @@ pub fn parse(calendar: &str, event: &Value) -> Occasions {
         let (end, _) = point(&raw["end"])?;
         Some(Rc::new(Occasion {
             calendar: calendar.to_string(),
+            id: text(&raw["uid"]),
+            repetition: text(&raw["recurrence_id"]),
             title: text(&raw["summary"]),
             location: text(&raw["location"]),
             description: text(&raw["description"]),
@@ -348,6 +354,16 @@ impl Shown {
             (Turn::Previous, mode) => day.checked_sub_days(Days::new(if mode == Mode::Day { 1 } else { 7 })),
         };
         self.day = new.filter(|d| *d != today);
+    }
+
+    /// The day for a new event, if it is not to start now.
+    pub fn new_day(&self, today: NaiveDate) -> Option<NaiveDate> {
+        let day = self.day.unwrap_or(today);
+        match self.mode {
+            Mode::Day => Some(day),
+            Mode::Month if (day.year(), day.month()) != (today.year(), today.month()) => day.with_day(1),
+            _ => None,
+        }
     }
 
     /// The first day that is shown, and the number of days.

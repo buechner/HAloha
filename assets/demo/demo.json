@@ -452,6 +452,7 @@
          "calendar.family",
          "calendar.work"
         ],
+        "show_add_event": true,
         "grid_options": {
          "columns": "full",
          "rows": 9
@@ -1794,14 +1795,16 @@
   "calendar.family": {
    "s": "off",
    "a": {
-    "friendly_name": "Family"
+    "friendly_name": "Family",
+    "supported_features": 7
    },
    "lc": 1798000000.0
   },
   "calendar.work": {
    "s": "off",
    "a": {
-    "friendly_name": "Work"
+    "friendly_name": "Work",
+    "supported_features": 7
    },
    "lc": 1798000000.0
   },
