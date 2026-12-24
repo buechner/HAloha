@@ -4,6 +4,7 @@ use crate::condition::Zones;
 use crate::links::Links;
 use crate::areas::Area;
 use crate::calendar::{self, Occasions, Shown};
+use crate::chart_touch::Probe;
 use crate::energy::{Energy, Known, Picker, Range, Selection};
 use crate::image_colors::Colors;
 use crate::mini_graph_card;
@@ -205,6 +206,10 @@ pub struct Store {
     pub doors: HashMap<String, (bool, f64)>,
     /// Lights whose tile shows the saturation instead of the hue.
     pub expanded: BTreeSet<String>,
+    /// Where a chart has been touched, to show its values there.
+    pub probe: Option<Probe>,
+    /// What is hidden in charts, by chart.
+    pub hidden: HashMap<Rc<str>, BTreeSet<String>>,
     /// The slider that a light card shows, if it has several.
     pub controls: HashMap<String, u8>,
 }

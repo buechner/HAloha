@@ -6,14 +6,15 @@
 use crate::canvas::{Align, Canvas, block, fit, rgb, text_width, wrap};
 use crate::card::Card;
 use crate::cards::{Actions, BORDER, Builder, flag, none};
+use crate::chart_touch::{self, Line, Place, Tip};
 use crate::color::Rgb;
 use crate::energy::{self, Energy, Kind, Period, Range, Source};
 use crate::energy_cards::{BATTERY_IN, BATTERY_OUT, GAS, GRID_IN, SOLAR, WATER, grid_out, money, shade};
 use crate::energy_date::PRIMARY;
 use crate::format;
 use crate::grid::Rect;
-use crate::history::{Entry, legend_height};
-use crate::statistics::{Chart, Points, Series, Span, TITLE};
+use crate::history::{Entry, legend_height, local};
+use crate::statistics::{Chart, Dashed, Plot, Points, Series, Span, TITLE};
 use crate::time_axis::DAY;
 use chrono::{Datelike, Duration, Local, TimeZone, Timelike};
 use serde_json::{Value, json};
@@ -141,23 +142,39 @@ impl Builder<'_> {
         if combine && sources.len() > 1 {
             groups = vec![sources];
         }
+        let store = self.context.store;
+        let names: Vec<String> = groups
+            .iter()
+            .map(|group| match group.as_slice() {
+                [one] => one.name.clone().unwrap_or_else(|| one.from.first().map(|id| energy.label(store, id)).unwrap_or_default()),
+                _ => format::text(store, match graph {
+                    Graph::Gas => "energy.gas",
+                    Graph::Water => "energy.water",
+                    _ => "energy.solar",
+                }).into(),
+            })
+            .collect();
+        let titled = |key, name: &str| named(format::text(store, key), name);
         for (index, group) in groups.iter().enumerate() {
             let ids: Vec<&str> = group.iter().flat_map(|s| &s.from).map(String::as_str).collect();
             let points = energy.joined(&ids).into_iter().filter(|p| p.1 != 0.0).map(|(at, v)| (at + half, Some(v)));
-            add(String::new(), shade(graph.color(), index, self.dark), points.collect());
+            let name = if graph == Graph::Solar { titled("energy.production", &names[index]) } else { names[index].clone() };
+            add(name, shade(graph.color(), index, self.dark), points.collect());
         }
         if graph == Graph::Solar {
-            chart.lines = self.expected(energy, &groups, half);
+            let lines = self.expected(energy, &groups, half).into_iter();
+            chart.lines = lines.map(|(index, points)| Dashed { name: titled("energy.forecast", &names[index]), points }).collect();
         }
         chart
     }
 
-    /// Lines for what the solar panels are expected to produce.
-    fn expected(&self, energy: &Energy, groups: &[Vec<&Source>], half: f64) -> Vec<Vec<(f64, f64)>> {
+    /// Lines for what the solar panels are expected to produce, with the
+    /// number of their group.
+    fn expected(&self, energy: &Energy, groups: &[Vec<&Source>], half: f64) -> Vec<(usize, Vec<(f64, f64, f64)>)> {
         let (from, to) = (energy::midnight(energy.range.first), energy::midnight(energy.range.last + Duration::days(1)));
         let mut below = Values::new();
         let mut lines = vec![];
-        for group in groups {
+        for (index, group) in groups.iter().enumerate() {
             let mut ids: Vec<&String> = group.iter().flat_map(|s| &s.forecasts).collect();
             ids.sort();
             ids.dedup();
@@ -172,16 +189,16 @@ impl Builder<'_> {
                 *sums.entry(start).or_default() += watt_hours / 1000.0;
             }
             // Several forecasts are on top of each other.
-            let line: Vec<(f64, f64)> = sums
+            let line: Vec<(f64, f64, f64)> = sums
                 .into_iter()
                 .map(|(at, v)| {
                     let sum = below.entry(at).or_default();
                     *sum += v;
-                    (at as f64 + half, *sum)
+                    (at as f64 + half, *sum, v)
                 })
                 .collect();
             if !line.is_empty() {
-                lines.push(line);
+                lines.push((index, line));
             }
         }
         lines
@@ -308,8 +325,59 @@ impl Builder<'_> {
         if graph != Graph::Usage || !flag(&card["show_legend"], true) {
             return vec![];
         }
-        let entry = |s: &Series| Entry { name: s.name.clone(), value: String::new(), color: rgb(s.color).with_alpha(s.fill), entity: None };
+        let entry = |s: &Series| Entry { id: s.name.clone(), name: s.name.clone(), value: String::new(), color: rgb(s.color).with_alpha(s.fill), entity: None };
         chart.series.iter().map(entry).collect()
+    }
+
+    /// The values at the time that is nearest.
+    fn energy_tip(&self, graph: Graph, energy: &Energy, chart: &Chart, plot: &Plot, at: (f32, f32)) -> Option<Tip> {
+        let store = self.context.store;
+        let time = chart.nearest(plot.time(at)?)?;
+        let shown = |value: f64| {
+            let text = format::rounded(value, 0, if value < 0.1 { 3 } else { 2 }, &store.language);
+            (text != "0").then(|| format::with_unit(text, &chart.unit, &store.language))
+        };
+        let bars = || chart.series.iter().filter_map(|s| Some((s, s.at(time)?)));
+        let mut sorted: Vec<_> = bars().collect();
+        if graph == Graph::Usage {
+            // As the bars are on the screen, from the top to the bottom.
+            let (mut above, below): (Vec<_>, Vec<_>) = sorted.into_iter().partition(|b| b.1 >= 0.0);
+            above.reverse();
+            above.extend(below);
+            sorted = above;
+        }
+        let day = local(time);
+        let title = match energy.range.period() {
+            Period::Month => format::month(store, &day, true),
+            Period::Day => {
+                let comma = if format::is_german(store) { ".," } else { "," };
+                format!("{}{comma} {}", format::weekday(store, day.weekday()), format::short_date(store, &day))
+            }
+            Period::Hour => {
+                let start = format::time(store, &local(time - HOUR / 2.0));
+                if sorted.is_empty() { start } else { format!("{start} – {}", format::time(store, &local(time + HOUR / 2.0))) }
+            }
+        };
+        let row = |color, name: &str, value| shown(value).map(|text| Line::dot(color, format!("{name}: {text}")));
+        let mut lines = vec![Line::title(title)];
+        lines.extend(sorted.iter().filter_map(|(s, value)| row(rgb(s.color).with_alpha(s.fill), &s.name, *value)));
+        for line in &chart.lines {
+            let value = line.points.iter().find(|p| p.0 == time).map(|p| p.2);
+            lines.extend(value.and_then(|v| row(self.palette.text, &line.name, v)));
+        }
+        if lines.len() == 1 {
+            return None;
+        }
+        let used: Vec<f64> = sorted.iter().map(|b| b.1).filter(|v| *v > 0.0 && shown(*v).is_some()).collect();
+        if used.len() > 1 {
+            let total = format::rounded(used.iter().sum(), 0, 2, &store.language);
+            let text = format::text(store, if graph == Graph::Solar { "energy.total_produced" } else { "energy.total_used" });
+            let text = text.replace("{num}", &format::with_unit(total, &chart.unit, &store.language));
+            lines.push(Line { bold: true, ..Line::plain(text) });
+        }
+        let mut marks = Canvas::default();
+        chart_touch::pointer(&mut marks, plot.x(time), plot.top, plot.bottom);
+        Some(Tip { place: Place::Free, marks, lines })
     }
 
     /// The title of a card, with small values at the right. Those that do not
@@ -374,12 +442,15 @@ impl Card for Graph {
         if let Some(span) = chart.span.as_mut().filter(|_| empty) {
             span.band = 0.0;
         }
+        let key = chart_touch::key(card, 0);
+        let entries = ui.energy_legend(*self, card, &chart);
+        chart.hide(|s| ui.is_hidden(&key, &s.name));
         let width = area.w - 2.0 * PADDING;
         let mut canvas = Canvas::default();
         let top = ui.energy_title(&mut canvas, card, &ui.energy_chips(*self, energy), area.w);
         let place = Rect { x: PADDING, y: top, w: width, h: (width / 2.0).clamp(200.0, 350.0) };
         let period = if energy.range.period() == Period::Month { "month" } else { "day" };
-        ui.statistics_plot(&mut canvas, &json!({"chart_type": "bar-stack", "period": period}), &chart, place);
+        let plot = ui.statistics_plot(&mut canvas, &json!({"chart_type": "bar-stack", "period": period}), &chart, place);
         // The other graphs of the original stay empty without a word.
         if empty && *self == Graph::Usage {
             let today = energy.range.first == ui.clock().date_naive();
@@ -393,10 +464,11 @@ impl Card for Graph {
                 canvas.text(line, left, first + 22.4 * index as f32, 14.0, ui.palette.text, false, Align::Left);
             }
         }
+        let tip = ui.probed(&key).and_then(|at| ui.energy_tip(*self, energy, &chart, &plot, at));
         ui.canvas(area, canvas, true, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
-        let entries = ui.energy_legend(*self, card, &chart);
+        ui.probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
         if !entries.is_empty() {
-            ui.legend(&entries, area.x + PADDING, area.y + place.y + place.h + 12.0, width);
+            ui.legend(&key, &entries, area.x + PADDING, area.y + place.y + place.h + 12.0, width);
         }
     }
 }
@@ -440,6 +512,32 @@ mod tests {
         let high = |width: f32| ui.energy_title(&mut Canvas::default(), &json!({"title": "Usage"}), &chips, width);
         assert!(high(200.0) > high(400.0));
         assert_eq!(high(400.0), TITLE + 1.0);
+    }
+
+    #[test]
+    fn a_touch_shows_the_energy_of_an_hour() {
+        let (store, now) = store();
+        let energy = crate::energy::tests::sample();
+        let ui = Builder::new(&store, 400.0, true, now);
+        let place = Rect { x: 0.0, y: 0.0, w: 400.0, h: 200.0 };
+        let tip = |graph: Graph, bar: usize| {
+            let chart = ui.energy_chart(graph, &json!({}), &energy);
+            let plot = ui.statistics_plot(&mut Canvas::default(), &json!({"chart_type": "bar-stack", "period": "day"}), &chart, place);
+            let times: Vec<f64> = chart.series.iter().flat_map(|s| s.points.iter().map(|p| p.0)).collect();
+            let at = (plot.x(times[bar]), 100.0);
+            ui.energy_tip(graph, &energy, &chart, &plot, at).map(|t| t.lines.into_iter().map(|l| l.text).collect::<Vec<_>>())
+        };
+        let gas = tip(Graph::Gas, 0).unwrap();
+        assert!(gas[0].contains(" – ") && gas[1].ends_with("m³"), "{gas:?}");
+        assert_eq!(gas.len(), 2);
+        // Only what was used is added up.
+        let count = ui.energy_chart(Graph::Usage, &json!({}), &energy).series[0].points.len();
+        let all: Vec<_> = (0..count).filter_map(|bar| tip(Graph::Usage, bar)).collect();
+        for lines in &all {
+            let used = lines[1..].iter().filter(|l| l.contains(": ") && !l.contains(": -")).count();
+            assert_eq!(lines.last().unwrap().starts_with("Total "), used > 1, "{lines:?}");
+        }
+        assert!(!all.is_empty());
     }
 
     #[test]

@@ -47,6 +47,7 @@ display, create a separate user without administrator rights.
 | --- | --- |
 | Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, clock, date, entity filter, shortcut, alert, to-do list, energy (date selection, distribution, usage, solar, gas and water graph, sources table, devices graph, the four gauges), grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
+| Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers |
 | Views | sections, masonry, panel and sidebar, with badges, headers, footers, section backgrounds, tabs, subviews and `visibility` |
@@ -61,9 +62,8 @@ No rush, we are on island time. These are still missing or differ from the origi
 
 - All other standard cards: map, the energy cards with a graph per device, for the
   balance of the grid, for flows (sankey) and for power, …
-- Energy: comparing with another period, downloading data, tapping for exact
-  values, hiding a bar by its legend, and a battery capacity that comes from a
-  sensor. After a restart the cards show today again. The energy dashboard itself
+- Energy: comparing with another period, downloading data, and a battery capacity
+  that comes from a sensor. After a restart the cards show today again. The energy dashboard itself
   cannot be opened, because Home Assistant generates it in the browser. The dots
   of the distribution move ten times a second, to save power
 - Calendar: creating, changing and deleting events. In a list, the headings of the
@@ -73,10 +73,9 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features `temperature-forecast`, `precipitation-forecast` and `date-set`, and
   features of custom cards
-- History graph: tapping for exact values, hiding a line, a logarithmic axis,
+- History graph: opening the history by its title, zooming, a logarithmic axis,
   and long-term statistics before the recorded states. It shows what the recorder keeps, 10 days by default.
-- Statistics graph: tapping for exact values, hiding a line, opening the history
-  by its title, and the period `year`
+- Statistics graph: opening the history by its title, zooming, and the period `year`
 - Clock and date: other time zones are those that the system has installed in
   `/usr/share/zoneinfo`. A smooth second hand moves five times a second, to save power.
 - Shortcut: Assist, websites and the pages of Home Assistant itself, such as the settings,

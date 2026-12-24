@@ -313,6 +313,18 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "energy.exported" => "{name} exported",
         "energy.consumed" if de => "{name}-Verbrauch",
         "energy.consumed" => "{name} consumed",
+        "energy.usage" if de => "Energie",
+        "energy.usage" => "Energy",
+        "energy.total_used" if de => "{num} gesamt",
+        "energy.total_used" => "Total {num}",
+        "energy.total_produced" if de => "{num} Gesamterzeugung",
+        "energy.total_produced" => "Total produced {num}",
+        "energy.production" if de => "Erzeugung {name}",
+        "energy.production" => "Production {name}",
+        "energy.forecast" if de => "Vorhersage {name}",
+        "energy.forecast" => "Forecast {name}",
+        "duration" if de => "Dauer",
+        "duration" => "Duration",
         "energy.sum" if de => "Gesamt",
         "energy.sum" => "Total",
         "energy.untracked_use" if de => "Nicht erfasster Verbrauch",
@@ -398,6 +410,16 @@ pub fn time(store: &Store, at: &DateTime<Local>) -> String {
     } else {
         at.format("%-I:%M %p").to_string()
     }
+}
+
+/// The same with seconds.
+pub fn exact_time(store: &Store, at: &DateTime<Local>) -> String {
+    at.format(if is_german(store) { "%H:%M:%S" } else { "%-I:%M:%S %p" }).to_string()
+}
+
+pub fn exact_date_time(store: &Store, at: &DateTime<Local>) -> String {
+    let at_time = if is_german(store) { "um" } else { "at" };
+    format!("{} {at_time} {}", long_date(store, at.date_naive()), exact_time(store, at))
 }
 
 pub fn short_date(store: &Store, at: &DateTime<Local>) -> String {

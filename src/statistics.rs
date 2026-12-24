@@ -1,12 +1,13 @@
 //! The statistics graph card: long-term statistics as lines or bars.
 
 use crate::canvas::{Align, Canvas, fit, rgb, text_width};
-use crate::cards::{Actions, BORDER, Builder, as_config, flag, none, row_count};
+use crate::cards::{BORDER, Builder, as_config, flag, row_count};
+use crate::chart_touch::{self, Key, Line, Place, Tip, quiet};
 use crate::color::{self, Rgb};
 use crate::energy::{self, Period, Range};
 use crate::format;
 use crate::grid::Rect;
-use crate::history::{Axis, COLORS, Entry, GAP_OF_DATA, axis, legend_height, nice};
+use crate::history::{Axis, COLORS, Entry, GAP_OF_DATA, axis, legend_height, local, nice};
 use crate::statistic_card;
 use crate::store::{Feed, Store};
 use crate::time_axis::{self, DAY, FONT};
@@ -162,6 +163,36 @@ pub(crate) struct Span {
     pub parts: f64,
 }
 
+/// A broken line above everything else.
+pub(crate) struct Dashed {
+    pub name: String,
+    /// Time and height of each point, and its own value.
+    pub points: Vec<(f64, f64, f64)>,
+}
+
+/// Where a chart is in its drawing.
+pub(crate) struct Plot {
+    pub left: f32,
+    pub right: f32,
+    pub top: f32,
+    pub bottom: f32,
+    /// Time at the left edge, and from there to the right one.
+    from: f64,
+    span: f64,
+}
+
+impl Plot {
+    /// The time at a place, if that is inside of the chart.
+    pub fn time(&self, (x, y): (f32, f32)) -> Option<f64> {
+        let inside = (self.left..=self.right).contains(&x) && (self.top..=self.bottom).contains(&y);
+        inside.then(|| self.from + f64::from((x - self.left) / (self.right - self.left)) * self.span)
+    }
+
+    pub fn x(&self, time: f64) -> f32 {
+        self.left + ((time - self.from) / self.span) as f32 * (self.right - self.left)
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct Chart {
     pub series: Vec<Series>,
@@ -171,8 +202,33 @@ pub(crate) struct Chart {
     pub span: Option<Span>,
     /// Bars have a limited width and thin borders.
     pub slim: bool,
-    /// Broken lines above everything else.
-    pub lines: Vec<Vec<(f64, f64)>>,
+    pub lines: Vec<Dashed>,
+}
+
+impl Chart {
+    /// The time with a value that is nearest.
+    pub fn nearest(&self, time: f64) -> Option<f64> {
+        let lines = self.lines.iter().flat_map(|l| l.points.iter().map(|p| p.0));
+        chart_touch::nearest(self.series.iter().flat_map(|s| s.points.iter().map(|p| p.0)).chain(lines), time)
+    }
+
+    /// Leaves out series, but not their place among the bars.
+    pub fn hide(&mut self, hidden: impl Fn(&Series) -> bool) {
+        let gone: Vec<bool> = self.series.iter().map(hidden).collect();
+        for (series, _) in self.series.iter_mut().zip(&gone).filter(|s| *s.1) {
+            series.points = vec![];
+        }
+        for series in &mut self.series {
+            series.band = series.band.filter(|b| !gone[*b]);
+        }
+    }
+}
+
+impl Series {
+    /// The value at exactly this time.
+    pub fn at(&self, time: f64) -> Option<f64> {
+        self.points.iter().find(|p| p.0 == time)?.1
+    }
 }
 
 fn kind(card: &Value) -> (bool, bool) {
@@ -323,7 +379,7 @@ fn legend_entries(card: &Value, store: &Store, data: &Statistics, chart: &Chart)
         return chart
             .labels
             .iter()
-            .map(|l| Entry { name: l.name.clone(), value: String::new(), color: l.color, entity: entity(&l.id) })
+            .map(|l| Entry { id: l.id.clone(), name: l.name.clone(), value: String::new(), color: l.color, entity: entity(&l.id) })
             .collect();
     }
     let bars = kind(card).0;
@@ -331,6 +387,7 @@ fn legend_entries(card: &Value, store: &Store, data: &Statistics, chart: &Chart)
         .series
         .iter()
         .map(|s| Entry {
+            id: s.name.clone(),
             name: s.name.clone(),
             value: String::new(),
             color: rgb(s.color).with_alpha(if bars { s.fill } else { s.opacity }),
@@ -583,6 +640,44 @@ impl Builder<'_> {
         Cow::Owned(card)
     }
 
+    /// Leaves out what is hidden by the legend.
+    fn hide_statistics(&self, key: &Key, data: &Statistics, chart: &mut Chart) {
+        let together = chart.labels.len() > 1;
+        chart.hide(|s| self.is_hidden(key, if together { &data.list[s.statistic].id } else { &s.name }));
+    }
+
+    /// The values at the time that is nearest.
+    fn statistics_tip(&self, card: &Value, data: &Statistics, chart: &Chart, plot: &Plot, at: (f32, f32)) -> Option<Tip> {
+        let store = self.context.store;
+        let time = chart.nearest(plot.time(at)?)?;
+        let bars = kind(card).0;
+        let moment = |at: f64| format::exact_date_time(store, &local(at));
+        let date = |at: f64| format::long_date(store, local(at).date_naive());
+        let mut lines = vec![];
+        for s in &chart.series {
+            let Some(value) = s.at(time) else { continue };
+            let statistic = &data.list[s.statistic];
+            if lines.is_empty() {
+                let of_bar = |t: &&(f64, f64)| t.0 == time || (t.0 + t.1) / 2.0 == time;
+                let (from, to) = statistic.times.iter().find(of_bar).copied().unwrap_or((time, time));
+                lines.push(Line::plain(match period(card) {
+                    _ if !bars => moment(time),
+                    "day" => date(from),
+                    "week" | "month" | "year" => format!("{} – {}", date(from), date(to)),
+                    _ => format!("{} – {}", moment(from), format::exact_time(store, &local(to))),
+                }));
+            }
+            let precision = store.registry.get(&statistic.id).and_then(|r| r.precision);
+            let value = format::rounded(value, precision.unwrap_or(0), precision.unwrap_or(2), &store.language);
+            let value = format::with_unit(value, &chart.unit, &store.language);
+            let color = rgb(s.color).with_alpha(if bars { s.fill } else { 1.0 });
+            lines.push(Line::dot(color, format!("{}: {value}", s.name)));
+        }
+        let mut marks = Canvas::default();
+        chart_touch::pointer(&mut marks, plot.x(time), plot.top, plot.bottom);
+        Some(Tip { place: Place::Top, marks, lines })
+    }
+
     pub(crate) fn statistics_height(&mut self, card: &Value, w: f32) -> f32 {
         let card = &*self.dated(card);
         let width = w - BORDER - 32.0;
@@ -596,6 +691,7 @@ impl Builder<'_> {
     }
 
     pub(crate) fn statistics_graph(&mut self, card: &Value, area: Rect) {
+        let key = chart_touch::key(card, 0);
         let card = &*self.dated(card);
         let store = self.context.store;
         let palette = self.palette;
@@ -607,12 +703,12 @@ impl Builder<'_> {
             canvas.icon(&format::glyph("mdi:chevron-right"), area.w - 29.0, 37.0, 24.0, palette.text);
             y = 1.0 + TITLE;
         }
-        let quiet = Actions { tap: none(), hold: none(), icon_tap: none(), icon_hold: none(), ..Default::default() };
-        let found = self.statistics_of(card);
-        let Some((data, chart)) = found.as_ref().filter(|(data, _)| !data.list.is_empty()) else {
-            let text = format::text(store, if found.is_some() { "no_statistics" } else { "loading_statistics" });
+        let mut found = self.statistics_of(card);
+        let loaded = found.is_some();
+        let Some((data, chart)) = found.as_mut().filter(|(data, _)| !data.list.is_empty()) else {
+            let text = format::text(store, if loaded { "no_statistics" } else { "loading_statistics" });
             canvas.text(text, area.w / 2.0, y + 30.0, 14.0, palette.secondary, false, Align::Center);
-            return self.canvas(area, canvas, true, 0.0, quiet);
+            return self.canvas(area, canvas, true, 0.0, quiet());
         };
         let entries = legend_entries(card, store, data, chart);
         let legend = if entries.is_empty() { 0.0 } else { legend_height(&entries, width) };
@@ -621,14 +717,19 @@ impl Builder<'_> {
         } else {
             (width / 2.0).clamp(200.0, 350.0)
         };
-        self.statistics_plot(&mut canvas, card, chart, Rect { x: left, y, w: width, h: height });
-        self.canvas(area, canvas, true, 0.0, quiet);
+        self.hide_statistics(&key, data, chart);
+        let place = Rect { x: left, y, w: width, h: height };
+        let plot = self.statistics_plot(&mut canvas, card, chart, place);
+        let tip = self.probed(&key).and_then(|at| self.statistics_tip(card, data, chart, &plot, at));
+        self.canvas(area, canvas, true, 0.0, quiet());
+        self.probe(&key, Rect { x: area.x + left, y: area.y + y, ..place }, tip);
         if !entries.is_empty() {
-            self.legend(&entries, area.x + left, area.y + y + height + 12.0, width);
+            self.legend(&key, &entries, area.x + left, area.y + y + height + 12.0, width);
         }
     }
 
-    pub(crate) fn statistics_plot(&self, canvas: &mut Canvas, card: &Value, chart: &Chart, area: Rect) {
+    /// Returns where the chart is in the area.
+    pub(crate) fn statistics_plot(&self, canvas: &mut Canvas, card: &Value, chart: &Chart, area: Rect) -> Plot {
         let store = self.context.store;
         let palette = self.palette;
         let (bars, stacked) = kind(card);
@@ -639,7 +740,7 @@ impl Builder<'_> {
         } else {
             chart.series.iter().map(|s| s.points.iter().map(|p| (p.0, p.1.map(|v| (0.0, v)))).collect()).collect()
         };
-        let lines = chart.lines.iter().flatten().map(|p| p.1);
+        let lines = chart.lines.iter().flat_map(|l| &l.points).map(|p| p.1);
         let values = || ends.iter().flatten().filter_map(|p| p.1).map(|v| v.1).chain(lines.clone()).filter(|v| !log || *v > 0.0);
         let (mut low, mut high) = values().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(v), b.max(v)));
         if low > high {
@@ -702,6 +803,7 @@ impl Builder<'_> {
             }
         }
         let right = plot_left + plot_width;
+        let plot = Plot { left: plot_left - area.x, right: right - area.x, top: top - area.y, bottom: bottom - area.y, from, span };
         let x = |t: f64| plot_left + ((t - from) / span) as f32 * plot_width;
         let scale = |v: f64| {
             let part = |v: f64| if log { v.max(axis.min).log10() } else { v };
@@ -733,10 +835,10 @@ impl Builder<'_> {
             let room = (band / span) as f32 * plot_width;
             self.statistics_bars(canvas, chart, &ends, stacked, room, &x, &scale);
             for line in &chart.lines {
-                let points: Vec<_> = line.iter().map(|p| (x(p.0), scale(p.1))).collect();
+                let points: Vec<_> = line.points.iter().map(|p| (x(p.0), scale(p.1))).collect();
                 canvas.stroke(dashes(&points), palette.text, LINE);
             }
-            return;
+            return plot;
         }
         let mut below: Option<Vec<Curve>> = None;
         let mut drawn: Vec<Vec<Curve>> = vec![];
@@ -757,6 +859,7 @@ impl Builder<'_> {
                 drawn.push(line);
             }
         }
+        plot
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -823,6 +926,28 @@ mod tests {
                 row
             })
             .collect()
+    }
+
+    #[test]
+    fn hidden_bars_leave_their_place() {
+        let data = data(&["a", "b"], json!({"a": hours(&[(1, 5.0), (2, 6.0)], &["change"]), "b": hours(&[(1, 1.0)], &["change"])}));
+        let card = json!({"entities": ["a", "b"], "stat_types": ["change"], "chart_type": "bar"});
+        let mut chart = points(&card, &data);
+        let middle = 1.5 * 3600.0;
+        assert_eq!(chart.nearest(middle + 100.0), Some(middle));
+        assert_eq!((chart.series[0].at(middle), chart.series[0].at(1.0)), (Some(5.0), None));
+        chart.hide(|s| s.statistic == 0);
+        assert_eq!(chart.series.len(), 2);
+        assert_eq!((chart.nearest(1e9), chart.series[0].at(middle)), (Some(middle), None));
+
+        let store = Store::new("en");
+        let ui = Builder::new(&store, 400.0, true, 1e9);
+        let plot = Plot { left: 0.0, right: 100.0, top: 0.0, bottom: 100.0, from: 0.0, span: 10_000.0 };
+        let tip = ui.statistics_tip(&card, &data, &chart, &plot, (50.0, 50.0)).unwrap();
+        assert_eq!(tip.lines.len(), 2);
+        assert!(tip.lines[0].text.contains(" – "));
+        assert_eq!(tip.lines[1].text, "b (change): 1 kWh");
+        assert!(ui.statistics_tip(&card, &data, &chart, &plot, (50.0, 101.0)).is_none());
     }
 
     fn points(card: &Value, data: &Statistics) -> Chart {

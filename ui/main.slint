@@ -74,6 +74,10 @@ export component MainWindow inherits Window {
     callback select-view(int);
     callback resized();
     callback typed(int, string);
+    // A place in a chart, and a tap beside everything.
+    callback probe(int, float, float);
+    callback leave();
+    in property <bool> probing;
     callback close-event();
     callback close-details();
     callback toggle-details(int);
@@ -139,8 +143,10 @@ export component MainWindow inherits Window {
             content-width: self.width;
             interactive: !Gesture.dragging;
             content-height: max(self.height, root.content-height);
+            if root.probing: TouchArea { clicked => { root.leave(); } }
             for item[index] in root.items: ItemView {
                 item: item;
+                probe(x, y) => { root.probe(index, x, y); }
                 act(part, hold) => { root.act(index, part, hold); }
                 control(part) => { root.control(index, part); }
                 typed(text) => { root.typed(index, text); }

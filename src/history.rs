@@ -1,13 +1,17 @@
 //! The history graph card: recorded states as lines or coloured bars.
 
 use crate::canvas::{Align, Canvas, fit, rgb, text_width};
-use crate::cards::{Actions, BORDER, Builder, GAP, as_config, flag, none, row_count};
+use crate::Kind;
+use crate::cards::{Actions, BORDER, Builder, GAP, as_config, flag, row_count};
+use crate::chart_touch::{self, Key, Line, Place, Tip, quiet};
 use crate::color::{self, Rgb};
+use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
 use crate::store::{Entity, Feed, Point, Recorded, Store};
 use crate::time_axis::{self, DAY, FONT, Tick};
-use serde_json::{Value, json};
+use chrono::{DateTime, Local};
+use serde_json::Value;
 use slint::Color;
 use std::collections::HashMap;
 use std::fmt::Write;
@@ -18,6 +22,8 @@ const LEGEND_ROW: f32 = 24.0;
 /// The unit above the axis needs this much room.
 const PLOT_TOP: f32 = 19.0;
 const PLOT_BOTTOM: f32 = 20.0;
+/// Size of the point of a line whose value is shown.
+const POINT: f32 = 6.0;
 pub(crate) const GAP_OF_DATA: f64 = 0.02;
 
 pub(crate) const COLORS: [Rgb; 54] = [
@@ -41,7 +47,24 @@ struct Series {
     color: Rgb,
     /// Filled down to the axis instead of drawn as a line.
     area: bool,
+    hidden: bool,
     points: Vec<(f64, Option<f64>)>,
+}
+
+impl Series {
+    fn id(&self) -> String {
+        format!("{}:{}", self.entity, self.name)
+    }
+
+    /// The value at a time, and whether something was recorded right then.
+    fn at(&self, time: f64, start: f64, end: f64) -> Option<(f64, bool)> {
+        let before = || self.points.iter().rev().skip_while(|p| p.0 > time);
+        let last = before().next()?;
+        if last.0 == time || time == start || time == end {
+            return last.1.map(|v| (v, true));
+        }
+        before().find_map(|p| p.1).map(|v| (v, false))
+    }
 }
 
 struct Lines {
@@ -215,8 +238,26 @@ fn is_light(color: Rgb) -> bool {
     luminance(color) > 0.5
 }
 
+/// How long a state lasted, in seconds.
+fn lasting(seconds: f64) -> String {
+    let all = (seconds * 1000.0).round() as i64;
+    let (h, m, s, ms) = (all / 3_600_000, all / 60_000 % 60, all / 1000 % 60, all % 1000);
+    match (h, m, ms) {
+        (1.., ..) => format!("{h}:{m:02}:{s:02}"),
+        (_, 1.., _) => format!("{m}:{s:02}"),
+        (_, _, 1..) => format!("{s}.{ms:03}"),
+        _ => s.to_string(),
+    }
+}
+
+pub(crate) fn local(at: f64) -> DateTime<Local> {
+    DateTime::from_timestamp_millis((at * 1000.0) as i64).unwrap_or_default().with_timezone(&Local)
+}
+
 /// An entry of a legend.
 pub(crate) struct Entry {
+    /// What a touch hides.
+    pub id: String,
     pub name: String,
     pub value: String,
     pub color: Color,
@@ -254,7 +295,7 @@ fn legend_rows(entries: &[Entry], width: f32) -> Vec<Vec<(usize, String, f32)>> 
 fn entries(lines: &Lines) -> Vec<Entry> {
     let visible = lines.series.iter().filter(|s| !s.area);
     visible
-        .map(|s| Entry { name: s.name.clone(), value: s.value.clone(), color: rgb(s.color), entity: Some(s.entity.clone()) })
+        .map(|s| Entry { id: s.id(), name: s.name.clone(), value: s.value.clone(), color: rgb(s.color), entity: Some(s.entity.clone()) })
         .collect()
 }
 
@@ -265,6 +306,17 @@ fn legend_of(card: &Value, lines: &Lines, width: f32) -> f32 {
 impl Builder<'_> {
     /// Sorts the entities into bars and charts with a common unit.
     fn history_content(&self, card: &Value) -> Content {
+        let mut content = self.history_all(card);
+        for (index, lines) in content.lines.iter_mut().enumerate() {
+            let key = chart_touch::key(card, index + 1);
+            for series in lines.series.iter_mut().filter(|s| !s.area) {
+                series.hidden = self.is_hidden(&key, &series.id());
+            }
+        }
+        content
+    }
+
+    fn history_all(&self, card: &Value) -> Content {
         let store = self.context.store;
         let feed = feed(card);
         let mut content = Content { bars: vec![], lines: vec![] };
@@ -325,7 +377,7 @@ impl Builder<'_> {
         let add = |out: &mut Vec<Series>, name: String, value: String, color: Option<Rgb>, area: bool, points| {
             let used = out.iter().filter(|s: &&Series| !s.area).count();
             let color = color.unwrap_or(COLORS[used % COLORS.len()]);
-            out.push(Series { entity: id.to_string(), name, value, color, area, points });
+            out.push(Series { entity: id.to_string(), name, value, color, area, hidden: false, points });
         };
         let attribute = |key: &str| -> Vec<(f64, Option<f64>)> {
             recorded.iter().map(|p| (p.at, p.attribute(key).and_then(number))).collect()
@@ -392,9 +444,12 @@ impl Builder<'_> {
         }
     }
 
-    /// Draws a legend whose first row starts at the given place, on top of the card.
-    pub(crate) fn legend(&mut self, entries: &[Entry], x: f32, y: f32, width: f32) {
+    /// Draws a legend whose first row starts at the given place, on top of the
+    /// card. The icons hide what is in the chart. The names do the same, or
+    /// show details if there are any.
+    pub(crate) fn legend(&mut self, chart: &Key, entries: &[Entry], x: f32, y: f32, width: f32) {
         let palette = self.palette;
+        let all: Vec<String> = entries.iter().map(|e| e.id.clone()).collect();
         for (index, row) in legend_rows(entries, width).into_iter().enumerate() {
             let total: f32 = row.iter().map(|e| e.2).sum::<f32>() + GAP * row.len().saturating_sub(1) as f32;
             let mut at = x + (width - total) / 2.0;
@@ -403,19 +458,20 @@ impl Builder<'_> {
                 at += w + GAP;
                 let entry = &entries[entry];
                 let mut canvas = Canvas::default();
-                canvas.icon(&format::glyph("mdi:check-circle"), 11.0, 12.0, 18.0, entry.color);
-                let used = canvas.text(&name, 24.0, 12.0, FONT, palette.text, false, Align::Left);
-                canvas.text(&entry.value, 28.0 + used, 12.0, FONT, palette.secondary, false, Align::Left);
-                let tap = if entry.entity.is_some() { json!({"action": "more-info"}) } else { none() };
-                let actions = Actions {
-                    entity: entry.entity.clone(),
-                    tap,
-                    hold: none(),
-                    icon_tap: none(),
-                    icon_hold: none(),
-                    ..Default::default()
+                let hidden = self.is_hidden(chart, &entry.id);
+                let (icon, color, ink) = if hidden {
+                    ("mdi:circle-outline", palette.secondary, palette.secondary)
+                } else {
+                    ("mdi:check-circle", entry.color, palette.text)
                 };
-                self.canvas(place, canvas, false, 0.0, actions);
+                canvas.icon(&format::glyph(icon), 11.0, 12.0, 18.0, color);
+                let used = canvas.text(&name, 24.0, 12.0, FONT, ink, false, Align::Left);
+                canvas.text(&entry.value, 28.0 + used, 12.0, FONT, palette.secondary, false, Align::Left);
+                let hide = Press::Hide { chart: chart.clone(), id: entry.id.clone() };
+                let name = entry.entity.clone().map_or_else(|| hide.clone(), Press::Details);
+                let solo = Press::Solo { chart: chart.clone(), id: entry.id.clone(), all: all.clone() };
+                self.push(Kind::Legend, place, |_| {}, Actions { presses: vec![hide, name, solo], ..quiet() });
+                self.fill_last(canvas);
             }
         }
     }
@@ -446,12 +502,11 @@ impl Builder<'_> {
             y += TITLE;
         }
         let content = self.history_content(card);
-        let quiet = Actions { tap: none(), hold: none(), icon_tap: none(), icon_hold: none(), ..Default::default() };
         let loaded = store.history_of(&feed).is_some();
         if !loaded || content.bars.is_empty() && content.lines.is_empty() {
             let text = format::text(store, if loaded { "no_history" } else { "loading_history" });
             canvas.text(text, area.w / 2.0, y + 30.0, 14.0, palette.secondary, false, Align::Center);
-            return self.canvas(area, canvas, true, 0.0, quiet);
+            return self.canvas(area, canvas, true, 0.0, quiet());
         }
 
         // Steps of ten seconds avoid drawing everything again for every event.
@@ -465,7 +520,7 @@ impl Builder<'_> {
             .lines
             .iter()
             .map(|lines| {
-                let values = lines.series.iter().flat_map(|s| {
+                let values = lines.series.iter().filter(|s| !s.hidden).flat_map(|s| {
                     // The state before the window is still valid at its start.
                     let first = s.points.iter().rposition(|p| p.0 <= start).unwrap_or(0);
                     s.points[first..].iter().filter_map(|p| p.1)
@@ -512,12 +567,17 @@ impl Builder<'_> {
             }
         };
         let mut legends = vec![];
+        let mut probes = vec![];
 
         if !content.bars.is_empty() {
             y += 16.0;
             let height = bars_height(card, content.bars.len());
             let row_height = (height - 40.0) / content.bars.len() as f32;
             let mut generic = HashMap::new();
+            let key = chart_touch::key(card, 0);
+            let place = Rect { x: left, y, w: width, h: height };
+            let probed = self.probed(&key).filter(|at| at.0 >= gutter && at.0 <= gutter + plot_width);
+            let mut tip = None;
             for (index, row) in content.bars.iter().enumerate() {
                 let middle = y + 10.0 + row_height * (index as f32 + 0.5);
                 if names && below {
@@ -526,7 +586,16 @@ impl Builder<'_> {
                     canvas.text(&fit(&row.name, FONT, false, gutter - 5.0), plot_left - 5.0, middle, FONT, palette.text, false, Align::Right);
                 }
                 self.bar(&mut canvas, row, &feed, (start, end), &x, middle, &mut generic);
+                if let Some(at) = probed.filter(|at| (at.1 + y - middle).abs() <= row_height / 2.0) {
+                    let time = start + f64::from((at.0 - gutter) / plot_width) * span;
+                    tip = self.bar_tip(row, &feed, window, time, &mut generic).map(|lines| {
+                        let mut marks = Canvas::default();
+                        chart_touch::pointer(&mut marks, at.0, 10.0, height - 30.0);
+                        Tip { place: Place::Level, marks, lines }
+                    });
+                }
             }
+            probes.push((key, place, tip));
             let bottom = y + height - 30.0;
             let marks: String = seen.iter().map(|t| format!("M {:.1} {bottom:.1} v 5 ", t.1)).collect();
             canvas.stroke(marks, palette.divider, 1.0);
@@ -570,36 +639,105 @@ impl Builder<'_> {
                     canvas.fill(step_path(&s.points, x, clamped, end, Some(bottom)), rgb(s.color).with_alpha(0.35));
                 }
             }
-            for s in lines.series.iter().filter(|s| !s.area) {
+            for s in lines.series.iter().filter(|s| !s.area && !s.hidden) {
                 canvas.stroke(step_path(&s.points, x, clamped, end, None), rgb(s.color), 1.5);
             }
+            let key = chart_touch::key(card, index + 1);
+            let inside = |at: &(f32, f32)| at.0 >= gutter && at.0 <= gutter + plot_width && (top..=bottom).contains(&(at.1 + y));
+            let tip = self.probed(&key).filter(inside).and_then(|at| {
+                let time = start + f64::from((at.0 - gutter) / plot_width) * span;
+                self.lines_tip(lines, window, time, (top - y, bottom - y), &|t| x(t) - left, &|v| clamped(v) - y)
+            });
+            probes.push((key.clone(), Rect { x: left, y, w: width, h: chart }, tip));
             y += chart;
             if names {
-                legends.push((y + 12.0, entries(lines)));
+                legends.push((key, y + 12.0, entries(lines)));
                 y += legend_of(card, lines, width);
             }
         }
-        self.canvas(area, canvas, true, 0.0, quiet);
-        for (y, entries) in legends {
-            self.legend(&entries, area.x + left, area.y + y, width);
+        self.canvas(area, canvas, true, 0.0, quiet());
+        for (key, place, tip) in probes {
+            self.probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
         }
+        for (key, y, entries) in legends {
+            self.legend(&key, &entries, area.x + left, area.y + y, width);
+        }
+    }
+
+    /// The values of all lines at the recorded time that is nearest.
+    fn lines_tip(
+        &self,
+        lines: &Lines,
+        (start, end): (f64, f64),
+        time: f64,
+        (top, bottom): (f32, f32),
+        x: &dyn Fn(f64) -> f32,
+        y: &dyn Fn(f64) -> f32,
+    ) -> Option<Tip> {
+        let store = self.context.store;
+        let shown = || lines.series.iter().filter(|s| !s.area && !s.hidden && !s.points.is_empty());
+        let recorded = shown().flat_map(|s| s.points.iter().map(|p| p.0.max(start)).filter(|t| *t <= end).chain([end]));
+        let time = chart_touch::nearest(recorded, time)?;
+        let mut marks = Canvas::default();
+        chart_touch::pointer(&mut marks, x(time), top, bottom);
+        let mut rows = vec![Line::plain(format::exact_date_time(store, &local(time)))];
+        for s in shown() {
+            let Some((value, right_then)) = s.at(time, start, end) else { continue };
+            if right_then {
+                chart_touch::point(&mut marks, x(time), y(value), POINT, rgb(s.color));
+            }
+            let text = match store.get(&s.entity) {
+                Some(e) => format::state(store, &Entity { state: value.to_string(), ..e.clone() }),
+                None => format::with_unit(format::number(&value.to_string(), None, &store.language), lines.unit.trim(), &store.language),
+            };
+            rows.push(Line::dot(rgb(s.color), format!("{}: {text}", s.name)));
+        }
+        Some(Tip { place: Place::Top, marks, lines: rows })
+    }
+
+    /// The states of an entity with the times at which they began.
+    fn states(&self, row: &Row, feed: &Feed) -> Vec<(f64, String)> {
+        let mut list: Vec<(f64, String)> = vec![];
+        let mut last = None;
+        for p in points(self.context.store, feed, &row.entity) {
+            if last != Some(&p.state) {
+                list.push((p.at, p.state.text()));
+                last = Some(&p.state);
+            }
+        }
+        if let (true, Some(e)) = (list.is_empty(), self.context.store.get(&row.entity)) {
+            list.push((e.last_changed, e.state.clone()));
+        }
+        list
+    }
+
+    fn state_text(&self, entity: Option<&Entity>, state: &str) -> String {
+        entity.map_or_else(|| state.to_string(), |e| format::state(self.context.store, &Entity { state: state.to_string(), ..e.clone() }))
+    }
+
+    /// What an entity did at a time, and for how long.
+    fn bar_tip(&self, row: &Row, feed: &Feed, window: (f64, f64), time: f64, generic: &mut HashMap<String, Rgb>) -> Option<Vec<Line>> {
+        let store = self.context.store;
+        let list = self.states(row, feed);
+        let index = list.iter().rposition(|s| s.0 <= time)?;
+        let from = list[index].0.max(window.0);
+        let until = list.get(index + 1).map_or(window.1, |n| n.0);
+        let entity = store.get(&row.entity);
+        let color = self.state_shade(entity, row, &list[index].1, generic)?;
+        Some(vec![
+            Line::title(row.name.clone()),
+            Line::dot(rgb(color), self.state_text(entity, &list[index].1)),
+            Line::plain(format::exact_date_time(store, &local(from))),
+            Line::plain(format::exact_date_time(store, &local(until))),
+            Line::plain(format!("{}: {}", format::text(store, "duration"), lasting(until - from))),
+        ])
     }
 
     #[allow(clippy::too_many_arguments)]
     fn bar(&self, canvas: &mut Canvas, row: &Row, feed: &Feed, window: (f64, f64), x: &dyn Fn(f64) -> f32, middle: f32, generic: &mut HashMap<String, Rgb>) {
         let store = self.context.store;
         let entity = store.get(&row.entity);
-        let mut list: Vec<(f64, String)> = vec![];
-        let mut last = None;
-        for p in points(store, feed, &row.entity) {
-            if last != Some(&p.state) {
-                list.push((p.at, p.state.text()));
-                last = Some(&p.state);
-            }
-        }
-        if let (true, Some(e)) = (list.is_empty(), entity) {
-            list.push((e.last_changed, e.state.clone()));
-        }
+        let list = self.states(row, feed);
         for (index, (from, state)) in list.iter().enumerate() {
             let until = list.get(index + 1).map_or(window.1, |n| n.0);
             let (a, b) = (x(*from), x(until));
@@ -608,10 +746,7 @@ impl Builder<'_> {
                 continue;
             }
             canvas.fill(format!("M {a:.1} {:.1} H {b:.1} V {:.1} H {a:.1} Z", middle - 10.0, middle + 10.0), rgb(color));
-            let text = match entity {
-                Some(e) => format::state(store, &Entity { state: state.clone(), ..e.clone() }),
-                None => state.clone(),
-            };
+            let text = self.state_text(entity, state);
             if text_width(&text, FONT, false) < b - a - 8.0 {
                 let ink = if is_light(color) { Color::from_rgb_u8(0, 0, 0) } else { Color::from_rgb_u8(255, 255, 255) };
                 canvas.text(&text, a + 4.0, middle, FONT, ink, false, Align::Left);
@@ -650,6 +785,26 @@ fn bars_height(card: &Value, rows: usize) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_line_has_the_value_that_was_valid() {
+        let points = vec![(0.0, Some(1.0)), (10.0, Some(3.0)), (20.0, None), (30.0, Some(2.0))];
+        let line = Series { entity: "sensor.a".into(), name: "A".into(), value: String::new(), color: 0, area: false, hidden: false, points };
+        let at = |time| line.at(time, 5.0, 40.0);
+        assert_eq!(at(10.0), Some((3.0, true)));
+        assert_eq!(at(15.0), Some((3.0, false)));
+        // At the edges of the chart the state from before counts.
+        assert_eq!((at(5.0), at(40.0)), (Some((1.0, true)), Some((2.0, true))));
+        assert_eq!(at(20.0), None);
+        assert_eq!(at(25.0), Some((3.0, false)));
+        assert_eq!(line.at(-1.0, -5.0, 40.0), None);
+    }
+
+    #[test]
+    fn durations_are_as_short_as_possible() {
+        assert_eq!([3725.4, 107.0, 9.0, 1.05].map(lasting), ["1:02:05", "1:47", "9", "1.050"]);
+    }
 
     #[test]
     fn axes_have_round_steps() {

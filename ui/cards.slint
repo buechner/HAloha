@@ -1,10 +1,10 @@
-import { Theme, Clock, Icon, Press, Switch, OnOffButtons, Slider, TextButton } from "base.slint";
+import { Theme, Clock, Gesture, Icon, Press, Switch, OnOffButtons, Slider, TextButton } from "base.slint";
 import { Typing } from "keyboard.slint";
 import { Slide, SlideView } from "slide.slint";
 import { Canvas, Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial, DialView } from "dial.slint";
 
-export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, flow }
+export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, flow, probe, legend }
 export struct Badge { icon: string, text: string, color: color, has-color: bool }
 // The background of a card that sets its own look.
 // The colours of a gradient go from `paint` over `middle` to `end`.
@@ -339,6 +339,42 @@ component FlowDot inherits Rectangle {
     }
 }
 
+// A chart. A tap shows the values at that place, and so does moving sideways.
+component Probe inherits Rectangle {
+    callback moved-to(length, length);
+    property <bool> dragged;
+    property <bool> cancelled;
+    property <length> last;
+    TouchArea {
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down { cancelled = false; }
+            if event.kind == PointerEventKind.up && event.button == PointerEventButton.left && !cancelled && !dragged {
+                root.moved-to(self.mouse-x, self.mouse-y);
+            }
+            if event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel {
+                if dragged { Gesture.dragging = false; }
+                dragged = false;
+            }
+        }
+        moved => {
+            if !dragged && !cancelled {
+                if abs(self.mouse-x - self.pressed-x) > 10px {
+                    dragged = true;
+                    Gesture.dragging = true;
+                    last = -100px;
+                } else if abs(self.mouse-y - self.pressed-y) > 10px {
+                    cancelled = true;
+                }
+            }
+            // Every place means that the view is built again.
+            if dragged && abs(self.mouse-x - last) >= 3px {
+                last = self.mouse-x;
+                root.moved-to(self.mouse-x, self.mouse-y);
+            }
+        }
+    }
+}
+
 export component ItemView inherits Rectangle {
     in property <Item> item;
     callback act(int, bool);
@@ -346,6 +382,7 @@ export component ItemView inherits Rectangle {
     callback set-dial(int, float);
     callback step-dial(int, bool);
     callback typed(string);
+    callback probe(float, float);
     // An item that can be cut off is placed inside of the visible area.
     x: (item.clipped ? item.clip-x : item.x) * 1px; y: (item.clipped ? item.clip-y : item.y) * 1px;
     width: (item.clipped ? item.clip-w : item.w) * 1px; height: (item.clipped ? item.clip-h : item.h) * 1px;
@@ -453,6 +490,19 @@ export component ItemView inherits Rectangle {
     // Also keeps taps from what is below.
     if item.kind == Kind.pill: Rectangle { border-radius: 12px; background: item.color; TouchArea { }
         if item.key != "": Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
+    }
+    if item.kind == Kind.probe: Probe { moved-to(x, y) => { root.probe(x / 1px, y / 1px); } }
+    if item.kind == Kind.legend: Rectangle {
+        Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
+        // Fingers need more room than the entry has.
+        Press {
+            x: -6px; y: -4px; width: 29px; height: root.height + 8px;
+            tap => { root.control(0); } hold => { root.control(2); }
+        }
+        Press {
+            x: 23px; y: -4px; width: root.width - 21px; height: root.height + 8px;
+            tap => { root.control(1); } hold => { root.control(2); }
+        }
     }
     if item.kind == Kind.option: Rectangle {
         Rectangle { border-radius: 12px; background: item.color; }

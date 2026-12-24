@@ -25,6 +25,7 @@ mod clock_card;
 mod clock_text;
 mod entity_filter;
 pub mod cards;
+pub mod chart_touch;
 pub mod client;
 pub mod color;
 pub mod condition;

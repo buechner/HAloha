@@ -3,6 +3,7 @@
 use crate::action::{self, Effect};
 use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
+use crate::chart_touch::{self, Probe};
 use crate::client::{Command, Event};
 use crate::dials::Field;
 use crate::energy::Turn;
@@ -171,8 +172,16 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     connect!(on_act, |app, index, part, hold| app.act(index as usize, part, hold));
     connect!(on_single_tap, |app| app.end_tap());
     connect!(on_control, |app, index, part| app.control(index as usize, part as usize));
-    connect!(on_set_dial, |app, index, target, value| app.set_dial(index as usize, target, f64::from(value), false));
-    connect!(on_step_dial, |app, index, target, up| app.step_dial(index as usize, target, up));
+    connect!(on_set_dial, |app, index, target, value| {
+        app.store.probe = None;
+        app.set_dial(index as usize, target, f64::from(value), false);
+    });
+    connect!(on_step_dial, |app, index, target, up| {
+        app.store.probe = None;
+        app.step_dial(index as usize, target, up);
+    });
+    connect!(on_probe, |app, index, x, y| app.probe(index as usize, x, y));
+    connect!(on_leave, |app| app.store.probe = None);
     connect!(on_select_view, |app, index| {
         app.remember();
         app.open_view(index as usize);
@@ -400,6 +409,7 @@ impl App {
         self.menu.clear();
         self.store.codes.clear();
         self.store.picker = None;
+        self.store.probe = None;
         self.store.side = false;
         self.view = index;
         if let Some(window) = self.window.upgrade() {
@@ -418,7 +428,14 @@ impl App {
         });
     }
 
+    fn probe(&mut self, index: usize, x: f32, y: f32) {
+        if let Some(Press::Probe(chart)) = self.actions.get(index).and_then(|a| a.press.clone()) {
+            self.store.probe = Some(Probe { chart, x, y });
+        }
+    }
+
     fn act(&mut self, index: usize, part: i32, hold: bool) {
+        self.store.probe = None;
         let Some(actions) = self.actions.get(index) else { return };
         let action = match (part, hold) {
             (0, false) => &actions.tap,
@@ -473,6 +490,7 @@ impl App {
     }
 
     fn control(&mut self, index: usize, part: usize) {
+        self.store.probe = None;
         let Some(actions) = self.actions.get(index) else { return };
         if let Some(press) = actions.press.clone().or_else(|| actions.presses.get(part).cloned()) {
             self.press(index, press);
@@ -485,7 +503,9 @@ impl App {
         let Some(window) = self.window.upgrade() else { return };
         match press {
             Press::Call(command) => (self.send)(command),
-            Press::Nothing => {}
+            Press::Nothing | Press::Probe(_) => {}
+            Press::Hide { chart, id } => chart_touch::toggle(self.store.hidden.entry(chart).or_default(), &id),
+            Press::Solo { chart, id, all } => chart_touch::solo(self.store.hidden.entry(chart).or_default(), &id, &all),
             Press::Side(side) => {
                 self.store.side = side;
                 window.set_scroll_y(0.0);
@@ -777,6 +797,7 @@ impl App {
         window.set_strip_content(strip.width);
         update(&self.strip, strip.items);
         window.set_content_height(view.height);
+        window.set_probing(self.store.probe.is_some());
 
         let tabs = cards::tabs(&self.dashboard, self.store.user.as_deref());
         let current = &self.dashboard["views"][self.view];

@@ -128,6 +128,8 @@ pub struct Builder<'a> {
     pub(crate) in_grid: bool,
     /// A small window above all cards, and what a tap beside it does.
     pub(crate) popover: Option<(Rect, Canvas, Press)>,
+    /// Drawings with the values of a chart, above all cards.
+    pub(crate) tips: Vec<(Rect, Canvas)>,
     /// Badges in one line, which can be wider than the view.
     pub(crate) strip: Option<Strip>,
     /// Alignment of texts in the heading of a view: 0 for the left, 0.5 for the middle.
@@ -224,6 +226,7 @@ impl<'a> Builder<'a> {
             energies: Vec::new(),
             in_grid: false,
             popover: None,
+            tips: Vec::new(),
             strip: None,
             align: 0.0,
         }
@@ -253,6 +256,7 @@ impl<'a> Builder<'a> {
             self.canvas(area, canvas, false, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
             self.rise();
         }
+        self.raise_tips();
         let (above, actions): (Vec<Item>, Vec<Actions>) = self.above.into_iter().unzip();
         self.actions.extend(actions);
         let strip = self.strip.take().map(|mut strip| {
@@ -592,7 +596,7 @@ impl<'a> Builder<'a> {
     }
 
     /// Moves the last item above the page, which would otherwise take its drags.
-    fn rise(&mut self) {
+    pub(crate) fn rise(&mut self) {
         self.above.extend(self.items.pop().zip(self.actions.pop()));
     }
 

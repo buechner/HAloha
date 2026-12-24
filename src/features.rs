@@ -60,6 +60,12 @@ pub enum Press {
     Details(String),
     /// Adds a digit to the code in an alarm card, or removes the code.
     Digit { card: Rc<str>, digit: Option<char> },
+    /// Shows the values of a chart at the place that is touched.
+    Probe(Rc<str>),
+    /// Hides an entry of the legend of a chart, or shows it again.
+    Hide { chart: Rc<str>, id: String },
+    /// Hides all other entries, or shows them again.
+    Solo { chart: Rc<str>, id: String, all: Vec<String> },
     /// Sends a command with the code in the card.
     Arm { card: Rc<str>, command: Command },
     Calendar { card: Rc<str>, turn: Turn },

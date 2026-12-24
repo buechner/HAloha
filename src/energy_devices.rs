@@ -6,6 +6,7 @@
 use crate::canvas::{Align, arc, bar, Canvas, Face, fit, rgb, styled_width, text_width, wrap};
 use crate::card::Card;
 use crate::cards::{Actions, Builder, flag, none};
+use crate::chart_touch::{self, Line, Place, Tip};
 use crate::color::Rgb;
 use crate::energy::{self, Energy, Turn};
 use crate::features::Press;
@@ -120,16 +121,45 @@ impl Builder<'_> {
     }
 
     fn device_legend(&self, shown: &Shown) -> Vec<Entry> {
-        let entry = |p: &Part| Entry { name: p.name.clone(), value: self.kwh(p.value), color: rgb(p.color).with_alpha(0.5), entity: p.entity.clone() };
+        let entry = |p: &Part| Entry {
+            id: p.name.clone(),
+            name: p.name.clone(),
+            value: self.kwh(p.value),
+            color: rgb(p.color).with_alpha(0.5),
+            entity: None,
+        };
         shown.parts.iter().filter(|_| shown.ring).map(entry).collect()
     }
 
-    fn device_bars(&self, canvas: &mut Canvas, parts: &[Part], area: Rect) {
+    /// The value of a device, with its part of a ring.
+    fn device_tip(&self, part: &Part, sum: Option<f64>) -> Tip {
+        let store = self.context.store;
+        let mut text = format::rounded(part.value, 0, if part.value < 0.1 { 3 } else { 2 }, &store.language) + " kWh";
+        if let Some(sum) = sum {
+            let share = format::rounded(part.value / sum * 100.0, 0, 2, &store.language);
+            let _ = write!(text, " ({})", format::with_unit(share, "%", &store.language));
+        }
+        let value = Line::dot(rgb(part.color).with_alpha(0.5), format!("{}: {text}", format::text(store, "energy.usage")));
+        Tip { place: Place::Free, marks: Canvas::default(), lines: vec![Line::title(part.name.clone()), value] }
+    }
+
+    /// Longest name beside the bars.
+    fn name_limit(&self) -> f32 {
+        if self.context.width < 600.0 { 100.0 } else { 200.0 }
+    }
+
+    /// Width of the names beside the bars.
+    fn device_names(&self, parts: &[Part]) -> f32 {
+        parts.iter().map(|p| text_width(&p.name, FONT, false)).fold(0.0, f32::max).min(self.name_limit()) + 13.0
+    }
+
+    /// `at` is where the chart has been touched. Returns the part that was hit.
+    fn device_bars(&self, canvas: &mut Canvas, parts: &[Part], area: Rect, at: Option<(f32, f32)>) -> Option<Tip> {
+        let mut tip = None;
         let palette = self.palette;
         let store = self.context.store;
-        let limit = if self.context.width < 600.0 { 100.0 } else { 200.0 };
-        let widest = parts.iter().map(|p| text_width(&p.name, FONT, false)).fold(0.0, f32::max).min(limit);
-        let left = area.x + 5.0 + 3.0 + widest + 5.0;
+        let limit = self.name_limit();
+        let left = area.x + self.device_names(parts);
         let high = parts.iter().map(|p| p.value).fold(0.0, f64::max);
         let axis = axis(0.0, high, "", &json!({}), 0.0);
         let text = |v: f64| format::rounded(v, 0, axis.digits, &store.language);
@@ -156,10 +186,16 @@ impl Builder<'_> {
             let shape = crate::canvas::block(left, y - BAR / 2.0, w, BAR, 0.0, 4f32.min(w));
             canvas.fill(shape.clone(), rgb(part.color).with_alpha(0.5));
             canvas.stroke(shape, rgb(part.color), 1.0);
+            // Next to a short bar as well, which is hard to hit.
+            if at.is_some_and(|(px, py)| (left..=right).contains(&px) && (py - y).abs() <= band / 2.0) {
+                tip = Some(self.device_tip(part, None));
+            }
         }
+        tip
     }
 
-    fn device_ring(&self, canvas: &mut Canvas, parts: &[Part], area: Rect) {
+    fn device_ring(&self, canvas: &mut Canvas, parts: &[&Part], area: Rect, touched: Option<(f32, f32)>) -> Option<Tip> {
+        let mut tip = None;
         let palette = self.palette;
         let (cx, cy) = (area.x + area.w / 2.0, area.y + area.h / 2.0);
         let half = area.w.min(area.h) / 2.0;
@@ -168,8 +204,13 @@ impl Builder<'_> {
         // Labels of the same side do not cover each other.
         let mut used: [Vec<(f32, f32)>; 2] = [vec![], vec![]];
         let mut at = -PI / 2.0;
+        // The distance from the middle, and the angle after that of the first part.
+        let touched = touched.map(|(x, y)| ((x - cx).hypot(y - cy), ((y - cy).atan2(x - cx) - at).rem_euclid(TAU) + at));
         for part in parts.iter().filter(|p| p.value > 0.0) {
             let to = at + (part.value / sum) as f32 * TAU;
+            if touched.is_some_and(|(r, angle)| (inner..=outer).contains(&r) && (at..to).contains(&angle)) {
+                tip = Some(self.device_tip(part, Some(sum)));
+            }
             let shape = sector(cx, cy, (inner, outer), (at, to));
             canvas.fill(shape.clone(), rgb(part.color).with_alpha(0.5));
             canvas.stroke(shape, rgb(part.color), 1.0);
@@ -204,6 +245,7 @@ impl Builder<'_> {
             let x = cx - styled_width(&text, 14.0, Face::Bold) / 2.0;
             canvas.styled(&text, x, y, 14.0, palette.secondary, Face::Bold);
         }
+        tip
     }
 }
 
@@ -267,14 +309,22 @@ impl Card for Devices {
         let entries = ui.device_legend(&shown);
         let legend = if entries.is_empty() { 0.0 } else { legend_height(&entries, width) };
         let place = Rect { x: PADDING, y: head(card, shown.both), w: width, h: shown.height(legend) };
-        if shown.ring {
-            ui.device_ring(&mut canvas, &shown.parts, Rect { h: place.h - legend, ..place });
+        let chart = chart_touch::key(card, 0);
+        let place = if shown.ring { Rect { h: place.h - legend, ..place } } else { place };
+        // The names beside bars show details instead.
+        let beside = if shown.ring { 0.0 } else { ui.device_names(&shown.parts) };
+        let at = ui.probed(&chart).map(|(x, y)| (x + place.x + beside, y + place.y));
+        let tip = if shown.ring {
+            let parts: Vec<&Part> = shown.parts.iter().filter(|p| !ui.is_hidden(&chart, &p.name)).collect();
+            ui.device_ring(&mut canvas, &parts, place, at)
         } else {
-            ui.device_bars(&mut canvas, &shown.parts, place);
-        }
+            ui.device_bars(&mut canvas, &shown.parts, place, at)
+        };
         ui.canvas(area, canvas, true, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
+        let touch = Rect { x: area.x + place.x + beside, y: area.y + place.y, w: width - beside, ..place };
+        ui.probe(&chart, touch, tip);
         if !entries.is_empty() {
-            ui.legend(&entries, area.x + PADDING, area.y + place.y + place.h - legend + 12.0, width);
+            ui.legend(&chart, &entries, area.x + PADDING, area.y + place.y + place.h + 12.0, width);
         }
     }
 }
@@ -294,6 +344,12 @@ mod tests {
         }
         let ring = texts(&view(&store, now, json!({"type": "energy-devices-graph", "modes": ["pie"]})));
         assert!(ring.contains(&"Total".into()) && ring.contains(&"6 kWh".into()), "{ring:?}");
+        // What is hidden does not count, but stays in the legend.
+        let (mut store, now) = (store, now);
+        let card = json!({"type": "energy-devices-graph", "modes": ["pie"]});
+        store.hidden.entry(crate::chart_touch::key(&card, 0)).or_default().insert("Heater".into());
+        let less = texts(&view(&store, now, card));
+        assert!(less.contains(&"Heater".into()) && !less.contains(&"6 kWh".into()), "{less:?}");
         assert!(texts(&view(&store, now, json!({"type": "energy-devices-graph", "max_devices": 1}))).len() < bars.len() + 2);
     }
 }
