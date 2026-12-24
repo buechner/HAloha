@@ -1,0 +1,95 @@
+use haloha::app::{self, Shared};
+use haloha::client::{Command, Event};
+use haloha::config::Config;
+use haloha::headless::Headless;
+use haloha::store::Feed;
+use haloha::{Item, Kind, MainWindow};
+use serde_json::json;
+use slint::{ComponentHandle, Model};
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+/// The details load a history while they show it, and values of it can be touched.
+#[test]
+fn shows_the_history_in_the_details() {
+    let headless = Headless::install(500, 480, 1).unwrap();
+    let window = MainWindow::new().unwrap();
+    window.show().unwrap();
+    let config: Config = toml::from_str("[home_assistant]\nurl = \"http://localhost\"\n").unwrap();
+    let asked = Rc::new(RefCell::new(vec![]));
+    let seen = asked.clone();
+    let app: Shared = app::start(&window, &config.display, move |command| {
+        if let Command::Feeds(feeds) = command {
+            seen.borrow_mut().push(feeds);
+        }
+    });
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs_f64();
+    let card = |entity: &str| json!({"type": "entity", "entity": entity});
+    let other = json!({"type": "history-graph", "entities": ["sensor.known", "sensor.b"]});
+    let config = json!({"views": [
+        {"cards": [{"type": "vertical-stack", "cards": [card("sensor.a"), card("light.a"), card("sensor.known")]}]}, {"cards": [other]},
+    ]});
+    let handle = |event| app.borrow_mut().handle(event);
+    let state = |state: &str, unit: &str| json!({"s": state, "a": {"unit_of_measurement": unit, "friendly_name": "Power"}, "lc": now, "lu": now});
+    handle(Event::Connected);
+    handle(Event::Dashboard { url_path: None, config });
+    handle(Event::States(json!({"a": {"sensor.a": state("30", "W"), "sensor.known": state("1", "W"), "light.a": {"s": "on", "a": {}, "lc": now, "lu": now}}})));
+    app.borrow_mut().refresh();
+    headless.update();
+    let top = 480.0 - window.get_view_height();
+    let cards: Vec<Item> = window.get_items().iter().filter(|i| i.x < 20.0 && i.w > 300.0).collect();
+    let open = |y: f32| {
+        headless.tap(250.0, top + y);
+        headless.update();
+        assert!(window.get_details_open());
+    };
+    let history = |entity: &str| Feed::History { entities: vec![entity.into()], hours: "24".into() };
+    let kinds = || -> Vec<Kind> { window.get_details_items().iter().map(|i| i.kind).collect() };
+    asked.borrow_mut().clear();
+
+    open(cards[0].y + 30.0);
+    assert_eq!(asked.take(), [vec![history("sensor.a")]]);
+    assert!(!kinds().contains(&Kind::Probe), "nothing has been loaded yet");
+    let states = json!({"states": {"sensor.a": [{"s": "10", "a": {}, "lu": now - 36000.0}, {"s": "20", "a": {}, "lu": now - 18000.0}]}});
+    handle(Event::Feed(history("sensor.a"), states.clone()));
+    app.borrow_mut().refresh();
+    headless.update();
+    assert!(kinds().contains(&Kind::Probe));
+    let chart = window.get_details_items().iter().find(|i| i.kind == Kind::Probe).unwrap();
+    // The window is higher than the screen allows, so that it can be scrolled.
+    let y = 8.0 + 64.0 + chart.y;
+    headless.press(250.0, y + 60.0);
+    std::thread::sleep(Duration::from_millis(120));
+    headless.update();
+    headless.move_to(275.0, y + 60.0);
+    headless.release(275.0, y + 60.0);
+    headless.update();
+    let above = window.get_details_above();
+    let texts: Vec<String> = above.iter().flat_map(|i| i.labels.iter().map(|l| l.text.to_string()).collect::<Vec<_>>()).collect();
+    assert!(texts.contains(&"Power: 20 W".into()), "{texts:?}");
+
+    // Closed again, what was loaded is gone, also if more of it arrives.
+    window.invoke_close_details();
+    assert_eq!(asked.take(), [vec![]]);
+    handle(Event::Feed(history("sensor.a"), states));
+    open(cards[0].y + 30.0);
+    assert!(!kinds().contains(&Kind::Probe));
+    assert_eq!(asked.take().len(), 1);
+    window.invoke_close_details();
+    asked.borrow_mut().clear();
+
+    // A light shows it after a tap on the button at the top.
+    open(cards[1].y + 30.0);
+    assert!(asked.borrow().is_empty() && window.get_details().chart && !window.get_details_wide());
+    window.invoke_show_history(true);
+    assert_eq!(asked.take(), [vec![history("light.a")]]);
+    assert!(window.get_details().back && window.get_details_wide());
+    window.invoke_show_history(false);
+    assert_eq!(asked.take(), [vec![]]);
+    window.invoke_close_details();
+
+    // What the dashboard has loaded is not asked for a second time.
+    open(cards[2].y + 30.0);
+    assert!(asked.borrow().is_empty(), "{:?}", asked.borrow());
+}

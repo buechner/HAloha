@@ -979,7 +979,7 @@ impl<'a> Builder<'a> {
         }
     }
 
-    fn row(&mut self, card: &Value, row: &Value, area: Rect, first: bool) {
+    pub(crate) fn row(&mut self, card: &Value, row: &Value, area: Rect, first: bool) {
         match kind(row) {
             "divider" => return self.passive(Kind::Divider, area, |_| {}),
             "section" => {

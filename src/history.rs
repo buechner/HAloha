@@ -476,6 +476,11 @@ impl Builder<'_> {
         }
     }
 
+    /// Whether the states of a card are shown as coloured bars.
+    pub(crate) fn has_bars(&self, card: &Value) -> bool {
+        !self.history_all(card).bars.is_empty()
+    }
+
     pub(crate) fn history_height(&self, card: &Value, w: f32) -> f32 {
         let width = w - BORDER - 32.0;
         let content = self.history_content(card);
@@ -512,7 +517,11 @@ impl Builder<'_> {
         // Steps of ten seconds avoid drawing everything again for every event.
         let newest = store.history_of(&feed).into_iter().flat_map(|h| h.values()).filter_map(|p| p.last()).map(|p| p.at).fold(0.0, f64::max);
         let end = ((self.now / 10.0).floor() * 10.0).max(newest.min(self.now + 60.0));
-        let start = end - hours(card) * 3600.0;
+        let mut start = end - hours(card) * 3600.0;
+        if flag(&card["start_with_data"], false) {
+            let first = store.history_of(&feed).into_iter().flat_map(|h| h.values()).filter_map(|p| p.first()).map(|p| p.at);
+            start = first.fold(end - 60.0, f64::min).max(start);
+        }
         let ticks = time_axis::ticks(store, start, end, (end - start) / DAY, false);
 
         // All charts of a card share the width of the labels on the left.

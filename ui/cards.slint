@@ -213,7 +213,7 @@ component Row inherits Rectangle {
             if item.portrait: Portrait { width: 40px; height: 40px; item: item; }
         }
         VerticalLayout {
-            padding-left: 16px; padding-right: 8px; alignment: center; horizontal-stretch: 1;
+            padding-left: item.vertical ? 8px : 16px; padding-right: 8px; alignment: center; horizontal-stretch: 1;
             Line { text: item.primary; height: 22.4px; min-width: item.tail > 0 ? 0px : 40px; }
             if item.secondary != "": Line { text: item.secondary; height: 22.4px; color: Theme.secondary; min-width: item.tail > 0 ? 0px : 40px; }
         }

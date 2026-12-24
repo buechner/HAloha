@@ -26,6 +26,18 @@ pub struct Entity {
     pub last_updated: f64,
 }
 
+impl Feed {
+    /// Whether this one has everything that the other one has.
+    pub fn covers(&self, other: &Feed) -> bool {
+        match (self, other) {
+            (Feed::History { entities, hours }, Feed::History { entities: wanted, hours: time }) => {
+                hours == time && wanted.iter().all(|id| entities.contains(id))
+            }
+            _ => self == other,
+        }
+    }
+}
+
 impl Entity {
     pub fn domain(&self) -> &str {
         domain(&self.id)
@@ -256,10 +268,8 @@ impl Store {
     /// Recorded states for a feed. A filter card asks for those of all its
     /// entities, and then shows only some of them.
     pub fn history_of(&self, feed: &Feed) -> Option<&HashMap<String, Vec<Point>>> {
-        let Feed::History { entities: wanted, hours: time } = feed else { return None };
         self.history.get(feed).or_else(|| {
-            let more = |feed: &Feed| matches!(feed, Feed::History { entities, hours } if hours == time && wanted.iter().all(|id| entities.contains(id)));
-            self.history.iter().find(|(feed, _)| more(feed)).map(|(_, history)| history)
+            self.history.iter().find(|(other, _)| other.covers(feed)).map(|(_, history)| history)
         })
     }
 

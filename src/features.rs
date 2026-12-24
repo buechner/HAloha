@@ -8,7 +8,7 @@ use crate::action::Effect;
 use crate::todo_card::Task;
 use crate::canvas::{Align, Canvas, fit, rgb, text_width, wrap};
 use crate::calendar::{Occasion, Turn};
-use crate::cards::{Actions, Builder, View, flag, none, supports};
+use crate::cards::{Actions, Builder, flag, none, supports};
 use crate::client::Command;
 use crate::color::{self, Rgb};
 use crate::dials::{self, DialSpec, Field};
@@ -171,7 +171,7 @@ pub(crate) fn shows_temperatures(entity: &Entity) -> bool {
 }
 
 /// Whether the entity can do what the feature is for. `None` if there is no such feature.
-fn supported(entity: &Entity, feature: &str) -> Option<bool> {
+pub(crate) fn supported(entity: &Entity, feature: &str) -> Option<bool> {
     let is = |names: &[&str]| names.contains(&entity.domain());
     let can = |name: &str, features: u64| entity.domain() == name && supports(entity, features);
     Some(match feature {
@@ -249,7 +249,7 @@ pub fn needs_options(feature: &str) -> bool {
 }
 
 /// Controls that the details of an entity offer, besides a switch.
-fn detail_controls(domain: &str) -> &'static [&'static str] {
+pub(crate) fn detail_controls(domain: &str) -> &'static [&'static str] {
     match domain {
         "light" => &["light-brightness", "light-color-temp", "light-color"],
         "cover" => &["cover-open-close", "cover-position", "cover-tilt", "cover-tilt-position"],
@@ -360,19 +360,6 @@ fn fan_speeds(entity: &Entity) -> Vec<String> {
 }
 
 impl Builder<'_> {
-    /// The controls in the details of an entity.
-    pub fn details(mut self, entity: &Entity) -> View {
-        let controls: Vec<Value> = detail_controls(entity.domain())
-            .iter()
-            .filter(|c| supported(entity, c) == Some(true))
-            .map(|c| json!({"type": c}))
-            .collect();
-        let color = color::tile_color(entity, None, self.disabled);
-        let area = Rect { x: 0.0, y: 0.0, w: self.context.width, h: 0.0 };
-        self.features(entity, &controls, area, 1, color, None, 1.0);
-        self.finish(total_height(entity, &controls))
-    }
-
     /// Places features below each other, or in two columns.
     pub(crate) fn features(&mut self, entity: &Entity, features: &[Value], area: Rect, columns: usize, color: Rgb, configured: Option<&str>, turn: f32) {
         let mut y = area.y;
@@ -1509,7 +1496,7 @@ mod tests {
         let details = |id: &str, state: &str, attributes: Value| {
             let mut store = Store::new("en");
             store.apply_states(&json!({"a": {id: {"s": state, "a": attributes}}}));
-            let view = Builder::new(&store, 352.0, true, 1000.0).details(store.get(id).unwrap());
+            let view = Builder::new(&store, 352.0, true, 1000.0).details(store.get(id).unwrap(), false);
             assert_eq!(view.items.len(), view.actions.len());
             assert!(view.items.iter().all(|i| i.y >= 0.0 && i.y + i.h <= view.height));
             view
@@ -1522,7 +1509,6 @@ mod tests {
         let climate = details("climate.a", "heat", climate);
         assert_eq!(services(&climate).iter().filter(|s| *s != "Step").collect::<Vec<_>>(), ["set_hvac_mode", "-"]);
         assert!(climate.actions.iter().any(|a| matches!(a.press, Some(Press::Step { .. }))));
-        assert_eq!(details("sensor.a", "1", json!({})).items.len(), 0);
     }
 
     #[test]

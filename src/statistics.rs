@@ -352,7 +352,7 @@ fn chart(store: &Store, card: &Value, data: &Statistics, now: f64, disabled: Rgb
             }
             out.series.push(Series {
                 statistic: index,
-                name: format!("{name} ({title})"),
+                name: if name.is_empty() { title.to_string() } else { format!("{name} ({title})") },
                 color,
                 opacity,
                 fill,
@@ -670,7 +670,7 @@ impl Builder<'_> {
             let precision = store.registry.get(&statistic.id).and_then(|r| r.precision);
             let value = format::rounded(value, precision.unwrap_or(0), precision.unwrap_or(2), &store.language);
             let value = format::with_unit(value, &chart.unit, &store.language);
-            let color = rgb(s.color).with_alpha(if bars { s.fill } else { 1.0 });
+            let color = rgb(s.color).with_alpha(if bars { s.fill } else { s.opacity });
             lines.push(Line::dot(color, format!("{}: {value}", s.name)));
         }
         let mut marks = Canvas::default();

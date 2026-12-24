@@ -16,7 +16,7 @@ import { Typing, Keyboard } from "keyboard.slint";
 export { Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails }
 
 export struct Tab { title: string, icon: string, index: int }
-export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool }
+export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool }
 
 export component MainWindow inherits Window {
     in property <string> dashboard-title;
@@ -42,8 +42,12 @@ export component MainWindow inherits Window {
     in property <Details> details;
     // Controls below the state. Their numbers follow those of the view's items.
     in property <[Item]> details-items;
+    // What reaches beyond the window. Their numbers follow those of the items.
+    in property <[Item]> details-above;
     in property <length> details-height;
-    out property <length> details-width: min(root.width - 32px, 400px) - 48px;
+    // Whether the items are everything below the title.
+    in property <bool> details-wide;
+    out property <length> details-width: min(root.width - 32px, root.details-wide ? 580px : 400px) - 48px;
     in property <bool> event-open;
     in property <EventDetails> event;
     in property <string> question;
@@ -81,6 +85,7 @@ export component MainWindow inherits Window {
     callback close-event();
     callback close-details();
     callback toggle-details(int);
+    callback show-history(bool);
     callback answer(bool);
     callback choose(int);
     callback enter-code(string);
@@ -230,42 +235,65 @@ export component MainWindow inherits Window {
     if root.details-open: Rectangle {
         background: #00000080;
         TouchArea { clicked => { root.close-details(); } }
-        Rectangle {
-            property <length> controls-y: root.details.toggle > 0 ? 288px : 232px;
+        dialog := Rectangle {
+            property <length> controls-y: root.details-wide ? 0px : root.details.toggle > 0 ? 224px : 168px;
+            property <length> body: root.details-height > 0px ? controls-y + root.details-height + (root.details-wide ? 0px : 12px) : 236px;
             width: root.details-width + 48px;
-            height: root.details-height > 0px ? min(root.height - 16px, controls-y + root.details-height + 12px) : 300px;
+            y: min(40px, (root.height - self.height) / 2);
+            height: min(root.height - 16px, 64px + body);
             border-radius: 24px; background: Theme.card; clip: true;
             TouchArea { }
             Text {
-                x: 64px; y: 0; width: parent.width - 88px; height: 64px;
-                text: root.details.name; font-size: 20px; color: Theme.text; vertical-alignment: center; overflow: elide;
+                x: 60px; y: 1px; width: parent.width - (root.details.chart ? 128px : 88px); height: 64px;
+                text: root.details.name; font-size: 20px; font-weight: 500; color: Theme.text; vertical-alignment: center; overflow: elide;
             }
             Rectangle {
                 x: 8px; y: 8px; width: 48px; height: 48px;
-                Icon { glyph: "\u{F0156}"; size: 24px; color: Theme.text; }
-                TouchArea { clicked => { root.close-details(); } }
+                Icon { glyph: root.details.back ? "\u{F0141}" : "\u{F0156}"; size: 24px; color: Theme.text; }
+                TouchArea { clicked => { if root.details.back { root.show-history(false); } else { root.close-details(); } } }
             }
-            Icon { y: 80px; glyph: root.details.icon; size: 56px; color: root.details.color; }
-            Text { y: 148px; width: 100%; horizontal-alignment: center; text: root.details.state; font-size: 28px; color: Theme.text; overflow: elide; }
-            Text { y: 188px; width: 100%; horizontal-alignment: center; text: root.details.changed; color: Theme.secondary; }
-            if root.details.two-buttons: OnOffButtons {
-                x: (parent.width - self.width) / 2; y: 218px; height: 56px; size: 56px;
-                state: root.details.toggle; clicked(part) => { root.toggle-details(part); }
+            if root.details.chart: Rectangle {
+                x: parent.width - 56px; y: 8px; width: 48px; height: 48px;
+                border-radius: 24px; background: chart.pressed ? Theme.divider : transparent;
+                Icon { glyph: "\u{F154E}"; size: 24px; color: Theme.text; }
+                chart := TouchArea { clicked => { root.show-history(true); } }
             }
-            if root.details.toggle > 0 && !root.details.two-buttons: Switch {
-                x: (parent.width - self.width) / 2; y: 224px; width: 76px; height: 48px; big: true;
-                on: root.details.toggle == 2;
-                toggled => { root.toggle-details(0); }
-            }
-            Rectangle {
-                x: 24px; y: controls-y; width: root.details-width; height: root.details-height;
-                for item[index] in root.details-items: ItemView {
-                    item: item;
-                    control(part) => { root.control(root.details-start + index, part); }
-                    set-dial(target, value) => { root.set-dial(root.details-start + index, target, value); }
-                    step-dial(target, up) => { root.step-dial(root.details-start + index, target, up); }
+            scroll := Flickable {
+                y: 64px; height: parent.height - 64px;
+                content-width: self.width; content-height: max(self.height, body);
+                interactive: !Gesture.dragging && body > self.height;
+                if root.probing: TouchArea { clicked => { root.leave(); } }
+                if !root.details-wide: Rectangle {
+                    y: 0; height: controls-y;
+                    Icon { y: 16px; glyph: root.details.icon; size: 56px; color: root.details.color; }
+                    Text { y: 84px; width: 100%; horizontal-alignment: center; text: root.details.state; font-size: 28px; color: Theme.text; overflow: elide; }
+                    Text { y: 124px; width: 100%; horizontal-alignment: center; text: root.details.changed; color: Theme.secondary; }
+                    if root.details.two-buttons: OnOffButtons {
+                        x: (parent.width - self.width) / 2; y: 154px; height: 56px; size: 56px;
+                        state: root.details.toggle; clicked(part) => { root.toggle-details(part); }
+                    }
+                    if root.details.toggle > 0 && !root.details.two-buttons: Switch {
+                        x: (parent.width - self.width) / 2; y: 160px; width: 76px; height: 48px; big: true;
+                        on: root.details.toggle == 2;
+                        toggled => { root.toggle-details(0); }
+                    }
+                }
+                Rectangle {
+                    x: 24px; y: controls-y; width: root.details-width; height: root.details-height;
+                    for item[index] in root.details-items: ItemView {
+                        item: item;
+                        probe(x, y) => { root.probe(root.details-start + index, x, y); }
+                        control(part) => { root.control(root.details-start + index, part); }
+                        set-dial(target, value) => { root.set-dial(root.details-start + index, target, value); }
+                        step-dial(target, up) => { root.step-dial(root.details-start + index, target, up); }
+                    }
                 }
             }
+        }
+        for item in root.details-above: Rectangle {
+            x: dialog.x + 24px + item.x * 1px; y: dialog.y + 64px + scroll.content-y + dialog.controls-y + item.y * 1px;
+            width: item.w * 1px; height: item.h * 1px;
+            ItemView { x: 0; y: 0; item: item; }
         }
     }
 

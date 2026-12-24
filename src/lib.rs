@@ -33,6 +33,7 @@ pub mod config;
 pub mod css;
 pub mod demo;
 mod demo_energy;
+pub mod details;
 pub mod dials;
 pub mod energy;
 pub mod energy_cards;

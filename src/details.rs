@@ -1,0 +1,173 @@
+//! The window with the details of an entity: its state, controls and history.
+//!
+//! Sizes and behaviour follow the Home Assistant frontend (Apache-2.0), see
+//! NOTICE.md.
+
+use crate::canvas::{Align, Canvas};
+use crate::cards::{Builder, View, as_config};
+use crate::chart_touch::quiet;
+use crate::features::{detail_controls, supported, total_height};
+use crate::grid::Rect;
+use crate::store::{Entity, Feed, Store, domain};
+use crate::{color, format, history, statistics};
+use serde_json::{Value, json};
+
+/// Height of the row with the state, and the room around it.
+const ROW: f32 = 48.0;
+const PADDING: f32 = 24.0;
+/// Room beside a graph in a card, which the window has itself.
+const CARD: f32 = 17.0;
+
+/// Whether the window shows the state in the middle, and the history only on request.
+pub fn is_large(id: &str) -> bool {
+    matches!(
+        domain(id),
+        "alarm_control_panel" | "automation" | "calendar" | "camera" | "climate" | "configurator" | "conversation" | "counter"
+            | "cover" | "date" | "datetime" | "fan" | "group" | "humidifier" | "image" | "input_boolean" | "input_datetime"
+            | "lawn_mower" | "light" | "lock" | "media_player" | "person" | "remote" | "script" | "scene" | "siren" | "sun"
+            | "switch" | "time" | "timer" | "timer_list" | "update" | "vacuum" | "valve" | "water_heater" | "weather"
+    )
+}
+
+pub fn has_history(id: &str) -> bool {
+    !matches!(domain(id), "camera" | "configurator")
+}
+
+/// The graph of an entity: the card that draws it, and what that needs.
+fn graph(store: &Store, entity: &Entity) -> (Value, Feed) {
+    if entity.domain() == "sensor" && entity.attr("state_class").is_some() {
+        let card = json!({
+            "type": "statistics-graph", "entities": [{"entity": entity.id, "name": ""}], "period": "5minute", "days_to_show": 1,
+            "stat_types": ["state", "min", "mean", "max"], "hide_legend": true,
+        });
+        let feed = statistics::feed(&card);
+        // Not everything that could have statistics has some.
+        if store.statistics.get(&feed).is_none_or(|s| !s.list.is_empty()) {
+            return (card, feed);
+        }
+    }
+    let card = json!({"type": "history-graph", "entities": [entity.id], "hours_to_show": 24, "show_names": false, "start_with_data": true});
+    let feed = history::feed(&card);
+    (card, feed)
+}
+
+impl Builder<'_> {
+    /// The window for an entity, below its title. With `history`, it shows
+    /// only that.
+    pub fn details(mut self, entity: &Entity, history: bool) -> View {
+        let controls: Vec<Value> = detail_controls(entity.domain())
+            .iter()
+            .filter(|c| supported(entity, c) == Some(true))
+            .map(|c| json!({"type": c}))
+            .collect();
+        let color = color::tile_color(entity, None, self.disabled);
+        let area = Rect { x: 0.0, y: 0.0, w: self.context.width, h: 0.0 };
+        let large = is_large(&entity.id);
+        if large && !history {
+            self.features(entity, &controls, area, 1, color, None, 1.0);
+            return self.finish(total_height(entity, &controls));
+        }
+        let mut y = 16.0;
+        if !large {
+            let row = as_config(&json!({
+                "entity": entity.id, "secondary_info": "last-changed", "tap_action": {"action": "none"}, "hold_action": {"action": "none"},
+            }));
+            self.row(&Value::Null, &row, Rect { y: PADDING, h: ROW, ..area }, true);
+            if let Some(item) = self.last_item() {
+                // The name is closer to the icon than in a card.
+                item.vertical = true;
+            }
+            y = PADDING + ROW;
+            if !controls.is_empty() {
+                y += 16.0;
+                self.features(entity, &controls, Rect { y, ..area }, 1, color, None, 1.0);
+                y += total_height(entity, &controls);
+            }
+            y += 16.0;
+        }
+        if has_history(&entity.id) {
+            y = self.details_graph(entity, y, area.w);
+        }
+        self.finish(y + if large { 0.0 } else { 18.0 })
+    }
+
+    /// The history of the last day. Returns where it ends.
+    fn details_graph(&mut self, entity: &Entity, y: f32, width: f32) -> f32 {
+        let palette = self.palette;
+        let store = self.context.store;
+        let (card, feed) = graph(store, entity);
+        let statistics = card["type"] == "statistics-graph";
+        let loaded = if statistics { store.statistics.contains_key(&feed) } else { store.history_of(&feed).is_some() };
+        self.feeds.push(feed);
+        let mut canvas = Canvas::default();
+        canvas.text(format::text(store, "more.history"), 0.0, 12.0, 20.0, palette.text, true, Align::Left);
+        if statistics && loaded {
+            canvas.text(format::text(store, "more.aggregate"), 0.0, 36.5, 12.0, palette.secondary, false, Align::Left);
+        }
+        self.canvas(Rect { x: 0.0, y, w: width, h: 48.0 }, canvas, false, 0.0, quiet());
+        self.bare = true;
+        let outer = width + 2.0 * CARD;
+        let place = |y: f32, h: f32| Rect { x: -CARD, y, w: outer, h };
+        let height = if statistics {
+            let height = self.statistics_height(&card, outer);
+            let top = y + 37.0;
+            self.statistics_graph(&card, place(top, height));
+            top + height + 5.0
+        } else {
+            let height = self.history_height(&card, outer);
+            let bars = self.has_bars(&card);
+            let top = y + if bars { 19.0 } else { 34.0 };
+            self.history(&card, place(top, height));
+            top + height + if bars { 12.0 } else { 15.0 }
+        };
+        self.bare = false;
+        height
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Kind;
+    use slint::Model;
+
+    fn store(id: &str, state: &str, attributes: Value) -> Store {
+        let mut store = Store::new("en");
+        store.apply_states(&json!({"a": {id: {"s": state, "a": attributes, "lc": 900.0}}}));
+        store
+    }
+
+    fn show(store: &Store, id: &str, history: bool) -> View {
+        let view = Builder::new(store, 532.0, true, 1000.0).details(store.get(id).unwrap(), history);
+        assert_eq!(view.items.len() + view.above.len(), view.actions.len());
+        assert!(view.items.iter().all(|i| i.y >= 0.0 && i.y + i.h <= view.height));
+        view
+    }
+
+    fn texts(view: &View) -> Vec<String> {
+        view.items.iter().flat_map(|i| i.labels.iter().map(|l| l.text.to_string()).collect::<Vec<_>>()).collect()
+    }
+
+    #[test]
+    fn sensors_show_their_history() {
+        let mut store = store("sensor.a", "20", json!({"unit_of_measurement": "°C", "state_class": "measurement"}));
+        let view = show(&store, "sensor.a", false);
+        assert_eq!((view.items[0].kind, view.items[0].value.as_str()), (Kind::Row, "20 °C"));
+        let [statistics] = &view.feeds[..] else { panic!("{:?}", view.feeds) };
+        assert!(matches!(statistics, Feed::Statistics { period, .. } if period == "5minute"));
+        // Without statistics it is what the recorder has.
+        store.statistics.insert(statistics.clone(), Default::default());
+        assert!(matches!(&show(&store, "sensor.a", false).feeds[..], [Feed::History { hours, .. }] if hours == "24"));
+    }
+
+    #[test]
+    fn others_show_it_on_request() {
+        let store = store("light.a", "on", json!({"brightness": 128, "supported_color_modes": ["brightness"]}));
+        let view = show(&store, "light.a", false);
+        assert!(view.feeds.is_empty() && view.items.iter().any(|i| i.kind == Kind::Slide));
+        let view = show(&store, "light.a", true);
+        assert_eq!(view.feeds.len(), 1);
+        assert_eq!(texts(&view)[0], "History");
+        assert!(!view.items.iter().any(|i| i.kind == Kind::Slide));
+    }
+}

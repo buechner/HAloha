@@ -4,7 +4,8 @@ use crate::action::{self, Effect};
 use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
 use crate::chart_touch::{self, Probe};
-use crate::client::{Command, Event};
+use crate::client::{self, Command, Event};
+use crate::details;
 use crate::dials::Field;
 use crate::energy::Turn;
 use crate::config::{Display, Theme as ThemeChoice};
@@ -45,6 +46,12 @@ pub struct App {
     /// Of the items, of those above, of those in the strip, and then of those in the details.
     actions: Vec<Actions>,
     details: Option<String>,
+    /// What reaches beyond the window with the details.
+    detail_above: Rc<VecModel<Item>>,
+    /// Whether the details show the history instead of the controls.
+    history: bool,
+    /// Histories that nobody shows any more. Events may still be on their way.
+    dropped: Vec<Feed>,
     question: Option<Effect>,
     /// What the entries of the open menu do.
     menu: Vec<(Effect, Option<String>)>,
@@ -121,6 +128,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     window.set_strip_items(ModelRc::from(strip.clone()));
     let detail_items = Rc::new(VecModel::default());
     window.set_details_items(ModelRc::from(detail_items.clone()));
+    let detail_above = Rc::new(VecModel::default());
+    window.set_details_above(ModelRc::from(detail_above.clone()));
     let app = Rc::new(RefCell::new(App {
         window: window.as_weak(),
         send: Rc::new(send),
@@ -138,6 +147,9 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         detail_items,
         actions: vec![],
         details: None,
+        detail_above,
+        history: false,
+        dropped: vec![],
         question: None,
         menu: vec![],
         guarded: None,
@@ -187,7 +199,14 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.open_view(index as usize);
     });
     connect!(on_resized, |app| ());
-    connect!(on_close_details, |app| app.details = None);
+    connect!(on_close_details, |app| {
+        app.store.probe = None;
+        app.details = None;
+    });
+    connect!(on_show_history, |app, show| {
+        app.store.probe = None;
+        app.history = show;
+    });
     connect!(on_close_event, |app| (app.occasion, app.task) = (None, None));
     connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
         app.store.codes.insert(card, text.into());
@@ -344,6 +363,7 @@ impl App {
                 self.store.energy.clear();
                 self.unconfirmed.clear();
             }
+            Event::Feed(feed, _) if self.dropped.contains(&feed) => {}
             Event::Feed(feed, event) => self.store.apply_feed(feed, &event, now()),
             Event::States(event) => self.store.apply_states(&event),
             Event::CallFailed(error) => {
@@ -545,7 +565,7 @@ impl App {
                     (self.send)(features::call(&entity, "add_item", json!({"item": text.trim()})));
                 }
             }
-            Press::Details(entity) => self.details = Some(entity),
+            Press::Details(entity) => (self.details, self.history) = (Some(entity), false),
             Press::Digit { card, digit: Some(digit) } => self.store.codes.entry(card).or_default().push(digit),
             Press::Digit { card, digit: None } => {
                 self.store.codes.remove(&card);
@@ -681,7 +701,7 @@ impl App {
     fn run(&mut self, effect: Effect) {
         match effect {
             Effect::None => {}
-            Effect::MoreInfo(entity) => self.details = Some(entity),
+            Effect::MoreInfo(entity) => (self.details, self.history) = (Some(entity), false),
             Effect::Send(command) => (self.send)(command),
             Effect::Energy(key, turn) => self.select_energy(key, turn),
             Effect::Message(message) => self.toast(&message, 4),
@@ -769,7 +789,18 @@ impl App {
         self.check_unconfirmed(now);
         let width = window.get_view_width();
         let scale = window.window().scale_factor();
-        let view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
+        let entity = self.details.as_deref().and_then(|id| self.store.get(id));
+        let large = entity.is_some_and(|e| details::is_large(&e.id));
+        window.set_details_wide(entity.is_some() && (!large || self.history));
+        let mut controls =
+            entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.history));
+        let mut view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
+        // What the dashboard loads anyway is not asked for again.
+        if let Some(controls) = controls.as_mut().filter(|c| !c.feeds.is_empty()) {
+            let own = client::feeds_of(&self.dashboard);
+            let more = std::mem::take(&mut controls.feeds).into_iter().filter(|f| !own.iter().any(|o| o.covers(f)));
+            view.feeds.extend(more.filter(|f| !view.feeds.contains(f)).collect::<Vec<_>>());
+        }
         self.actions = view.actions;
         self.ticking = view.ticking;
         self.set_beat(&window, view.beat);
@@ -783,7 +814,11 @@ impl App {
             for feed in self.feeds.iter().filter(|f| !view.feeds.contains(f)) {
                 self.store.figures.remove(feed);
                 self.store.statistics.remove(feed);
+                if matches!(feed, Feed::History { .. }) && self.store.history.remove(feed).is_some() {
+                    self.dropped.push(feed.clone());
+                }
             }
+            self.dropped.retain(|f| !view.feeds.contains(f));
             self.feeds = view.feeds.clone();
             (self.send)(Command::Feeds(view.feeds));
         }
@@ -828,9 +863,9 @@ impl App {
         }
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
         window.set_details_open(entity.is_some());
-        let controls = entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity));
         window.set_details_height(controls.as_ref().map_or(0.0, |c| c.height));
-        let (items, actions) = controls.map(|c| (c.items, c.actions)).unwrap_or_default();
+        let (items, above, actions) = controls.map(|c| (c.items, c.above, c.actions)).unwrap_or_default();
+        update(&self.detail_above, above);
         self.actions.extend(actions);
         update(&self.detail_items, items);
         if let Some(entity) = entity {
@@ -844,6 +879,8 @@ impl App {
                 changed: format::relative_time(&self.store, entity.last_changed, now).into(),
                 toggle: switch.toggle,
                 two_buttons: switch.buttons,
+                chart: large && !self.history && details::has_history(&entity.id),
+                back: large && self.history,
             });
         }
     }
