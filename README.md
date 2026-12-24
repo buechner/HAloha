@@ -50,6 +50,7 @@ display, create a separate user without administrator rights.
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
+| To-do lists | checking off, adding, changing and deleting items, with description, due date and time; moving items by their handles, after choosing "Reorder items" in the menu |
 | Views | sections, masonry, panel and sidebar, with badges, headers, footers, section backgrounds, tabs, subviews and `visibility` |
 | Actions | toggle, more-info, navigate, perform-action, confirmation; tap, double tap and hold |
 | Other | live updates, reconnect, English and German, dark and light theme |
@@ -68,8 +69,7 @@ No rush, we are on island time. These are still missing or differ from the origi
   of the distribution move ten times a second, to save power
 - Calendar: creating, changing and deleting events. In a list, the headings of the
   days scroll away with the events
-- To-do list: changing the text, date or order of items. A tap on an item shows its
-  details
+- To-do list: while an item is moved, a long list does not scroll by itself
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features `temperature-forecast`, `precipitation-forecast` and `date-set`, and
   features of custom cards

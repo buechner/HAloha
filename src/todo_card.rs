@@ -11,7 +11,7 @@ use crate::features::{Entry, Press, call};
 use crate::format;
 use crate::grid::Rect;
 use crate::store::{Entity, Feed, Store, domain};
-use crate::{EventDetails, Kind};
+use crate::{GripMove, Kind};
 use chrono::{DateTime, Datelike, Days, Local, Months, NaiveDate, NaiveDateTime, NaiveTime, TimeZone};
 use serde_json::{Value, json};
 use slint::Color;
@@ -20,9 +20,9 @@ use std::rc::Rc;
 
 pub(crate) struct TodoList;
 
-const CREATE: u64 = 1;
-const DELETE: u64 = 2;
-const UPDATE: u64 = 4;
+pub(crate) const CREATE: u64 = 1;
+pub(crate) const DELETE: u64 = 2;
+pub(crate) const UPDATE: u64 = 4;
 const MOVE: u64 = 8;
 
 /// The line to add a task, and the space it takes.
@@ -55,6 +55,86 @@ pub struct Task {
     /// Some lists have tasks that are neither open nor done.
     pub done: Option<bool>,
     pub due: Option<Due>,
+    /// When it was done.
+    pub completed: Option<f64>,
+}
+
+/// The tasks of a card that can be moved, from top to bottom.
+#[derive(Debug, PartialEq)]
+pub struct Grip {
+    pub card: Rc<str>,
+    pub entity: String,
+    /// ID and height.
+    rows: Vec<(String, f32)>,
+}
+
+/// A task that is being moved.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Drag {
+    pub card: Rc<str>,
+    pub id: String,
+    start: f32,
+    by: f32,
+}
+
+impl Grip {
+    /// Changes what is dragged. In the end, it returns the task and the one above it.
+    pub fn moved(&self, drag: &mut Option<Drag>, kind: GripMove, y: f32) -> Option<(String, Option<String>)> {
+        match kind {
+            GripMove::Start => {
+                let mut end = 0.0;
+                let row = self.rows.iter().find(|(_, h)| {
+                    end += h;
+                    y < end
+                });
+                *drag = row.map(|(id, _)| Drag { card: self.card.clone(), id: id.clone(), start: y, by: 0.0 });
+            }
+            GripMove::Cancel => *drag = None,
+            GripMove::Move | GripMove::End => {
+                let open = drag.as_mut().filter(|d| d.card == self.card)?;
+                open.by = y - open.start;
+                if kind == GripMove::End {
+                    let Drag { id, by, .. } = drag.take()?;
+                    let from = self.rows.iter().position(|(row, _)| *row == id)?;
+                    let to = self.place(from, by);
+                    if to != from {
+                        let mut others = self.rows.iter().map(|(row, _)| row).filter(|row| **row != id);
+                        let above = if to > 0 { others.nth(to - 1).cloned() } else { None };
+                        return Some((id, above));
+                    }
+                }
+            }
+        }
+        None
+    }
+
+    fn height(&self) -> f32 {
+        self.rows.iter().map(|r| r.1).sum()
+    }
+
+    /// Where a task ends up. It changes places with another one at the middle of that one.
+    fn place(&self, from: usize, by: f32) -> usize {
+        let top = by + self.rows[..from].iter().map(|r| r.1).sum::<f32>();
+        let bottom = top + self.rows[from].1;
+        let mut y = 0.0;
+        let mut place = 0;
+        for (index, (_, h)) in self.rows.iter().enumerate() {
+            let middle = y + h / 2.0;
+            if (index < from && top > middle) || (index > from && bottom > middle) {
+                place += 1;
+            }
+            y += h;
+        }
+        place
+    }
+}
+
+/// Puts a task below another one, or at the beginning.
+pub fn reorder(tasks: &mut Vec<Rc<Task>>, id: &str, above: Option<&str>) {
+    let Some(from) = tasks.iter().position(|t| t.id == id) else { return };
+    let task = tasks.remove(from);
+    let to = above.and_then(|above| tasks.iter().position(|t| t.id == above)).map_or(0, |i| i + 1);
+    tasks.insert(to, task);
 }
 
 fn seconds(at: NaiveDateTime) -> Option<f64> {
@@ -69,8 +149,12 @@ fn due(text: &str) -> Option<Due> {
     if let Ok(day) = text.parse::<NaiveDate>() {
         return Some(Due { at: last_second(day)?, day: Some(day) });
     }
+    Some(Due { at: moment(text)?, day: None })
+}
+
+fn moment(text: &str) -> Option<f64> {
     let at = DateTime::parse_from_rfc3339(text).map(|at| at.timestamp() as f64).ok();
-    Some(Due { at: at.or_else(|| seconds(text.parse().ok()?))?, day: None })
+    at.or_else(|| seconds(text.parse().ok()?))
 }
 
 pub fn parse(event: &Value) -> Vec<Rc<Task>> {
@@ -82,6 +166,7 @@ pub fn parse(event: &Value) -> Vec<Rc<Task>> {
             description: text(&raw["description"]),
             done: raw["status"].as_str().map(|s| s == "completed"),
             due: raw["due"].as_str().and_then(due),
+            completed: raw["completed"].as_str().and_then(moment),
             name,
         })
     };
@@ -148,34 +233,6 @@ fn toggle(entity: &str, task: &Task) -> Press {
     Press::Call(call(entity, "update_item", json!({"item": task.id, "status": status})))
 }
 
-/// What the window with all of a task shows.
-pub fn details(store: &Store, entity: &str, task: &Task, now: f64) -> EventDetails {
-    let status = match task.done {
-        Some(true) => "todo_done",
-        Some(false) => "todo_open",
-        None => "todo_no_status",
-    };
-    let mut lines = vec![format::text(store, status).to_string()];
-    if let Some(due) = &task.due
-        && let Some(at) = DateTime::from_timestamp(due.at as i64, 0)
-    {
-        let at = at.with_timezone(&Local);
-        let date = format::long_date(store, at.date_naive());
-        lines.push(if due.day.is_some() { date } else { format!("{date}, {}", format::time(store, &at)) });
-    }
-    let entity = store.get(entity);
-    EventDetails {
-        title: task.name.as_str().into(),
-        mark: format::glyph("mdi:calendar-clock").into(),
-        lines: lines.join("\n").into(),
-        description: task.description.as_str().into(),
-        calendar: entity.map(|e| format::name(e, &Value::Null)).unwrap_or_default().into(),
-        changed: entity.map(|e| format::relative_time(store, e.last_changed, now)).unwrap_or_default().into(),
-        icon: entity.map(|e| format::icon(store, e, &Value::Null)).unwrap_or_default().into(),
-        color: rgb(0x009ac7),
-    }
-}
-
 /// Draws the card from top to bottom.
 struct Page<'a, 'b> {
     ui: &'a Builder<'b>,
@@ -184,6 +241,9 @@ struct Page<'a, 'b> {
     canvas: Canvas,
     w: f32,
     y: f32,
+    key: Rc<str>,
+    /// The tasks that can be moved, and where they start.
+    grip: Option<(Rc<Grip>, f32)>,
 }
 
 impl Page<'_, '_> {
@@ -229,15 +289,58 @@ impl Page<'_, '_> {
         self.canvas.stroke(format!("M {a} L {b} L {c}"), rgb(0xffffff), 1.8);
     }
 
-    fn task(&mut self, task: &Rc<Task>) {
+    /// All tasks that are not done, with handles to move them.
+    fn movable(&mut self, tasks: &[&Rc<Task>]) {
+        // Drawn once more, because their heights are needed first.
+        let (canvas, top) = (std::mem::take(&mut self.canvas), self.y);
+        let mut rows = vec![];
+        for task in tasks {
+            let start = self.y;
+            self.task(task, true);
+            rows.push((task.id.clone(), self.y - start));
+        }
+        (self.canvas, self.y) = (canvas, top);
+        let grip = Grip { card: self.key.clone(), entity: self.entity.id.clone(), rows };
+
+        let store = self.ui.context.store;
+        let drag = store.drag.as_ref().filter(|d| d.card == self.key);
+        let dragged = drag.and_then(|d| Some((grip.rows.iter().position(|(id, _)| *id == d.id)?, d.by)));
+        let mut order: Vec<usize> = (0..tasks.len()).collect();
+        if let Some((from, by)) = dragged {
+            order.remove(from);
+            order.insert(grip.place(from, by), from);
+        }
+        for index in order {
+            if dragged.is_some_and(|(from, _)| from == index) {
+                self.y += grip.rows[index].1;
+            } else {
+                self.task(tasks[index], true);
+            }
+        }
+        let end = self.y;
+        if let Some((from, by)) = dragged {
+            // Above the others, and not outside of the list.
+            let height = grip.rows[from].1;
+            let start = top + grip.rows[..from].iter().map(|r| r.1).sum::<f32>();
+            self.y = (start + by).min(end - height).max(top);
+            let place = block(4.0, self.y, self.w - 8.0, height, 8.0, 8.0);
+            self.canvas.fill(place.clone(), self.ui.palette.card);
+            self.canvas.fill(place, self.ui.palette.divider);
+            self.task(tasks[from], true);
+        }
+        self.y = end;
+        self.grip = Some((Rc::new(grip), top));
+    }
+
+    fn task(&mut self, task: &Rc<Task>, moves: bool) {
         let palette = self.ui.palette;
         let enabled = !self.unavailable();
         let can_update = supports(self.entity, UPDATE);
-        let deletes = supports(self.entity, DELETE) && !can_update;
+        let deletes = supports(self.entity, DELETE) && !can_update && !moves;
         let done = task.done == Some(true);
         let ink = if enabled { palette.text } else { palette.disabled };
         let small = if enabled { palette.secondary } else { palette.disabled };
-        let room = (self.w - LEFT - RIGHT - if deletes { BUTTON } else { 0.0 }).max(20.0);
+        let room = (self.w - LEFT - RIGHT - if deletes || moves { BUTTON } else { 0.0 }).max(20.0);
         let several = !task.description.is_empty() || task.due.is_some();
         let names = if several { wrap(&task.name, 14.0, room) } else { vec![task.name.replace('\n', " ")] };
         // Above the texts, a task with several lines has 20 pixels.
@@ -285,6 +388,10 @@ impl Page<'_, '_> {
             self.canvas.icon(&format::glyph("mdi:clock"), LEFT + 7.0, y + SMALL_LINE / 2.0, 14.0, color);
             self.canvas.text(&fit(&text, 12.0, false, room - 18.0), LEFT + 18.0, y + SMALL_LINE / 2.0, 12.0, color, false, Align::Left);
         }
+        if moves {
+            let x = self.w - RIGHT + 8.0 - BUTTON / 2.0;
+            self.canvas.icon(&format::glyph("mdi:drag-horizontal-variant"), x, middle, 24.0, ink);
+        }
         if deletes && enabled {
             let x = self.w - RIGHT + 8.0 - BUTTON;
             self.canvas.icon(&format::glyph("mdi:delete"), x + BUTTON / 2.0, middle, 24.0, ink);
@@ -322,23 +429,34 @@ impl Page<'_, '_> {
             }
             self.y += 16.0 + 14.0;
         }
-        if !open.is_empty() {
-            if headers {
-                let by_hand = matches!(self.card["display_order"].as_str(), None | Some("none"));
-                let menu = (by_hand && supports(self.entity, MOVE)).then(|| Entry {
-                    effect: Effect::Message(format::text(store, "no_reorder").into()),
-                    ..entry("todo_reorder", "mdi:sort")
-                });
-                self.header("todo_open", menu, 8.0);
+        let by_hand = matches!(self.card["display_order"].as_str(), None | Some("none")) && supports(self.entity, MOVE);
+        let moving = by_hand && store.reordering.contains(&self.key);
+        let key = self.key.clone();
+        let menu = || by_hand.then(|| Entry {
+            effect: Effect::Reorder(key.clone()),
+            ..entry(if moving { "todo_reorder_end" } else { "todo_reorder" }, "mdi:sort")
+        });
+        if moving {
+            if !(open.is_empty() && other.is_empty()) {
+                self.header("todo_reorder", menu(), 8.0);
+                let in_time = |t: &&Rc<Task>| open.iter().chain(&other).any(|o| Rc::ptr_eq(o, t));
+                self.movable(&tasks.iter().filter(in_time).collect::<Vec<_>>());
             }
-            open.iter().for_each(|t| self.task(t));
-        }
-        if !other.is_empty() {
+        } else {
             if !open.is_empty() {
-                self.divider();
+                if headers {
+                    self.header("todo_open", menu(), 8.0);
+                }
+                open.iter().for_each(|t| self.task(t, false));
             }
-            self.header("todo_no_status", None, if open.is_empty() { 8.0 } else { 10.0 });
-            other.iter().for_each(|t| self.task(t));
+            if !other.is_empty() {
+                if !open.is_empty() {
+                    self.divider();
+                }
+                let menu = if open.is_empty() { menu() } else { None };
+                self.header("todo_no_status", menu, if open.is_empty() { 8.0 } else { 10.0 });
+                other.iter().for_each(|t| self.task(t, false));
+            }
         }
         if !done.is_empty() && !flag(&self.card["hide_completed"], false) {
             self.divider();
@@ -357,14 +475,14 @@ impl Page<'_, '_> {
             } else {
                 self.y += 10.0;
             }
-            done.iter().for_each(|t| self.task(t));
+            done.iter().for_each(|t| self.task(t, false));
         }
     }
 }
 
-/// The drawing, its height, and where the line to add a task is.
-fn page(ui: &Builder, card: &Value, entity: &Entity, w: f32) -> (Canvas, f32, Option<f32>) {
-    let mut page = Page { ui, card, entity, canvas: Canvas::default(), w, y: 1.0 };
+/// The drawing, which ends at `y`, and where the line to add a task is.
+fn page<'a, 'b>(ui: &'a Builder<'b>, card: &'a Value, entity: &'a Entity, w: f32) -> (Page<'a, 'b>, Option<f32>) {
+    let mut page = Page { ui, card, entity, canvas: Canvas::default(), w, y: 1.0, key: calendar::key(card), grip: None };
     if card["title"].is_string() {
         page.y += TITLE;
     }
@@ -376,7 +494,8 @@ fn page(ui: &Builder, card: &Value, entity: &Entity, w: f32) -> (Canvas, f32, Op
     if let Some(tasks) = ui.context.store.tasks.get(&entity.id) {
         page.list(tasks);
     }
-    (page.canvas, page.y + 1.0, field)
+    page.y += 1.0;
+    (page, field)
 }
 
 fn is_list(card: &Value) -> bool {
@@ -390,7 +509,7 @@ impl Card for TodoList {
 
     fn height(&self, ui: &mut Builder, card: &Value, width: f32) -> f32 {
         match ui.entity(&card["entity"]).filter(|_| is_list(card)) {
-            Some(entity) => page(ui, card, entity, width).1,
+            Some(entity) => page(ui, card, entity, width).0.y,
             None => crate::cards::ROW,
         }
     }
@@ -404,18 +523,21 @@ impl Card for TodoList {
             return ui.notice(area, "Specify an entity from within the todo domain");
         }
         let Some(entity) = ui.entity(&card["entity"]) else { return ui.missing(area, &card["entity"]) };
-        let (mut canvas, height, field) = page(ui, card, entity, area.w);
-        let key = calendar::key(card);
+        let (Page { mut canvas, y: height, key, grip, .. }, field) = page(ui, card, entity, area.w);
         let typed = ui.context.store.codes.get(&key).cloned().unwrap_or_default();
         let hint = format::text(ui.context.store, "todo_add");
-        let add = Press::Add { card: key.clone(), entity: entity.id.clone() };
+        // A task without a date would not be shown there.
+        let add = Press::Add { card: key.clone(), entity: entity.id.clone(), asks: !card["due_date_period"].is_null() };
         let quiet = || Actions { tap: none(), hold: none(), icon_tap: none(), icon_hold: none(), ..Default::default() };
         let titled = card["title"].is_string();
         if height > area.h + 0.5 {
             // Title and line scroll with the list. The button to add follows the other touch areas.
             canvas.presses.push(add);
-            ui.canvas(area, canvas, true, 0.0, Actions { code: field.map(|_| key), ..quiet() });
+            ui.canvas(area, canvas, true, 0.0, Actions { code: field.map(|_| key), grip: grip.as_ref().map(|g| g.0.clone()), ..quiet() });
             if let Some(item) = ui.last_item() {
+                if let Some((grip, top)) = &grip {
+                    (item.grip_y, item.grip_h) = (*top, grip.height());
+                }
                 item.primary = card["title"].as_str().unwrap_or("").into();
                 item.head = field.unwrap_or(0.0);
                 item.secondary = hint.into();
@@ -433,6 +555,11 @@ impl Card for TodoList {
                 item.secondary = hint.into();
                 item.value = typed.into();
             }, Actions { code: Some(key), press: Some(add), ..quiet() });
+        }
+        if let Some((grip, y)) = grip {
+            let place = Rect { x: area.x + area.w - 61.0, y: area.y + y, w: BUTTON, h: grip.height() };
+            ui.push(Kind::Grip, place, |_| {}, Actions { grip: Some(grip), ..quiet() });
+            ui.rise();
         }
     }
 }
@@ -533,6 +660,47 @@ mod tests {
         assert_eq!(all[0], Press::Call(call("todo.a", "update_item", json!({"item": "b", "status": "completed"}))));
         assert_eq!(all[0], all[1]);
         assert_eq!(all[8], Press::Call(call("todo.a", "update_item", json!({"item": "e", "status": "needs_action"}))));
+    }
+
+    #[test]
+    fn tasks_can_be_moved() {
+        let grip = Grip { card: "c".into(), entity: "todo.a".into(), rows: vec![("a".into(), 40.0), ("b".into(), 100.0), ("c".into(), 40.0)] };
+        let to = |from: f32, to: f32| {
+            let mut drag = None;
+            assert_eq!(grip.moved(&mut drag, GripMove::Start, from), None);
+            assert_eq!(grip.moved(&mut drag, GripMove::Move, to), None);
+            let end = grip.moved(&mut drag, GripMove::End, to);
+            assert_eq!(drag, None);
+            end.map(|(id, above)| format!("{id}<{}", above.unwrap_or_default()))
+        };
+        assert_eq!([to(20.0, 60.0), to(90.0, 95.0), to(90.0, 75.0), to(160.0, 130.0)], [None, None, None, None]);
+        assert_eq!(to(20.0, 75.0).unwrap(), "a<b");
+        assert_eq!(to(20.0, 500.0).unwrap(), "a<c");
+        assert_eq!(to(90.0, 55.0).unwrap(), "b<");
+        assert_eq!(to(90.0, 105.0), None);
+        assert_eq!(to(90.0, 115.0).unwrap(), "b<c");
+        assert_eq!(to(160.0, 105.0).unwrap(), "c<a");
+        assert_eq!(to(160.0, -50.0).unwrap(), "c<");
+        assert_eq!(to(500.0, 0.0), None, "nothing is there");
+
+        let mut store = store(127, some());
+        let ids = |store: &Store| store.tasks["todo.a"].iter().map(|t| t.id.clone()).collect::<String>();
+        reorder(store.tasks.get_mut("todo.a").unwrap(), "d", Some("b"));
+        assert_eq!(ids(&store), "bdÄce");
+        reorder(store.tasks.get_mut("todo.a").unwrap(), "c", None);
+        assert_eq!(ids(&store), "cbdÄe");
+
+        // The view shows where the task will be, and draws it above the others.
+        let card = json!({"type": "todo-list", "entity": "todo.a"});
+        store.reordering.insert(calendar::key(&card));
+        let shown = view(&store, json!({}));
+        assert_eq!(labels(&shown)[..3], ["Reorder items", "c", "3 days ago"]);
+        let grip = shown.actions.iter().find_map(|a| a.grip.clone()).unwrap();
+        grip.moved(&mut store.drag, GripMove::Start, 5.0);
+        grip.moved(&mut store.drag, GripMove::Move, 5.0 + SINGLE);
+        let shown = labels(&view(&store, json!({})));
+        assert_eq!(shown[..8], ["Reorder items", "b", "d", "Next week", "Ä", "Today", "c", "3 days ago"]);
+        assert!(view(&store, json!({"display_order": "alpha_asc"})).actions.iter().all(|a| a.grip.is_none()));
     }
 
     #[test]

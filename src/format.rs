@@ -72,8 +72,28 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "todo_clear" => "Remove completed items",
         "todo_reorder" if de => "Einträge neu anordnen",
         "todo_reorder" => "Reorder items",
-        "no_reorder" if de => "Einträge können hier noch nicht neu angeordnet werden",
-        "no_reorder" => "Items cannot be reordered here yet",
+        "todo_reorder_end" if de => "Modus zum Neuanordnen beenden",
+        "todo_reorder_end" => "Exit reorder mode",
+        "task.edit" if de => "Eintrag bearbeiten",
+        "task.edit" => "Edit item",
+        "task.name" if de => "Name der Aufgabe",
+        "task.name" => "Task name",
+        "task.description" if de => "Beschreibung",
+        "task.description" => "Description",
+        "task.markdown" if de => "Unterstützt Markdown",
+        "task.markdown" => "Supports Markdown",
+        "task.due" if de => "Fälligkeitsdatum:",
+        "task.due" => "Due date:",
+        "task.save" if de => "Eintrag speichern",
+        "task.save" => "Save item",
+        "task.delete" if de => "Eintrag löschen",
+        "task.delete" => "Delete item",
+        "task.question" if de => "Möchtest du diesen Eintrag löschen?",
+        "task.question" => "Do you want to delete this item?",
+        "task.required" if de => "Nicht alle Pflichtfelder sind ausgefüllt",
+        "task.required" => "Not all required fields are filled in",
+        "task.pick" if de => "Datum auswählen",
+        "task.pick" => "Select date",
         "no_join" if de => "Player können hier noch nicht gruppiert werden",
         "no_join" => "Players cannot be grouped here yet",
         "overview" if de => "Übersicht",
@@ -496,6 +516,26 @@ pub fn short_date(store: &Store, at: &DateTime<Local>) -> String {
         format!("{}. {}", at.day(), SHORT_MONTHS_DE[at.month0() as usize])
     } else {
         at.format("%b %-d").to_string()
+    }
+}
+
+/// Only of digits.
+pub fn numeric_date(store: &Store, day: NaiveDate) -> String {
+    let format = match store.language.as_str() {
+        _ if is_german(store) => "%-d.%-m.%Y",
+        "en-GB" => "%d/%m/%Y",
+        _ => "%-m/%-d/%Y",
+    };
+    day.format(format).to_string()
+}
+
+/// With a short month.
+pub fn medium_date(store: &Store, day: NaiveDate) -> String {
+    let month = short_month(store, day);
+    if is_german(store) {
+        format!("{}. {month} {}", day.day(), day.year())
+    } else {
+        format!("{month} {}, {}", day.day(), day.year())
     }
 }
 

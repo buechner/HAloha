@@ -81,8 +81,8 @@ pub enum Press {
     Activity(String, Rc<crate::logbook::Entry>),
     /// Opens the details of a task on this to-do list.
     Task(Rc<Task>, String),
-    /// Adds the typed text to a to-do list.
-    Add { card: Rc<str>, entity: String },
+    /// Adds the typed text to a to-do list, or opens the window for more about it.
+    Add { card: Rc<str>, entity: String, asks: bool },
     /// Has to be pressed twice.
     Twice { entity: String, then: Box<Press> },
 }

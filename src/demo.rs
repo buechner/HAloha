@@ -64,6 +64,15 @@ impl Demo {
         if let Command::Feeds(feeds) = command {
             return feeds.iter().map(|feed| Event::Feed(feed.clone(), feed_event(feed))).collect();
         }
+        if let Command::Todo { message, moves } = command {
+            let (service, data) = match message["service"].as_str() {
+                Some(service) => (service, &message["service_data"]),
+                None => ("move", message),
+            };
+            let entity = data["entity_id"].as_str().unwrap_or("").to_string();
+            let change = Event::Feed(Feed::Todo { entity }, self.change_tasks(service, data));
+            return vec![change, Event::Todo { moves: moves.clone(), result: Ok(()) }];
+        }
         vec![self.answer_one(command)]
     }
 
@@ -72,11 +81,26 @@ impl Demo {
         match service {
             "add_item" => {
                 let id = format!("{}", now());
-                tasks.push(json!({"uid": id, "summary": data["item"], "status": "needs_action"}));
+                let due = data.get("due_datetime").unwrap_or(&data["due_date"]);
+                tasks.push(json!({
+                    "uid": id, "summary": data["item"], "status": "needs_action", "description": data["description"], "due": due,
+                }));
             }
             "update_item" => {
                 for task in tasks.iter_mut().filter(|t| t["uid"] == data["item"]) {
-                    task["status"] = data["status"].clone();
+                    let names = [("status", "status"), ("rename", "summary"), ("description", "description"), ("due_date", "due"), ("due_datetime", "due")];
+                    for (name, field) in names {
+                        if let Some(value) = data.get(name) {
+                            task[field] = value.clone();
+                        }
+                    }
+                }
+            }
+            "move" => {
+                if let Some(from) = tasks.iter().position(|t| t["uid"] == data["uid"]) {
+                    let task = tasks.remove(from);
+                    let to = tasks.iter().position(|t| t["uid"] == data["previous_uid"]).map_or(0, |i| i + 1);
+                    tasks.insert(to, task);
                 }
             }
             "remove_item" => tasks.retain(|t| !data["item"].as_array().is_some_and(|ids| ids.contains(&t["uid"]))),

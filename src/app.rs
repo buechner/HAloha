@@ -13,8 +13,9 @@ use crate::logbook::{self, Entry};
 use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::todo_card::{self, Task};
+use crate::todo_edit::{Editor, Step};
 use crate::features::{self, Press};
-use crate::{Clock, Details, EventDetails, Item, MainWindow, MenuEntry, Slide, Tab, Theme, Typing, color, condition, format, links};
+use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, links};
 use chrono::Timelike;
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
@@ -70,8 +71,10 @@ pub struct App {
     occasion: Option<(Rc<Occasion>, color::Rgb)>,
     /// What happened to an entity.
     activity: Option<(String, Rc<Entry>)>,
-    /// The task of a to-do list whose details are open.
-    task: Option<(Rc<Task>, String)>,
+    /// The open window to change a task of a to-do list.
+    editor: Option<Editor>,
+    /// The order of a to-do list before one of its tasks was moved.
+    order: Option<(String, Vec<Rc<Task>>)>,
     /// Whether the view shows the progress of something.
     ticking: bool,
     /// Moves hands and long lines between two updates of the view.
@@ -163,7 +166,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         feeds: vec![],
         occasion: None,
         activity: None,
-        task: None,
+        editor: None,
+        order: None,
         ticking: false,
         beat: Timer::default(),
         loading: HashMap::new(),
@@ -210,7 +214,12 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.store.probe = None;
         app.page = [Page::Main, Page::History, Page::Attributes].get(page as usize).copied().unwrap_or_default();
     });
-    connect!(on_close_event, |app| (app.occasion, app.task, app.activity) = (None, None, None));
+    connect!(on_close_event, |app| (app.occasion, app.activity) = (None, None));
+    connect!(on_grip, |app, index, kind, y| app.grip(index as usize, kind, y));
+    connect!(on_task_typed, |app, part, text| if let Some(editor) = &mut app.editor {
+        editor.typed(part, &text, now());
+    });
+    connect!(on_task_press, |app, button, index| app.edit(button, index as usize));
     connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
         app.store.codes.insert(card, text.into());
     });
@@ -284,6 +293,11 @@ impl App {
             }
             Event::Image(request, result) => self.show_picture(request, result),
             Event::Disconnected(reason) => {
+                // The answer will not arrive any more.
+                if let Some(editor) = self.editor.as_mut().filter(|e| e.is_waiting()) {
+                    editor.failed(&reason);
+                }
+                self.order = None;
                 self.offline = Some(format!("Not connected, values may be outdated: {reason}"));
             }
             Event::AuthFailed(reason) => {
@@ -382,7 +396,56 @@ impl App {
                 }
                 self.toast(&error, 4);
             }
+            Event::Todo { moves: None, result } => match (result, self.editor.as_mut().filter(|e| e.is_waiting())) {
+                (Ok(()), Some(_)) => self.editor = None,
+                (Err(error), Some(editor)) => editor.failed(&error),
+                (Err(error), None) => self.toast(&error, 4),
+                (Ok(()), None) => {}
+            },
+            Event::Todo { moves: Some(entity), result } => {
+                let before = self.order.take_if(|(id, _)| *id == entity);
+                if let Err(error) = result {
+                    if let Some((_, tasks)) = before {
+                        self.store.tasks.insert(entity, tasks);
+                    }
+                    self.toast(&error, 4);
+                }
+            }
         }
+    }
+
+    /// The names on a to-do list, in their order.
+    pub fn tasks(&self, entity: &str) -> Vec<String> {
+        self.store.tasks.get(entity).into_iter().flatten().map(|t| t.name.clone()).collect()
+    }
+
+    /// A button of the window to change a task.
+    fn edit(&mut self, button: TaskButton, index: usize) {
+        let Some(editor) = &mut self.editor else { return };
+        match editor.press(&self.store, button, index, now()) {
+            Step::Stay => {}
+            Step::Close => self.editor = None,
+            Step::Send(command) => self.run(Effect::Send(command)),
+            Step::Ask(effect, question) => self.ask(effect, Some(question)),
+        }
+    }
+
+    /// Moves a task of a to-do list.
+    fn grip(&mut self, index: usize, kind: GripMove, y: f32) {
+        let Some(grip) = self.actions.get(index).and_then(|a| a.grip.clone()) else { return };
+        let Some((id, above)) = grip.moved(&mut self.store.drag, kind, y) else { return };
+        let mut message = json!({"type": "todo/item/move", "entity_id": grip.entity, "uid": id});
+        if let Some(above) = &above {
+            message["previous_uid"] = above.as_str().into();
+        }
+        // Shown at once. Home Assistant sends the new order later.
+        if let Some(tasks) = self.store.tasks.get_mut(&grip.entity) {
+            if self.order.is_none() {
+                self.order = Some((grip.entity.clone(), tasks.clone()));
+            }
+            todo_card::reorder(tasks, &id, above.as_deref());
+        }
+        (self.send)(Command::Todo { message, moves: Some(grip.entity.clone()) });
     }
 
     /// A view with one button for every dashboard that can be shown.
@@ -441,6 +504,8 @@ impl App {
         self.store.picker = None;
         self.store.probe = None;
         self.store.side = false;
+        self.store.reordering.clear();
+        self.store.drag = None;
         self.view = index;
         if let Some(window) = self.window.upgrade() {
             window.set_scroll_y(0.0);
@@ -568,10 +633,12 @@ impl App {
                 window.set_menu_small(true);
                 self.menu = entries.into_iter().map(|e| (e.effect, e.question)).collect();
             }
-            Press::Task(task, entity) => self.task = Some((task, entity)),
-            Press::Add { card, entity } => {
+            Press::Task(task, entity) => self.editor = Some(Editor::change(&self.store, &entity, &task)),
+            Press::Add { card, entity, asks } => {
                 let text = self.store.codes.remove(&card).unwrap_or_default();
-                if !text.trim().is_empty() {
+                if asks && !text.trim().is_empty() {
+                    self.editor = Some(Editor::add(&entity, text.trim()));
+                } else if !text.trim().is_empty() {
                     (self.send)(features::call(&entity, "add_item", json!({"item": text.trim()})));
                 }
             }
@@ -713,7 +780,17 @@ impl App {
         match effect {
             Effect::None => {}
             Effect::MoreInfo(entity) => (self.details, self.page) = (Some(entity), Page::Main),
-            Effect::Send(command) => (self.send)(command),
+            Effect::Send(command) => {
+                if let (Command::Todo { moves: None, .. }, Some(editor)) = (&command, &mut self.editor) {
+                    editor.wait();
+                }
+                (self.send)(command);
+            }
+            Effect::Reorder(card) => {
+                if !self.store.reordering.remove(&card) {
+                    self.store.reordering.insert(card);
+                }
+            }
             Effect::Energy(key, turn) => self.select_energy(key, turn),
             Effect::Message(message) => self.toast(&message, 4),
             Effect::Navigate(path) => {
@@ -871,13 +948,19 @@ impl App {
             window.set_question("".into());
         }
         let activity = self.activity.as_ref().and_then(|(id, entry)| Some((self.store.get(id)?, entry)));
-        window.set_event_open(self.occasion.is_some() || self.task.is_some() || activity.is_some());
+        window.set_event_open(self.occasion.is_some() || activity.is_some());
         if let Some((entity, entry)) = activity {
             window.set_event(logbook::details(&self.store, entity, entry, now));
         }
-        if let Some((task, entity)) = &self.task {
-            window.set_event(todo_card::details(&self.store, entity, task, now));
+        let editor = self.editor.as_ref().and_then(|editor| Some((editor, self.store.get(&editor.entity)?)));
+        if let Some((editor, entity)) = editor {
+            window.set_task(editor.form(&self.store, entity, now));
+            let days = editor.days(&self.store, now);
+            if window.get_task_days().iter().ne(days.iter().cloned()) {
+                window.set_task_days(ModelRc::new(VecModel::from(days)));
+            }
         }
+        window.set_task_open(editor.is_some());
         if let Some((event, color)) = &self.occasion {
             window.set_event(self.event_details(event, *color, now));
         }

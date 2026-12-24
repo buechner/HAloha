@@ -4,7 +4,7 @@ import { Slide, SlideView } from "slide.slint";
 import { Canvas, Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial, DialView } from "dial.slint";
 
-export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, flow, probe, legend }
+export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, flow, probe, legend, grip }
 export struct Badge { icon: string, text: string, color: color, has-color: bool }
 // The background of a card that sets its own look.
 // The colours of a gradient go from `paint` over `middle` to `end`.
@@ -51,6 +51,8 @@ export struct Item {
     head: float,
     // Stays at its place while the page scrolls.
     pinned: bool,
+    // Where the handles to reorder a list are that scrolls by itself.
+    grip-y: float, grip-h: float,
     clipped: bool, clip-x: float, clip-y: float, clip-w: float, clip-h: float,
 }
 
@@ -375,6 +377,37 @@ component Probe inherits Rectangle {
     }
 }
 
+export enum GripMove { start, move, end, cancel }
+
+// The handles of a list, to move its entries. It stays the same area while they move.
+component Grip inherits Rectangle {
+    callback moved-to(GripMove, length);
+    property <bool> dragged;
+    property <length> last;
+    TouchArea {
+        mouse-cursor: grab;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                dragged = true;
+                Gesture.dragging = true;
+                last = self.mouse-y;
+                root.moved-to(GripMove.start, self.mouse-y);
+            }
+            if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) && dragged {
+                dragged = false;
+                Gesture.dragging = false;
+                root.moved-to(event.kind == PointerEventKind.up ? GripMove.end : GripMove.cancel, self.mouse-y);
+            }
+        }
+        moved => {
+            if dragged && abs(self.mouse-y - last) >= 2px {
+                last = self.mouse-y;
+                root.moved-to(GripMove.move, self.mouse-y);
+            }
+        }
+    }
+}
+
 export component ItemView inherits Rectangle {
     in property <Item> item;
     callback act(int, bool);
@@ -383,10 +416,13 @@ export component ItemView inherits Rectangle {
     callback step-dial(int, bool);
     callback typed(string);
     callback probe(float, float);
+    callback grip(GripMove, float);
     // An item that can be cut off is placed inside of the visible area.
     x: (item.clipped ? item.clip-x : item.x) * 1px; y: (item.clipped ? item.clip-y : item.y) * 1px;
     width: (item.clipped ? item.clip-w : item.w) * 1px; height: (item.clipped ? item.clip-h : item.h) * 1px;
     clip: item.clipped;
+    // How far a list has been scrolled.
+    property <length> scrolled;
 
     Rectangle {
     x: item.clipped ? (item.x - item.clip-x) * 1px : 0px; y: item.clipped ? (item.y - item.clip-y) * 1px : 0px;
@@ -410,6 +446,7 @@ export component ItemView inherits Rectangle {
         }
         if item.tall > 0: Flickable {
             content-height: item.tall * 1px;
+            interactive: !Gesture.dragging;
             Canvas {
                 width: item.w * 1px; height: item.tall * 1px;
                 shapes: item.shapes; labels: item.labels;
@@ -425,6 +462,13 @@ export component ItemView inherits Rectangle {
                 typed(text) => { root.typed(text); }
                 send => { root.control(item.hits.length); }
             }
+            // Outside of the list, which would take a quick move.
+            changed content-y => { root.scrolled = self.content-y; }
+        }
+        if item.grip-h > 0: Grip {
+            property <length> top: item.grip-y * 1px + root.scrolled;
+            x: parent.width - 61px; width: 48px; y: max(0px, top); height: max(0px, min(parent.height, top + item.grip-h * 1px) - self.y);
+            moved-to(kind, y) => { root.grip(kind, (y + self.y - top) / 1px); }
         }
         if item.scroll > 0: Flickable {
             content-width: item.scroll * 1px;
@@ -491,6 +535,7 @@ export component ItemView inherits Rectangle {
     if item.kind == Kind.pill: Rectangle { border-radius: 12px; background: item.color; TouchArea { }
         if item.key != "": Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
     }
+    if item.kind == Kind.grip: Grip { moved-to(kind, y) => { root.grip(kind, y / 1px); } }
     if item.kind == Kind.probe: Probe { moved-to(x, y) => { root.probe(x / 1px, y / 1px); } }
     if item.kind == Kind.legend: Rectangle {
         Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }

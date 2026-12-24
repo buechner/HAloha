@@ -5,6 +5,7 @@ use crate::energy::Turn;
 use crate::format;
 use crate::store::{Store, domain};
 use serde_json::{Value, json};
+use std::rc::Rc;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Effect {
@@ -17,6 +18,8 @@ pub enum Effect {
     Back,
     /// Changes the period of energy cards.
     Energy(String, Turn),
+    /// Starts or ends to move the tasks of a to-do list card.
+    Reorder(Rc<str>),
 }
 
 /// Domains that toggle by default when tapped.

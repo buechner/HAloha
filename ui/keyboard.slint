@@ -13,6 +13,8 @@ export global Typing {
     in-out property <length> field-end;
     // 0 is lower case, 1 is upper case for one letter, 2 stays upper case.
     in-out property <int> shift;
+    // 0 has letters, 1 and 2 have other characters.
+    in-out property <int> page;
     out property <bool> open: enabled && focused && !own-keys;
     out property <length> row: clamp((window-height - 8px) / 8, 36px, 56px);
     out property <length> height: open ? 4 * row + 8px : 0px;
@@ -23,6 +25,7 @@ export global Typing {
         root.field-end = end;
         root.own-keys = own-keys;
         root.shift = capital ? 1 : 0;
+        root.page = 0;
     }
 }
 
@@ -66,8 +69,7 @@ component KeyButton inherits Rectangle {
 export component Keyboard inherits Rectangle {
     callback key(string);
     callback close();
-    // 0 has letters, 1 and 2 have other characters.
-    property <int> page;
+    property <int> page <=> Typing.page;
     property <[[string]]> rows: page == 1 ? [
         ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
         ["@", "#", "/", "&", "_", "-", "(", ")", "=", "+"],

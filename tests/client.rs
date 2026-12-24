@@ -555,6 +555,39 @@ async fn logos_get_a_token_of_their_own() {
 }
 
 #[tokio::test]
+async fn changes_of_a_list_are_answered() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let mut last_id = 0;
+    serve_until(&mut socket, "subscribe_entities", &mut last_id).await;
+    let message = json!({"type": "todo/item/move", "entity_id": "todo.a", "uid": "1"});
+    for good in [true, false] {
+        commands.send(Command::Todo { message: message.clone(), moves: Some("todo.a".into()) }).unwrap();
+        let request = loop {
+            let request = receive(&mut socket).await;
+            if request["type"] == "todo/item/move" {
+                break request;
+            }
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": {}})).await;
+        };
+        assert_eq!((&request["entity_id"], &request["uid"]), (&json!("todo.a"), &json!("1")));
+        if !good {
+            let error = json!({"code": "failed", "message": "No such item"});
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": false, "error": error})).await;
+        } else {
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": null})).await;
+        }
+        wait_for(&mut events, |e| {
+            matches!(e, Event::Todo { moves: Some(list), result } if list == "todo.a" && result.is_ok() == good
+                && result.as_ref().err().is_none_or(|e| e.contains("No such item")))
+        })
+        .await;
+    }
+}
+
+#[tokio::test]
 async fn the_logbook_asks_once_for_the_names_of_users() {
     for admin in [true, false] {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();

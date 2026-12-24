@@ -74,6 +74,8 @@ pub enum Event {
     Feed(Feed, Value),
     Image(Request, Result<Pixels, String>),
     CallFailed(String),
+    /// The answer to `Command::Todo`.
+    Todo { moves: Option<String>, result: Result<(), String> },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -85,6 +87,9 @@ pub enum Command {
         target: Option<Value>,
     },
     OpenDashboard(Option<String>),
+    /// Changes a to-do list, which is answered by `Event::Todo`. `moves` is the
+    /// list whose order changes.
+    Todo { message: Value, moves: Option<String> },
     /// Answered by `Event::Image`, or not at all if the connection is lost.
     LoadImage(Request),
     /// What the open view shows beside the feeds of its configuration, such as
@@ -128,6 +133,8 @@ enum Pending {
     /// Persons or users, for the logbook.
     People,
     Media(Request),
+    /// A change of a to-do list.
+    Todo(Option<String>),
     /// The token for the logo of an integration.
     Brand(Request),
     Service,
@@ -180,6 +187,9 @@ pub async fn run(
                     Some(Command::LoadImage(_) | Command::Feeds(_)) => {}
                     Some(Command::CallService { .. }) => {
                         emit(Event::CallFailed("Not connected to Home Assistant".into()));
+                    }
+                    Some(Command::Todo { moves, .. }) => {
+                        emit(Event::Todo { moves, result: Err("Not connected to Home Assistant".into()) });
                     }
                     None => return,
                 },
@@ -733,6 +743,9 @@ async fn session(
                     (Some(Pending::Media(request) | Pending::Brand(request)), Err(error)) => {
                         emit(Event::Image(request, Err(error_text(&error))));
                     }
+                    (Some(Pending::Todo(moves)), result) => {
+                        emit(Event::Todo { moves, result: result.map(|_| ()).map_err(|e| error_text(&e)) });
+                    }
                     (Some(Pending::Service), Err(error)) => emit(Event::CallFailed(error_text(&error))),
                     _ => {}
                 }
@@ -782,6 +795,9 @@ async fn session(
                 Some(Command::OpenDashboard(path)) => {
                     options.dashboard = path.clone();
                     socket.load_dashboard(path).await?;
+                }
+                Some(Command::Todo { message, moves }) => {
+                    socket.request(message, Pending::Todo(moves)).await?;
                 }
                 Some(Command::CallService { domain, service, data, target }) => {
                     let mut message = json!({

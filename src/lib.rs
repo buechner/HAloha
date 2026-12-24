@@ -68,6 +68,7 @@ mod stack_in_card;
 pub mod statistic_card;
 mod tile_cards;
 pub mod todo_card;
+pub mod todo_edit;
 pub mod statistics;
 pub mod store;
 pub mod time_axis;

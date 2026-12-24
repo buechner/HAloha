@@ -7,13 +7,14 @@ import "../assets/fonts/Roboto-BoldItalic.ttf";
 import "../assets/fonts/RobotoMono-Regular.ttf";
 import "../assets/fonts/MaterialDesignIcons.ttf";
 import { Theme, Touched, Clock, Gesture, Icon, Press, Switch, OnOffButtons, TextButton } from "base.slint";
-import { ItemView, Item, Kind, Badge, Plate } from "cards.slint";
+import { ItemView, Item, Kind, Badge, Plate, GripMove } from "cards.slint";
 import { Slide } from "slide.slint";
 import { Menu, MenuEntry, CodeDialog, EventDialog, EventDetails } from "popups.slint";
 import { Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial } from "dial.slint";
 import { Typing, Keyboard } from "keyboard.slint";
-export { Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails }
+import { TaskDialog, TaskForm, TaskDay, TaskText, TaskButton } from "task.slint";
+export { Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, TaskForm, TaskDay, TaskText, TaskButton, GripMove }
 
 export struct Tab { title: string, icon: string, index: int }
 export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool, page: string }
@@ -83,6 +84,13 @@ export component MainWindow inherits Window {
     callback leave();
     in property <bool> probing;
     callback close-event();
+    // A list whose entries are moved.
+    callback grip(int, GripMove, float);
+    in property <bool> task-open;
+    in property <TaskForm> task;
+    in property <[TaskDay]> task-days;
+    callback task-typed(TaskText, string);
+    callback task-press(TaskButton, int);
     callback close-details();
     callback toggle-details(int);
     // 0 is the first page, 1 the history and 2 the attributes.
@@ -193,6 +201,7 @@ export component MainWindow inherits Window {
                 step-dial(target, up) => { root.step-dial(root.items.length + index, target, up); }
                 control(part) => { root.control(root.items.length + index, part); }
                 typed(text) => { root.typed(root.items.length + index, text); }
+                grip(kind, y) => { root.grip(root.items.length + index, kind, y); }
             }
         }
     }
@@ -210,6 +219,12 @@ export component MainWindow inherits Window {
     if root.code-open: CodeDialog {
         title: root.code-title; numeric: root.code-numeric; cancel-text: root.cancel-text;
         entered(code) => { root.enter-code(code); }
+    }
+
+    if root.task-open: TaskDialog {
+        form: root.task; days: root.task-days; cancel-text: root.cancel-text;
+        typed(part, text) => { root.task-typed(part, text); }
+        press(button, index) => { root.task-press(button, index); }
     }
 
     // Takes the keyboard away from a field, which closes the one on the screen.

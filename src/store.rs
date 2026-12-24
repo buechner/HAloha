@@ -12,7 +12,7 @@ use crate::mini_graph_card;
 use crate::pictures::{self, Request};
 use crate::statistic_card::{self, Figure};
 use crate::statistics::{self, Statistics};
-use crate::todo_card::{self, Task};
+use crate::todo_card::{self, Drag, Task};
 use serde_json::{Map, Value};
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
@@ -200,6 +200,9 @@ pub struct Store {
     pub home_name: String,
     /// The tasks of to-do lists.
     pub tasks: HashMap<String, Vec<Rc<Task>>>,
+    /// The to-do list cards whose tasks can be moved, and the task that is on its way.
+    pub reordering: BTreeSet<Rc<str>>,
+    pub drag: Option<Drag>,
     /// Whether a narrow screen shows the sidebar of the view instead of its sections.
     pub side: bool,
     /// What has been typed into alarm and to-do list cards.

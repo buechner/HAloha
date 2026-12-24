@@ -53,6 +53,8 @@ pub struct Actions {
     pub presses: Vec<Press>,
     /// The alarm card whose code is entered here.
     pub code: Option<Rc<str>>,
+    /// The entries of a list that can be moved.
+    pub grip: Option<Rc<crate::todo_card::Grip>>,
 }
 
 /// Items that scroll sideways in an area of the page.
