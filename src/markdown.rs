@@ -1048,7 +1048,7 @@ impl Builder<'_> {
             underline: false,
             color: self.palette.text,
             link: None,
-            align: 0.0,
+            align: self.align,
         };
         let mut layout = Layout { builder: self, page: Page::default(), left: None, end: None };
         let mut parts = parse(self.markdown_text(card).unwrap_or(""));

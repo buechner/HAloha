@@ -47,6 +47,8 @@ export struct Item {
     picture: image, picture-height: float, fit: int, radius: float, square-top: bool, square-bottom: bool, opacity: float,
     // Space above a tile, for the picture of an area.
     head: float,
+    // Stays at its place while the page scrolls.
+    pinned: bool,
     clipped: bool, clip-x: float, clip-y: float, clip-w: float, clip-h: float,
 }
 
@@ -344,7 +346,7 @@ export component ItemView inherits Rectangle {
         if item.surface: Surface { flat: item.flat; bare: item.bare; }
         if item.scroll == 0 && item.tall == 0: Canvas {
             hits: item.hits; touched(index) => { root.control(index); }
-            opacity: item.pulse ? (0.5 + 0.5 * cos(animation-tick() / 1s * 360deg)) : 1;
+            opacity: item.wash > 0 ? item.wash * (0.5 - 0.5 * cos(Clock.seconds * 180deg)) : item.pulse ? (0.5 + 0.5 * cos(animation-tick() / 1s * 360deg)) : 1;
             width: 100%; height: 100%; border-radius: item.surface && !item.flat ? 12px : 0px;
             corner: item.radius > 0 ? item.radius * 1px : 12px;
             shapes: item.shapes; labels: item.labels; pictures: item.pictures;

@@ -18,12 +18,20 @@ pub struct Rect {
 
 /// Returns the area of every cell and the total height.
 pub fn place(cells: &[Cell], columns: usize, width: f32, gap_x: f32, gap_y: f32) -> (Vec<Rect>, f32) {
+    place_flow(cells, columns, width, gap_x, gap_y, false)
+}
+
+/// The same. If it is `dense`, later cells also fill the holes before them.
+pub fn place_flow(cells: &[Cell], columns: usize, width: f32, gap_x: f32, gap_y: f32, dense: bool) -> (Vec<Rect>, f32) {
     let columns = columns.max(1);
     let mut taken: Vec<Vec<bool>> = Vec::new();
     let mut spots = Vec::with_capacity(cells.len());
     let (mut row, mut column) = (0, 0);
     for cell in cells {
         let (span, rows) = (cell.columns.clamp(1, columns), cell.rows.max(1));
+        if dense {
+            (row, column) = (0, 0);
+        }
         loop {
             if column + span > columns {
                 row += 1;

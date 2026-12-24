@@ -26,7 +26,6 @@ use std::rc::Rc;
 pub(crate) const GAP: f32 = 8.0;
 pub(crate) const ROW: f32 = 56.0;
 /// Space beside the columns of a masonry view.
-const VIEW_MARGIN: f32 = 4.0;
 pub(crate) const TITLE: f32 = 72.8;
 /// Both borders of a card together.
 pub(crate) const BORDER: f32 = 2.0;
@@ -53,11 +52,22 @@ pub struct Actions {
     pub code: Option<Rc<str>>,
 }
 
+/// Items that scroll sideways in an area of the page.
+#[derive(Default)]
+pub struct Strip {
+    pub area: Rect,
+    /// Width of the content.
+    pub width: f32,
+    pub items: Vec<Item>,
+    pub(crate) actions: Vec<Actions>,
+}
+
 pub struct View {
     pub items: Vec<Item>,
     /// Items above the page: lists that scroll by themselves, and small windows.
     pub above: Vec<Item>,
-    /// Of the items, and then of those above.
+    pub strip: Option<Strip>,
+    /// Of the items, then of those above, and then of those in the strip.
     pub actions: Vec<Actions>,
     pub height: f32,
     /// Images that the view shows.
@@ -88,15 +98,15 @@ pub struct Builder<'a> {
     pub(crate) now: f64,
     /// Whether cards are placed directly in a section, which gives them fixed heights.
     pub(crate) in_section: bool,
-    items: Vec<Item>,
-    actions: Vec<Actions>,
-    above: Vec<(Item, Actions)>,
+    pub(crate) items: Vec<Item>,
+    pub(crate) actions: Vec<Actions>,
+    pub(crate) above: Vec<(Item, Actions)>,
     /// Items pushed now are cut off at this area.
     pub(crate) clip: Option<Rect>,
     pub(crate) pictures: Vec<Request>,
     pub(crate) scale: f32,
     /// Whether the height of the card follows from its content only.
-    natural: bool,
+    pub(crate) natural: bool,
     /// Height of the visible area, which a panel view fills.
     pub(crate) height: f32,
     /// Whether cards have no border and square corners.
@@ -117,6 +127,10 @@ pub struct Builder<'a> {
     pub(crate) in_grid: bool,
     /// A small window above all cards, and what a tap beside it does.
     pub(crate) popover: Option<(Rect, Canvas, Press)>,
+    /// Badges in one line, which can be wider than the view.
+    pub(crate) strip: Option<Strip>,
+    /// Alignment of texts in the heading of a view: 0 for the left, 0.5 for the middle.
+    pub(crate) align: f32,
 }
 
 /// Line heights of the texts in a button card.
@@ -158,11 +172,11 @@ pub(crate) fn is_action(action: &Value) -> bool {
     action.is_object() && has_action(action)
 }
 
-fn cards(config: &Value) -> impl Iterator<Item = &Value> {
+pub(crate) fn cards(config: &Value) -> impl Iterator<Item = &Value> {
     config["cards"].as_array().into_iter().flatten()
 }
 
-fn kind(card: &Value) -> &str {
+pub(crate) fn kind(card: &Value) -> &str {
     card["type"].as_str().unwrap_or("")
 }
 
@@ -203,6 +217,8 @@ impl<'a> Builder<'a> {
             energies: Vec::new(),
             in_grid: false,
             popover: None,
+            strip: None,
+            align: 0.0,
         }
     }
 
@@ -216,27 +232,6 @@ impl<'a> Builder<'a> {
     pub fn height(mut self, height: f32) -> Self {
         self.height = height;
         self
-    }
-
-    pub fn view(mut self, view: &Value) -> View {
-        let width = self.context.width;
-        let height = if view.get("strategy").is_some() {
-            self.notice(
-                Rect { x: 8.0, y: 8.0, w: (width - 16.0).max(0.0), h: ROW },
-                "This view is generated in the browser and cannot be shown here",
-            );
-            ROW + 16.0
-        } else if view["sections"].is_array() && kind(view) != "masonry" {
-            self.sections(view, width)
-        } else if kind(view) == "panel" || view["panel"] == true {
-            match cards(view).next() {
-                Some(card) => self.panel(card, width),
-                None => 0.0,
-            }
-        } else {
-            self.masonry(view, width)
-        };
-        self.finish(height)
     }
 
     pub(crate) fn finish(mut self, height: f32) -> View {
@@ -253,151 +248,23 @@ impl<'a> Builder<'a> {
         }
         let (above, actions): (Vec<Item>, Vec<Actions>) = self.above.into_iter().unzip();
         self.actions.extend(actions);
-        View { items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, beat: self.beat, feeds: self.feeds, energies: self.energies }
+        let strip = self.strip.take().map(|mut strip| {
+            self.actions.append(&mut strip.actions);
+            strip
+        });
+        View { strip, items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, beat: self.beat, feeds: self.feeds, energies: self.energies }
     }
 
     pub(crate) fn entity(&self, id: &Value) -> Option<&'a Entity> {
         self.context.store.get(id.as_str()?)
     }
 
-    fn visible(&self, config: &Value) -> bool {
+    pub(crate) fn visible(&self, config: &Value) -> bool {
         condition::all(&self.context, &config["visibility"])
             && (kind(config) != "conditional" || condition::all(&self.context, &config["conditions"]))
             && config["disabled"] != true
             && !(kind(config) == "markdown" && self.markdown_hidden(config))
             && !(kind(config) == "entity-filter" && entity_filter::hidden(self, config))
-    }
-
-    // ----- Views -----
-
-    /// One card that fills the view. It is higher only if its content is.
-    fn panel(&mut self, mut card: &Value, w: f32) -> f32 {
-        if !self.visible(card) {
-            return 0.0;
-        }
-        while kind(card) == "conditional" {
-            card = &card["card"];
-        }
-        // The cards inside of a stack keep their borders.
-        let bare = matches!(kind(card), "heading" | "vertical-stack" | "horizontal-stack" | "grid");
-        let edge = if bare { 0.0 } else { BORDER };
-        let h = (self.measure(card, w + edge) - edge).max(self.height);
-        self.flat = !bare;
-        // The place for the border is outside of the view.
-        self.place(card, Rect { x: -edge / 2.0, y: -edge / 2.0, w: w + edge, h: h + edge });
-        self.flat = false;
-        h
-    }
-
-    fn sections(&mut self, view: &Value, width: f32) -> f32 {
-        const MIN: f32 = 320.0;
-        const MAX: f32 = 500.0;
-        const ROW_GAP: f32 = 24.0;
-        let gap = if width <= 600.0 { 8.0 } else { 32.0 };
-        let available = ((width - gap) / (MIN + gap)).floor().max(1.0) as usize;
-        let available = available.min(view["max_columns"].as_u64().unwrap_or(4).max(1) as usize);
-        self.context.columns = Some(available);
-        let sections: Vec<&Value> = view["sections"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter(|s| self.visible(s))
-            .filter(|s| cards(s).any(|c| self.visible(c)))
-            .collect();
-        let span = |s: &Value| s["column_span"].as_u64().unwrap_or(1).max(1) as usize;
-        let columns = available
-            .min(sections.iter().map(|s| span(s)).sum())
-            .max(1);
-        let limit = columns as f32 * MAX + (columns - 1) as f32 * gap;
-        let inner = (width - 2.0 * gap).min(limit).max(0.0);
-        let left = (width - inner) / 2.0;
-        let column = (inner - (columns - 1) as f32 * gap) / columns as f32;
-
-        let cells: Vec<Cell> = sections
-            .iter()
-            .map(|section| {
-                let columns = span(section).min(columns);
-                let w = column * columns as f32 + gap * (columns - 1) as f32;
-                Cell {
-                    columns,
-                    rows: section["row_span"].as_u64().unwrap_or(1).max(1) as usize,
-                    height: self.section(section, 0.0, 0.0, w, columns, false),
-                }
-            })
-            .collect();
-        let (rects, height) = grid::place(&cells, columns, inner, gap, ROW_GAP);
-        for ((section, rect), cell) in sections.iter().zip(rects).zip(&cells) {
-            self.section(section, left + rect.x, ROW_GAP + rect.y, rect.w, cell.columns, true);
-        }
-        height + 2.0 * ROW_GAP
-    }
-
-    /// Lays out one section on its 12-column grid and returns its height.
-    fn section(&mut self, section: &Value, x: f32, y: f32, width: f32, span: usize, draw: bool) -> f32 {
-        let total = 12 * span;
-        let track = (width - GAP * (total - 1) as f32) / total as f32;
-        self.in_grid = true;
-        let cards: Vec<&Value> = cards(section).filter(|c| self.visible(c)).collect();
-        let cells: Vec<Cell> = cards
-            .iter()
-            .map(|card| {
-                let (columns, rows) = grid_size(card);
-                let columns = columns.unwrap_or(total).min(total);
-                let w = track * columns as f32 + GAP * (columns - 1) as f32;
-                match rows {
-                    Some(rows) => Cell { columns, rows, height: rows as f32 * (ROW + GAP) - GAP },
-                    None => Cell { columns, rows: 1, height: self.measure(card, w) },
-                }
-            })
-            .collect();
-        let (rects, height) = grid::place(&cells, total, width, GAP, GAP);
-        if draw {
-            for ((card, rect), cell) in cards.iter().zip(rects).zip(&cells) {
-                // A card with a fixed number of rows does not stretch.
-                let h = if grid_size(card).1.is_some() { cell.height } else { rect.h };
-                self.in_section = matches!(kind(card), "tile" | "sensor" | "entity" | "area" | "shortcut" | "alert" | "custom:mushroom-template-card");
-                self.place(card, Rect { x: x + rect.x, y: y + rect.y, w: rect.w, h });
-            }
-            self.in_section = false;
-        }
-        self.in_grid = false;
-        height
-    }
-
-    fn masonry(&mut self, view: &Value, width: f32) -> f32 {
-        let cards: Vec<&Value> = cards(view).filter(|c| self.visible(c)).collect();
-        let columns = [300.0, 600.0, 900.0, 1200.0].iter().filter(|w| width >= **w).count().max(1);
-        let columns = columns.min(cards.len()).max(1);
-        let mut sizes = vec![0.0f32; columns];
-        let targets: Vec<usize> = cards
-            .iter()
-            .map(|card| {
-                // The first column that is still short, otherwise the shortest one.
-                let target = sizes.iter().position(|s| *s < 5.0).unwrap_or_else(|| {
-                    (0..columns).min_by(|a, b| sizes[*a].total_cmp(&sizes[*b])).unwrap_or(0)
-                });
-                sizes[target] += self.card_size(card);
-                target
-            })
-            .collect();
-        // Columns that stayed empty are removed, and the others share the space.
-        let columns = targets.iter().max().map_or(1, |last| last + 1);
-        let limit = if width < 600.0 { 600.0 } else { 500.0 };
-        let side = if width <= 500.0 { 0.0 } else { 4.0 };
-        let column = ((width - 2.0 * VIEW_MARGIN) / columns as f32).min(limit);
-        let left = (width - column * columns as f32) / 2.0;
-        let mut bottoms = vec![4.0f32; columns];
-        for (card, target) in cards.into_iter().zip(targets) {
-            let w = column - 2.0 * side;
-            let h = self.measure(card, w);
-            let x = left + column * target as f32 + side;
-            self.natural = true;
-            self.place(card, Rect { x, y: bottoms[target] + 4.0, w, h });
-            self.natural = false;
-            // The margins of neighbouring cards collapse to the larger one.
-            bottoms[target] += h + 8.0;
-        }
-        bottoms.into_iter().fold(0.0, f32::max)
     }
 
     /// Estimated size in units of 50 pixels, used to balance masonry columns.
@@ -1648,7 +1515,7 @@ mod tests {
         ]});
         let view = Builder::new(&store, 402.0, true, 0.0).scale(2.0).view(&view);
         let wanted: Vec<(&str, u32)> = view.pictures.iter().map(|p| (p.key.as_str(), p.width)).collect();
-        assert_eq!(wanted, [("/local/a.png", 784), ("/local/b.png", 382), ("image.door", 784)]);
+        assert_eq!(wanted, [("/local/a.png", 768), ("/local/b.png", 374), ("image.door", 768)]);
         assert_eq!(view.pictures[2].source, "/api/image_proxy/image.door?token=abc&state=2026-12-23T10:00:00%2B00:00");
         // A person without a picture has nothing to show.
         assert_eq!(view.items.last().unwrap().kind, Kind::Notice);

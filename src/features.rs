@@ -43,6 +43,10 @@ const ALARM_MODES: [(&str, u64, &str, &str); 6] = [
 #[derive(Debug, Clone, PartialEq)]
 pub enum Press {
     Call(Command),
+    /// Only keeps the touch from what is behind it.
+    Nothing,
+    /// Shows the sidebar of a view, or its sections again.
+    Side(bool),
     /// Opens a list to choose from.
     Menu(Vec<Choice>),
     /// Shows the other one of two sliders in full width.

@@ -608,6 +608,99 @@
     "title": "Overview",
     "path": "overview",
     "type": "sections",
+    "header": {
+     "layout": "responsive",
+     "card": {
+      "type": "markdown",
+      "text_only": true,
+      "content": "# Welcome home\nThe badges show what matters at the moment."
+     }
+    },
+    "badges": [
+     {
+      "type": "entity",
+      "entity": "sensor.temperature",
+      "show_name": true,
+      "color": "red"
+     },
+     "sensor.humidity",
+     {
+      "type": "entity",
+      "entity": "light.sofa",
+      "tap_action": {
+       "action": "toggle"
+      }
+     },
+     {
+      "type": "alert",
+      "entity": "lock.front",
+      "clear_color": "green"
+     },
+     {
+      "type": "entity-filter",
+      "entities": [
+       "switch.coffee",
+       "light.ceiling"
+      ],
+      "state_filter": [
+       "on"
+      ]
+     },
+     {
+      "type": "shortcut",
+      "tap_action": {
+       "action": "navigate",
+       "navigation_path": "/lovelace/time"
+      }
+     }
+    ],
+    "sidebar": {
+     "content_label": "Overview",
+     "sidebar_label": "Rooms",
+     "sections": [
+      {
+       "background": true,
+       "cards": [
+        {
+         "type": "heading",
+         "heading": "Sidebar",
+         "icon": "mdi:dock-right"
+        },
+        {
+         "type": "tile",
+         "entity": "light.sofa",
+         "features": [
+          {
+           "type": "light-brightness"
+          }
+         ],
+         "grid_options": {
+          "columns": 12
+         }
+        },
+        {
+         "type": "tile",
+         "entity": "climate.living",
+         "grid_options": {
+          "columns": 12
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "footer": {
+     "card": {
+      "type": "tile",
+      "entity": "media_player.radio",
+      "features_position": "inline",
+      "features": [
+       {
+        "type": "media-player-playback"
+       }
+      ]
+     }
+    },
     "sections": [
      {
       "cards": [
@@ -677,6 +770,10 @@
       ]
      },
      {
+      "background": {
+       "color": "blue",
+       "opacity": 15
+      },
       "cards": [
        {
         "type": "heading",

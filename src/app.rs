@@ -37,9 +37,11 @@ pub struct App {
     items: Rc<VecModel<Item>>,
     /// Items above the page.
     above: Rc<VecModel<Item>>,
+    /// Badges that scroll sideways.
+    strip: Rc<VecModel<Item>>,
     /// Controls in the open details.
     detail_items: Rc<VecModel<Item>>,
-    /// Of the items, of those above, and then of those in the details.
+    /// Of the items, of those above, of those in the strip, and then of those in the details.
     actions: Vec<Actions>,
     details: Option<String>,
     question: Option<Effect>,
@@ -114,6 +116,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     window.set_items(ModelRc::from(items.clone()));
     let above = Rc::new(VecModel::default());
     window.set_above_items(ModelRc::from(above.clone()));
+    let strip = Rc::new(VecModel::default());
+    window.set_strip_items(ModelRc::from(strip.clone()));
     let detail_items = Rc::new(VecModel::default());
     window.set_details_items(ModelRc::from(detail_items.clone()));
     let app = Rc::new(RefCell::new(App {
@@ -129,6 +133,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         view: 0,
         items,
         above,
+        strip,
         detail_items,
         actions: vec![],
         details: None,
@@ -395,6 +400,7 @@ impl App {
         self.menu.clear();
         self.store.codes.clear();
         self.store.picker = None;
+        self.store.side = false;
         self.view = index;
         if let Some(window) = self.window.upgrade() {
             window.set_scroll_y(0.0);
@@ -479,8 +485,18 @@ impl App {
         let Some(window) = self.window.upgrade() else { return };
         match press {
             Press::Call(command) => (self.send)(command),
+            Press::Nothing => {}
+            Press::Side(side) => {
+                self.store.side = side;
+                window.set_scroll_y(0.0);
+            }
             Press::Menu(choices) => {
-                let Some(item) = self.items.row_data(index) else { return };
+                let above = || self.above.row_data(index - self.items.row_count());
+                let Some(mut item) = self.items.row_data(index).or_else(above) else { return };
+                if item.pinned {
+                    // The place of a menu is that on the page.
+                    item.y -= window.get_scroll_y();
+                }
                 let entries: Vec<MenuEntry> = choices
                     .iter()
                     .map(|c| MenuEntry { label: c.label.as_str().into(), icon: c.icon.as_str().into(), selected: c.selected, danger: false })
@@ -753,6 +769,13 @@ impl App {
         }
         update(&self.items, view.items);
         update(&self.above, view.above);
+        let strip = view.strip.unwrap_or_default();
+        window.set_strip_x(strip.area.x);
+        window.set_strip_y(strip.area.y);
+        window.set_strip_w(strip.area.w);
+        window.set_strip_h(strip.area.h);
+        window.set_strip_content(strip.width);
+        update(&self.strip, strip.items);
         window.set_content_height(view.height);
 
         let tabs = cards::tabs(&self.dashboard, self.store.user.as_deref());

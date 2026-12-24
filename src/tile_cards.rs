@@ -29,7 +29,7 @@ fn masonry(card: &Value) -> f32 {
     if vertical(card) { 2.0 } else { 1.0 }
 }
 
-fn filled(value: &Value) -> Option<&str> {
+pub(crate) fn filled(value: &Value) -> Option<&str> {
     value.as_str().filter(|text| !text.is_empty())
 }
 
@@ -72,7 +72,7 @@ impl Card for Shortcut {
 }
 
 /// Name and icon of what an action does.
-fn target(ui: &Builder, action: &Value) -> (String, String) {
+pub(crate) fn target(ui: &Builder, action: &Value) -> (String, String) {
     let store = ui.context.store;
     let known = |key: &str| store.links.get(key).cloned().unwrap_or_default();
     match action["action"].as_str().unwrap_or("none") {
@@ -105,10 +105,22 @@ fn is_active(entity: &Entity) -> bool {
     }
 }
 
-fn problem(card: &Value) -> Option<&'static str> {
+/// Whether there is something to be warned about, and the colour of an alert.
+pub(crate) fn alert_color(ui: &Builder, card: &Value, entity: &Entity) -> (bool, Option<Color>) {
+    let active = is_active(entity);
+    let (key, default) = if active { ("alert_color", "state") } else { ("clear_color", "none") };
+    let color = match card[key].as_str().unwrap_or(default) {
+        "none" => None,
+        "state" => color::state_color(entity, ui.disabled).map(rgb),
+        name => ui.any_color(name),
+    };
+    (active, color)
+}
+
+pub(crate) fn problem(card: &Value) -> Option<&'static str> {
     let Some(id) = card["entity"].as_str().filter(|id| id.contains('.')) else { return Some("Invalid configuration") };
     let known = matches!(crate::store::domain(id), "alarm_control_panel" | "binary_sensor" | "cover" | "lock");
-    (!known).then_some("This entity cannot be shown as an alert")
+    (!known).then_some("Specify an entity from within the alarm_control_panel, binary_sensor, cover, lock domains")
 }
 
 impl Card for Alert {
@@ -132,13 +144,7 @@ impl Card for Alert {
             return ui.missing(area, &card["entity"]);
         };
         let store = ui.context.store;
-        let active = is_active(entity);
-        let (key, default) = if active { ("alert_color", "state") } else { ("clear_color", "none") };
-        let color = match card[key].as_str().unwrap_or(default) {
-            "none" => None,
-            "state" => color::state_color(entity, ui.disabled).map(rgb),
-            name => ui.any_color(name),
-        };
+        let (active, color) = alert_color(ui, card, entity);
         let pulse = active && color.is_some() && flag(&card["pulse"], false);
         let secondary = if flag(&card["hide_state"], false) {
             String::new()
@@ -181,7 +187,7 @@ impl Card for Alert {
 
 impl Builder<'_> {
     /// A colour of Home Assistant, or any of CSS.
-    fn any_color(&self, name: &str) -> Option<Color> {
+    pub(crate) fn any_color(&self, name: &str) -> Option<Color> {
         match name {
             "primary-text" => Some(self.palette.text),
             "secondary-text" => Some(self.palette.secondary),
@@ -253,7 +259,7 @@ mod tests {
         assert_eq!((pulsing.items[0].pulse, pulsing.beat, pulsing.items[0].color), (true, Some(STEP), rgb(0x123456)));
         let section = json!({"sections": [{"cards": [{"type": "alert", "entity": "lock.door", "vertical": true}]}]});
         assert_eq!(Builder::new(&store, 400.0, true, NOW).view(&section).items[0].h, 102.8);
-        assert!(view(&store, json!({"type": "alert", "entity": "light.a"})).items[0].primary.starts_with("This entity"));
+        assert!(view(&store, json!({"type": "alert", "entity": "light.a"})).items[0].primary.starts_with("Specify an entity"));
     }
 
     #[test]

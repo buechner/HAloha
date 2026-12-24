@@ -125,6 +125,19 @@ fn filtered(ui: &Builder, card: &Value) -> Value {
     inner(card, entries.filter(|entry| matches(ui, card, entry)).collect())
 }
 
+/// The badges that a filter shows now, or why Home Assistant would not accept it.
+pub(crate) fn badges(ui: &Builder, card: &Value) -> Result<Vec<Value>, &'static str> {
+    let entries: Vec<Value> = card["entities"].as_array().into_iter().flatten().map(as_config).collect();
+    if entries.is_empty() {
+        return Err("Entities must be specified");
+    }
+    let lists = card["conditions"].is_array() || card["state_filter"].is_array();
+    if !lists && !entries.iter().all(|e| e["state_filter"].is_array()) {
+        return Err("Incorrect filter config");
+    }
+    Ok(entries.into_iter().filter(|entry| matches(ui, card, entry)).collect())
+}
+
 /// Whether nothing is shown because no entity is left.
 pub(crate) fn hidden(ui: &Builder, card: &Value) -> bool {
     card["show_empty"] == false && problem(card).is_none() && filtered(ui, card)["entities"] == json!([])

@@ -10,7 +10,9 @@ const BLUE: Rgb = 0x2196f3;
 const CYAN: Rgb = 0x00bcd4;
 const DEEP_ORANGE: Rgb = 0xff6f22;
 const GREEN: Rgb = 0x4caf50;
-const GREY: Rgb = 0x9e9e9e;
+pub const GREY: Rgb = 0x9e9e9e;
+/// `--primary-color`, for what is active without a colour of its own.
+pub const PRIMARY: Rgb = 0x009ac7;
 const INDIGO: Rgb = 0x3f51b5;
 const LIGHT_BLUE: Rgb = 0x03a9f4;
 const ORANGE: Rgb = 0xff9800;

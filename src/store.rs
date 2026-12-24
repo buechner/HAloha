@@ -180,6 +180,8 @@ pub struct Store {
     pub home_name: String,
     /// The tasks of to-do lists.
     pub tasks: HashMap<String, Vec<Rc<Task>>>,
+    /// Whether a narrow screen shows the sidebar of the view instead of its sections.
+    pub side: bool,
     /// What has been typed into alarm and to-do list cards.
     pub codes: HashMap<Rc<str>, String>,
     pub entities: HashMap<String, Entity>,

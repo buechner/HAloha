@@ -25,6 +25,15 @@ export component MainWindow inherits Window {
     in property <[Item]> items;
     // On top of the page, and scrolling with it. Their numbers follow those of the items.
     in property <[Item]> above-items;
+    // Badges in one line that scrolls sideways. Their numbers follow those above.
+    in property <[Item]> strip-items;
+    in property <length> strip-x;
+    in property <length> strip-y;
+    in property <length> strip-w;
+    in property <length> strip-h;
+    in property <length> strip-content;
+    property <int> strip-start: items.length + above-items.length;
+    property <int> details-start: strip-start + strip-items.length;
     in property <length> content-height;
     in property <bool> show-header: true;
     in property <string> banner;
@@ -138,16 +147,38 @@ export component MainWindow inherits Window {
                 set-dial(target, value) => { root.set-dial(index, target, value); }
                 step-dial(target, up) => { root.step-dial(index, target, up); }
             }
+            if root.strip-items.length > 0: Rectangle {
+                x: root.strip-x; y: root.strip-y; width: root.strip-w; height: root.strip-h; clip: true;
+                strip := Flickable {
+                    content-width: root.strip-content;
+                    for item[index] in root.strip-items: ItemView {
+                        item: item;
+                        act(part, hold) => { root.act(root.strip-start + index, part, hold); }
+                    }
+                }
+                // Fades out where there is more.
+                if strip.content-x < -1px: Rectangle {
+                    x: 0; width: 16px;
+                    background: @linear-gradient(90deg, Theme.background, Theme.background.with-alpha(0));
+                }
+                if strip.content-x > strip.width - strip.content-width + 1px: Rectangle {
+                    x: parent.width - 16px; width: 16px;
+                    background: @linear-gradient(90deg, Theme.background.with-alpha(0), Theme.background);
+                }
+            }
         }
     }
 
     Rectangle {
         y: root.height - flick.height - Typing.lift; height: flick.height; clip: true;
         for item[index] in root.above-items: Rectangle {
-            x: item.x * 1px; y: item.y * 1px + flick.content-y; width: item.w * 1px; height: item.h * 1px;
+            x: item.x * 1px; y: item.y * 1px + (item.pinned ? 0px : flick.content-y); width: item.w * 1px; height: item.h * 1px;
             ItemView {
                 x: 0; y: 0;
                 item: item;
+                act(part, hold) => { root.act(root.items.length + index, part, hold); }
+                set-dial(target, value) => { root.set-dial(root.items.length + index, target, value); }
+                step-dial(target, up) => { root.step-dial(root.items.length + index, target, up); }
                 control(part) => { root.control(root.items.length + index, part); }
                 typed(text) => { root.typed(root.items.length + index, text); }
             }
@@ -224,9 +255,9 @@ export component MainWindow inherits Window {
                 x: 24px; y: controls-y; width: root.details-width; height: root.details-height;
                 for item[index] in root.details-items: ItemView {
                     item: item;
-                    control(part) => { root.control(root.items.length + root.above-items.length + index, part); }
-                    set-dial(target, value) => { root.set-dial(root.items.length + root.above-items.length + index, target, value); }
-                    step-dial(target, up) => { root.step-dial(root.items.length + root.above-items.length + index, target, up); }
+                    control(part) => { root.control(root.details-start + index, part); }
+                    set-dial(target, value) => { root.set-dial(root.details-start + index, target, value); }
+                    step-dial(target, up) => { root.step-dial(root.details-start + index, target, up); }
                 }
             }
         }

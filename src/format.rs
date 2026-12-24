@@ -46,6 +46,8 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "unavailable" => "Unavailable",
         "unknown" if de => "Unbekannt",
         "unknown" => "Unknown",
+        "error" if de => "Fehler",
+        "error" => "Error",
         "not_found" if de => "Entität nicht gefunden",
         "not_found" => "Entity not found",
         "area_not_found" if de => "Bereich nicht gefunden.",

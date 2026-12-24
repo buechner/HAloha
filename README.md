@@ -49,7 +49,7 @@ display, create a separate user without administrator rights.
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers |
-| Views | sections, masonry, panel, tabs, subviews, `visibility` |
+| Views | sections, masonry, panel and sidebar, with badges, headers, footers, section backgrounds, tabs, subviews and `visibility` |
 | Actions | toggle, more-info, navigate, perform-action, confirmation; tap, double tap and hold |
 | Other | live updates, reconnect, English and German, dark and light theme |
 
@@ -89,7 +89,9 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Markdown: free CSS, `ha-qr-code`, opening websites, and folding `<details>`.
   Text that is higher than a fixed card height is cut off
 - Entity pictures
-- View badges, view headers, section backgrounds and the sidebar view
+- Views: a `background` of the view, such as a picture, and themes of single sections.
+  Of the badges, custom ones and the totals of the energy dashboard are missing. In a
+  sidebar view on a small tablet, the width of the narrow column is estimated
 - History, attributes and settings in the details window
 - Dashboards that are generated in the browser, including the automatic
   default dashboard. The viewer then lists the saved ones to choose from.
