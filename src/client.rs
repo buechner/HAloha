@@ -1,5 +1,6 @@
 //! One WebSocket connection to Home Assistant.
 
+use crate::locale::Locale;
 use crate::condition::{self, Places, Zones};
 use crate::links::{self, Links, Wanted};
 use crate::areas::{self, Area};
@@ -39,6 +40,8 @@ pub enum Event {
     /// The token was rejected. Retrying could get the device banned.
     AuthFailed(String),
     Config(Value),
+    /// The settings of the user for dates, times and numbers, or null. They can come again.
+    Profile(Value),
     /// The registry, and the entities of the dashboard.
     Registry(Value, BTreeSet<String>),
     /// The areas of the dashboard, by their ID.
@@ -107,6 +110,9 @@ pub struct Options {
 
 enum Pending {
     Config,
+    /// Changes of the settings of the user. Older versions only have the settings themselves.
+    Profiles,
+    Profile,
     Registry(BTreeSet<String>),
     Options,
     Areas,
@@ -205,6 +211,7 @@ struct Socket {
     pending: HashMap<u64, Pending>,
     /// Name of the user, which templates can use.
     user: Value,
+    locale: Locale,
     admin: bool,
     asked_people: bool,
 }
@@ -264,9 +271,19 @@ impl Socket {
         Ok(())
     }
 
-    async fn request_statistics(&mut self, feed: Feed, info: Value, language: &str) -> Result<()> {
+    fn set_profile(&mut self, profile: &Value, periodic: &mut [(Feed, Instant)], emit: &impl Fn(Event)) {
+        let first = self.locale.first_weekday;
+        self.locale = self.locale.with_profile(profile);
+        if self.locale.first_weekday != first {
+            // Statistics of this week begin with another day.
+            periodic.iter_mut().filter(|(feed, _)| matches!(feed, Feed::Statistic { .. })).for_each(|(_, due)| *due = Instant::now());
+        }
+        emit(Event::Profile(profile.clone()));
+    }
+
+    async fn request_statistics(&mut self, feed: Feed, info: Value) -> Result<()> {
         if let Feed::Statistic { id, period } = &feed {
-            let message = statistic_card::request(id, period, language);
+            let message = statistic_card::request(id, period, &self.locale);
             self.request(message, Pending::Statistics(feed, json!({"info": info}))).await?;
             return Ok(());
         }
@@ -448,6 +465,7 @@ async fn session(
         last_id: 0,
         pending: HashMap::new(),
         user: Value::Null,
+        locale: Locale::new(&options.language),
         admin: false,
         asked_people: false,
     };
@@ -482,6 +500,7 @@ async fn session(
     socket.pending.remove(&id);
 
     socket.request(json!({"type": "get_config"}), Pending::Config).await?;
+    let profile = socket.request(json!({"type": "frontend/subscribe_user_data", "key": "language"}), Pending::Profiles).await?;
     let updates = socket
         .request(
             json!({"type": "subscribe_events", "event_type": "lovelace_updated"}),
@@ -522,6 +541,8 @@ async fn session(
                         emit(Event::States(message["event"].clone()));
                     } else if let Some(feed) = feeds.get(&id) {
                         emit(Event::Feed(feed.clone(), message["event"].clone()));
+                    } else if id == profile {
+                        socket.set_profile(&message["event"]["value"], &mut periodic, emit);
                     } else if id == updates && choosing {
                         socket.load_dashboard(options.dashboard.clone()).await?;
                     } else if id == updates
@@ -545,6 +566,10 @@ async fn session(
                         energy.metric = r["unit_system"]["length"] == "km";
                         emit(Event::Config(r));
                     }
+                    (Some(Pending::Profiles), Err(_)) => {
+                        socket.request(json!({"type": "frontend/get_user_data", "key": "language"}), Pending::Profile).await?;
+                    }
+                    (Some(Pending::Profile), Ok(r)) => socket.set_profile(&r["value"], &mut periodic, emit),
                     // Areas come from three registries, and also decide which states are needed.
                     (Some(Pending::Registry(ids)), Ok(r)) if rooms.is_some() => {
                         rooms.iter_mut().for_each(|w| w.entities = Some((r.clone(), ids.clone())));
@@ -704,7 +729,7 @@ async fn session(
                     }
                     (Some(Pending::StatisticsInfo(feed)), result) if periodic.iter().any(|p| p.0 == feed) => {
                         // Without the information, only names and units are missing.
-                        socket.request_statistics(feed, result.unwrap_or(Value::Null), &options.language).await?;
+                        socket.request_statistics(feed, result.unwrap_or(Value::Null)).await?;
                     }
                     (Some(Pending::Statistics(feed, mut event)), result) => {
                         if let Some(entry) = periodic.iter_mut().find(|p| p.0 == feed) {

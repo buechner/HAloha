@@ -3,9 +3,10 @@
 //! The rules for periods and for the way of the energy through the house follow
 //! the Home Assistant frontend (Apache-2.0), see NOTICE.md.
 
+use crate::locale::days_into_week;
 use crate::format;
 use crate::store::{Feed, Store};
-use chrono::{DateTime, Datelike, Days, Local, Months, NaiveDate, NaiveTime, TimeZone, Timelike};
+use chrono::{DateTime, Datelike, Days, Local, Months, NaiveDate, NaiveTime, TimeZone, Timelike, Weekday};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 
@@ -165,14 +166,14 @@ impl Range {
         Self { first: add(self.first, days), last: add(self.last, days) }
     }
 
-    pub fn preset(preset: Preset, today: NaiveDate, sunday_first: bool) -> Self {
+    pub fn preset(preset: Preset, today: NaiveDate, week: Weekday) -> Self {
         let back = |days: i64| Self { first: add(today, -days), last: today };
         let months = |first: NaiveDate, count| Self { first, last: month_end(month_start(first, count - 1)) };
         match preset {
             Preset::Today => Self::day(today),
             Preset::Yesterday => Self::day(add(today, -1)),
             Preset::Week => {
-                let first = add(today, -i64::from(weekday(today, sunday_first)));
+                let first = add(today, -i64::from(days_into_week(today, week)));
                 Self { first, last: add(first, 6) }
             }
             Preset::Month => months(month_start(today, 0), 1),
@@ -187,27 +188,22 @@ impl Range {
     }
 
     /// The same kind of range around today.
-    pub fn current(self, today: NaiveDate, sunday_first: bool) -> Self {
+    pub fn current(self, today: NaiveDate, week: Weekday) -> Self {
         let preset = match self.shape() {
             Shape::Month => Preset::Month,
             Shape::Quarter => Preset::Quarter,
             Shape::Year => Preset::Year,
             Shape::TwelveMonths => Preset::Last12Months,
             Shape::Months => return Self { first: month_start(today, -self.months()), last: month_end(today) },
-            _ if self.days() == 6 && weekday(self.first, sunday_first) == 0 => Preset::Week,
+            _ if self.days() == 6 && days_into_week(self.first, week) == 0 => Preset::Week,
             _ => return Self { first: add(today, -self.days()), last: today },
         };
-        Self::preset(preset, today, sunday_first)
+        Self::preset(preset, today, week)
     }
 
     pub fn contains(self, day: NaiveDate) -> bool {
         self.first <= day && day <= self.last
     }
-}
-
-/// Days since the start of the week.
-pub fn weekday(day: NaiveDate, sunday_first: bool) -> u32 {
-    if sunday_first { day.weekday().num_days_from_sunday() } else { day.weekday().num_days_from_monday() }
 }
 
 /// What has been selected for the cards that belong together.
@@ -273,15 +269,15 @@ impl Selection {
         self.range = Some(range);
     }
 
-    pub fn turn(&mut self, picker: &mut Option<Picker>, turn: Turn, now: DateTime<Local>, sunday_first: bool) {
+    pub fn turn(&mut self, picker: &mut Option<Picker>, turn: Turn, now: DateTime<Local>, week: Weekday) {
         let today = now.date_naive();
         let range = self.range(now);
         match (turn, picker.as_mut()) {
             (Turn::Previous, _) => self.set(range.shifted(false), today),
             (Turn::Next, _) => self.set(range.shifted(true), today),
-            (Turn::Now, _) => self.set(range.current(today, sunday_first), today),
+            (Turn::Now, _) => self.set(range.current(today, week), today),
             (Turn::Preset(preset), _) => {
-                self.set(Range::preset(preset, today, sunday_first), today);
+                self.set(Range::preset(preset, today, week), today);
                 *picker = None;
             }
             (Turn::Combine(combine), _) => self.combine = Some(combine),
@@ -810,7 +806,7 @@ pub fn short(store: &Store, value: f64, unit: &str, wanted: Option<&str>, precis
         _ => 0,
     };
     let (min, max) = precision.filter(|_| picked == unit).map_or((0, digits), |p| (p, p));
-    format::with_unit(format::rounded(value, min, max, &store.language), picked, &store.language)
+    format::with_unit(format::rounded(value, min, max, &store.locale), picked, &store.locale)
 }
 
 #[cfg(test)]
@@ -851,15 +847,15 @@ pub(crate) mod tests {
     #[test]
     fn presets_and_now() {
         let today = date("2026-12-24");
-        let preset = |p| Range::preset(p, today, false);
+        let preset = |p| Range::preset(p, today, Weekday::Mon);
         assert_eq!(preset(Preset::Week), range("2026-12-21", "2026-12-27"));
-        assert_eq!(Range::preset(Preset::Week, today, true), range("2026-12-20", "2026-12-26"));
+        assert_eq!(Range::preset(Preset::Week, today, Weekday::Sun), range("2026-12-20", "2026-12-26"));
         assert_eq!(preset(Preset::Quarter), range("2026-10-01", "2026-12-31"));
         assert_eq!(preset(Preset::Last7), range("2026-12-17", "2026-12-24"));
         assert_eq!(preset(Preset::Last12Months), range("2026-01-01", "2026-12-31"));
         for (preset, _) in PRESETS.iter().filter(|p| p.0 != Preset::Yesterday) {
-            let shown = Range::preset(*preset, today, false);
-            assert_eq!(shown.shifted(false).current(today, false), shown, "{preset:?}");
+            let shown = Range::preset(*preset, today, Weekday::Mon);
+            assert_eq!(shown.shifted(false).current(today, Weekday::Mon), shown, "{preset:?}");
         }
     }
 
@@ -870,11 +866,11 @@ pub(crate) mod tests {
         assert_eq!(selection.range(at("2026-12-24T01:00:00")), range("2026-12-24", "2026-12-24"));
         // Unless somebody wants to see it earlier.
         let mut picker = None;
-        selection.turn(&mut picker, Turn::Preset(Preset::Today), at("2026-12-24T00:10:00"), false);
+        selection.turn(&mut picker, Turn::Preset(Preset::Today), at("2026-12-24T00:10:00"), Weekday::Mon);
         assert_eq!(selection.range(at("2026-12-24T00:11:00")), range("2026-12-24", "2026-12-24"));
         assert_eq!(selection.range(at("2026-12-25T00:11:00")), range("2026-12-24", "2026-12-24"));
         assert_eq!(selection.range(at("2026-12-26T09:00:00")), range("2026-12-26", "2026-12-26"));
-        selection.turn(&mut picker, Turn::Previous, at("2026-12-26T09:00:00"), false);
+        selection.turn(&mut picker, Turn::Previous, at("2026-12-26T09:00:00"), Weekday::Mon);
         assert_eq!(selection.range(at("2026-12-28T09:00:00")), range("2026-12-25", "2026-12-25"));
     }
 
@@ -882,7 +878,7 @@ pub(crate) mod tests {
     fn two_taps_choose_a_range() {
         let now = at("2026-12-24T12:00:00");
         let (mut selection, mut picker) = (Selection::default(), None);
-        let mut turn = |turn| selection.turn(&mut picker, turn, now, false);
+        let mut turn = |turn| selection.turn(&mut picker, turn, now, Weekday::Mon);
         turn(Turn::Open("a".into()));
         turn(Turn::Month(-1));
         turn(Turn::Day(date("2026-11-20")));

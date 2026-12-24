@@ -324,7 +324,7 @@ impl Builder<'_> {
             }
             let time = format::exact_time(store, &local(entry.at));
             let right = width - CHEVRON;
-            let least = if format::is_german(store) { 54.0 } else { 72.0 };
+            let least = if store.locale.half_days { 72.0 } else { 54.0 };
             let badge = right - text_width(&time, SMALL, false).max(least) - 8.0 - BADGE / 2.0;
             let user = entry.row_user(store);
             let icon = entry.icon().filter(|_| user.is_none());

@@ -1,5 +1,6 @@
 //! The statistic card: one long-term statistic of a period as a number.
 
+use crate::locale::Locale;
 use crate::canvas::{Align, Canvas, fit, rgb, text_width};
 use crate::cards::{Actions, BORDER, Builder, ROW, flag, none};
 use crate::color;
@@ -50,7 +51,7 @@ pub fn follows_energy(card: &Value) -> bool {
 }
 
 /// The request for a statistic.
-pub fn request(id: &str, period: &str, language: &str) -> Value {
+pub fn request(id: &str, period: &str, locale: &Locale) -> Value {
     let mut message = json!({"type": "recorder/statistic_during_period", "statistic_id": id});
     let period: Value = serde_json::from_str(period).unwrap_or_default();
     if period["fixed_period"].is_object() {
@@ -60,7 +61,7 @@ pub fn request(id: &str, period: &str, language: &str) -> Value {
     if period["calendar"].is_object() {
         message["calendar"] = period["calendar"].clone();
         if period["calendar"]["period"] == "week" && period["calendar"]["first_weekday"].is_null() {
-            message["calendar"]["first_weekday"] = if format::sunday_first(language) { "sun" } else { "mon" }.into();
+            message["calendar"]["first_weekday"] = locale.week_start().into();
         }
     }
     if period["rolling_window"].is_object() {
@@ -98,8 +99,8 @@ fn texts(store: &Store, card: &Value, figure: &Figure) -> (String, String, Strin
         Some(value) => value.as_f64().map_or_else(
             || "?".to_string(),
             |value| match store.registry.get(id).and_then(|e| e.precision) {
-                Some(digits) => format::rounded(value, digits, digits, &store.language),
-                None => format::rounded(value, 0, 2, &store.language),
+                Some(digits) => format::rounded(value, digits, digits, &store.locale),
+                None => format::rounded(value, 0, 2, &store.locale),
             },
         ),
     };
@@ -188,7 +189,7 @@ mod tests {
 
     fn asked(card: &Value, language: &str) -> Value {
         let Some(Feed::Statistic { id, period }) = feed(card) else { panic!("no feed") };
-        let mut message = request(&id, &period, language);
+        let mut message = request(&id, &period, &Locale::new(language));
         assert_eq!(message["type"], "recorder/statistic_during_period");
         assert_eq!(message["statistic_id"], "sensor.a");
         message.as_object_mut().unwrap().retain(|k, _| k != "type" && k != "statistic_id");

@@ -315,7 +315,7 @@ impl Builder<'_> {
             ring(&mut canvas, middle, y, rgb(BATTERY_OUT));
             let charge = self.charge(energy);
             let icon = charge.map_or_else(|| "mdi:battery-high".into(), charge_icon);
-            let percent = charge.map(|c| format::with_unit(format::rounded(c, 0, 0, &store.language), "%", &store.language)).unwrap_or_default();
+            let percent = charge.map(|c| format::with_unit(format::rounded(c, 0, 0, &store.locale), "%", &store.locale)).unwrap_or_default();
             let from = middle - (24.0 + text_width(&percent, FONT, false)) / 2.0;
             canvas.icon(&format::glyph(&icon), from + 12.0, y + 25.0, 24.0, palette.text);
             canvas.text(&percent, from + 24.0, y + 26.0, FONT, palette.text, false, Align::Left);

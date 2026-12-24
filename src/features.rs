@@ -688,7 +688,7 @@ impl Builder<'_> {
                 if config["style"] == "buttons" {
                     self.numbers(&spot, area, Field::Number, 1, limits, value, unit, None);
                 } else {
-                    let unit = if unit.is_empty() { String::new() } else { format::with_unit(String::new(), unit, &store.language) };
+                    let unit = if unit.is_empty() { String::new() } else { format::with_unit(String::new(), unit, &store.locale) };
                     self.slider(&spot, Field::Number, 1, limits, value, color, |slide| slide.unit = unit.into());
                 }
             }
@@ -1110,9 +1110,9 @@ impl Builder<'_> {
             disabled: spot.unavailable,
             color: rgb(color),
             track: rgb(color).with_alpha(0.2),
-            unit: format::with_unit(String::new(), "%", &store.language).into(),
-            separator: if format::is_german(store) { "," } else { "." }.into(),
-            group: if format::is_german(store) { "." } else { "," }.into(),
+            unit: format::with_unit(String::new(), "%", &store.locale).into(),
+            separator: store.locale.decimal.into(),
+            group: store.locale.group.into(),
             turn: 1.0,
             ..Default::default()
         };
@@ -1136,7 +1136,7 @@ impl Builder<'_> {
     #[allow(clippy::too_many_arguments)]
     fn numbers(&mut self, spot: &Spot, area: Rect, field: Field, target: i32, (min, max, step): (f64, f64, f64), value: Option<f64>, unit: &str, digits: Option<usize>) {
         const WIDTH: f32 = 35.0;
-        let language = &self.context.store.language;
+        let language = &self.context.store.locale;
         let number = value.map(|v| format::rounded(v, digits.unwrap_or(0), digits.unwrap_or(2), language)).unwrap_or_default();
         let text = if unit.is_empty() || area.w <= 100.0 {
             number
@@ -1196,7 +1196,7 @@ impl Builder<'_> {
             let area = Rect { x: area.x + (w + GAP) * index as f32, w, ..area };
             if slider {
                 let spot = Spot { area, unavailable: value.is_none(), ..*spot };
-                let suffix = format::with_unit(String::new(), &unit, &store.language);
+                let suffix = format::with_unit(String::new(), &unit, &store.locale);
                 self.slider(&spot, Field::Temperature, target, (min, max, step), value, color, |slide| slide.unit = suffix.into());
             } else {
                 self.numbers(spot, area, Field::Temperature, target, (low, high, step), value, &unit, Some(digits));

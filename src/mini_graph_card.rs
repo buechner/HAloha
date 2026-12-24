@@ -529,7 +529,7 @@ impl<'a> Graph<'a> {
         let decimals = number(&self.card["decimals"]).map(|d| d.clamp(0.0, 12.0) as usize);
         let (min, max) = decimals.map_or((0, 2), |d| (d, d));
         let scale = 10f64.powi(max as i32);
-        format::rounded((value * scale + 0.5).floor() / scale + 0.0, min, max, &self.store.language)
+        format::rounded((value * scale + 0.5).floor() / scale + 0.0, min, max, &self.store.locale)
     }
 
     fn unit(&self, index: usize) -> String {

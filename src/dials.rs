@@ -1,5 +1,6 @@
 //! The gauge, light, thermostat, humidifier and entity cards.
 
+use crate::locale::Locale;
 use crate::canvas::{Align, Canvas, arc, fit, rgb, text_width};
 use crate::card::{Card, GridSize};
 use crate::cards::{Actions, BORDER, Builder, ROW, flag, none, or, row_count, supports};
@@ -221,8 +222,8 @@ pub fn thermostat_rows(card: &Value) -> usize {
 }
 
 /// A number for the middle of a dial, whose decimals are smaller.
-fn big_number(value: f64, language: &str) -> (String, String) {
-    let text = format::rounded(value, 0, 1, language);
+fn big_number(value: f64, locale: &Locale) -> (String, String) {
+    let text = format::rounded(value, 0, 1, locale);
     let split = text.find(['.', ',']).unwrap_or(text.len());
     (text[..split].to_string(), text[split..].to_string())
 }
@@ -323,7 +324,7 @@ impl Builder<'_> {
             Some(key) => format::attribute_parts(store, entity, key).unwrap_or_default(),
             None => format::state_parts(store, entity),
         };
-        let text = format::with_unit(text, card["unit"].as_str().unwrap_or(&unit), &store.language);
+        let text = format::with_unit(text, card["unit"].as_str().unwrap_or(&unit), &store.locale);
 
         let min = card["min"].as_f64().unwrap_or(0.0);
         let max = card["max"].as_f64().unwrap_or(100.0);
@@ -489,7 +490,7 @@ impl Builder<'_> {
             locked: entity.state == "unavailable",
             icon: format::icon(store, entity, &card["icon"]).into(),
             icon_color: rgb(color),
-            unit: format::with_unit(String::new(), "%", &store.language).into(),
+            unit: format::with_unit(String::new(), "%", &store.locale).into(),
             ..Default::default()
         };
         let actions = Actions {
@@ -556,9 +557,9 @@ impl Builder<'_> {
         let shows_current = flag(&card["show_current_as_primary"], false) && current.is_some() && !heater;
         let target = |key: &str| {
             format::with_unit(
-                format::rounded(attr(key).unwrap_or(0.0), digits, digits, &store.language),
+                format::rounded(attr(key).unwrap_or(0.0), digits, digits, &store.locale),
                 &store.temperature_unit,
-                &store.language,
+                &store.locale,
             )
         };
         let has_target = single || dual;
@@ -583,7 +584,7 @@ impl Builder<'_> {
             ("", String::new())
         };
         let big = shows_current.then(|| {
-            big_number(current.unwrap_or(0.0), &store.language)
+            big_number(current.unwrap_or(0.0), &store.locale)
         });
         let (big, decimals) = big.unwrap_or_default();
         let neutral = |rgb_value: Option<Rgb>| rgb_value.map_or(self.palette.disabled, rgb);
@@ -596,7 +597,7 @@ impl Builder<'_> {
             max: max as f32,
             step: step as f32,
             digits: digits as i32,
-            separator: if format::rounded(0.5, 1, 1, &store.language).contains(',') { "," } else { "." }.into(),
+            separator: store.locale.decimal.into(),
             unit: store.temperature_unit.as_str().into(),
             has_value: single && available,
             value: attr("temperature").unwrap_or(0.0) as f32,
@@ -650,14 +651,14 @@ impl Builder<'_> {
         } else {
             String::new()
         };
-        let percent = |v: f64| format::with_unit(format::rounded(v, 0, 2, &store.language), "%", &store.language);
+        let percent = |v: f64| format::with_unit(format::rounded(v, 0, 2, &store.locale), "%", &store.locale);
         let (icon, secondary) = match (shows_current, target, current) {
             (true, Some(target), _) => ("mdi:thermostat", percent(target)),
             (false, _, Some(current)) => ("mdi:water-percent", percent(current)),
             _ => ("", String::new()),
         };
         let (min, max) = (attr("min_humidity").unwrap_or(0.0), attr("max_humidity").unwrap_or(100.0));
-        let (big, decimals) = if shows_current { big_number(current.unwrap_or(0.0), &store.language) } else { Default::default() };
+        let (big, decimals) = if shows_current { big_number(current.unwrap_or(0.0), &store.locale) } else { Default::default() };
         let step = attr("target_humidity_step").filter(|s| *s > 0.0).unwrap_or(1.0);
         let track = self.palette.disabled;
         let dial = Dial {

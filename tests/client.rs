@@ -634,3 +634,41 @@ async fn the_logbook_asks_once_for_the_names_of_users() {
         assert_eq!(asked.len(), if admin { 2 } else { 1 });
     }
 }
+
+#[tokio::test]
+async fn follows_the_profile_of_the_user() {
+    /// Answers until the request for the profile, and returns its ID.
+    async fn asked(socket: &mut Socket, wanted: &str) -> Value {
+        loop {
+            let request = receive(socket).await;
+            if request["type"] == wanted {
+                assert_eq!(request["key"], "language");
+                return request["id"].clone();
+            }
+            send(socket, json!({"id": request["id"], "type": "result", "success": true, "result": {}})).await;
+        }
+    }
+    let shows = |format: &'static str| move |e: &Event| matches!(e, Event::Profile(p) if p["time_format"] == format);
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+
+    // The settings come before the answer, and again after every change.
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let id = asked(&mut socket, "frontend/subscribe_user_data").await;
+    send(&mut socket, json!({"id": id, "type": "event", "event": {"value": null}})).await;
+    send(&mut socket, json!({"id": id, "type": "result", "success": true, "result": null})).await;
+    wait_for(&mut events, |e| matches!(e, Event::Profile(Value::Null))).await;
+    send(&mut socket, json!({"id": id, "type": "event", "event": {"value": {"time_format": "24"}}})).await;
+    wait_for(&mut events, shows("24")).await;
+
+    // An older version does not know the subscription.
+    drop(socket);
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let id = asked(&mut socket, "frontend/subscribe_user_data").await;
+    send(&mut socket, json!({"id": id, "type": "result", "success": false, "error": {"code": "unknown_command"}})).await;
+    let id = asked(&mut socket, "frontend/get_user_data").await;
+    send(&mut socket, json!({"id": id, "type": "result", "success": true, "result": {"value": {"time_format": "12"}}})).await;
+    wait_for(&mut events, shows("12")).await;
+}

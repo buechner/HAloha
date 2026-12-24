@@ -100,9 +100,9 @@ impl Occasion {
         let start = if starts { self.start.time() } else { NaiveTime::MIN };
         if with_end && (starts || ends) {
             let end = if ends { self.end.time() } else { NaiveTime::MIN };
-            return format!("{} - {}", clock(store, start), clock(store, end));
+            return format!("{} - {}", format::clock_time(store, start), format::clock_time(store, end));
         }
-        if starts { clock(store, start) } else { String::new() }
+        if starts { format::clock_time(store, start) } else { String::new() }
     }
 
     /// When it is, for the details.
@@ -111,7 +111,7 @@ impl Occasion {
         let last = last.pred_opt().unwrap_or(last);
         let time = |at: &NaiveDateTime| match Local.from_local_datetime(at).earliest() {
             Some(at) => format::time(store, &at),
-            None => clock(store, at.time()),
+            None => format::clock_time(store, at.time()),
         };
         let date = |day| format::long_date(store, day);
         let at = if format::is_german(store) { "um" } else { "at" };
@@ -125,11 +125,6 @@ impl Occasion {
             ),
         }
     }
-}
-
-/// Time of day as the calendar shows it.
-fn clock(store: &Store, time: NaiveTime) -> String {
-    time.format(if format::is_german(store) { "%H:%M" } else { "%-I:%M %p" }).to_string()
 }
 
 /// How a rule repeats an event, or nothing if there are no words for it.
@@ -374,8 +369,7 @@ impl Shown {
             Mode::List => (day, 7),
             Mode::Month => {
                 let first = day.with_day(1).unwrap_or(day);
-                let monday = !format::sunday_first(&store.language);
-                let weekday = if monday { first.weekday().num_days_from_monday() } else { first.weekday().num_days_from_sunday() };
+                let weekday = store.locale.days_into_week(first);
                 (first.checked_sub_days(Days::new(u64::from(weekday))).unwrap_or(first), 42)
             }
         }

@@ -76,9 +76,12 @@ pub(crate) fn money(store: &crate::store::Store, value: f64) -> String {
         other => other,
     };
     let digits = if matches!(store.currency.as_str(), "JPY" | "KRW" | "CLP" | "VND" | "ISK") { 0 } else { 2 };
-    let number = format::rounded(value, digits, digits, &store.language);
-    if format::is_german(store) {
-        return format!("{number} {sign}");
+    let number = format::rounded(value, digits, digits, &store.locale);
+    // The place of the sign follows the way numbers are written.
+    match (store.locale.group, store.locale.decimal) {
+        (_, ",") => return format!("{number} {sign}"),
+        ("'", _) => return format!("{sign} {number}"),
+        _ => {}
     }
     let space = if sign.len() == 3 && sign.is_ascii() { " " } else { "" };
     match number.strip_prefix('-') {
@@ -164,7 +167,7 @@ impl<'a> Builder<'a> {
         let (total, flows) = (&energy.total, &energy.flows);
         let from_grid = total.from_grid.unwrap_or(0.0);
         let percent = |value: f64, color: &str, name, info| {
-            let shown = format::with_unit(format::rounded(value, 0, 0, &store.language), "%", &store.language);
+            let shown = format::with_unit(format::rounded(value, 0, 0, &store.locale), "%", &store.locale);
             let base = severity_color(color).unwrap_or_default();
             Shown::Value(Reading { value, min: 0.0, max: 100.0, text: shown, levels: vec![], base, needle: false }, text(name), text(info))
         };
@@ -215,7 +218,7 @@ impl<'a> Builder<'a> {
                 } else {
                     0.0
                 };
-                let number = format::rounded((to_grid - from_grid).abs(), 0, 2, &store.language);
+                let number = format::rounded((to_grid - from_grid).abs(), 0, 2, &store.locale);
                 let levels = vec![(-1.0, grid_out(self.dark), String::new()), (0.0, GRID_IN, String::new())];
                 let reading = Reading { value, min: -1.0, max: 1.0, text: format!("{number} kWh"), levels, base: GRID_IN, needle: true };
                 Shown::Value(reading, text(if to_grid >= from_grid { "energy.net_to_grid" } else { "energy.net_from_grid" }), text("energy.neutral_info"))
@@ -348,7 +351,7 @@ pub(crate) mod tests {
         let mut store = Store::new("en");
         store.currency = "EUR".into();
         assert_eq!([money(&store, 7.514), money(&store, -0.5)], ["€7.51", "-€0.50"]);
-        store.language = "de".into();
+        store.locale = crate::locale::Locale::new("de");
         assert_eq!(money(&store, 1234.5), "1.234,50 €");
         store.currency = "CHF".into();
         assert_eq!(money(&store, 1.0), "1,00 CHF");

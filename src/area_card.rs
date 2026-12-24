@@ -140,7 +140,7 @@ impl<'a> Builder<'a> {
     /// The values of the sensors, such as "21 °C · 48 %".
     fn area_values(&self, card: &Value, area: &Area) -> String {
         let store = self.context.store;
-        let language = &store.language;
+        let language = &store.locale;
         let mut out = vec![];
         for class in card["sensor_classes"].as_array().into_iter().flatten().filter_map(Value::as_str) {
             let main = match class {

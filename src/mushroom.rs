@@ -595,7 +595,7 @@ const COLOR: u8 = 2;
 fn light_state(ui: &Builder, entity: &Entity) -> String {
     let store = ui.context.store;
     match entity.attr_f64("brightness") {
-        Some(brightness) => format::with_unit(format!("{:.0}", (brightness * 100.0 / 255.0).round()), "%", &store.language),
+        Some(brightness) => format::with_unit(format!("{:.0}", (brightness * 100.0 / 255.0).round()), "%", &store.locale),
         None => format::state(store, entity),
     }
 }

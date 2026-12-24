@@ -306,7 +306,7 @@ impl Builder<'_> {
     /// What stands at the right of a title.
     fn energy_chips(&self, graph: Graph, energy: &Energy) -> Vec<String> {
         let store = self.context.store;
-        let number = |v: f64, digits| format::rounded(v, 0, digits, &store.language);
+        let number = |v: f64, digits| format::rounded(v, 0, digits, &store.locale);
         if graph == Graph::Usage {
             let used = Some(energy.flows.used_total).filter(|v| *v > 0.0);
             let used = used.map(|v| format!("{} kWh", number(v, 2)));
@@ -317,8 +317,8 @@ impl Builder<'_> {
             return vec![];
         }
         let precision = if graph == Graph::Gas { energy.gas_precision(store) } else { None };
-        let shown = precision.map_or_else(|| number(total, 2), |p| format::rounded(total, p, p, &store.language));
-        vec![format::with_unit(shown, graph.unit(energy), &store.language)]
+        let shown = precision.map_or_else(|| number(total, 2), |p| format::rounded(total, p, p, &store.locale));
+        vec![format::with_unit(shown, graph.unit(energy), &store.locale)]
     }
 
     fn energy_legend(&self, graph: Graph, card: &Value, chart: &Chart) -> Vec<Entry> {
@@ -334,8 +334,8 @@ impl Builder<'_> {
         let store = self.context.store;
         let time = chart.nearest(plot.time(at)?)?;
         let shown = |value: f64| {
-            let text = format::rounded(value, 0, if value < 0.1 { 3 } else { 2 }, &store.language);
-            (text != "0").then(|| format::with_unit(text, &chart.unit, &store.language))
+            let text = format::rounded(value, 0, if value < 0.1 { 3 } else { 2 }, &store.locale);
+            (text != "0").then(|| format::with_unit(text, &chart.unit, &store.locale))
         };
         let bars = || chart.series.iter().filter_map(|s| Some((s, s.at(time)?)));
         let mut sorted: Vec<_> = bars().collect();
@@ -370,9 +370,9 @@ impl Builder<'_> {
         }
         let used: Vec<f64> = sorted.iter().map(|b| b.1).filter(|v| *v > 0.0 && shown(*v).is_some()).collect();
         if used.len() > 1 {
-            let total = format::rounded(used.iter().sum(), 0, 2, &store.language);
+            let total = format::rounded(used.iter().sum(), 0, 2, &store.locale);
             let text = format::text(store, if graph == Graph::Solar { "energy.total_produced" } else { "energy.total_used" });
-            let text = text.replace("{num}", &format::with_unit(total, &chart.unit, &store.language));
+            let text = text.replace("{num}", &format::with_unit(total, &chart.unit, &store.locale));
             lines.push(Line { bold: true, ..Line::plain(text) });
         }
         let mut marks = Canvas::default();

@@ -117,7 +117,7 @@ impl Builder<'_> {
     }
 
     fn kwh(&self, value: f64) -> String {
-        format!("{} kWh", format::rounded(value, 0, 2, &self.context.store.language))
+        format!("{} kWh", format::rounded(value, 0, 2, &self.context.store.locale))
     }
 
     fn device_legend(&self, shown: &Shown) -> Vec<Entry> {
@@ -134,10 +134,10 @@ impl Builder<'_> {
     /// The value of a device, with its part of a ring.
     fn device_tip(&self, part: &Part, sum: Option<f64>) -> Tip {
         let store = self.context.store;
-        let mut text = format::rounded(part.value, 0, if part.value < 0.1 { 3 } else { 2 }, &store.language) + " kWh";
+        let mut text = format::rounded(part.value, 0, if part.value < 0.1 { 3 } else { 2 }, &store.locale) + " kWh";
         if let Some(sum) = sum {
-            let share = format::rounded(part.value / sum * 100.0, 0, 2, &store.language);
-            let _ = write!(text, " ({})", format::with_unit(share, "%", &store.language));
+            let share = format::rounded(part.value / sum * 100.0, 0, 2, &store.locale);
+            let _ = write!(text, " ({})", format::with_unit(share, "%", &store.locale));
         }
         let value = Line::dot(rgb(part.color).with_alpha(0.5), format!("{}: {text}", format::text(store, "energy.usage")));
         Tip { place: Place::Free, marks: Canvas::default(), lines: vec![Line::title(part.name.clone()), value] }
@@ -162,7 +162,7 @@ impl Builder<'_> {
         let left = area.x + self.device_names(parts);
         let high = parts.iter().map(|p| p.value).fold(0.0, f64::max);
         let axis = axis(0.0, high, "", &json!({}), 0.0);
-        let text = |v: f64| format::rounded(v, 0, axis.digits, &store.language);
+        let text = |v: f64| format::rounded(v, 0, axis.digits, &store.locale);
         let last = axis.ticks.last().map_or(0.0, |t| text_width(&text(*t), FONT, false));
         let right = area.x + area.w - RIGHT - last / 2.0 - 3.0;
         let (top, bottom) = (area.y + 5.0, area.y + area.h - BELOW);

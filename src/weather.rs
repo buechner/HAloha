@@ -189,7 +189,7 @@ impl Builder<'_> {
 
         let whole = card["round_temperature"] == true;
         let temperature = entity.attr_f64("temperature");
-        let value = temperature.map(|t| format::rounded(t, 0, if whole { 0 } else { 3 }, &store.language)).unwrap_or_default();
+        let value = temperature.map(|t| format::rounded(t, 0, if whole { 0 } else { 3 }, &store.locale)).unwrap_or_default();
         let unit = entity.attr_str("temperature_unit").unwrap_or(&store.temperature_unit);
         let space = text_width(" ", size, false);
         let temperature_width = text_width(&value, size, false) + space + text_width(unit, unit_size, false);
@@ -245,14 +245,14 @@ impl Builder<'_> {
         }
         let show = |v: f64| {
             let unit = entity.attr_str("temperature_unit").unwrap_or(&store.temperature_unit);
-            format::with_unit(format::rounded(v, 0, if whole { 0 } else { 3 }, &store.language), unit, &store.language)
+            format::with_unit(format::rounded(v, 0, if whole { 0 } else { 3 }, &store.locale), unit, &store.locale)
         };
         if high.is_finite() {
             return Some((None, format!("{} / {}", show(high), show(low))));
         }
         if let Some(amount) = slots.first().and_then(|s| s.raw["precipitation"].as_f64()) {
             let unit = entity.attr_str("precipitation_unit").unwrap_or("mm");
-            let text = format::with_unit(format::rounded(amount, 0, 1, &store.language), unit, &store.language);
+            let text = format::with_unit(format::rounded(amount, 0, 1, &store.locale), unit, &store.locale);
             return Some((attribute_icon("precipitation"), text));
         }
         Some((attribute_icon("humidity"), format::attribute(store, entity, "humidity")?))
@@ -311,7 +311,7 @@ impl Builder<'_> {
                 canvas.picture(name, x, y + icon_box / 2.0, size);
             }
             y += icon_box + 4.0;
-            let degrees = |v: &Value| v.as_f64().map(|v| format!("{}°", format::rounded(v, 0, digits, &store.language)));
+            let degrees = |v: &Value| v.as_f64().map(|v| format!("{}°", format::rounded(v, 0, digits, &store.locale)));
             let high = degrees(&slot.raw["temperature"]).unwrap_or_else(|| "—".into());
             canvas.text(&high, x, y + 8.0, 16.0, palette.text, false, Align::Center);
             let low = degrees(&slot.raw["templow"]).or((!hourly).then(|| "—".into()));

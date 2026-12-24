@@ -201,7 +201,7 @@ fn plain(value: &Value) -> String {
 
 /// A value that is no list and no object.
 fn single(store: &Store, entity: &Entity, key: &str, value: &Value) -> String {
-    let language = &store.language;
+    let language = &store.locale;
     if value.is_null() {
         return format::text(store, "unknown").into();
     }

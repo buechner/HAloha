@@ -9,7 +9,7 @@ use crate::features::Spot;
 use crate::format;
 use crate::sparkline::{curve, limits};
 use crate::store::{Entity, Feed};
-use chrono::{DateTime, Local, Timelike};
+use chrono::{DateTime, Local};
 use serde_json::Value;
 use slint::Color;
 
@@ -322,12 +322,7 @@ impl Builder<'_> {
     }
 
     fn hour_label(&self, at: f64) -> String {
-        let at = local(at);
-        if format::is_german(self.context.store) {
-            format!("{:02} Uhr", at.hour())
-        } else {
-            at.format("%-I %p").to_string()
-        }
+        format::hour(self.context.store, local(at).time())
     }
 }
 

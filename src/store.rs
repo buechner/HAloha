@@ -1,6 +1,7 @@
 //! Entity states and the metadata needed to show them.
 
 use crate::condition::Zones;
+use crate::locale::Locale;
 use crate::links::Links;
 use crate::logbook::{self, Entry};
 use crate::areas::Area;
@@ -220,7 +221,7 @@ pub struct Store {
     pub translations: HashMap<String, String>,
     pub component_icons: Value,
     pub entity_icons: Value,
-    pub language: String,
+    pub locale: Locale,
     pub temperature_unit: String,
     /// Settings of entities that features need, such as favourite positions.
     pub options: HashMap<String, Value>,
@@ -269,7 +270,7 @@ impl Store {
                 .expect("bundled translations"),
             component_icons: serde_json::from_str(include_str!("../assets/ha/icons.json"))
                 .expect("bundled icons"),
-            language: language.to_string(),
+            locale: Locale::new(language),
             temperature_unit: "°C".into(),
             ..Default::default()
         }

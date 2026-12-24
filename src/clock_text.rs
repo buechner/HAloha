@@ -51,7 +51,7 @@ pub fn time(store: &Store, card: &Value, at: NaiveDateTime) -> (String, String, 
     let short = match card["time_format"].as_str() {
         Some("12") => true,
         Some("24") => false,
-        _ => !format::is_german(store) && store.language != "en-GB",
+        _ => store.locale.half_days,
     };
     let (afternoon, hour) = at.hour12();
     let two = |n: u32| format!("{n:02}");
@@ -131,14 +131,14 @@ pub fn date(store: &Store, card: &Value, at: NaiveDateTime) -> String {
 fn short_month(store: &Store, at: NaiveDateTime, alone: bool) -> String {
     match format::is_german(store) {
         true => format::month_name(store, at.date()).chars().take(3).collect(),
-        false if store.language == "en-GB" && at.month() == 9 => "Sept".into(),
+        false if store.locale.british() && at.month() == 9 => "Sept".into(),
         false => at.format(if alone { "%b" } else { "%h" }).to_string(),
     }
 }
 
 fn styled(store: &Store, preset: &str, at: NaiveDateTime) -> String {
     let day = at.date();
-    let british = store.language == "en-GB";
+    let british = store.locale.british();
     let long = match format::is_german(store) {
         false if british => format!("{} {} {}", day.day(), format::month_name(store, day), day.year()),
         _ => format::long_date(store, day),
@@ -162,7 +162,7 @@ pub fn default_date(store: &Store, at: NaiveDateTime) -> String {
     let weekday = format::long_weekday(store, at.date());
     match format::is_german(store) {
         true => format!("{weekday}, {day}. {month}"),
-        false if store.language == "en-GB" => format!("{weekday} {day} {month}"),
+        false if store.locale.british() => format!("{weekday} {day} {month}"),
         false => format!("{weekday}, {month} {day}"),
     }
 }

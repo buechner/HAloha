@@ -540,7 +540,7 @@ impl Builder<'_> {
             .collect();
         let tick_text = |axis: &Axis, v: f64| {
             let digits = if v == 0.0 { 0 } else { axis.digits };
-            format::rounded(v, digits, digits, &store.language)
+            format::rounded(v, digits, digits, &store.locale)
         };
         let below = card["label_position"] == "below";
         let names = flag(&card["show_names"], true);
@@ -697,7 +697,7 @@ impl Builder<'_> {
             }
             let text = match store.get(&s.entity) {
                 Some(e) => format::state(store, &Entity { state: value.to_string(), ..e.clone() }),
-                None => format::with_unit(format::number(&value.to_string(), None, &store.language), lines.unit.trim(), &store.language),
+                None => format::with_unit(format::number(&value.to_string(), None, &store.locale), lines.unit.trim(), &store.locale),
             };
             rows.push(Line::dot(rgb(s.color), format!("{}: {text}", s.name)));
         }

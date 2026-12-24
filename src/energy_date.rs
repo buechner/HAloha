@@ -182,8 +182,7 @@ impl Builder<'_> {
         round(&mut canvas, "mdi:chevron-right", left + 246.0, Turn::Month(1));
         let month = format!("{} {}", format::month_name(store, picker.month), picker.month.year());
         canvas.text(&month, left + 171.0, head, 14.0, palette.text, true, Align::Right);
-        let sunday_first = format::sunday_first(&store.language);
-        let first = picker.month - chrono::Days::new(u64::from(energy::weekday(picker.month, sunday_first)));
+        let first = picker.month - chrono::Days::new(u64::from(store.locale.days_into_week(picker.month)));
         let today = self.clock().date_naive();
         let weeks = if low || !beside { 38.0 } else { 42.0 };
         for index in 0..42 {

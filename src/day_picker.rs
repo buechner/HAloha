@@ -25,7 +25,7 @@ pub fn number(text: &str) -> u32 {
 impl TypedTime {
     pub fn new(store: &Store, time: NaiveTime) -> Self {
         let (afternoon, hour) = time.hour12();
-        let hour = if format::is_german(store) { time.hour() } else { hour };
+        let hour = if store.locale.half_days { hour } else { time.hour() };
         Self { hour: hour.to_string(), minute: format!("{:02}", time.minute()), afternoon }
     }
 
@@ -35,7 +35,7 @@ impl TypedTime {
 
     pub fn time(&self, store: &Store) -> NaiveTime {
         let mut hour = number(&self.hour);
-        if !format::is_german(store) && hour <= 12 {
+        if store.locale.half_days && hour <= 12 {
             hour = hour % 12 + if self.afternoon { 12 } else { 0 };
         }
         NaiveTime::from_hms_opt(hour.min(23), number(&self.minute).min(59), 0).unwrap_or_default()
@@ -43,7 +43,7 @@ impl TypedTime {
 
     /// Before or after noon, or nothing with 24 hours.
     pub fn half(&self, store: &Store) -> &'static str {
-        if format::is_german(store) { "" } else if self.afternoon { "PM" } else { "AM" }
+        if !store.locale.half_days { "" } else if self.afternoon { "PM" } else { "AM" }
     }
 }
 

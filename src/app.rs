@@ -345,6 +345,7 @@ impl App {
                 let text = |key: &str| config[key].as_str().unwrap_or("").to_string();
                 (self.store.currency, self.store.home_name) = (text("currency"), text("location_name"));
             }
+            Event::Profile(profile) => self.store.locale = self.store.locale.with_profile(&profile),
             Event::Registry(result, ids) => self.store.set_registry(&result, &ids),
             Event::Areas(areas) => self.store.areas = Some(areas),
             Event::User(id) => self.store.user = id,
@@ -916,8 +917,8 @@ impl App {
 
     fn select_energy(&mut self, key: String, turn: Turn) {
         let store = &mut self.store;
-        let sunday_first = format::sunday_first(&store.language);
-        store.selections.entry(key).or_default().turn(&mut store.picker, turn, chrono::Local::now(), sunday_first);
+        let week = store.locale.first_weekday;
+        store.selections.entry(key).or_default().turn(&mut store.picker, turn, chrono::Local::now(), week);
     }
 
     /// `/dashboard/view`, or a view of the open dashboard.

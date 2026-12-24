@@ -1039,7 +1039,7 @@ impl<'a> Builder<'a> {
         match entity.domain() {
             _ if kind(row) == "attribute" => {
                 let text = entity.attr(row["attribute"].as_str().unwrap_or("")).map_or("—".into(), |v| {
-                    v.as_str().map_or_else(|| format::number(&v.to_string(), None, &store.language), str::to_string)
+                    v.as_str().map_or_else(|| format::number(&v.to_string(), None, &store.locale), str::to_string)
                 });
                 let around = |key: &str| row[key].as_str().unwrap_or("").to_string();
                 value = format!("{}{text}{}", around("prefix"), around("suffix"));

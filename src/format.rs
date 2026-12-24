@@ -1,6 +1,7 @@
 //! Names, states and icons as Home Assistant shows them.
 
 use crate::color::is_timestamp_domain;
+use crate::locale::{Locale, Order};
 use crate::store::{Entity, Store};
 use chrono::{DateTime, Datelike, Local, NaiveDate, NaiveDateTime, NaiveTime};
 use serde_json::Value;
@@ -35,7 +36,7 @@ pub fn glyph(icon: &str) -> String {
 }
 
 pub fn is_german(store: &Store) -> bool {
-    store.language.starts_with("de")
+    store.locale.german()
 }
 
 /// The few texts Home Assistant keeps in its frontend and does not send.
@@ -516,7 +517,7 @@ pub fn name(entity: &Entity, configured: &Value) -> String {
         })
 }
 
-pub fn number(value: &str, precision: Option<usize>, language: &str) -> String {
+pub fn number(value: &str, precision: Option<usize>, locale: &Locale) -> String {
     let Ok(parsed) = value.trim().parse::<f64>() else {
         return value.to_string();
     };
@@ -527,11 +528,7 @@ pub fn number(value: &str, precision: Option<usize>, language: &str) -> String {
         .unwrap_or_else(|| value.trim().split_once('.').map_or(0, |(_, d)| d.len()).min(20));
     let plain = format!("{:.*}", digits, parsed.abs());
     let (whole, fraction) = plain.split_once('.').unwrap_or((&plain, ""));
-    let (group, decimal) = match language.split('-').next().unwrap_or("en") {
-        "de" | "nl" | "it" | "es" | "pt" | "da" | "tr" | "id" => (".", ","),
-        "fr" | "ru" | "uk" | "pl" | "cs" | "sk" | "sv" | "nb" | "fi" | "hu" | "bg" => ("\u{a0}", ","),
-        _ => (",", "."),
-    };
+    let (group, decimal) = (locale.group, locale.decimal);
     let mut out = String::new();
     if parsed < 0.0 && plain.bytes().any(|b| (b'1'..=b'9').contains(&b)) {
         out.push('-');
@@ -549,13 +546,8 @@ pub fn number(value: &str, precision: Option<usize>, language: &str) -> String {
     out
 }
 
-/// Whether weeks start with Sunday.
-pub fn sunday_first(language: &str) -> bool {
-    matches!(language, "en" | "en-US")
-}
-
 /// A number with at least `min` and at most `max` decimals.
-pub fn rounded(value: f64, min: usize, max: usize, language: &str) -> String {
+pub fn rounded(value: f64, min: usize, max: usize, locale: &Locale) -> String {
     // Halves are rounded away from zero, as in a browser.
     let value = if value > 0.0 { value.next_up() } else if value < 0.0 { value.next_down() } else { value };
     let mut text = format!("{value:.max$}");
@@ -564,7 +556,7 @@ pub fn rounded(value: f64, min: usize, max: usize, language: &str) -> String {
         let zeros = decimals.bytes().rev().take_while(|b| *b == b'0').count().min(spare);
         text.truncate(text.len() - zeros);
     }
-    number(text.trim_end_matches('.'), None, language)
+    number(text.trim_end_matches('.'), None, locale)
 }
 
 pub fn weekday(store: &Store, day: chrono::Weekday) -> String {
@@ -572,18 +564,40 @@ pub fn weekday(store: &Store, day: chrono::Weekday) -> String {
     if is_german(store) { DE[day.num_days_from_monday() as usize].into() } else { day.to_string() }
 }
 
-/// Time of day: 24 hours in German, 12 hours in English.
+/// Time of day, with 12 or 24 hours.
 pub fn time(store: &Store, at: &DateTime<Local>) -> String {
     time_of_day(store, at.time())
 }
 
 fn time_of_day(store: &Store, time: NaiveTime) -> String {
-    time.format(if is_german(store) { "%-H:%M" } else { "%-I:%M %p" }).to_string()
+    // Only some languages leave out the zero in "08:05".
+    let short = store.locale.german() || store.locale.british();
+    if short && !store.locale.half_days { time.format("%-H:%M").to_string() } else { clock_time(store, time) }
+}
+
+/// Time of day with hours of the same width, unless there are 12 of them.
+pub fn clock_time(store: &Store, time: NaiveTime) -> String {
+    time.format(if store.locale.half_days { half_day(store, "%-I:%M %p", "%-I:%M %P") } else { "%H:%M" }).to_string()
+}
+
+/// British English writes "am" and "pm" in small letters.
+fn half_day(store: &Store, large: &'static str, small: &'static str) -> &'static str {
+    if store.locale.british() { small } else { large }
+}
+
+/// Only the hour, such as "8 AM".
+pub fn hour(store: &Store, time: NaiveTime) -> String {
+    let format = match store.locale.half_days {
+        true => half_day(store, "%-I %p", "%-I %P"),
+        false if store.locale.german() => "%H Uhr",
+        false => "%H",
+    };
+    time.format(format).to_string()
 }
 
 /// The same with seconds.
 pub fn exact_time(store: &Store, at: &DateTime<Local>) -> String {
-    at.format(if is_german(store) { "%H:%M:%S" } else { "%-I:%M:%S %p" }).to_string()
+    at.format(if store.locale.half_days { half_day(store, "%-I:%M:%S %p", "%-I:%M:%S %P") } else { "%H:%M:%S" }).to_string()
 }
 
 pub fn exact_date_time(store: &Store, at: &DateTime<Local>) -> String {
@@ -595,18 +609,25 @@ pub fn short_date(store: &Store, at: &DateTime<Local>) -> String {
     if is_german(store) {
         format!("{}. {}", at.day(), SHORT_MONTHS_DE[at.month0() as usize])
     } else {
-        at.format("%b %-d").to_string()
+        at.format(if store.locale.british() { "%-d %b" } else { "%b %-d" }).to_string()
     }
 }
 
 /// Only of digits.
 pub fn numeric_date(store: &Store, day: NaiveDate) -> String {
-    let format = match store.language.as_str() {
-        _ if is_german(store) => "%-d.%-m.%Y",
-        "en-GB" => "%d/%m/%Y",
-        _ => "%-m/%-d/%Y",
+    let locale = &store.locale;
+    // The profile only changes the order. How it is written stays that of the language.
+    let ([d, m], mark, usual) = match () {
+        () if locale.german() => (["%-d", "%-m"], ".", Order::Dmy),
+        () if locale.british() => (["%d", "%m"], "/", Order::Dmy),
+        () => (["%-d", "%-m"], "/", Order::Mdy),
     };
-    day.format(format).to_string()
+    let parts = match locale.order.unwrap_or(usual) {
+        Order::Dmy => [d, m, "%Y"],
+        Order::Mdy => [m, d, "%Y"],
+        Order::Ymd => ["%Y", m, d],
+    };
+    day.format(&parts.join(mark)).to_string()
 }
 
 /// With a short month.
@@ -614,6 +635,8 @@ pub fn medium_date(store: &Store, day: NaiveDate) -> String {
     let month = short_month(store, day);
     if is_german(store) {
         format!("{}. {month} {}", day.day(), day.year())
+    } else if store.locale.british() {
+        format!("{} {month} {}", day.day(), day.year())
     } else {
         format!("{month} {}, {}", day.day(), day.year())
     }
@@ -638,7 +661,7 @@ pub fn long_date(store: &Store, day: NaiveDate) -> String {
     if is_german(store) {
         format!("{}. {} {}", day.day(), MONTHS_DE[day.month0() as usize], day.year())
     } else {
-        day.format("%B %-d, %Y").to_string()
+        day.format(if store.locale.british() { "%-d %B %Y" } else { "%B %-d, %Y" }).to_string()
     }
 }
 
@@ -659,6 +682,12 @@ pub fn date_range(store: &Store, first: NaiveDate, last: NaiveDate) -> String {
             (_, true) => format!("{}. {} – {end}", first.day(), month(first)),
             _ => format!("{}. {} {} – {end}", first.day(), month(first), first.year()),
         }
+    } else if store.locale.british() {
+        let last = last.format("%-d %b %Y");
+        if same_month {
+            return format!("{}–{last}", first.day());
+        }
+        format!("{} – {last}", first.format(if same_year { "%-d %b" } else { "%-d %b %Y" }))
     } else {
         let start = first.format(if same_year { "%b %-d" } else { "%b %-d, %Y" });
         format!("{start} – {}", last.format(if same_month { "%-d, %Y" } else { "%b %-d, %Y" }))
@@ -671,10 +700,10 @@ pub fn month(store: &Store, at: &DateTime<Local>, year: bool) -> String {
     if year { format!("{name} {}", at.year()) } else { name }
 }
 
-pub fn with_unit(value: String, unit: &str, language: &str) -> String {
+pub fn with_unit(value: String, unit: &str, locale: &Locale) -> String {
     let space = match unit {
         "" | "°" => "",
-        "%" if !["de", "fr", "cs", "fi", "sk", "sv", "bg", "ru"].iter().any(|l| language.starts_with(l)) => "",
+        "%" if !["de", "fr", "cs", "fi", "sk", "sv", "bg", "ru"].iter().any(|l| locale.language.starts_with(l)) => "",
         _ => " ",
     };
     format!("{value}{space}{unit}")
@@ -687,11 +716,7 @@ fn date_time(store: &Store, state: &str) -> Option<String> {
 
 fn long_date_time(store: &Store, at: NaiveDateTime) -> String {
     let day = long_date(store, at.date());
-    if is_german(store) {
-        format!("{day} um {}", at.format("%H:%M"))
-    } else {
-        format!("{day} at {}", at.format("%-I:%M %p"))
-    }
+    format!("{day} {} {}", if is_german(store) { "um" } else { "at" }, clock_time(store, at.time()))
 }
 
 /// A day, a time of day or both of them, which are the same in every time zone.
@@ -708,7 +733,7 @@ fn local_time(store: &Store, state: &str) -> Option<String> {
 
 pub fn state(store: &Store, entity: &Entity) -> String {
     let (value, unit) = state_parts(store, entity);
-    with_unit(value, &unit, &store.language)
+    with_unit(value, &unit, &store.locale)
 }
 
 /// The state without its unit, and the unit.
@@ -736,7 +761,7 @@ pub fn state_parts(store: &Store, entity: &Entity) -> (String, String) {
         || entity.attr("state_class").is_some()
         || matches!(domain, "counter" | "input_number" | "number")
     {
-        let value = number(state, registry.and_then(|r| r.precision), &store.language);
+        let value = number(state, registry.and_then(|r| r.precision), &store.locale);
         let unit = translated("unit_of_measurement").map(String::as_str).or(unit);
         return (value, unit.unwrap_or("").to_string());
     }
@@ -768,7 +793,7 @@ pub fn state_parts(store: &Store, entity: &Entity) -> (String, String) {
 
 pub fn attribute(store: &Store, entity: &Entity, key: &str) -> Option<String> {
     let (value, unit) = attribute_parts(store, entity, key)?;
-    Some(with_unit(value, &unit, &store.language))
+    Some(with_unit(value, &unit, &store.locale))
 }
 
 /// The name of a value that an attribute can have.
@@ -818,9 +843,9 @@ pub fn attribute_parts(store: &Store, entity: &Entity, key: &str) -> Option<(Str
         _ => String::new(),
     };
     let text = match key {
-        "brightness" => rounded(number_value / 255.0 * 100.0, 0, 0, &store.language),
-        "percentage" | "current_position" | "battery_level" => rounded(number_value, 0, 0, &store.language),
-        _ => rounded(number_value, 0, 3, &store.language),
+        "brightness" => rounded(number_value / 255.0 * 100.0, 0, 0, &store.locale),
+        "percentage" | "current_position" | "battery_level" => rounded(number_value, 0, 0, &store.locale),
+        _ => rounded(number_value, 0, 3, &store.locale),
     };
     Some((text, unit))
 }
@@ -916,7 +941,7 @@ fn install_status(store: &Store, entity: &Entity) -> String {
         None => text(store, "preparing").to_string(),
         Some(percentage) => {
             let digits = entity.attr_f64("display_precision").unwrap_or(0.0) as usize;
-            let progress = with_unit(rounded(percentage, digits, digits, &store.language), "%", &store.language);
+            let progress = with_unit(rounded(percentage, digits, digits, &store.locale), "%", &store.locale);
             format!("{} ({progress})", text(store, "installing"))
         }
     }
@@ -924,9 +949,7 @@ fn install_status(store: &Store, entity: &Entity) -> String {
 
 /// Days since the start of the week.
 pub fn weekday_index(store: &Store, day: NaiveDate) -> u64 {
-    let sunday_first = store.language.starts_with("en") && store.language != "en-GB";
-    let days = if sunday_first { day.weekday().num_days_from_sunday() } else { day.weekday().num_days_from_monday() };
-    days.into()
+    store.locale.days_into_week(day).into()
 }
 
 /// Asks before tasks are removed from a list.
@@ -1172,10 +1195,27 @@ mod tests {
 
     #[test]
     fn numbers_follow_the_language() {
-        assert_eq!(number("1234.5", None, "en"), "1,234.5");
-        assert_eq!(number("1234.5", Some(2), "de"), "1.234,50");
-        assert_eq!(number("-0.04", Some(1), "en"), "0.0");
-        assert_eq!(number("abc", None, "en"), "abc");
+        assert_eq!(number("1234.5", None, &Locale::new("en")), "1,234.5");
+        assert_eq!(number("1234.5", Some(2), &Locale::new("de")), "1.234,50");
+        assert_eq!(number("-0.04", Some(1), &Locale::new("en")), "0.0");
+        assert_eq!(number("abc", None, &Locale::new("en")), "abc");
+    }
+
+    #[test]
+    fn a_profile_can_change_the_formats() {
+        let at = NaiveDate::from_ymd_opt(2026, 12, 4).unwrap().and_hms_opt(8, 5, 9).unwrap().and_local_timezone(Local).unwrap();
+        let look = |language: &str, profile: Value| {
+            let mut store = Store::new(language);
+            store.locale = store.locale.with_profile(&profile);
+            [time(&store, &at), exact_time(&store, &at), long_date_time(&store, at.naive_local()), hour(&store, at.time()), numeric_date(&store, at.date_naive())]
+        };
+        let (twelve, day) = (json!({"time_format": "12", "date_format": "YMD"}), json!({"time_format": "24", "date_format": "DMY"}));
+        assert_eq!(look("de", Value::Null), ["8:05", "08:05:09", "4. Dezember 2026 um 08:05", "08 Uhr", "4.12.2026"]);
+        assert_eq!(look("de", twelve.clone()), ["8:05 AM", "8:05:09 AM", "4. Dezember 2026 um 8:05 AM", "8 AM", "2026.12.4"]);
+        assert_eq!(look("en", Value::Null), ["8:05 AM", "8:05:09 AM", "December 4, 2026 at 8:05 AM", "8 AM", "12/4/2026"]);
+        assert_eq!(look("en", day), ["08:05", "08:05:09", "December 4, 2026 at 08:05", "08", "4/12/2026"]);
+        assert_eq!(look("en-GB", Value::Null), ["8:05", "08:05:09", "4 December 2026 at 08:05", "08", "04/12/2026"]);
+        assert_eq!(look("en-GB", twelve), ["8:05 am", "8:05:09 am", "4 December 2026 at 8:05 am", "8 am", "2026/12/04"]);
     }
 
     #[test]

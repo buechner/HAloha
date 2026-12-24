@@ -78,7 +78,7 @@ impl Builder<'_> {
         let precision = energy.gas_precision(store);
         let amount = |value: f64, unit: &str, kind: Kind| {
             let (min, max) = precision.filter(|_| kind == Kind::Gas).map_or((0, 2), |p| (p, p));
-            format::with_unit(format::rounded(value, min, max, &store.language), unit, &store.language)
+            format::with_unit(format::rounded(value, min, max, &store.locale), unit, &store.locale)
         };
         let unit = |kind| match kind {
             Kind::Gas => energy.gas_unit.as_str(),

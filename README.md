@@ -54,7 +54,7 @@ display, create a separate user without administrator rights.
 | Calendars | adding events with `show_add_event`, changing and deleting them from their details, with place, description, whole days and repetitions; "only this event" or all future ones |
 | Views | sections, masonry, panel and sidebar, with badges, headers, footers, section backgrounds, tabs, subviews and `visibility` |
 | Actions | toggle, more-info, navigate, perform-action, confirmation; tap, double tap and hold |
-| Other | live updates, reconnect, English and German, dark and light theme |
+| Other | live updates, reconnect, English and German, dark and light theme; the formats of numbers, dates and times and the first day of the week from your profile in Home Assistant |
 
 A card that is not supported shows a notice in its place.
 
@@ -72,9 +72,8 @@ No rush, we are on island time. These are still missing or differ from the origi
 - To-do list: while an item is moved, a long list does not scroll by itself
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features of custom cards
-- Dates, times and numbers follow `language`, in German and English. The formats and the first
-  day of the week from the profile in Home Assistant are not used, and times are those of
-  the time zone of this computer
+- Dates and times are written out in German and English only. Times are those of the time zone of
+  this computer, also if the profile in Home Assistant is set to the time zone of the server
 - Entities card: the rows of dates and times show them, but cannot change them. A tile
   with the feature `date-set` can
 - History graph: opening the history by its title, zooming, a logarithmic axis,

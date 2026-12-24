@@ -535,9 +535,9 @@ fn frequency_name(frequency: Frequency) -> &'static str {
     }
 }
 
-/// The weekday at a place in the week, counted from Monday.
+/// The weekday at a place in the week. Both are counted from 0, and the weekday from Monday.
 fn weekday(store: &Store, place: usize) -> usize {
-    (place + if format::sunday_first(&store.language) { 6 } else { 0 }) % 7
+    (place + store.locale.first_weekday.num_days_from_monday() as usize) % 7
 }
 
 /// The calendars that take new events, with their names.

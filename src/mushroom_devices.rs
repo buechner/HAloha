@@ -297,7 +297,7 @@ impl Device {
 
     fn state(self, ui: &Builder, card: &Value, entity: &Entity) -> String {
         let store = ui.context.store;
-        let percent = |value: f64| format::with_unit(format!("{:.0}", value.round()), "%", &store.language);
+        let percent = |value: f64| format::with_unit(format!("{:.0}", value.round()), "%", &store.locale);
         let mut state = format::state(store, entity);
         let mut more = vec![];
         let shown = |key: &str| format::attribute(store, entity, key).filter(|_| entity.attr(key).is_some_and(|v| !v.is_null()));
@@ -409,7 +409,7 @@ impl Device {
                 let fields = temperatures(entity);
                 let places = places(area, fields.len(), if fill { f32::INFINITY } else { area.h * 3.0 });
                 for (place, (target, value, tint)) in places.into_iter().zip(fields) {
-                    let text = format::rounded(value, digits, digits, &ui.context.store.language);
+                    let text = format::rounded(value, digits, digits, &ui.context.store.locale);
                     ui.stepper(&Spot { area: place, ..spot }, Field::Temperature, target, limits, &text, tint);
                 }
             }
@@ -466,7 +466,7 @@ impl Device {
                     return ui.stepper(&spot, Field::Number, 1, limits, &text, None);
                 }
                 let unit = entity.attr_str("unit_of_measurement").unwrap_or("");
-                let unit = if unit.is_empty() { String::new() } else { format::with_unit(String::new(), unit, &ui.context.store.language) };
+                let unit = if unit.is_empty() { String::new() } else { format::with_unit(String::new(), unit, &ui.context.store.locale) };
                 ui.slider(&spot, Field::Number, 1, limits, value, color, |slide| {
                     slide.mode = 5;
                     slide.unit = unit.into();
