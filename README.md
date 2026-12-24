@@ -48,7 +48,7 @@ display, create a separate user without administrator rights.
 | Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, clock, date, entity filter, shortcut, alert, to-do list, energy (date selection, distribution, usage, solar, gas and water graph, sources table, devices graph, the four gauges), grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one |
-| Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
+| Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge, trend graph, `date-set` and the forecasts of temperature and precipitation, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
 | To-do lists | checking off, adding, changing and deleting items, with description, due date and time; moving items by their handles, after choosing "Reorder items" in the menu |
 | Calendars | adding events with `show_add_event`, changing and deleting them from their details, with place, description, whole days and repetitions; "only this event" or all future ones |
@@ -71,8 +71,12 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Calendar: in a list, the headings of the days scroll away with the events
 - To-do list: while an item is moved, a long list does not scroll by itself
 - Media control: browsing media and grouping players. The buttons are shown and say so
-- Features `temperature-forecast`, `precipitation-forecast` and `date-set`, and
-  features of custom cards
+- Features of custom cards
+- Dates, times and numbers follow `language`, in German and English. The formats and the first
+  day of the week from the profile in Home Assistant are not used, and times are those of
+  the time zone of this computer
+- Entities card: the rows of dates and times show them, but cannot change them. A tile
+  with the feature `date-set` can
 - History graph: opening the history by its title, zooming, a logarithmic axis,
   and long-term statistics before the recorded states. It shows what the recorder keeps, 10 days by default.
 - Statistics graph: opening the history by its title, zooming, and the period `year`

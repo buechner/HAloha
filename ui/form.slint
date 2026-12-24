@@ -156,10 +156,21 @@ export component DatePicker inherits Rectangle {
     in property <PickerView> view;
     in property <[FormDay]> days;
     in property <string> cancel-text;
+    // The button that the calendar belongs to, if there is one. It opens below or above it if there is room.
+    in property <length> field-x;
+    in property <length> field-y;
+    in property <length> field-w;
+    in property <length> field-h;
     callback press(PickerButton, int);
-    background: #00000080;
+    property <length> below: field-y + field-h + 8px;
+    property <length> above: field-y - 8px - box.height;
+    property <bool> fits-below: below + box.height + 8px <= root.height;
+    property <bool> beside: field-w > 0px && (fits-below || above >= 8px);
+    background: beside ? #0000001a : #00000080;
     TouchArea { clicked => { root.press(PickerButton.cancel, 0); } }
-    Rectangle {
+    box := Rectangle {
+        x: beside ? clamp(field-x + (field-w - self.width) / 2, 8px, root.width - self.width - 8px) : (root.width - self.width) / 2;
+        y: !beside ? (root.height - self.height) / 2 : fits-below ? below : above;
         // On a low screen, everything comes closer together.
         property <length> room: root.height - 16px;
         property <length> week: clamp((room - 278px) / 6, 30px, 42px);

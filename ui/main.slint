@@ -13,7 +13,7 @@ import { Menu, MenuEntry, CodeDialog, EventDialog, EventDetails } from "popups.s
 import { Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial } from "dial.slint";
 import { Typing, Keyboard } from "keyboard.slint";
-import { FormDay, PickerButton, PickerView } from "form.slint";
+import { FormDay, PickerButton, PickerView, DatePicker } from "form.slint";
 import { TaskDialog, TaskForm, TaskText, TaskButton } from "task.slint";
 import { OccasionDialog, OccasionForm, OccasionText, OccasionButton, RangeDialog, RangeForm } from "occasion.slint";
 export { Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, FormDay, PickerButton, PickerView, TaskForm, TaskText, TaskButton, OccasionForm, OccasionText, OccasionButton, RangeForm, GripMove }
@@ -101,6 +101,8 @@ export component MainWindow inherits Window {
     // The days of the calendar in either window.
     in property <[FormDay]> picker-days;
     callback pick(PickerButton, int);
+    // Is open to choose the day of an entity.
+    in property <PickerView> date;
     callback edit-event();
     callback delete-event();
     // Which repetitions of an event are meant.
@@ -357,6 +359,13 @@ export component MainWindow inherits Window {
             TextButton { x: parent.width - self.width - 16px; y: parent.height - 56px; text: "OK"; clicked => { root.answer(true); } }
             TextButton { x: parent.width - self.width - 104px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.answer(false); } }
         }
+    }
+
+    if root.date.open: DatePicker {
+        field-x: root.menu-x * 1px; field-w: root.menu-w * 1px; field-h: root.menu-h * 1px;
+        field-y: root.height - flick.height + flick.content-y + root.menu-y * 1px;
+        view: root.date; days: root.picker-days; cancel-text: root.cancel-text;
+        press(button, index) => { root.pick(button, index); }
     }
 
     // It can belong to an entry in the details.

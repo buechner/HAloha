@@ -14,10 +14,11 @@ use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::todo_card::{self, Task};
 use crate::todo_edit::{Editor, Step};
-use crate::features::{self, Press};
+use crate::day_picker::{DayPicker, Pick};
+use crate::features::{self, Press, day_of, set_day};
 use crate::occasion_edit::{self, Question};
 use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, OccasionButton, PickerButton, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, links};
-use chrono::Timelike;
+use chrono::{NaiveDate, Timelike};
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
 use slint::platform::WindowEvent;
@@ -87,6 +88,8 @@ pub struct App {
     activity: Option<(String, Rc<Entry>)>,
     /// The open window to change a task of a to-do list.
     editor: Option<Editor>,
+    /// The open calendar to choose the day of an entity.
+    date: Option<(String, DayPicker)>,
     /// The order of a to-do list before one of its tasks was moved.
     order: Option<(String, Vec<Rc<Task>>)>,
     /// Whether the view shows the progress of something.
@@ -183,6 +186,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         range: None,
         activity: None,
         editor: None,
+        date: None,
         order: None,
         ticking: false,
         beat: Timer::default(),
@@ -470,7 +474,17 @@ impl App {
 
     /// A button of the calendar in one of the windows.
     fn pick(&mut self, button: PickerButton, index: usize) {
-        if let Some(editor) = &mut self.occasion_editor {
+        if let Some((id, picker)) = &mut self.date {
+            let command = match picker.press(&self.store, button, index, calendar::today(now())) {
+                Pick::Stay => return,
+                Pick::Cancel | Pick::Clear => None,
+                Pick::Day(day) => self.store.get(id).map(|entity| set_day(entity, day)),
+            };
+            self.date = None;
+            if let Some(command) = command {
+                (self.send)(command);
+            }
+        } else if let Some(editor) = &mut self.occasion_editor {
             editor.pick(&self.store, button, index, now());
         } else if let Some(editor) = &mut self.editor {
             editor.pick(&self.store, button, index, now());
@@ -680,6 +694,16 @@ impl App {
         }
     }
 
+    /// Remembers the place of an item on the page, for what opens beside it.
+    fn anchor(&self, window: &MainWindow, index: usize) {
+        let above = || self.above.row_data(index - self.items.row_count());
+        let Some(item) = self.items.row_data(index).or_else(above) else { return };
+        window.set_menu_x(item.x);
+        window.set_menu_y(if item.pinned { item.y - window.get_scroll_y() } else { item.y });
+        window.set_menu_w(item.w);
+        window.set_menu_h(item.h);
+    }
+
     fn press(&mut self, index: usize, press: Press) {
         let Some(window) = self.window.upgrade() else { return };
         match press {
@@ -692,21 +716,12 @@ impl App {
                 window.set_scroll_y(0.0);
             }
             Press::Menu(choices) => {
-                let above = || self.above.row_data(index - self.items.row_count());
-                let Some(mut item) = self.items.row_data(index).or_else(above) else { return };
-                if item.pinned {
-                    // The place of a menu is that on the page.
-                    item.y -= window.get_scroll_y();
-                }
                 let entries: Vec<MenuEntry> = choices
                     .iter()
                     .map(|c| MenuEntry { label: c.label.as_str().into(), icon: c.icon.as_str().into(), selected: c.selected, danger: false })
                     .collect();
                 window.set_menu(ModelRc::new(VecModel::from(entries)));
-                window.set_menu_x(item.x);
-                window.set_menu_y(item.y);
-                window.set_menu_w(item.w);
-                window.set_menu_h(item.h);
+                self.anchor(&window, index);
                 window.set_menu_small(false);
                 self.menu = choices.into_iter().map(|c| (Effect::Send(c.command), None)).collect();
             }
@@ -749,6 +764,11 @@ impl App {
             Press::Note(text) => self.toast(text, 10),
             Press::Energy { key, turn } => self.select_energy(key, turn),
             Press::Occasion(event, color) => self.occasion = Some(OpenOccasion { event, color, waiting: false, error: String::new() }),
+            Press::Date(id) => {
+                self.anchor(&window, index);
+                let day = self.store.get(&id).and_then(day_of);
+                self.date = Some((id, DayPicker::open(day, calendar::today(now()), NaiveDate::from_ymd_opt(1970, 1, 1), false)));
+            }
             Press::NewOccasion(calendar, day) => {
                 self.occasion_editor = Some(occasion_edit::Editor::add(&self.store, &calendar, day, now()));
             }
@@ -990,6 +1010,11 @@ impl App {
         self.store.keep_pictures(&view.pictures);
         self.wanted = view.pictures.clone();
         self.load_pictures(view.pictures, now);
+        // Closing this view must not end what a weather card needs in another one.
+        if view.feeds.iter().any(|f| matches!(f, Feed::Forecast { .. })) {
+            let own = crate::client::feeds_of(&self.dashboard);
+            view.feeds.retain(|f| !matches!(f, Feed::Forecast { .. }) || !own.contains(f));
+        }
         self.store.calendars.retain(|feed, _| view.feeds.contains(feed));
         self.store.keep_energy(&view.energies);
         if view.feeds != self.feeds {
@@ -1068,7 +1093,9 @@ impl App {
         }
         window.set_occasion_open(self.occasion_editor.is_some());
         let tasks = || self.editor.as_ref().map(|e| e.days(&self.store, now)).unwrap_or_default();
-        let days = self.occasion_editor.as_ref().map_or_else(tasks, |e| e.days(&self.store, now));
+        let days = || self.occasion_editor.as_ref().map_or_else(tasks, |e| e.days(&self.store, now));
+        let days = self.date.as_ref().map_or_else(days, |(_, picker)| picker.days(&self.store, calendar::today(now)));
+        window.set_date(self.date.as_ref().map(|(_, picker)| picker.view(&self.store)).unwrap_or_default());
         if window.get_picker_days().iter().ne(days.iter().cloned()) {
             window.set_picker_days(ModelRc::new(VecModel::from(days)));
         }

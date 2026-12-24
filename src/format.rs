@@ -2,7 +2,7 @@
 
 use crate::color::is_timestamp_domain;
 use crate::store::{Entity, Store};
-use chrono::{DateTime, Datelike, Local, NaiveDate, Timelike};
+use chrono::{DateTime, Datelike, Local, NaiveDate, NaiveDateTime, NaiveTime};
 use serde_json::Value;
 
 /// Lines of a name and a code point, sorted by name.
@@ -74,6 +74,10 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "todo_reorder" => "Reorder items",
         "todo_reorder_end" if de => "Modus zum Neuanordnen beenden",
         "todo_reorder_end" => "Exit reorder mode",
+        "no_forecast" if de => "Keine Vorhersagedaten verfügbar",
+        "no_forecast" => "No forecast data available",
+        "set_date" if de => "Datum einstellen",
+        "set_date" => "Set date",
         "event.add" if de => "Termin hinzufügen",
         "event.add" => "Add event",
         "event.edit" if de => "Termin bearbeiten",
@@ -570,11 +574,11 @@ pub fn weekday(store: &Store, day: chrono::Weekday) -> String {
 
 /// Time of day: 24 hours in German, 12 hours in English.
 pub fn time(store: &Store, at: &DateTime<Local>) -> String {
-    if is_german(store) {
-        format!("{}:{:02}", at.hour(), at.minute())
-    } else {
-        at.format("%-I:%M %p").to_string()
-    }
+    time_of_day(store, at.time())
+}
+
+fn time_of_day(store: &Store, time: NaiveTime) -> String {
+    time.format(if is_german(store) { "%-H:%M" } else { "%-I:%M %p" }).to_string()
 }
 
 /// The same with seconds.
@@ -678,14 +682,28 @@ pub fn with_unit(value: String, unit: &str, language: &str) -> String {
 
 fn date_time(store: &Store, state: &str) -> Option<String> {
     let at = DateTime::parse_from_rfc3339(state).ok()?.with_timezone(&Local);
-    Some(if is_german(store) {
-        format!(
-            "{}. {} {} um {:02}:{:02}",
-            at.day(), MONTHS_DE[at.month0() as usize], at.year(), at.hour(), at.minute()
-        )
+    Some(long_date_time(store, at.naive_local()))
+}
+
+fn long_date_time(store: &Store, at: NaiveDateTime) -> String {
+    let day = long_date(store, at.date());
+    if is_german(store) {
+        format!("{day} um {}", at.format("%H:%M"))
     } else {
-        at.format("%B %-d, %Y at %-I:%M %p").to_string()
-    })
+        format!("{day} at {}", at.format("%-I:%M %p"))
+    }
+}
+
+/// A day, a time of day or both of them, which are the same in every time zone.
+fn local_time(store: &Store, state: &str) -> Option<String> {
+    if let Ok(day) = state.parse::<NaiveDate>() {
+        return Some(long_date(store, day));
+    }
+    let clock = |text: &str| NaiveTime::parse_from_str(text, "%H:%M:%S%.f").or_else(|_| NaiveTime::parse_from_str(text, "%H:%M")).ok();
+    match state.split_once(' ') {
+        Some((day, time)) => Some(long_date_time(store, day.parse::<NaiveDate>().ok()?.and_time(clock(time)?))),
+        None => Some(time_of_day(store, clock(state)?)),
+    }
 }
 
 pub fn state(store: &Store, entity: &Entity) -> String {
@@ -724,6 +742,11 @@ pub fn state_parts(store: &Store, entity: &Entity) -> (String, String) {
     }
     if (is_timestamp_domain(domain) || matches!(class, "timestamp" | "uptime"))
         && let Some(text) = date_time(store, state)
+    {
+        return plain(text);
+    }
+    if matches!(domain, "date" | "input_datetime" | "time")
+        && let Some(text) = local_time(store, state)
     {
         return plain(text);
     }
@@ -1153,6 +1176,17 @@ mod tests {
         assert_eq!(number("1234.5", Some(2), "de"), "1.234,50");
         assert_eq!(number("-0.04", Some(1), "en"), "0.0");
         assert_eq!(number("abc", None, "en"), "abc");
+    }
+
+    #[test]
+    fn dates_and_times_are_written_out() {
+        let show = |language: &str, id: &str, value: &str| state(&Store::new(language), &entity(id, value, json!({})));
+        assert_eq!(show("de", "date.a", "2020-01-01"), "1. Januar 2020");
+        assert_eq!(show("en", "input_datetime.a", "2026-12-24 08:05:00"), "December 24, 2026 at 8:05 AM");
+        assert_eq!(show("de", "input_datetime.a", "2026-12-24 08:05:00"), "24. Dezember 2026 um 08:05");
+        assert_eq!(show("en", "time.a", "20:05:00"), "8:05 PM");
+        assert_eq!(show("en", "time.a", "soon"), "soon");
+        assert_eq!(show("en", "sensor.a", "2020-01-01"), "2020-01-01");
     }
 
     #[test]

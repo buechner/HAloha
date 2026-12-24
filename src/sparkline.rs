@@ -147,8 +147,24 @@ fn hold(data: &[(f64, f64)], unknown_after: &[bool], sampled: Vec<(f64, f64)>, d
     out
 }
 
-/// Points of the graph in an area whose origin is at the top left.
-fn points(footer: &Footer, readings: &[(f64, Option<f64>)], start: f64, end: f64, (width, height): (f32, f32)) -> Vec<(f32, f32)> {
+/// The lowest and highest value that a graph shows, with some space around those of the line,
+/// and where the area below the line ends: 1 is the lower edge and 0 the upper one.
+/// The area lies between the line and zero, as far as that is visible.
+pub fn limits(low: f64, high: f64) -> (f64, f64, f32) {
+    let range = if high > low { high - low } else { low * 0.1 };
+    let (low, high) = (low - range * 0.1, high + range * 0.1);
+    let origin = if high < 0.0 {
+        0.0
+    } else if low < 0.0 && high > low {
+        high / (high - low)
+    } else {
+        1.0
+    };
+    (low, high, origin as f32)
+}
+
+/// Points of the graph in an area whose origin is at the top left, and the height at which its area ends.
+fn points(footer: &Footer, readings: &[(f64, Option<f64>)], start: f64, end: f64, (width, height): (f32, f32)) -> (Vec<(f32, f32)>, f32) {
     let mut data: Vec<(f64, f64)> = vec![];
     let mut unknown_after = vec![];
     for (at, value) in readings {
@@ -167,12 +183,10 @@ fn points(footer: &Footer, readings: &[(f64, Option<f64>)], start: f64, end: f64
     let details = if footer.fine { f64::from(width / 5.0).max(footer.hours) } else { footer.hours }.max(10.0);
     let sampled = sample(&data, details, start, end, !footer.fine);
     let line = hold(&data, &unknown_after, sampled, details, start, end, !footer.fine);
-    let Some(first) = line.first() else { return vec![] };
-    let mut low = line.iter().map(|p| p.1).fold(footer.min.unwrap_or(first.1), f64::min);
-    let mut high = line.iter().map(|p| p.1).fold(footer.max.unwrap_or(first.1), f64::max);
-    let range = if high > low { high - low } else { low * 0.1 };
-    high += range * 0.1;
-    low -= range * 0.1;
+    let Some(first) = line.first() else { return (vec![], height) };
+    let low = line.iter().map(|p| p.1).fold(footer.min.unwrap_or(first.1), f64::min);
+    let high = line.iter().map(|p| p.1).fold(footer.max.unwrap_or(first.1), f64::max);
+    let (low, high, origin) = limits(low, high);
     let scale = if high == low { 1.0 } else { high - low };
     let mut out: Vec<(f32, f32)> = line
         .iter()
@@ -182,20 +196,14 @@ fn points(footer: &Footer, readings: &[(f64, Option<f64>)], start: f64, end: f64
         })
         .collect();
     out.push((width, out[out.len() - 1].1));
-    out
+    (out, height * origin)
 }
 
-/// Draws the graph with its lower left corner at the given place. `radius` is
-/// that of the corners below.
-pub fn draw(canvas: &mut Canvas, footer: &Footer, readings: &[(f64, Option<f64>)], now: f64, left: f32, bottom: f32, size: (f32, f32), radius: f32, color: Color) -> bool {
-    let end = (now / 60.0).floor() * 60.0;
-    let end = readings.last().map_or(end, |r| end.max(r.0.min(now)));
-    let points = points(footer, readings, end - footer.hours * 3600.0, end, size);
-    let Some(first) = points.first() else { return false };
-    let top = bottom - size.1;
+/// A curve from the middle of one stretch to the middle of the next.
+pub fn curve(points: &[(f32, f32)], (left, top): (f32, f32)) -> String {
+    let Some(first) = points.first() else { return String::new() };
     let mut path = format!("M {:.2} {:.2}", left + first.0, top + first.1);
     let mut last = *first;
-    // Curves from the middle of one stretch to the middle of the next.
     for (index, p) in points.iter().enumerate() {
         let (x, y) = ((last.0 + p.0) / 2.0, (last.1 + p.1) / 2.0);
         if index == 0 {
@@ -206,6 +214,22 @@ pub fn draw(canvas: &mut Canvas, footer: &Footer, readings: &[(f64, Option<f64>)
         last = *p;
     }
     let _ = write!(path, " Q {0:.2} {1:.2} {0:.2} {1:.2}", left + last.0, top + last.1);
+    path
+}
+
+/// Draws the graph with its lower left corner at the given place. `radius` is
+/// that of the corners below.
+pub fn draw(canvas: &mut Canvas, footer: &Footer, readings: &[(f64, Option<f64>)], now: f64, left: f32, bottom: f32, size: (f32, f32), radius: f32, color: Color) -> bool {
+    let end = (now / 60.0).floor() * 60.0;
+    let end = readings.last().map_or(end, |r| end.max(r.0.min(now)));
+    let (points, origin) = points(footer, readings, end - footer.hours * 3600.0, end, size);
+    let Some(first) = points.first() else { return false };
+    let top = bottom - size.1;
+    let path = curve(&points, (left, top));
+    let last = points[points.len() - 1];
+    // Where the area ends above the lower edge, less of the corners is left.
+    let radius = (radius - (size.1 - origin)).max(0.0);
+    let bottom = top + origin;
     // The area follows the round corners of the card.
     let right = left + last.0;
     let corner = |y: f32| (top + y).max(bottom - radius);
@@ -253,7 +277,7 @@ mod tests {
         let day = 86400.0;
         let readings: Vec<_> = (0..500).map(|i| (f64::from(i) * day / 500.0, Some(f64::from(i % 50)))).collect();
         for more in [json!({}), json!({"detail": 2}), json!({"limits": {"min": -10, "max": 90}})] {
-            let points = points(&footer(more), &readings, 0.0, day, (200.0, 40.0));
+            let points = points(&footer(more), &readings, 0.0, day, (200.0, 40.0)).0;
             assert!(points.iter().all(|p| (-0.1..=200.1).contains(&p.0) && (-0.1..=40.1).contains(&p.1)), "{points:?}");
             assert_eq!(points.last().unwrap().0, 200.0);
             assert!(points.len() < 100, "{}", points.len());
@@ -261,14 +285,21 @@ mod tests {
     }
 
     #[test]
+    fn the_area_ends_at_zero() {
+        assert_eq!(limits(10.0, 20.0), (9.0, 21.0, 1.0));
+        assert_eq!(limits(-20.0, -10.0), (-21.0, -9.0, 0.0));
+        assert_eq!(limits(-5.0, 5.0), (-6.0, 6.0, 0.5));
+    }
+
+    #[test]
     fn a_quiet_sensor_is_drawn_level() {
         // Changes in the first hours, then nothing until just before the end.
         let mut readings: Vec<_> = (0..12).map(|i| (f64::from(i) * 600.0, Some(10.0 + f64::from(i % 2)))).collect();
         readings.push((80000.0, Some(20.0)));
-        let line = points(&footer(json!({})), &readings, 0.0, 86400.0, (240.0, 48.0));
+        let line = points(&footer(json!({})), &readings, 0.0, 86400.0, (240.0, 48.0)).0;
         // One stretch without a slope covers most of the graph.
         let level = line.windows(2).find(|w| w[1].0 - w[0].0 > 150.0).unwrap();
         assert_eq!(level[0].1, level[1].1);
-        assert!(points(&footer(json!({})), &[(0.0, None)], 0.0, 10.0, (100.0, 20.0)).is_empty());
+        assert!(points(&footer(json!({})), &[(0.0, None)], 0.0, 10.0, (100.0, 20.0)).0.is_empty());
     }
 }

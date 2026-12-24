@@ -46,6 +46,7 @@ pub mod energy_graph;
 pub mod energy_load;
 pub mod energy_table;
 pub mod features;
+mod forecast;
 pub mod format;
 pub mod grid;
 pub mod headless;

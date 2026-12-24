@@ -191,6 +191,9 @@ impl Demo {
                 *state = if percent > 0.0 { "on" } else { "off" }.to_string();
                 value["percentage"] = percent.into();
             }
+            if let Some(day) = data["date"].as_str() {
+                *state = day.to_string();
+            }
             if let Some(mode) = data["hvac_mode"].as_str() {
                 *state = mode.to_string();
                 value["hvac_action"] = if mode == "off" { "off" } else { "heating" }.into();
@@ -222,7 +225,7 @@ impl Demo {
                 ("media_play" | "turn_on", _) if id == RADIO => "playing",
                 ("media_pause", _) => "paused",
                 ("media_seek" | "media_next_track" | "media_previous_track" | "volume_set" | "volume_mute", state) => state,
-                ("set_temperature" | "set_humidity" | "set_hvac_mode" | "set_percentage" | "set_cover_position", state) => state,
+                ("set_temperature" | "set_humidity" | "set_hvac_mode" | "set_percentage" | "set_cover_position" | "set_value", state) => state,
                 ("turn_on", _) | ("toggle", "off") => "on",
                 ("turn_off", _) | ("toggle", "on") => "off",
                 ("open_cover", _) | ("toggle", "closed") => "open",
@@ -307,6 +310,17 @@ fn feed_event(feed: &Feed) -> Value {
     let now = Utc::now();
     match feed {
         Feed::Condition { .. } => json!({"result": true}),
+        Feed::Forecast { kind, .. } if kind == "hourly" => {
+            let forecast: Vec<Value> = (0..36)
+                .map(|hour| {
+                    let at = now + Duration::hours(hour);
+                    let day = f64::from(at.with_timezone(&chrono::Local).hour()) / 24.0 * std::f64::consts::TAU;
+                    let rain = (4.0 * (hour as f64 / 3.0).sin() - 1.0).max(0.0);
+                    json!({"datetime": at.to_rfc3339(), "condition": "cloudy", "temperature": 7.0 - 5.0 * (day - 0.8).cos(), "precipitation": rain})
+                })
+                .collect();
+            json!({"type": kind, "forecast": forecast})
+        }
         Feed::Forecast { kind, .. } => {
             let days = ["partlycloudy", "rainy", "cloudy", "snowy", "sunny"];
             let forecast: Vec<Value> = days
@@ -314,7 +328,7 @@ fn feed_event(feed: &Feed) -> Value {
                 .enumerate()
                 .map(|(i, condition)| {
                     let at = now + Duration::days(i as i64);
-                    json!({"datetime": at.to_rfc3339(), "condition": condition, "temperature": 5 - i as i64, "templow": -(i as i64)})
+                    json!({"datetime": at.to_rfc3339(), "condition": condition, "temperature": 5 - i as i64, "templow": -(i as i64), "precipitation": ([0, 6, 1, 4, 0][i])})
                 })
                 .collect();
             json!({"type": kind, "forecast": forecast})

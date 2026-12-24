@@ -3,7 +3,7 @@
 use crate::color::Rgb;
 use crate::features::Press;
 use crate::grid::Rect;
-use crate::{Hit, Label, Picture, Shape};
+use crate::{Hit, Label, Picture, Shades, Shape};
 use slint::Color;
 use std::fmt::Write;
 use std::hash::{DefaultHasher, Hasher};
@@ -279,6 +279,16 @@ impl Canvas {
     pub fn fill(&mut self, commands: String, color: Color) {
         let area = bounds(&commands, 0.0);
         self.shapes.push(Shape { fill: color, ..shape(commands, area) });
+    }
+
+    /// Fills a shape with colours that change from the top to the bottom, or draws a line
+    /// of this width. The colours are those at the heights `top` and `bottom`, and between them.
+    pub fn shade(&mut self, commands: String, line: f32, (top, bottom): (f32, f32), [a, b, c, d, e]: [Color; 5]) {
+        let Some(area) = bounds(&commands, line) else { return };
+        // The picture of a line is larger by its width.
+        let place = |y: f32| (y - area.y + line / 2.0) / (area.h + line);
+        let shades = Shades { a, b, c, d, e, from: place(top), to: place(bottom) };
+        self.shapes.push(Shape { shades, stroke_width: line, ..shape(commands, Some(area)) });
     }
 
     /// `y` is the middle of the line. Returns the width of the text.

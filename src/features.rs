@@ -17,7 +17,7 @@ use crate::grid::Rect;
 use crate::sparkline::{self, Footer};
 use crate::store::{Entity, Store, domain};
 use crate::{Kind, Slide};
-use chrono::NaiveDate;
+use chrono::{DateTime, Local, NaiveDate, SecondsFormat};
 use serde_json::{Value, json};
 use slint::{Color, Model, ModelRc, VecModel};
 use std::rc::Rc;
@@ -28,7 +28,7 @@ pub const GAP: f32 = 12.0;
 /// Height of the message for a type that does not exist.
 const ERROR_HEIGHT: f32 = 56.0;
 /// Features of the original that are not built yet.
-const MISSING: [&str; 4] = ["temperature-forecast", "precipitation-forecast", "date-set", "area-controls"];
+const MISSING: [&str; 1] = ["area-controls"];
 
 /// State, feature, icon and service of the modes of an alarm.
 const ALARM_MODES: [(&str, u64, &str, &str); 6] = [
@@ -86,6 +86,8 @@ pub enum Press {
     Task(Rc<Task>, String),
     /// Adds the typed text to a to-do list, or opens the window for more about it.
     Add { card: Rc<str>, entity: String, asks: bool },
+    /// Opens a calendar to choose the day of an entity.
+    Date(String),
     /// Has to be pressed twice.
     Twice { entity: String, then: Box<Press> },
 }
@@ -145,6 +147,28 @@ pub(crate) fn call(id: &str, service: &str, more: Value) -> Command {
         data.extend(more);
     }
     Command::CallService { domain: domain(id).into(), service: service.into(), data, target: None }
+}
+
+/// The day that an entity stands for.
+pub(crate) fn day_of(entity: &Entity) -> Option<NaiveDate> {
+    match DateTime::parse_from_rfc3339(&entity.state) {
+        Ok(at) => Some(at.with_timezone(&Local).date_naive()),
+        Err(_) => entity.state.get(..10)?.parse().ok(),
+    }
+}
+
+/// Changes the day of an entity, but not its time.
+pub(crate) fn set_day(entity: &Entity, day: NaiveDate) -> Command {
+    match entity.domain() {
+        "datetime" => {
+            let time = DateTime::parse_from_rfc3339(&entity.state).map(|at| at.with_timezone(&Local).time()).unwrap_or_default();
+            let at = day.and_time(time);
+            let at = at.and_local_timezone(Local).earliest().map_or_else(|| at.and_utc(), |at| at.to_utc());
+            call(&entity.id, "set_value", json!({"datetime": at.to_rfc3339_opts(SecondsFormat::Millis, true)}))
+        }
+        "input_datetime" => call(&entity.id, "set_datetime", json!({"date": day.to_string()})),
+        _ => call(&entity.id, "set_value", json!({"date": day.to_string()})),
+    }
 }
 
 pub(crate) fn texts<'v>(entity: &'v Entity, key: &str) -> Vec<&'v str> {
@@ -222,6 +246,8 @@ pub(crate) fn supported(entity: &Entity, feature: &str) -> Option<bool> {
         "media-player-volume-slider" | "media-player-volume-buttons" => can("media_player", 4),
         "media-player-source" => can("media_player", 2048),
         "media-player-sound-mode" => can("media_player", 65536) && !texts(entity, "sound_mode_list").is_empty(),
+        "temperature-forecast" | "precipitation-forecast" => crate::forecast::has_forecast(entity),
+        "date-set" => is(&["date", "datetime"]) || is(&["input_datetime"]) && entity.attr("has_date") == Some(&Value::Bool(true)),
         "bar-gauge" | "trend-graph" => {
             is(&["sensor"]) && ["state_class", "unit_of_measurement"].iter().any(|k| entity.attr(k).is_some())
         }
@@ -820,6 +846,14 @@ impl Builder<'_> {
                     };
                 });
             }
+            "temperature-forecast" => self.forecast_feature(&spot, false),
+            "precipitation-forecast" => self.forecast_feature(&spot, true),
+            "date-set" => self.buttons(area, vec![Button {
+                text: format::text(store, "set_date").to_string(),
+                press: Some(Press::Date(id.into())),
+                disabled: matches!(state, "unavailable" | "unknown"),
+                ..Default::default()
+            }]),
             "trend-graph" => {
                 let footer = Footer::trend(&entity.id, config);
                 let mut canvas = Canvas::default();
@@ -1577,6 +1611,26 @@ mod tests {
         let fan = |step: f64| show("fan.a", "on", json!({"supported_features": 1, "percentage": 33, "percentage_step": step}), json!({"features": [{"type": "fan-speed"}]}));
         assert_eq!(services(&fan(100.0 / 3.0)), ["set_percentage", "-", "set_percentage", "set_percentage"]);
         assert!(fan(1.0).items.iter().any(|i| i.kind == Kind::Slide));
+    }
+
+    #[test]
+    fn a_day_keeps_its_time() {
+        let command = |id: &str, state: &str, attributes: Value| {
+            let mut store = Store::new("en");
+            store.apply_states(&json!({"a": {id: {"s": state, "a": attributes}}}));
+            let entity = store.get(id).unwrap();
+            assert_eq!((supported(entity, "date-set"), day_of(entity)), (Some(true), NaiveDate::from_ymd_opt(2026, 7, 1)));
+            match set_day(entity, NaiveDate::from_ymd_opt(2026, 7, 9).unwrap()) {
+                Command::CallService { domain, service, data, .. } => (format!("{domain}.{service}"), data),
+                other => panic!("{other:?}"),
+            }
+        };
+        let (service, data) = command("date.a", "2026-07-01", json!({}));
+        assert_eq!((service.as_str(), &data["date"]), ("date.set_value", &json!("2026-07-09")));
+        let (service, data) = command("input_datetime.a", "2026-07-01 08:00:00", json!({"has_date": true}));
+        assert_eq!((service.as_str(), &data["date"]), ("input_datetime.set_datetime", &json!("2026-07-09")));
+        let (service, data) = command("datetime.a", "2026-07-01T12:00:00+00:00", json!({}));
+        assert_eq!((service.as_str(), &data["datetime"]), ("datetime.set_value", &json!("2026-07-09T12:00:00.000Z")));
     }
 
     #[test]

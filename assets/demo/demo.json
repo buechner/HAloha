@@ -255,6 +255,29 @@
        {
         "type": "light",
         "entity": "light.sofa"
+       },
+       {
+        "type": "tile",
+        "entity": "weather.home",
+        "name": "Next hours",
+        "features": [
+         {
+          "type": "temperature-forecast",
+          "forecast_type": "hourly"
+         }
+        ]
+       },
+       {
+        "type": "tile",
+        "entity": "weather.home",
+        "name": "Rain",
+        "features": [
+         {
+          "type": "precipitation-forecast",
+          "forecast_type": "hourly",
+          "hours_to_show": 12
+         }
+        ]
        }
       ]
      },
@@ -523,6 +546,15 @@
          "columns": 12,
          "rows": 2
         }
+       },
+       {
+        "type": "tile",
+        "entity": "date.holiday",
+        "features": [
+         {
+          "type": "date-set"
+         }
+        ]
        }
       ]
      },
@@ -1720,7 +1752,8 @@
     "temperature": 4.2,
     "temperature_unit": "°C",
     "humidity": 71,
-    "supported_features": 1
+    "supported_features": 3,
+    "precipitation_unit": "mm"
    },
    "lc": 1798000000.0
   },
@@ -1880,6 +1913,14 @@
    "a": {
     "friendly_name": "Robot",
     "supported_features": 14236
+   },
+   "lc": 1798000000.0
+  },
+  "date.holiday": {
+   "s": "2027-07-05",
+   "a": {
+    "friendly_name": "Holiday",
+    "icon": "mdi:beach"
    },
    "lc": 1798000000.0
   }
