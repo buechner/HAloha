@@ -3,6 +3,8 @@
 use crate::links;
 use crate::areas;
 use crate::client::{Command, Event};
+use crate::demo_energy;
+use crate::energy::Range;
 use crate::features::hue_color;
 use crate::pictures;
 use crate::store::Feed;
@@ -58,7 +60,7 @@ impl Demo {
 
     /// Answers a command the way Home Assistant would, with a state change.
     pub fn answer(&self, command: &Command) -> Vec<Event> {
-        if let Command::Calendars(feeds) = command {
+        if let Command::Feeds(feeds) = command {
             return feeds.iter().map(|feed| Event::Feed(feed.clone(), feed_event(feed))).collect();
         }
         vec![self.answer_one(command)]
@@ -288,6 +290,7 @@ fn feed_event(feed: &Feed) -> Value {
             };
             json!({"events": events})
         }
+        Feed::Energy { start, end } => Range::parse(start, end).map_or_else(|| json!({}), demo_energy::event),
         Feed::Todo { .. } => json!({"items": tasks()}),
         Feed::Template { .. } => json!({"result": ""}),
         Feed::History { entities, .. } => {

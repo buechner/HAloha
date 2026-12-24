@@ -5,6 +5,7 @@ use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
 use crate::client::{Command, Event};
 use crate::dials::Field;
+use crate::energy::Turn;
 use crate::config::{Display, Theme as ThemeChoice};
 use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
@@ -51,8 +52,8 @@ pub struct App {
     toast_timer: Timer,
     /// Images that the open view shows.
     wanted: Vec<Request>,
-    /// Calendars that Home Assistant has been asked for.
-    calendars: Vec<Feed>,
+    /// What Home Assistant has been asked for beside the feeds of the dashboard.
+    feeds: Vec<Feed>,
     /// The event whose details are open, with its colour.
     occasion: Option<(Rc<Occasion>, color::Rgb)>,
     /// The task of a to-do list whose details are open.
@@ -136,7 +137,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         choices: None,
         toast_timer: Timer::default(),
         wanted: vec![],
-        calendars: vec![],
+        feeds: vec![],
         occasion: None,
         task: None,
         ticking: false,
@@ -250,6 +251,8 @@ impl App {
                 if let Some(unit) = config["unit_system"]["temperature"].as_str() {
                     self.store.temperature_unit = unit.into();
                 }
+                let text = |key: &str| config[key].as_str().unwrap_or("").to_string();
+                (self.store.currency, self.store.home_name) = (text("currency"), text("location_name"));
             }
             Event::Registry(result, ids) => self.store.set_registry(&result, &ids),
             Event::Areas(areas) => self.store.areas = Some(areas),
@@ -272,6 +275,10 @@ impl App {
             Event::Dashboard { url_path, config } => {
                 if self.choices.take().is_some() {
                     self.explain_start(url_path.as_deref());
+                }
+                if self.dashboard_path != url_path {
+                    // Without a name, a collection belongs to its dashboard.
+                    self.store.selections.remove("");
                 }
                 self.dashboard_path = url_path;
                 self.problem = None;
@@ -312,7 +319,8 @@ impl App {
                 self.store.links.clear();
                 self.store.zones.clear();
                 // The connection is new or has dropped them.
-                self.calendars.clear();
+                self.feeds.clear();
+                self.store.energy.clear();
                 self.unconfirmed.clear();
             }
             Event::Feed(feed, event) => self.store.apply_feed(feed, &event, now()),
@@ -368,6 +376,7 @@ impl App {
     fn open_view(&mut self, index: usize) {
         self.menu.clear();
         self.store.codes.clear();
+        self.store.picker = None;
         self.view = index;
         if let Some(window) = self.window.upgrade() {
             window.set_scroll_y(0.0);
@@ -500,6 +509,8 @@ impl App {
                 let today = calendar::today(now());
                 self.store.shown.entry(card.clone()).or_insert_with(start).turn(turn, today);
             }
+            Press::Note(text) => self.toast(text, 10),
+            Press::Energy { key, turn } => self.select_energy(key, turn),
             Press::Occasion(event, color) => self.occasion = Some((event, color)),
             Press::Expand(entity) => {
                 if !self.store.expanded.remove(&entity) {
@@ -615,9 +626,16 @@ impl App {
             Effect::None => {}
             Effect::MoreInfo(entity) => self.details = Some(entity),
             Effect::Send(command) => (self.send)(command),
+            Effect::Energy(key, turn) => self.select_energy(key, turn),
             Effect::Message(message) => self.toast(&message, 4),
             Effect::Navigate(path) => self.navigate(&path),
         }
+    }
+
+    fn select_energy(&mut self, key: String, turn: Turn) {
+        let store = &mut self.store;
+        let sunday_first = format::sunday_first(&store.language);
+        store.selections.entry(key).or_default().turn(&mut store.picker, turn, chrono::Local::now(), sunday_first);
     }
 
     /// `/dashboard/view`, or a view of the open dashboard.
@@ -693,10 +711,16 @@ impl App {
         self.store.keep_pictures(&view.pictures);
         self.wanted = view.pictures.clone();
         self.load_pictures(view.pictures, now);
-        self.store.calendars.retain(|feed, _| view.calendars.contains(feed));
-        if view.calendars != self.calendars {
-            self.calendars = view.calendars.clone();
-            (self.send)(Command::Calendars(view.calendars));
+        self.store.calendars.retain(|feed, _| view.feeds.contains(feed));
+        self.store.keep_energy(&view.energies);
+        if view.feeds != self.feeds {
+            // Figures that are not part of the dashboard.
+            for feed in self.feeds.iter().filter(|f| !view.feeds.contains(f)) {
+                self.store.figures.remove(feed);
+                self.store.statistics.remove(feed);
+            }
+            self.feeds = view.feeds.clone();
+            (self.send)(Command::Feeds(view.feeds));
         }
         update(&self.items, view.items);
         update(&self.above, view.above);

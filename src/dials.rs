@@ -168,7 +168,19 @@ pub struct DialSpec {
     pub step: f64,
 }
 
-fn severity_color(name: &str) -> Option<Rgb> {
+/// What a gauge shows.
+pub(crate) struct Reading {
+    pub value: f64,
+    pub min: f64,
+    pub max: f64,
+    pub text: String,
+    /// Start, colour and label of the coloured parts.
+    pub levels: Vec<(f64, Rgb, String)>,
+    pub base: Rgb,
+    pub needle: bool,
+}
+
+pub(crate) fn severity_color(name: &str) -> Option<Rgb> {
     Some(match name {
         "red" => 0xdb4437,
         "green" => 0x43a047,
@@ -234,48 +246,16 @@ impl Builder<'_> {
         (w - BORDER - 24.0).min(250.0) * 0.55 + GAUGE_GAP + 24.0 + 28.0 + BORDER
     }
 
-    fn gauge(&mut self, card: &Value, area: Rect) {
-        let Some(entity) = self.entity(&card["entity"]) else {
-            return self.missing(area, &card["entity"]);
-        };
-        let store = self.context.store;
-        let attribute = card["attribute"].as_str();
-        let raw = match attribute {
-            Some(key) => entity.attr(key).and_then(|v| v.as_f64().or_else(|| v.as_str()?.parse().ok())),
-            None => entity.state.parse().ok(),
-        };
-        let Some(value) = raw else {
-            let key = if entity.state == "unavailable" { "unavailable" } else { "not_a_number" };
-            return self.notice(area, &format!("{}: {}", format::text(store, key), entity.id));
-        };
-        let (text, unit) = match attribute {
-            Some(key) => format::attribute_parts(store, entity, key).unwrap_or_default(),
-            None => format::state_parts(store, entity),
-        };
-        let mut text = format::with_unit(text, card["unit"].as_str().unwrap_or(&unit), &store.language);
-
-        let min = card["min"].as_f64().unwrap_or(0.0);
-        let max = card["max"].as_f64().unwrap_or(100.0);
+    /// The arch of a gauge with its value, around the middle `cx`.
+    pub(crate) fn arch(&self, canvas: &mut Canvas, (cx, top, w, h): (f32, f32, f32, f32), reading: &Reading) {
+        let (value, min, max) = (reading.value, reading.min, reading.max);
+        let (mut text, mut levels) = (reading.text.clone(), reading.levels.clone());
         let angle = |v: f64| 180.0 + (((v - min) / (max - min)).clamp(0.0, 1.0) * 180.0) as f32;
-        let mut levels = levels(card, self.disabled);
-        let base = card["color"].as_str().and_then(|c| color::named(c, self.disabled)).unwrap_or(INFO);
-        let needle = flag(&card["needle"], false);
-
-        let inner_w = area.w - BORDER - 24.0;
-        let inner_h = area.h - BORDER - 24.0 - 28.0;
-        // With a fixed height the drawing also has to fit into the height.
-        let fixed = row_count(card).is_some();
-        let w = if fixed { inner_w.min(inner_h / 0.55) } else { inner_w }.clamp(0.0, 250.0);
-        let gap = if fixed { 8.5 } else { GAUGE_GAP };
-        let h = w * 0.55 + gap;
-        let top = 1.0 + 12.0 + (inner_h - h) / 2.0;
-        let (cx, cy, r, thick) = (area.w / 2.0, top + w * 0.5, w * 0.4, w * 0.12);
-
-        let mut canvas = Canvas::default();
+        let (cy, r, thick) = (top + w * 0.5, w * 0.4, w * 0.12);
         canvas.stroke(arc(cx, cy, r, 180.0, 360.0), self.palette.background, thick);
-        if needle {
+        if reading.needle {
             if levels.is_empty() {
-                levels.push((min, base, String::new()));
+                levels.push((min, reading.base, String::new()));
             }
             if levels[0].0 != min {
                 levels.insert(0, (min, INFO, String::new()));
@@ -306,7 +286,7 @@ impl Builder<'_> {
         } else {
             let color = match levels.iter().rev().find(|l| value >= l.0) {
                 Some(level) => level.1,
-                None if levels.is_empty() => base,
+                None if levels.is_empty() => reading.base,
                 None => INFO,
             };
             if angle(value) > 180.0 {
@@ -316,6 +296,45 @@ impl Builder<'_> {
         // The text fills a box of limited height and width.
         let size = (0.39 * h / 1.172).min(0.5 * w / text_width(&text, 1.0, false).max(0.1));
         canvas.text(&text, cx, top + 0.9 * h - 0.586 * size, size, self.palette.text, false, Align::Center);
+    }
+
+    fn gauge(&mut self, card: &Value, area: Rect) {
+        let Some(entity) = self.entity(&card["entity"]) else {
+            return self.missing(area, &card["entity"]);
+        };
+        let store = self.context.store;
+        let attribute = card["attribute"].as_str();
+        let raw = match attribute {
+            Some(key) => entity.attr(key).and_then(|v| v.as_f64().or_else(|| v.as_str()?.parse().ok())),
+            None => entity.state.parse().ok(),
+        };
+        let Some(value) = raw else {
+            let key = if entity.state == "unavailable" { "unavailable" } else { "not_a_number" };
+            return self.notice(area, &format!("{}: {}", format::text(store, key), entity.id));
+        };
+        let (text, unit) = match attribute {
+            Some(key) => format::attribute_parts(store, entity, key).unwrap_or_default(),
+            None => format::state_parts(store, entity),
+        };
+        let text = format::with_unit(text, card["unit"].as_str().unwrap_or(&unit), &store.language);
+
+        let min = card["min"].as_f64().unwrap_or(0.0);
+        let max = card["max"].as_f64().unwrap_or(100.0);
+        let levels = levels(card, self.disabled);
+        let base = card["color"].as_str().and_then(|c| color::named(c, self.disabled)).unwrap_or(INFO);
+        let needle = flag(&card["needle"], false);
+
+        let inner_w = area.w - BORDER - 24.0;
+        let inner_h = area.h - BORDER - 24.0 - 28.0;
+        // With a fixed height the drawing also has to fit into the height.
+        let fixed = row_count(card).is_some();
+        let w = if fixed { inner_w.min(inner_h / 0.55) } else { inner_w }.clamp(0.0, 250.0);
+        let gap = if fixed { 8.5 } else { GAUGE_GAP };
+        let h = w * 0.55 + gap;
+        let top = 1.0 + 12.0 + (inner_h - h) / 2.0;
+        let cx = area.w / 2.0;
+        let mut canvas = Canvas::default();
+        self.arch(&mut canvas, (cx, top, w, h), &Reading { value, min, max, text, levels, base, needle });
         let name = fit(&format::name(entity, &card["name"]), 14.0, false, inner_w);
         let y = area.h - 1.0 - 12.0 - 14.0;
         let y = if fixed { y } else { top + h + 14.0 };

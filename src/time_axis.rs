@@ -107,12 +107,12 @@ fn lowest(wanted: f64) -> Option<Unit> {
 }
 
 /// Times with their level.
-fn times(start: f64, end: f64, least: f64) -> Vec<(f64, usize)> {
+fn times(start: f64, end: f64, least: f64, parts: f64) -> Vec<(f64, usize)> {
     let span = end - start;
     if span <= 0.0 {
         return vec![];
     }
-    let wanted = (span / 6.0).max(least);
+    let wanted = (span / parts).max(least);
     let target = span / wanted;
     let bottom = lowest(wanted);
     let inside = |at: f64| at >= start && at <= end;
@@ -170,8 +170,13 @@ fn times(start: f64, end: f64, least: f64) -> Vec<(f64, usize)> {
 /// Ticks between two times. The kind of label depends on `days`, the time that
 /// the whole chart covers. With `months`, only months get a label.
 pub fn ticks(store: &Store, start: f64, end: f64, days: f64, months: bool) -> Vec<Tick> {
+    parted_ticks(store, start, end, days, months, 6.0)
+}
+
+/// The same with a wanted number of parts.
+pub fn parted_ticks(store: &Store, start: f64, end: f64, days: f64, months: bool, parts: f64) -> Vec<Tick> {
     let least = if months || days >= 89.0 { 28.0 * DAY } else if days > 2.0 { DAY } else { 0.0 };
-    times(start, end, least)
+    times(start, end, least, parts)
         .into_iter()
         .filter_map(|(at, level)| {
             let time = DateTime::from_timestamp(at as i64, 0)?.with_timezone(&Local);

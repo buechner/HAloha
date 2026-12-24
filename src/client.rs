@@ -6,6 +6,8 @@ use crate::areas::{self, Area};
 use crate::calendar;
 use crate::card;
 use crate::config::websocket_url;
+use crate::energy::Range;
+use crate::energy_load::{Loader, Requests, Ticket};
 use crate::features;
 use crate::history;
 use crate::markdown;
@@ -83,8 +85,9 @@ pub enum Command {
     OpenDashboard(Option<String>),
     /// Answered by `Event::Image`, or not at all if the connection is lost.
     LoadImage(Request),
-    /// All calendars that the open view shows. Others are no longer needed.
-    Calendars(Vec<Feed>),
+    /// What the open view shows beside the feeds of its configuration, such as
+    /// the days of a calendar. Earlier ones are no longer needed.
+    Feeds(Vec<Feed>),
 }
 
 #[derive(Debug)]
@@ -119,6 +122,7 @@ enum Pending {
     StatisticsInfo(Feed),
     /// The statistics, with the event that they complete.
     Statistics(Feed, Value),
+    Energy(Ticket),
     Media(Request),
     Service,
     Ignore,
@@ -167,7 +171,7 @@ pub async fn run(
                 command = commands.recv() => match command {
                     Some(Command::OpenDashboard(path)) => options.dashboard = path,
                     // The window asks again once the connection is back.
-                    Some(Command::LoadImage(_) | Command::Calendars(_)) => {}
+                    Some(Command::LoadImage(_) | Command::Feeds(_)) => {}
                     Some(Command::CallService { .. }) => {
                         emit(Event::CallFailed("Not connected to Home Assistant".into()));
                     }
@@ -244,13 +248,15 @@ impl Socket {
 
     async fn request_statistics(&mut self, feed: Feed, info: Value, language: &str) -> Result<()> {
         if let Feed::Statistic { id, period } = &feed {
-            let message = statistic_card::request(id, period, language, chrono::Local::now());
+            let message = statistic_card::request(id, period, language);
             self.request(message, Pending::Statistics(feed, json!({"info": info}))).await?;
             return Ok(());
         }
         let Feed::Statistics { ids, days, period, types, unit } = &feed else { return Ok(()) };
+        let selected = days.split_once('/').and_then(|(first, last)| Range::parse(first, last)).map(Range::instants);
         let hours = days.parse::<f64>().unwrap_or(30.0) * 24.0 + 1.0;
-        let start = chrono::Utc::now() - chrono::Duration::seconds((hours * 3600.0) as i64);
+        let recent = || chrono::Local::now() - chrono::Duration::seconds((hours * 3600.0) as i64);
+        let start = selected.map_or_else(recent, |s| s.0);
         let unit = statistics::unit(&info, ids, unit.as_deref());
         let mut message = json!({
             "type": "recorder/statistics_during_period",
@@ -259,6 +265,9 @@ impl Socket {
             "period": if period == "auto" { "hour" } else { period },
             "types": types,
         });
+        if let Some((_, end)) = selected {
+            message["end_time"] = end.to_rfc3339().into();
+        }
         if let Some((class, unit)) = &unit {
             message["units"] = json!({class: unit});
         }
@@ -289,7 +298,7 @@ impl Socket {
                 json!({"type": "calendar/event/subscribe", "entity_id": entity, "start": start, "end": end})
             }
             Feed::Todo { entity } => json!({"type": "todo/item/subscribe", "entity_id": entity}),
-            Feed::Statistics { .. } | Feed::Statistic { .. } => bail!("statistics have no subscription"),
+            Feed::Statistics { .. } | Feed::Statistic { .. } | Feed::Energy { .. } => bail!("statistics have no subscription"),
             Feed::History { entities, hours } => {
                 let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
                 let start = chrono::Utc::now() - chrono::Duration::seconds(seconds as i64);
@@ -328,6 +337,13 @@ impl Socket {
             let icons = json!({"type": "frontend/get_icons", "category": category, "integration": integrations});
             let pending = if category == "entity" { Pending::EntityIcons } else { Pending::ComponentIcons };
             self.request(icons, pending).await?;
+        }
+        Ok(())
+    }
+
+    async fn request_energy(&mut self, requests: Requests) -> Result<()> {
+        for (message, ticket) in requests {
+            self.request(message, Pending::Energy(ticket)).await?;
         }
         Ok(())
     }
@@ -427,6 +443,11 @@ async fn session(
     let mut retry: Vec<Feed> = Vec::new();
     // Statistics with the time when they are loaded again.
     let mut periodic: Vec<(Feed, Instant)> = Vec::new();
+    // What the open view has asked for beside the feeds of the dashboard.
+    let mut extra: Vec<Feed> = Vec::new();
+    let mut energy = Loader::default();
+    // Meters and devices whose states have been asked for.
+    let mut metered: BTreeSet<String> = BTreeSet::new();
     // While no dashboard can be shown, the list of the others is kept current.
     let mut choosing = false;
     let mut found: Vec<Value> = Vec::new();
@@ -463,7 +484,10 @@ async fn session(
                 };
                 let pending = socket.pending.remove(&id);
                 match (pending, result) {
-                    (Some(Pending::Config), Ok(r)) => emit(Event::Config(r)),
+                    (Some(Pending::Config), Ok(r)) => {
+                        energy.metric = r["unit_system"]["length"] == "km";
+                        emit(Event::Config(r));
+                    }
                     // Areas come from three registries, and also decide which states are needed.
                     (Some(Pending::Registry(ids)), Ok(r)) if rooms.is_some() => {
                         rooms.iter_mut().for_each(|w| w.entities = Some((r.clone(), ids.clone())));
@@ -527,6 +551,9 @@ async fn session(
                         }
                         retry.clear();
                         periodic.clear();
+                        extra.clear();
+                        energy.retain(|_| false);
+                        metered.clear();
                         emit(Event::StatesReset);
                         emit(Event::Links(known));
                         // Without IDs, Home Assistant would send every entity.
@@ -634,6 +661,18 @@ async fn session(
                             emit(Event::Feed(feed, event));
                         }
                     }
+                    (Some(Pending::Energy(ticket)), result) => {
+                        let reply = energy.answer(ticket, result, Instant::now());
+                        let more: Vec<String> = reply.entities.into_iter().filter(|id| metered.insert(id.clone())).collect();
+                        if !more.is_empty() {
+                            let message = json!({"type": "subscribe_entities", "entity_ids": more});
+                            subscriptions.push(socket.request(message, Pending::Subscribe).await?);
+                        }
+                        socket.request_energy(reply.requests).await?;
+                        if let Some((feed, event)) = reply.event {
+                            emit(Event::Feed(feed, event));
+                        }
+                    }
                     (Some(Pending::Media(request)), Ok(media)) => {
                         fetch(&mut images, &options.url, media["url"].as_str().unwrap_or(""), request);
                     }
@@ -660,19 +699,29 @@ async fn session(
                         fetch(&mut images, &options.url, &source, request);
                     }
                 }
-                Some(Command::Calendars(wanted)) => {
-                    let old = |feed: &Feed| matches!(feed, Feed::Calendar { .. }) && !wanted.contains(feed);
+                Some(Command::Feeds(wanted)) => {
+                    let old = |feed: &Feed| extra.contains(feed) && !wanted.contains(feed);
+                    periodic.retain(|(feed, _)| !old(feed));
+                    energy.retain(|feed| wanted.contains(feed));
                     retry.retain(|feed| !old(feed));
                     let gone: Vec<u64> = feeds.iter().filter(|(_, feed)| old(feed)).map(|(id, _)| *id).collect();
                     for id in gone {
                         feeds.remove(&id);
                         socket.request(json!({"type": "unsubscribe_events", "subscription": id}), Pending::Ignore).await?;
                     }
-                    for feed in wanted {
-                        if !retry.contains(&feed) && !feeds.values().any(|f| *f == feed) {
-                            feeds.insert(socket.subscribe_feed(feed.clone()).await?, feed);
+                    for feed in &wanted {
+                        if matches!(feed, Feed::Energy { .. }) {
+                            socket.request_energy(energy.want(feed)).await?;
+                        } else if let Some(after) = refresh_after(feed) {
+                            if !periodic.iter().any(|(f, _)| f == feed) {
+                                periodic.push((feed.clone(), Instant::now() + after));
+                                socket.request_statistics_info(feed.clone()).await?;
+                            }
+                        } else if !retry.contains(feed) && !feeds.values().any(|f| f == feed) {
+                            feeds.insert(socket.subscribe_feed(feed.clone()).await?, feed.clone());
                         }
                     }
+                    extra = wanted;
                 }
                 Some(Command::OpenDashboard(path)) => {
                     options.dashboard = path.clone();
@@ -701,6 +750,7 @@ async fn session(
                         socket.request_statistics_info(feed.clone()).await?;
                     }
                 }
+                socket.request_energy(energy.refresh(Instant::now())).await?;
                 for feed in std::mem::take(&mut retry) {
                     feeds.insert(socket.subscribe_feed(feed.clone()).await?, feed);
                 }
@@ -815,6 +865,8 @@ pub fn feeds_of(config: &Value) -> Vec<Feed> {
         }
         let feed = match name {
             Some("history-graph") => Some(history::feed(value)),
+            // Only the open view knows which period is selected.
+            Some("statistics-graph" | "statistic") if statistic_card::follows_energy(value) => Footer::of(value).map(|f| f.feed()),
             Some("statistics-graph") => Some(statistics::feed(value)),
             Some("markdown") => markdown::feed(value),
             Some("statistic") => {

@@ -204,8 +204,8 @@ impl Builder<'_> {
         }
         let content = self.calendar_content(card);
         for feed in &content.feeds {
-            if !self.calendars.contains(feed) {
-                self.calendars.push(feed.clone());
+            if !self.feeds.contains(feed) {
+                self.feeds.push(feed.clone());
             }
         }
         let narrow = area.w < NARROW;
@@ -668,8 +668,8 @@ mod tests {
         let mut store = Store::new("de");
         let empty = view(&store, &card, 500.0);
         // Both calendars are asked for the six weeks of the month.
-        assert_eq!(empty.calendars.len(), 2);
-        assert_eq!(empty.calendars[0], calendar::feed("calendar.a", NaiveDate::from_ymd_opt(2026, 11, 30).unwrap(), 42));
+        assert_eq!(empty.feeds.len(), 2);
+        assert_eq!(empty.feeds[0], calendar::feed("calendar.a", NaiveDate::from_ymd_opt(2026, 11, 30).unwrap(), 42));
         // The size of the original.
         assert_eq!(empty.items[0].h, 516.0);
 
@@ -679,19 +679,19 @@ mod tests {
             {"summary": "Short", "start": "2026-12-23T08:00:00", "end": "2026-12-23T09:00:00"},
             {"summary": "Early", "start": "2026-12-10T08:00:00", "end": "2026-12-10T09:00:00"},
         ]});
-        store.apply_feed(empty.calendars[0].clone(), &events, noon());
+        store.apply_feed(empty.feeds[0].clone(), &events, noon());
         // Where both do not fit, the longer event is cut and "+2" is shown.
         let shown = view(&store, &card, 500.0);
         assert_eq!(titles(&shown), ["Early", "Trip"]);
         assert!(labels(&shown).contains(&"+2".to_string()));
         // Nothing arrived for the other calendar, and then it fails.
-        store.apply_feed(empty.calendars[1].clone(), &Value::Null, noon());
+        store.apply_feed(empty.feeds[1].clone(), &Value::Null, noon());
         let failed = view(&store, &card, 500.0);
         assert!(failed.items.iter().any(|i| i.kind == crate::Kind::Notice));
 
         // A day has times with their ends.
         let card = json!({"type": "calendar", "entities": ["calendar.a"], "initial_view": "dayGridDay"});
-        let feed = view(&store, &card, 500.0).calendars[0].clone();
+        let feed = view(&store, &card, 500.0).feeds[0].clone();
         store.apply_feed(feed, &events, noon());
         let day = labels(&view(&store, &card, 500.0));
         assert!(day.contains(&"MITTWOCH 23".to_string()) && day.contains(&"08:00 - 09:00".to_string()), "{day:?}");
@@ -701,7 +701,7 @@ mod tests {
     fn lists_seven_days_and_scrolls() {
         let card = json!({"type": "calendar", "entities": ["calendar.a"], "initial_view": "listWeek"});
         let mut store = Store::new("de");
-        let feed = view(&store, &card, 500.0).calendars[0].clone();
+        let feed = view(&store, &card, 500.0).feeds[0].clone();
         store.apply_feed(feed.clone(), &json!({"events": []}), noon());
         assert!(labels(&view(&store, &card, 500.0)).contains(&"Keine Ereignisse anzuzeigen".to_string()));
         let events: Vec<Value> = (24..30).map(|d| json!({"summary": "Work", "start": format!("2026-12-{d}"), "end": "2026-12-31"})).collect();
@@ -716,7 +716,7 @@ mod tests {
     fn opens_a_window_with_all_events_of_a_day() {
         let card = json!({"type": "calendar", "entities": ["calendar.a"]});
         let mut store = Store::new("en");
-        let feed = view(&store, &card, 500.0).calendars[0].clone();
+        let feed = view(&store, &card, 500.0).feeds[0].clone();
         let events: Vec<Value> = (0..5).map(|n| json!({"summary": format!("E{n}"), "start": "2026-12-10", "end": "2026-12-11"})).collect();
         store.apply_feed(feed, &json!({"events": events}), noon());
         let closed = view(&store, &card, 500.0);

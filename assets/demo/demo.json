@@ -328,6 +328,66 @@
     ]
    },
    {
+    "title": "Energy",
+    "path": "energy",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "energy-date-selection"
+       },
+       {
+        "type": "energy-distribution"
+       },
+       {
+        "type": "energy-self-sufficiency-gauge",
+        "grid_options": {
+         "columns": 6
+        }
+       },
+       {
+        "type": "energy-solar-consumed-gauge",
+        "grid_options": {
+         "columns": 6
+        }
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "energy-usage-graph",
+        "title": "Usage"
+       },
+       {
+        "type": "energy-solar-graph",
+        "title": "Solar"
+       },
+       {
+        "type": "energy-devices-graph",
+        "title": "Devices"
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "energy-sources-table"
+       },
+       {
+        "type": "energy-gas-graph",
+        "title": "Gas"
+       },
+       {
+        "type": "energy-water-graph",
+        "title": "Water"
+       }
+      ]
+     }
+    ]
+   },
+   {
     "title": "Calendar",
     "path": "calendar",
     "type": "sections",

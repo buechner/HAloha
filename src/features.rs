@@ -3,6 +3,7 @@
 //! Which control a feature has, when it is disabled and what it sends follows
 //! the Home Assistant frontend (Apache-2.0), see NOTICE.md.
 
+use crate::energy;
 use crate::action::Effect;
 use crate::todo_card::Task;
 use crate::canvas::{Align, Canvas, fit, rgb, text_width, wrap};
@@ -46,6 +47,10 @@ pub enum Press {
     /// Sends a command with the code in the card.
     Arm { card: Rc<str>, command: Command },
     Calendar { card: Rc<str>, turn: Turn },
+    /// Shows a text for a while.
+    Note(&'static str),
+    /// Changes the period of energy cards.
+    Energy { key: String, turn: energy::Turn },
     /// Opens the details of an event with the colour of its calendar.
     Occasion(Rc<Occasion>, Rgb),
     /// A small menu next to the button.

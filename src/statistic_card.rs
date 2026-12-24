@@ -7,7 +7,6 @@ use crate::format;
 use crate::grid::Rect;
 use crate::sparkline::Footer;
 use crate::store::{Feed, Store};
-use chrono::{DateTime, Days, Local, NaiveTime, TimeZone, Timelike};
 use serde_json::{Value, json};
 
 /// The period of a card that follows the date selection of the energy dashboard.
@@ -42,24 +41,18 @@ pub fn feed(card: &Value) -> Option<Feed> {
     if problem(card).is_some() {
         return None;
     }
-    let energy = flag(&card["energy_date_selection"], false) || card["period"] == ENERGY;
-    let period = if energy { json!(ENERGY) } else { card["period"].clone() };
-    Some(Feed::Statistic { id: card["entity"].as_str()?.to_string(), period: period.to_string() })
+    Some(Feed::Statistic { id: card["entity"].as_str()?.to_string(), period: card["period"].to_string() })
+}
+
+/// Whether a card shows what is selected for the energy cards.
+pub fn follows_energy(card: &Value) -> bool {
+    flag(&card["energy_date_selection"], false) || card["type"] == "statistic" && card["period"] == ENERGY
 }
 
 /// The request for a statistic.
-pub fn request(id: &str, period: &str, language: &str, now: DateTime<Local>) -> Value {
+pub fn request(id: &str, period: &str, language: &str) -> Value {
     let mut message = json!({"type": "recorder/statistic_during_period", "statistic_id": id});
     let period: Value = serde_json::from_str(period).unwrap_or_default();
-    if period == ENERGY {
-        // Without a selection that is today, once it has a first full hour.
-        let day = now.date_naive() - Days::new(u64::from(now.hour() == 0));
-        let midnight = |day: chrono::NaiveDate| {
-            Local.from_local_datetime(&day.and_time(NaiveTime::MIN)).earliest().unwrap_or(now).to_rfc3339()
-        };
-        message["fixed_period"] = json!({"start_time": midnight(day), "end_time": midnight(day + Days::new(1))});
-        return message;
-    }
     if period["fixed_period"].is_object() {
         let fixed = &period["fixed_period"];
         message["fixed_period"] = json!({"start_time": fixed["start"], "end_time": fixed["end"]});
@@ -130,6 +123,7 @@ impl Builder<'_> {
     }
 
     pub(crate) fn statistic(&mut self, card: &Value, area: Rect) {
+        let card = &*self.dated(card);
         if let Some(problem) = problem(card) {
             return self.notice(area, problem);
         }
@@ -192,9 +186,9 @@ mod tests {
         view(store, card).items[0].labels.iter().map(|l| l.text.to_string()).filter(|t| !t.is_empty()).collect()
     }
 
-    fn asked(card: &Value, language: &str, hour: u32) -> Value {
+    fn asked(card: &Value, language: &str) -> Value {
         let Some(Feed::Statistic { id, period }) = feed(card) else { panic!("no feed") };
-        let mut message = request(&id, &period, language, Local.with_ymd_and_hms(2026, 12, 23, hour, 30, 0).unwrap());
+        let mut message = request(&id, &period, language);
         assert_eq!(message["type"], "recorder/statistic_during_period");
         assert_eq!(message["statistic_id"], "sensor.a");
         message.as_object_mut().unwrap().retain(|k, _| k != "type" && k != "statistic_id");
@@ -203,19 +197,18 @@ mod tests {
 
     #[test]
     fn asks_for_its_period() {
-        assert_eq!(asked(&card(json!({})), "de", 12), json!({"calendar": {"period": "month"}}));
+        assert_eq!(asked(&card(json!({})), "de"), json!({"calendar": {"period": "month"}}));
         let week = card(json!({"period": {"calendar": {"period": "week", "offset": -1}}}));
-        assert_eq!(asked(&week, "de", 12), json!({"calendar": {"period": "week", "offset": -1, "first_weekday": "mon"}}));
-        assert_eq!(asked(&week, "en", 12)["calendar"]["first_weekday"], "sun");
+        assert_eq!(asked(&week, "de"), json!({"calendar": {"period": "week", "offset": -1, "first_weekday": "mon"}}));
+        assert_eq!(asked(&week, "en")["calendar"]["first_weekday"], "sun");
         let fixed = card(json!({"period": {"fixed_period": {"start": "2026-01-01", "end": "2026-02-01"}}}));
-        assert_eq!(asked(&fixed, "de", 12), json!({"fixed_period": {"start_time": "2026-01-01", "end_time": "2026-02-01"}}));
+        assert_eq!(asked(&fixed, "de"), json!({"fixed_period": {"start_time": "2026-01-01", "end_time": "2026-02-01"}}));
         let rolling = json!({"rolling_window": {"duration": {"hours": 24}, "offset": {"hours": -1}}});
-        assert_eq!(asked(&card(json!({"period": rolling})), "de", 12), rolling);
+        assert_eq!(asked(&card(json!({"period": rolling})), "de"), rolling);
         // No limits: all that there is.
-        assert_eq!(asked(&card(json!({"period": {}})), "de", 12), json!({}));
-        for energy in [card(json!({"period": ENERGY})), card(json!({"energy_date_selection": true}))] {
-            let day = |hour| asked(&energy, "de", hour)["fixed_period"]["start_time"].as_str().unwrap()[..19].to_string();
-            assert_eq!((day(12), day(0)), ("2026-12-23T00:00:00".into(), "2026-12-22T00:00:00".into()));
+        assert_eq!(asked(&card(json!({"period": {}})), "de"), json!({}));
+        for (energy, follows) in [(json!({"period": ENERGY}), true), (json!({"energy_date_selection": true}), true), (json!({}), false)] {
+            assert_eq!(follows_energy(&card(energy)), follows);
         }
     }
 
