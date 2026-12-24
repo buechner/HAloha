@@ -77,6 +77,8 @@ pub enum Press {
     Occasion(Rc<Occasion>, Rgb),
     /// A small menu next to the button.
     More(Vec<Entry>),
+    /// Opens the details of what happened to this entity.
+    Activity(String, Rc<crate::logbook::Entry>),
     /// Opens the details of a task on this to-do list.
     Task(Rc<Task>, String),
     /// Adds the typed text to a to-do list.

@@ -8,6 +8,7 @@ use crate::cards::{Builder, View, as_config};
 use crate::chart_touch::quiet;
 use crate::features::{detail_controls, supported, total_height};
 use crate::grid::Rect;
+use crate::logbook::has_logbook;
 use crate::store::{Entity, Feed, Store, domain};
 use crate::{color, format, history, statistics};
 use serde_json::{Value, json};
@@ -100,6 +101,13 @@ impl Builder<'_> {
         }
         if has_history(&entity.id) {
             y = self.details_graph(entity, y, area.w);
+            if has_logbook(entity) {
+                let (_, graph) = graph(self.context.store, entity);
+                let end = self.logbook(entity, &graph, y - 5.0, area.w);
+                if end > y {
+                    return self.finish(end + if large { PADDING } else { PADDING + 16.0 });
+                }
+            }
         }
         self.finish(y + if large { 0.0 } else { 18.0 })
     }
@@ -192,7 +200,7 @@ mod tests {
         let view = show(&store, "light.a", Page::Main);
         assert!(view.feeds.is_empty() && view.items.iter().any(|i| i.kind == Kind::Slide));
         let view = show(&store, "light.a", Page::History);
-        assert_eq!(view.feeds.len(), 1);
+        assert_eq!(view.feeds.len(), 2);
         assert_eq!(texts(&view)[0], "History");
         assert!(!view.items.iter().any(|i| i.kind == Kind::Slide));
     }

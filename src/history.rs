@@ -218,7 +218,7 @@ fn number(value: &Value) -> Option<f64> {
     value.as_f64().or_else(|| value.as_str()?.parse().ok()).filter(|v| v.is_finite())
 }
 
-fn is_numeric(entity: &Entity) -> bool {
+pub(crate) fn is_numeric(entity: &Entity) -> bool {
     entity.attr("unit_of_measurement").is_some()
         || entity.attr("state_class").is_some()
         || matches!(entity.domain(), "counter" | "input_number" | "number")
@@ -761,6 +761,16 @@ impl Builder<'_> {
                 canvas.text(&text, a + 4.0, middle, FONT, ink, false, Align::Left);
             }
         }
+    }
+
+    /// Colours of states, as the bar of the entity shows them.
+    pub(crate) fn shades(&self, entity: &Entity, feed: &Feed, states: &[&str]) -> Vec<Option<Rgb>> {
+        let row = Row { entity: entity.id.clone(), name: String::new(), color: None };
+        let mut generic = HashMap::new();
+        for (_, state) in self.states(&row, feed) {
+            self.state_shade(Some(entity), &row, &state, &mut generic);
+        }
+        states.iter().map(|state| self.state_shade(Some(entity), &row, state, &mut generic)).collect()
     }
 
     /// Colour of a state in a bar. Unavailable leaves a gap.

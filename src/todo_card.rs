@@ -166,6 +166,7 @@ pub fn details(store: &Store, entity: &str, task: &Task, now: f64) -> EventDetai
     let entity = store.get(entity);
     EventDetails {
         title: task.name.as_str().into(),
+        mark: format::glyph("mdi:calendar-clock").into(),
         lines: lines.join("\n").into(),
         description: task.description.as_str().into(),
         calendar: entity.map(|e| format::name(e, &Value::Null)).unwrap_or_default().into(),

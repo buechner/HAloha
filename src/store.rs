@@ -2,6 +2,7 @@
 
 use crate::condition::Zones;
 use crate::links::Links;
+use crate::logbook::{self, Entry};
 use crate::areas::Area;
 use crate::calendar::{self, Occasions, Shown};
 use crate::chart_touch::Probe;
@@ -86,6 +87,8 @@ pub enum Feed {
     Energy { start: String, end: String },
     /// The tasks of a to-do list.
     Todo { entity: String },
+    /// What happened to an entity during the last day.
+    Logbook { entity: String },
     /// The text of a markdown card, with the whole card as JSON.
     Template { card: String },
     /// Whether a visibility condition is met, which is kept as JSON.
@@ -175,6 +178,10 @@ pub struct Store {
     /// By entity and type, for example "daily".
     pub forecasts: HashMap<(String, String), Vec<Value>>,
     pub history: HashMap<Feed, HashMap<String, Vec<Point>>>,
+    /// By entity, newest first. `None` if Home Assistant has no logbook.
+    pub logbook: HashMap<String, Option<Vec<Rc<Entry>>>>,
+    /// Names of the users by their ID, once the logbook has been open.
+    pub people: HashMap<String, String>,
     pub statistics: HashMap<Feed, Statistics>,
     pub figures: HashMap<Feed, Figure>,
     pub calendars: HashMap<Feed, Occasions>,
@@ -373,6 +380,10 @@ impl Store {
                 }
             }
             // If the list cannot be read, the last tasks stay.
+            Feed::Logbook { entity } => {
+                let list = logbook::merge(self.logbook.get_mut(entity), event, now);
+                self.logbook.insert(entity.clone(), list);
+            }
             Feed::Todo { entity } => {
                 if event["items"].is_array() {
                     self.tasks.insert(entity.clone(), todo_card::parse(event));

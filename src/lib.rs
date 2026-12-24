@@ -52,6 +52,7 @@ pub mod history;
 pub mod image_colors;
 pub mod markdown;
 pub mod links;
+pub mod logbook;
 mod media_card;
 mod media_row;
 mod mini_graph_card;

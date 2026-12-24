@@ -301,6 +301,18 @@ fn feed_event(feed: &Feed) -> Value {
         }
         Feed::Energy { start, end } => Range::parse(start, end).map_or_else(|| json!({}), demo_energy::event),
         Feed::Todo { .. } => json!({"items": tasks()}),
+        Feed::Logbook { entity } => {
+            let now = now.timestamp() as f64;
+            let events = (0..12).map(|i| {
+                let mut entry = json!({"entity_id": entity, "state": if i % 2 == 0 { "off" } else { "on" }, "when": now - f64::from(12 - i) * 6900.0});
+                if i % 3 != 0 {
+                    entry["context_event_type"] = "automation_triggered".into();
+                    entry["context_name"] = if i % 3 == 1 { "Good morning" } else { "Good night" }.into();
+                }
+                entry
+            });
+            json!({"events": events.collect::<Vec<_>>()})
+        }
         Feed::Template { .. } => json!({"result": ""}),
         Feed::History { entities, .. } => {
             let now = now.timestamp() as f64;

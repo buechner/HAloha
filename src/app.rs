@@ -9,6 +9,7 @@ use crate::details::{self, Page};
 use crate::dials::Field;
 use crate::energy::Turn;
 use crate::config::{Display, Theme as ThemeChoice};
+use crate::logbook::{self, Entry};
 use crate::pictures::{Pixels, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::todo_card::{self, Task};
@@ -67,6 +68,8 @@ pub struct App {
     feeds: Vec<Feed>,
     /// The event whose details are open, with its colour.
     occasion: Option<(Rc<Occasion>, color::Rgb)>,
+    /// What happened to an entity.
+    activity: Option<(String, Rc<Entry>)>,
     /// The task of a to-do list whose details are open.
     task: Option<(Rc<Task>, String)>,
     /// Whether the view shows the progress of something.
@@ -159,6 +162,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         wanted: vec![],
         feeds: vec![],
         occasion: None,
+        activity: None,
         task: None,
         ticking: false,
         beat: Timer::default(),
@@ -206,7 +210,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.store.probe = None;
         app.page = [Page::Main, Page::History, Page::Attributes].get(page as usize).copied().unwrap_or_default();
     });
-    connect!(on_close_event, |app| (app.occasion, app.task) = (None, None));
+    connect!(on_close_event, |app| (app.occasion, app.task, app.activity) = (None, None, None));
     connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
         app.store.codes.insert(card, text.into());
     });
@@ -296,6 +300,12 @@ impl App {
             Event::Areas(areas) => self.store.areas = Some(areas),
             Event::User(id) => self.store.user = id,
             Event::Zones(zones) => self.store.zones = zones,
+            // The persons come first, and their names count.
+            Event::People(people) => {
+                for (id, name) in people {
+                    self.store.people.entry(id).or_insert(name);
+                }
+            }
             Event::Links(more) => links::merge(&mut self.store.links, more),
             Event::Options(result) => {
                 self.store.options = result
@@ -354,6 +364,7 @@ impl App {
                 self.store.templates.clear();
                 self.store.conditions.clear();
                 self.store.tasks.clear();
+                self.store.logbook.clear();
                 self.store.areas = None;
                 self.store.links.clear();
                 self.store.zones.clear();
@@ -585,6 +596,7 @@ impl App {
             Press::Note(text) => self.toast(text, 10),
             Press::Energy { key, turn } => self.select_energy(key, turn),
             Press::Occasion(event, color) => self.occasion = Some((event, color)),
+            Press::Activity(entity, entry) => self.activity = Some((entity, entry)),
             Press::Expand(entity) => {
                 if !self.store.expanded.remove(&entity) {
                     self.store.expanded.insert(entity);
@@ -755,6 +767,7 @@ impl App {
         lines.retain(|line| !line.is_empty());
         EventDetails {
             title: event.title.as_str().into(),
+            mark: format::glyph("mdi:calendar-clock").into(),
             lines: lines.join("\n").into(),
             description: event.description.as_str().into(),
             calendar: entity.map(|e| format::name(e, &Value::Null)).unwrap_or_default().into(),
@@ -816,6 +829,10 @@ impl App {
                 if matches!(feed, Feed::History { .. }) && self.store.history.remove(feed).is_some() {
                     self.dropped.push(feed.clone());
                 }
+                if let Feed::Logbook { entity } = feed {
+                    self.store.logbook.remove(entity);
+                    self.dropped.push(feed.clone());
+                }
             }
             self.dropped.retain(|f| !view.feeds.contains(f));
             self.feeds = view.feeds.clone();
@@ -853,7 +870,11 @@ impl App {
         if self.question.is_none() {
             window.set_question("".into());
         }
-        window.set_event_open(self.occasion.is_some() || self.task.is_some());
+        let activity = self.activity.as_ref().and_then(|(id, entry)| Some((self.store.get(id)?, entry)));
+        window.set_event_open(self.occasion.is_some() || self.task.is_some() || activity.is_some());
+        if let Some((entity, entry)) = activity {
+            window.set_event(logbook::details(&self.store, entity, entry, now));
+        }
         if let Some((task, entity)) = &self.task {
             window.set_event(todo_card::details(&self.store, entity, task, now));
         }

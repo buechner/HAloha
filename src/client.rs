@@ -47,6 +47,8 @@ pub enum Event {
     User(Option<String>),
     /// Zones that location conditions ask for.
     Zones(Zones),
+    /// Names of users by their ID.
+    People(Vec<(String, String)>),
     /// Names and icons of what cards point to. More can follow.
     Links(Links),
     /// Entries of the registry with all their settings, by entity.
@@ -123,6 +125,8 @@ enum Pending {
     /// The statistics, with the event that they complete.
     Statistics(Feed, Value),
     Energy(Ticket),
+    /// Persons or users, for the logbook.
+    People,
     Media(Request),
     /// The token for the logo of an integration.
     Brand(Request),
@@ -191,6 +195,8 @@ struct Socket {
     pending: HashMap<u64, Pending>,
     /// Name of the user, which templates can use.
     user: Value,
+    admin: bool,
+    asked_people: bool,
 }
 
 impl Socket {
@@ -278,6 +284,18 @@ impl Socket {
         Ok(())
     }
 
+    /// The logbook only has the IDs of users.
+    async fn ask_for_people(&mut self) -> Result<()> {
+        if !std::mem::replace(&mut self.asked_people, true) {
+            self.request(json!({"type": "person/list"}), Pending::People).await?;
+            // Others may not see the list of users.
+            if self.admin {
+                self.request(json!({"type": "config/auth/list"}), Pending::People).await?;
+            }
+        }
+        Ok(())
+    }
+
     async fn subscribe_feed(&mut self, feed: Feed) -> Result<u64> {
         let message = match &feed {
             Feed::Forecast { entity, kind } => {
@@ -319,6 +337,11 @@ impl Socket {
                 json!({"type": "calendar/event/subscribe", "entity_id": entity, "start": start, "end": end})
             }
             Feed::Todo { entity } => json!({"type": "todo/item/subscribe", "entity_id": entity}),
+            Feed::Logbook { entity } => {
+                self.ask_for_people().await?;
+                let start = chrono::Utc::now() - chrono::Duration::days(1);
+                json!({"type": "logbook/event_stream", "entity_ids": [entity], "start_time": start.to_rfc3339()})
+            }
             Feed::Statistics { .. } | Feed::Statistic { .. } | Feed::Energy { .. } => bail!("statistics have no subscription"),
             Feed::History { entities, hours } => {
                 let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
@@ -415,6 +438,8 @@ async fn session(
         last_id: 0,
         pending: HashMap::new(),
         user: Value::Null,
+        admin: false,
+        asked_people: false,
     };
 
     if socket.receive_json().await?["type"] != "auth_required" {
@@ -439,6 +464,7 @@ async fn session(
         let answer = socket.receive_json().await?;
         if answer["id"] == id {
             socket.user = answer["result"]["name"].clone();
+            socket.admin = answer["result"]["is_admin"] == true;
             emit(Event::User(answer["result"]["id"].as_str().map(str::to_string)));
             break;
         }
@@ -695,6 +721,7 @@ async fn session(
                             emit(Event::Feed(feed, event));
                         }
                     }
+                    (Some(Pending::People), Ok(list)) => emit(Event::People(people(&list))),
                     (Some(Pending::Media(request)), Ok(media)) => {
                         fetch(&mut images, &options.url, media["url"].as_str().unwrap_or(""), request);
                     }
@@ -835,6 +862,13 @@ async fn find_places(
     }
     emit(Event::Zones(places.zones(registry, areas)));
     Ok(())
+}
+
+/// Names of users, from a list of persons or of users.
+fn people(list: &Value) -> Vec<(String, String)> {
+    let named = |entry: &Value, id: &str| Some((entry[id].as_str()?.to_string(), entry["name"].as_str()?.to_string()));
+    let persons = ["storage", "config"].iter().flat_map(|part| list[part].as_array().into_iter().flatten()).filter_map(|p| named(p, "user_id"));
+    persons.chain(list.as_array().into_iter().flatten().filter_map(|u| named(u, "id"))).collect()
 }
 
 fn error_text(error: &Value) -> String {

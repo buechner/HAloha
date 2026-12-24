@@ -83,10 +83,38 @@ fn shows_the_history_in_the_details() {
     open(cards[1].y + 30.0);
     assert!(asked.borrow().is_empty() && window.get_details().chart && !window.get_details_wide());
     window.invoke_show_page(1);
-    assert_eq!(asked.take(), [vec![history("light.a")]]);
+    let logbook = Feed::Logbook { entity: "light.a".into() };
+    assert_eq!(asked.take(), [vec![history("light.a"), logbook.clone()]]);
     assert!(window.get_details().back && window.get_details_wide());
+
+    // Below it is what happened, and a tap tells why.
+    let event = json!({"events": [
+        {"when": now - 1.0, "entity_id": "light.a", "state": "on", "context_event_type": "automation_triggered", "context_name": "Night", "context_user_id": "u1"},
+    ]});
+    handle(Event::People(vec![("u1".into(), "Ada".into()), ("u1".into(), "admin".into())]));
+    handle(Event::Feed(logbook.clone(), event.clone()));
+    app.borrow_mut().refresh();
+    headless.update();
+    let row = || window.get_details_items().iter().find_map(|i| Some((i.y + i.hits.iter().next()?.y, i.hits.row_count())));
+    let (y, count) = row().unwrap();
+    assert_eq!(count, 1);
+    let dialog = (480.0 - (64.0 + window.get_details_height()).min(480.0 - 16.0)) / 2.0;
+    headless.tap(250.0, dialog.min(40.0) + 64.0 + y + 20.0);
+    headless.update();
+    assert!(window.get_event_open());
+    let event_window = window.get_event();
+    assert_eq!(event_window.title, "On");
+    assert!(event_window.lines.ends_with("By automation: Night\nBy Ada"), "{}", event_window.lines);
+    window.invoke_close_event();
+    assert!(!window.get_event_open() && window.get_details_open());
     window.invoke_show_page(0);
     assert_eq!(asked.take(), [vec![]]);
+    // What arrives late is not kept.
+    handle(Event::Feed(logbook, event));
+    window.invoke_show_page(1);
+    assert!(row().is_none());
+    window.invoke_show_page(0);
+    asked.borrow_mut().clear();
     window.invoke_close_details();
 
     // The attributes are behind the other button, and need nothing from the server.

@@ -553,3 +553,51 @@ async fn logos_get_a_token_of_their_own() {
     http.write_all(b"HTTP/1.1 404 Not Found\r\ncontent-length: 0\r\n\r\n").await.unwrap();
     wait_for(&mut events, |e| matches!(e, Event::Image(request, Err(_)) if !request.source.contains("token"))).await;
 }
+
+#[tokio::test]
+async fn the_logbook_asks_once_for_the_names_of_users() {
+    for admin in [true, false] {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let (mut events, commands) = start(listener.local_addr().unwrap().port());
+        let mut socket = login(&listener).await;
+        send(&mut socket, json!({"type": "auth_ok"})).await;
+        let feed = |entity: &str| Feed::Logbook { entity: entity.into() };
+        let mut asked: Vec<String> = vec![];
+        let mut opened = 0;
+        while opened < 2 {
+            let request = receive(&mut socket).await;
+            let kind = request["type"].as_str().unwrap();
+            let result = match kind {
+                "auth/current_user" => json!({"name": "Me", "is_admin": admin}),
+                "lovelace/config" => json!({"views": []}),
+                "person/list" => json!({"storage": [{"name": "Ada", "user_id": "u1"}, {"name": "Guest", "user_id": null}], "config": []}),
+                "config/auth/list" => json!([{"id": "u1", "name": "admin"}, {"id": "u2", "name": "Tool"}]),
+                _ => json!({}),
+            };
+            if matches!(kind, "person/list" | "config/auth/list") {
+                asked.push(kind.into());
+            }
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+            if kind == "lovelace/config" {
+                // The cards are built once the dashboard is there.
+                wait_for(&mut events, |e| matches!(e, Event::Dashboard { .. })).await;
+                commands.send(Command::Feeds(vec![feed("light.a")])).unwrap();
+            }
+            if kind == "logbook/event_stream" {
+                opened += 1;
+                let entity = ["light.a", "light.b"][opened - 1];
+                assert!(request["entity_ids"] == json!([entity]) && request["start_time"].is_string());
+                send(&mut socket, json!({"id": request["id"], "type": "event", "event": {"events": []}})).await;
+                if opened == 1 {
+                    wait_for(&mut events, |e| matches!(e, Event::People(p) if *p == [("u1".to_string(), "Ada".to_string())])).await;
+                    if admin {
+                        wait_for(&mut events, |e| matches!(e, Event::People(p) if p.len() == 2)).await;
+                    }
+                    commands.send(Command::Feeds(vec![feed("light.b")])).unwrap();
+                }
+            }
+        }
+        wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::Logbook { entity }, _) if entity == "light.b")).await;
+        assert_eq!(asked.len(), if admin { 2 } else { 1 });
+    }
+}

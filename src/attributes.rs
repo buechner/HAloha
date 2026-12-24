@@ -299,7 +299,7 @@ fn yaml(value: &Value) -> Vec<String> {
 }
 
 /// Breaks a text into lines, and words that are too long anywhere.
-fn lines(text: &str, width: f32) -> Vec<String> {
+pub(crate) fn lines(text: &str, width: f32) -> Vec<String> {
     let mut out: Vec<String> = vec![];
     for line in wrap(text, SIZE, width) {
         if text_width(&line, SIZE, false) <= width {

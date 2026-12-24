@@ -106,9 +106,9 @@ export component CodeDialog inherits Rectangle {
     }
 }
 
-export struct EventDetails { title: string, lines: string, description: string, calendar: string, changed: string, icon: string, color: color }
+export struct EventDetails { title: string, mark: string, lines: string, description: string, calendar: string, changed: string, icon: string, color: color }
 
-// The details of an event in a calendar.
+// The details of an event in a calendar, or of an entry in the logbook.
 export component EventDialog inherits Rectangle {
     in property <EventDetails> event;
     callback close();
@@ -133,7 +133,7 @@ export component EventDialog inherits Rectangle {
                 width: parent.width; alignment: start; padding-left: 24px; padding-right: 24px; padding-bottom: 24px;
                 HorizontalLayout {
                     spacing: 8px;
-                    Rectangle { width: 40px; Icon { y: 0; glyph: "\u{F00F0}"; size: 24px; color: Theme.text; } }
+                    Rectangle { width: 40px; Icon { y: 0; glyph: root.event.mark; size: 24px; color: Theme.text; } }
                     VerticalLayout {
                         alignment: start;
                         Text { text: root.event.lines; color: Theme.text; wrap: word-wrap; }
