@@ -9,6 +9,17 @@ dashboards you already have; editing them stays in Home Assistant.
 Say aloha to your home from the tablet on the wall or the Raspberry Pi in the drawer.
 HAloha travels light: *wikiwiki* (quick) to respond, and easy on memory.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/home-light.png">
+  <img src="docs/home-dark.png" alt="The demo: tiles, lists, a media player and a gauge">
+</picture>
+
+| Climate | Statistics | Mushroom cards |
+| --- | --- | --- |
+| ![Thermostat, weather, light and history](docs/climate.png) | ![Humidifier and graphs in the light theme](docs/statistics.png) | ![Mushroom cards for all kinds of devices](docs/devices.png) |
+
+These pictures show the demo, drawn by HAloha itself.
+
 ## Dip a toe in 🏖️
 
 The demo needs no Home Assistant:
