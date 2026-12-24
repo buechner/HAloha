@@ -1,6 +1,7 @@
 //! What a tap does, following the action handling of the frontend.
 
 use crate::client::Command;
+use crate::energy::Turn;
 use crate::format;
 use crate::store::{Store, domain};
 use serde_json::{Value, json};
@@ -14,6 +15,8 @@ pub enum Effect {
     Message(String),
     /// To the view that was open before.
     Back,
+    /// Changes the period of energy cards.
+    Energy(String, Turn),
 }
 
 /// Domains that toggle by default when tapped.

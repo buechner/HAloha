@@ -145,6 +145,88 @@ pub fn fit_styled(text: &str, size: f32, face: Face, width: f32) -> String {
     format!("{}…", short.trim_end())
 }
 
+fn shape(commands: String, area: Option<Rect>) -> Shape {
+    let Rect { x, y, w, h } = area.unwrap_or_default();
+    Shape { commands: commands.into(), x, y, w, h, ..Default::default() }
+}
+
+/// The area that a path needs, in whole pixels. Slint fills all of the area of a
+/// path, so that a small one draws faster. `None` if there is a command that
+/// this does not know.
+fn bounds(commands: &str, around: f32) -> Option<Rect> {
+    let mut rest = commands;
+    let number = |rest: &mut &str| -> Option<f32> {
+        *rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == ',');
+        let sign = usize::from(rest.starts_with('-'));
+        let end = rest[sign..].find(|c: char| !c.is_ascii_digit() && c != '.').map_or(rest.len(), |at| at + sign);
+        let (value, left) = rest.split_at(end);
+        *rest = left;
+        value.parse().ok()
+    };
+    let (mut x, mut y) = (0.0f32, 0.0f32);
+    let mut start = (x, y);
+    let (mut low, mut high) = ((f32::MAX, f32::MAX), (f32::MIN, f32::MIN));
+    let mut command = 'M';
+    loop {
+        rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == ',');
+        let Some(next) = rest.chars().next() else { break };
+        if next.is_ascii_alphabetic() {
+            command = next;
+            rest = &rest[1..];
+        }
+        let (dx, dy) = if command.is_ascii_lowercase() { (x, y) } else { (0.0, 0.0) };
+        let mut reach = |x: f32, y: f32| {
+            low = (low.0.min(x), low.1.min(y));
+            high = (high.0.max(x), high.1.max(y));
+        };
+        match command.to_ascii_uppercase() {
+            'Z' => (x, y) = start,
+            'H' => x = number(&mut rest)? + dx,
+            'V' => y = number(&mut rest)? + dy,
+            kind @ ('M' | 'L' | 'Q' | 'C') => {
+                let points = match kind {
+                    'C' => 3,
+                    'Q' => 2,
+                    _ => 1,
+                };
+                for _ in 0..points {
+                    (x, y) = (number(&mut rest)? + dx, number(&mut rest)? + dy);
+                    reach(x, y);
+                }
+                if kind == 'M' {
+                    start = (x, y);
+                    // More points after the first one are lines.
+                    command = if command == 'm' { 'l' } else { 'L' };
+                }
+            }
+            'A' => {
+                let mut value = || number(&mut rest);
+                let radius = value()?.max(value()?);
+                let (_, large, sweep) = (value()?, value()? != 0.0, value()? != 0.0);
+                let to = (value()? + dx, value()? + dy);
+                // The whole circle is close enough.
+                let (across, down) = (to.0 - x, to.1 - y);
+                let way = across.hypot(down);
+                let radius = radius.max(way / 2.0);
+                let off = (radius * radius - way * way / 4.0).max(0.0).sqrt() / way.max(1e-6) * if large == sweep { -1.0 } else { 1.0 };
+                let middle = ((x + to.0) / 2.0 - down * off, (y + to.1) / 2.0 + across * off);
+                reach(middle.0 - radius, middle.1 - radius);
+                reach(middle.0 + radius, middle.1 + radius);
+                (x, y) = to;
+            }
+            _ => return None,
+        }
+        reach(x, y);
+    }
+    if low.0 > high.0 {
+        return None;
+    }
+    // One more pixel for soft edges.
+    let around = around + 1.0;
+    let (left, top) = ((low.0 - around).floor(), (low.1 - around).floor());
+    Some(Rect { x: left, y: top, w: (high.0 + around).ceil() - left, h: (high.1 + around).ceil() - top })
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Align {
     Left,
@@ -190,11 +272,13 @@ impl Canvas {
     }
 
     pub fn stroke(&mut self, commands: String, color: Color, width: f32) {
-        self.shapes.push(Shape { commands: commands.into(), stroke: color, stroke_width: width, fill: Color::default() });
+        let area = bounds(&commands, width);
+        self.shapes.push(Shape { stroke: color, stroke_width: width, ..shape(commands, area) });
     }
 
     pub fn fill(&mut self, commands: String, color: Color) {
-        self.shapes.push(Shape { commands: commands.into(), fill: color, ..Default::default() });
+        let area = bounds(&commands, 0.0);
+        self.shapes.push(Shape { fill: color, ..shape(commands, area) });
     }
 
     /// `y` is the middle of the line. Returns the width of the text.
@@ -359,6 +443,19 @@ pub fn arc(cx: f32, cy: f32, r: f32, from: f32, to: f32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_shape_has_the_area_it_needs() {
+        let area = |commands: &str, around| bounds(commands, around).map(|r| [r.x, r.y, r.x + r.w, r.y + r.h]);
+        assert_eq!(area("M 10 20 L 30.5 5 H 40 v 5 Z", 0.0), Some([9.0, 4.0, 41.0, 21.0]));
+        assert_eq!(area("M10,20 C 10 40 20,-5 50 30", 2.0), Some([7.0, -8.0, 53.0, 43.0]));
+        // A quarter of a circle around 50, 50 in each direction.
+        for (sweep, to) in [(1, "60 50"), (0, "40 50")] {
+            assert_eq!(area(&format!("M 50 40 A 10 10 0 0 {sweep} {to}"), 0.0), Some([39.0, 39.0, 61.0, 61.0]));
+        }
+        assert_eq!(area("M 60 50 A 10 10 0 1 1 50 40", 0.0), Some([39.0, 39.0, 61.0, 61.0]));
+        assert_eq!((area("M 1 2 T 3 4", 0.0), area("", 0.0)), (None, None));
+    }
 
     #[test]
     fn measures_and_shortens_text() {

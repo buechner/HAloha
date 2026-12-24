@@ -3,20 +3,27 @@
 use crate::canvas::{Align, Canvas, fit, rgb, text_width};
 use crate::cards::{Actions, BORDER, Builder, as_config, flag, none, row_count};
 use crate::color::{self, Rgb};
+use crate::energy::{self, Period, Range};
 use crate::format;
 use crate::grid::Rect;
 use crate::history::{Axis, COLORS, Entry, GAP_OF_DATA, axis, legend_height, nice};
+use crate::statistic_card;
 use crate::store::{Feed, Store};
 use crate::time_axis::{self, DAY, FONT};
 use serde_json::{Value, json};
 use slint::Color;
+use std::borrow::Cow;
 use std::fmt::Write;
 
-const TITLE: f32 = 48.8;
+pub(crate) const TITLE: f32 = 48.8;
 /// Room above the plot, with the unit, and below it, with the times.
 const PLOT_TOP: f32 = 21.0;
 const PLOT_BOTTOM: f32 = 20.5;
 const LINE: f32 = 1.5;
+/// Lengths of the parts and the gaps of a broken line.
+const DASH: (f32, f32) = (7.0, 5.0);
+/// Bars of an axis with a fixed time are not wider.
+const WIDEST: f32 = 50.0;
 /// Colour of areas and of bars, as parts of the full colour.
 const FAINT: f32 = 0.25;
 /// Areas are drawn weaker than their colour.
@@ -60,11 +67,16 @@ pub fn feed(card: &Value) -> Feed {
     };
     Feed::Statistics {
         ids: entries(card).filter_map(|e| e["entity"].as_str().map(str::to_string)).collect(),
-        days: card["days_to_show"].as_f64().filter(|d| *d > 0.0).unwrap_or(30.0).to_string(),
+        days: selected(card).map(str::to_string).unwrap_or_else(|| card["days_to_show"].as_f64().filter(|d| *d > 0.0).unwrap_or(30.0).to_string()),
         period: period(card).to_string(),
         types,
         unit: card["unit"].as_str().map(str::to_string),
     }
+}
+
+/// The first and the last day, if they are selected in an energy card.
+fn selected(card: &Value) -> Option<&str> {
+    card["days_to_show"].as_str().filter(|d| d.contains('/'))
 }
 
 fn entries(card: &Value) -> impl Iterator<Item = Value> {
@@ -118,32 +130,49 @@ pub fn parse(ids: &[String], event: &Value) -> Statistics {
     out
 }
 
-type Points = Vec<(f64, Option<f64>)>;
+pub(crate) type Points = Vec<(f64, Option<f64>)>;
 
-struct Series {
-    statistic: usize,
-    name: String,
+#[derive(Default)]
+pub(crate) struct Series {
+    pub statistic: usize,
+    pub name: String,
     /// Colour and opacity of the line, or of the border of a bar.
-    color: Rgb,
-    opacity: f32,
+    pub color: Rgb,
+    pub opacity: f32,
     /// Opacity of a bar.
-    fill: f32,
-    points: Points,
+    pub fill: f32,
+    pub points: Points,
     /// The series below, down to which the area is filled.
-    band: Option<usize>,
+    pub band: Option<usize>,
 }
 
-struct Label {
+pub(crate) struct Label {
     name: String,
     id: String,
     color: Color,
 }
 
-struct Chart {
-    series: Vec<Series>,
+/// A time axis that does not depend on the data.
+pub(crate) struct Span {
+    pub start: f64,
+    pub end: f64,
+    /// Distance of the bars.
+    pub band: f64,
+    /// Wanted number of parts between the ticks.
+    pub parts: f64,
+}
+
+#[derive(Default)]
+pub(crate) struct Chart {
+    pub series: Vec<Series>,
     /// One entry for each statistic.
-    labels: Vec<Label>,
-    unit: String,
+    pub labels: Vec<Label>,
+    pub unit: String,
+    pub span: Option<Span>,
+    /// Bars have a limited width and thin borders.
+    pub slim: bool,
+    /// Broken lines above everything else.
+    pub lines: Vec<Vec<(f64, f64)>>,
 }
 
 fn kind(card: &Value) -> (bool, bool) {
@@ -167,8 +196,24 @@ fn chart(store: &Store, card: &Value, data: &Statistics, now: f64, disabled: Rgb
     let hidden = flag(&card["hide_legend"], false);
     let centered = bars && matches!(period(card), "5minute" | "hour");
     let end = data.list.iter().filter_map(|s| s.times.last()).map(|t| t.0).fold(0.0, f64::max).min(now);
+    let range = selected(card).and_then(|d| d.split_once('/')).and_then(|(first, last)| Range::parse(first, last));
+    let end = range.map_or(end, |r| (r.instants().1.timestamp() as f64).min(now));
     let unit = common_unit(data);
-    let mut out = Chart { series: vec![], labels: vec![], unit: unit.clone().unwrap_or_default() };
+    let mut out = Chart { series: vec![], labels: vec![], unit: unit.clone().unwrap_or_default(), ..Default::default() };
+    if let Some(range) = range {
+        let (start, end) = range.instants();
+        let (start, end) = (start.timestamp() as f64, end.timestamp() as f64);
+        // Lines reach to the end of the last period, bars only to its bar.
+        let (last, band) = match period(card) {
+            _ if !bars => (end, 0.0),
+            "5minute" => (end, 300.0),
+            "hour" => (end - 1799.0, 3600.0),
+            "month" => (energy::midnight(energy::month_start(range.last, 0)).timestamp() as f64, 28.0 * DAY),
+            "week" => (energy::midnight(range.last).timestamp() as f64, 7.0 * DAY),
+            _ => (energy::midnight(range.last).timestamp() as f64, DAY),
+        };
+        out.span = Some(Span { start, end: last.max(start + 1.0), band, parts: 6.0 });
+    }
     let mut colors = COLORS.iter().cycle();
     let mut done: Vec<String> = vec![];
     for entry in entries(card) {
@@ -434,6 +479,33 @@ fn area_path(upper: &[Curve], lower: Option<&[Curve]>, bottom: f32) -> String {
     out
 }
 
+/// A broken line through points.
+fn dashes(points: &[(f32, f32)]) -> String {
+    let mut out = String::new();
+    // How far the current dash or gap has come.
+    let (mut drawn, mut done) = (true, 0.0);
+    for pair in points.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        let length = (b.0 - a.0).hypot(b.1 - a.1);
+        let point = |at: f32| (a.0 + (b.0 - a.0) * at / length, a.1 + (b.1 - a.1) * at / length);
+        let mut at = 0.0;
+        while at < length {
+            let size = if drawn { DASH.0 } else { DASH.1 };
+            let to = (at + size - done).min(length);
+            if drawn {
+                let (from, end) = (point(at), point(to));
+                let _ = write!(out, " M {:.1} {:.1} L {:.1} {:.1}", from.0, from.1, end.0, end.1);
+            }
+            done += to - at;
+            if done >= size - 1e-3 {
+                (drawn, done) = (!drawn, 0.0);
+            }
+            at = to;
+        }
+    }
+    out
+}
+
 /// A bar between two heights, with round corners at `to`.
 fn bar_path(x: f32, w: f32, from: f32, to: f32, round: bool) -> String {
     let r = if round { 4f32.min(w / 2.0).min((from - to).abs()) } else { 0.0 };
@@ -485,7 +557,34 @@ impl Builder<'_> {
         Some((data, chart(self.context.store, card, data, now, self.disabled)))
     }
 
-    pub(crate) fn statistics_height(&self, card: &Value, w: f32) -> f32 {
+    /// The card with the period that is selected in the energy cards.
+    pub(crate) fn dated<'c>(&mut self, card: &'c Value) -> Cow<'c, Value> {
+        if !statistic_card::follows_energy(card) {
+            return Cow::Borrowed(card);
+        }
+        let range = self.energy_range(energy::key(card).unwrap_or_default());
+        let mut card = card.clone();
+        let feed = if card["type"] == "statistic" {
+            let (start, end) = range.instants();
+            card["period"] = json!({"fixed_period": {"start": start.to_rfc3339(), "end": (end + chrono::Duration::milliseconds(1)).to_rfc3339()}});
+            statistic_card::feed(&card)
+        } else {
+            card["days_to_show"] = format!("{}/{}", range.first, range.last).into();
+            if card["period"].is_null() || card["period"] == "auto" {
+                card["period"] = json!(match range.period() {
+                    Period::Hour => "hour",
+                    Period::Day => "day",
+                    Period::Month => "month",
+                });
+            }
+            Some(feed(&card)).filter(|f| !matches!(f, Feed::Statistics { ids, .. } if ids.is_empty()))
+        };
+        self.feeds.extend(feed.filter(|f| !self.feeds.contains(f)));
+        Cow::Owned(card)
+    }
+
+    pub(crate) fn statistics_height(&mut self, card: &Value, w: f32) -> f32 {
+        let card = &*self.dated(card);
         let width = w - BORDER - 32.0;
         let top = if card["title"].is_string() { TITLE } else { 16.0 };
         let Some((data, chart)) = self.statistics_of(card).filter(|(data, _)| !data.list.is_empty()) else {
@@ -497,6 +596,7 @@ impl Builder<'_> {
     }
 
     pub(crate) fn statistics_graph(&mut self, card: &Value, area: Rect) {
+        let card = &*self.dated(card);
         let store = self.context.store;
         let palette = self.palette;
         let mut canvas = Canvas::default();
@@ -528,7 +628,7 @@ impl Builder<'_> {
         }
     }
 
-    fn statistics_plot(&self, canvas: &mut Canvas, card: &Value, chart: &Chart, area: Rect) {
+    pub(crate) fn statistics_plot(&self, canvas: &mut Canvas, card: &Value, chart: &Chart, area: Rect) {
         let store = self.context.store;
         let palette = self.palette;
         let (bars, stacked) = kind(card);
@@ -539,7 +639,8 @@ impl Builder<'_> {
         } else {
             chart.series.iter().map(|s| s.points.iter().map(|p| (p.0, p.1.map(|v| (0.0, v)))).collect()).collect()
         };
-        let values = || ends.iter().flatten().filter_map(|p| p.1).map(|v| v.1).filter(|v| !log || *v > 0.0);
+        let lines = chart.lines.iter().flatten().map(|p| p.1);
+        let values = || ends.iter().flatten().filter_map(|p| p.1).map(|v| v.1).chain(lines.clone()).filter(|v| !log || *v > 0.0);
         let (mut low, mut high) = values().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(v), b.max(v)));
         if low > high {
             (low, high) = (if log { 1.0 } else { 0.0 }, 1.0);
@@ -553,12 +654,15 @@ impl Builder<'_> {
         } else {
             axis(low, high, &chart.unit, card, GAP_OF_DATA)
         };
+        // Without anything to show there is only the time.
+        let empty = chart.slim && ends.iter().all(Vec::is_empty) && chart.lines.is_empty();
+        let axis = if empty { Axis { ticks: vec![], ..axis } } else { axis };
         let tick_text = |v: f64| {
             let digits = if v == 0.0 { 0 } else { axis.digits };
             format::rounded(v, digits, digits, &store.language)
         };
         let widest = axis.ticks.iter().map(|t| text_width(&tick_text(*t), FONT, false)).fold(0.0, f32::max);
-        let plot_left = area.x + widest + 12.0;
+        let mut plot_left = area.x + widest + 12.0;
         let (top, bottom) = (area.y + PLOT_TOP, area.y + area.h - PLOT_BOTTOM);
 
         let mut times: Vec<f64> = ends.iter().flatten().map(|p| p.0).collect();
@@ -570,12 +674,21 @@ impl Builder<'_> {
         if end <= start {
             (start_of_ticks, end) = (start - DAY, start + DAY);
         }
-        let start = start_of_ticks;
-        let days = (self.now - start) / DAY;
-        let ticks = time_axis::ticks(store, start, end, days, period(card) == "month");
+        let mut start = start_of_ticks;
+        let mut days = (self.now - start) / DAY;
+        let mut parts = 6.0;
+        if let Some(span) = &chart.span {
+            (start, end, days, parts) = (span.start, span.end, (span.end - span.start) / DAY, span.parts);
+        }
+        let ticks = time_axis::parted_ticks(store, start, end, days, period(card) == "month", parts);
+        if empty {
+            // There are no numbers at the left that leave room for the first label.
+            plot_left += ticks.first().map_or(0.0, |t| text_width(&t.text, FONT, t.bold) / 2.0 - 8.0).max(0.0);
+        }
         // The smallest distance between bars is the room for each of them.
         let band = if bars { times.windows(2).map(|t| t[1] - t[0]).fold(f64::INFINITY, f64::min) } else { 0.0 };
         let band = if band.is_finite() { band } else { (end - start) / 2.0 };
+        let band = chart.span.as_ref().map_or(band, |s| s.band);
         let (from, span) = (start - band / 2.0, end - start + band);
 
         // The last label must not leave the card.
@@ -619,6 +732,10 @@ impl Builder<'_> {
         if bars {
             let room = (band / span) as f32 * plot_width;
             self.statistics_bars(canvas, chart, &ends, stacked, room, &x, &scale);
+            for line in &chart.lines {
+                let points: Vec<_> = line.iter().map(|p| (x(p.0), scale(p.1))).collect();
+                canvas.stroke(dashes(&points), palette.text, LINE);
+            }
             return;
         }
         let mut below: Option<Vec<Curve>> = None;
@@ -656,6 +773,8 @@ impl Builder<'_> {
         let columns = if stacked { 1 } else { ends.len().max(1) };
         let between = room * (35.0 - 4.0 * columns as f32).max(15.0) / 100.0;
         let width = ((room - between) / (columns as f32 + (columns - 1) as f32 * 0.1)).max(1.0);
+        let thin = chart.slim;
+        let width = if thin { width.min(WIDEST) } else { width };
         let all = width * (columns as f32 + (columns - 1) as f32 * 0.1);
         for (index, (series, list)) in chart.series.iter().zip(ends).enumerate() {
             let column = if stacked { 0.0 } else { index as f32 * width * 1.1 };
@@ -668,15 +787,15 @@ impl Builder<'_> {
                         later[at_index].1.is_some_and(|v| v.0 != v.1 && (v.1 < v.0) == (to < from))
                     });
                 let (from, to) = (scale(from), scale(to));
-                // The border is inside of the bar.
-                let line = LINE.min((from - to).abs()).min(width);
+                // The border is inside of the bar, but a thin one is on its edge.
+                let line = if thin { 0.0 } else { LINE.min((from - to).abs()).min(width) };
                 let inset = line / 2.0 * (from - to).signum();
                 let left = x(*at) - all / 2.0 + column + line / 2.0;
                 path.push_str(&bar_path(left, width - line, from - inset, to + inset, outermost));
             }
             canvas.fill(path.clone(), rgb(series.color).with_alpha(series.fill));
             if series.opacity > 0.0 {
-                canvas.stroke(path, rgb(series.color).with_alpha(series.opacity), LINE);
+                canvas.stroke(path, rgb(series.color).with_alpha(series.opacity), if thin { 1.0 } else { LINE });
             }
         }
     }

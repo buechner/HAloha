@@ -401,7 +401,7 @@ async fn follows_the_days_of_calendars() {
     serve_until(&mut socket, "config/entity_registry/list_for_display", &mut last_id).await;
     let feed = |start: &str| Feed::Calendar { entity: "calendar.a".into(), start: start.into(), end: "x".into() };
 
-    commands.send(Command::Calendars(vec![feed("a"), feed("b")])).unwrap();
+    commands.send(Command::Feeds(vec![feed("a"), feed("b")])).unwrap();
     let first = serve_until(&mut socket, "calendar/event/subscribe", &mut last_id).await;
     assert_eq!((&first["entity_id"], &first["start"], &first["end"]), (&json!("calendar.a"), &json!("a"), &json!("x")));
     serve_until(&mut socket, "calendar/event/subscribe", &mut last_id).await;
@@ -409,14 +409,13 @@ async fn follows_the_days_of_calendars() {
     wait_for(&mut events, |e| matches!(e, Event::Feed(f, _) if *f == feed("a"))).await;
 
     // What is still shown stays, what is not shown ends.
-    commands.send(Command::Calendars(vec![feed("b"), feed("c")])).unwrap();
+    commands.send(Command::Feeds(vec![feed("b"), feed("c")])).unwrap();
     let old = serve_until(&mut socket, "unsubscribe_events", &mut last_id).await;
     assert_eq!(old["subscription"], first["id"]);
     let new = receive(&mut socket).await;
     assert_eq!((&new["type"], &new["start"]), (&json!("calendar/event/subscribe"), &json!("c")));
 }
 
-/// Home Assistant fills in the templates of cards, each with its own variables.
 #[tokio::test]
 async fn asks_for_conditions() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -454,6 +453,7 @@ async fn asks_for_conditions() {
     wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::Condition { .. }, Value::Null))).await;
 }
 
+/// Home Assistant fills in the templates of cards, each with its own variables.
 #[tokio::test]
 async fn renders_templates_of_cards() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -482,4 +482,39 @@ async fn renders_templates_of_cards() {
         }
     }
     wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::Template { .. }, v) if v["result"] == "done")).await;
+}
+
+#[tokio::test]
+async fn loads_the_energy_of_a_day() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let feed = Feed::Energy { start: "2026-12-22".into(), end: "2026-12-22".into() };
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let result = match request["type"].as_str().unwrap() {
+                "energy/get_prefs" => json!({"energy_sources": [{"type": "solar", "stat_energy_from": "x:sun"}], "device_consumption": []}),
+                "energy/info" => json!({"cost_sensors": {}, "solar_forecast_domains": []}),
+                "recorder/get_statistics_metadata" => json!([
+                    {"statistic_id": "x:sun", "name": "Roof", "unit_class": "energy", "display_unit_of_measurement": "kWh"},
+                ]),
+                "recorder/statistics_during_period" => {
+                    assert_eq!((&request["period"], &request["types"]), (&json!("hour"), &json!(["change"])));
+                    json!({"x:sun": [{"start": 1_797_937_200_000_i64, "end": 1_797_940_800_000_i64, "change": 2.5}]})
+                }
+                _ => json!({}),
+            };
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        }
+    });
+    // Whatever is wanted before that is asked again.
+    wait_for(&mut events, |e| matches!(e, Event::StatesReset)).await;
+    commands.send(Command::Feeds(vec![feed.clone()])).unwrap();
+    wait_for(&mut events, |e| {
+        matches!(e, Event::Feed(f, v) if *f == feed && v["statistics"]["x:sun"][0]["change"] == 2.5 && v["names"]["x:sun"] == "Roof")
+    })
+    .await;
 }

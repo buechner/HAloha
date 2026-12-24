@@ -1,6 +1,7 @@
 import { Theme, Icon, Press, Touched } from "base.slint";
 
-export struct Shape { commands: string, stroke: color, stroke-width: float, fill: color }
+// The area holds all of the shape. If it has no width, it is the whole canvas.
+export struct Shape { commands: string, stroke: color, stroke-width: float, fill: color, x: float, y: float, w: float, h: float }
 // An area that can be touched. Below 0, the radius means that it does not light up.
 export struct Hit { x: float, y: float, w: float, h: float, radius: float }
 // `y` is the middle of the line. A text is cut off at `room`, if that is not 0.
@@ -43,8 +44,11 @@ export component Canvas inherits Rectangle {
     Rectangle { border-radius: corner; background: press.pressed ? Theme.divider : transparent; }
     for shape in shapes: Path {
         // Slint shrinks a path by its stroke width; the larger size undoes that.
-        width: root.width + self.stroke-width; height: root.height + self.stroke-width;
-        viewbox-width: root.width / 1px; viewbox-height: root.height / 1px;
+        property <length> w: shape.w > 0 ? shape.w * 1px : root.width;
+        property <length> h: shape.w > 0 ? shape.h * 1px : root.height;
+        x: shape.x * 1px - self.stroke-width / 2; y: shape.y * 1px - self.stroke-width / 2;
+        width: w + self.stroke-width; height: h + self.stroke-width;
+        viewbox-x: shape.x; viewbox-y: shape.y; viewbox-width: w / 1px; viewbox-height: h / 1px;
         commands: shape.commands;
         stroke: shape.stroke; stroke-width: shape.stroke-width * 1px;
         fill: shape.fill;

@@ -1,0 +1,453 @@
+//! The energy cards with bars: usage, solar, gas and water.
+//!
+//! Sizes and behaviour follow the Home Assistant frontend (Apache-2.0), see
+//! NOTICE.md.
+
+use crate::canvas::{Align, Canvas, block, fit, rgb, text_width, wrap};
+use crate::card::Card;
+use crate::cards::{Actions, BORDER, Builder, flag, none};
+use crate::color::Rgb;
+use crate::energy::{self, Energy, Kind, Period, Range, Source};
+use crate::energy_cards::{BATTERY_IN, BATTERY_OUT, GAS, GRID_IN, SOLAR, WATER, grid_out, money, shade};
+use crate::energy_date::PRIMARY;
+use crate::format;
+use crate::grid::Rect;
+use crate::history::{Entry, legend_height};
+use crate::statistics::{Chart, Points, Series, Span, TITLE};
+use crate::time_axis::DAY;
+use chrono::{Datelike, Duration, Local, TimeZone, Timelike};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+const HOUR: f64 = 3600.0;
+const PADDING: f32 = 17.0;
+/// Days before the first and after the last month.
+const MONTH_PADDING: f64 = 5.0;
+/// Height of a value next to the title, and the room around it.
+const CHIP: f32 = 26.8;
+const CHIP_GAP: f32 = 8.0;
+/// A source with a smaller part of the energy does not count.
+const NEGLIGIBLE: f64 = 0.01;
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Graph {
+    Usage,
+    Solar,
+    Gas,
+    Water,
+}
+
+/// Energy by the start of the period, in seconds.
+type Values = BTreeMap<i64, f64>;
+
+fn values(changes: &[(f64, f64)]) -> Values {
+    changes.iter().map(|(at, v)| (*at as i64, *v)).collect()
+}
+
+fn rounded(value: f64) -> f64 {
+    (value * 1000.0).round()
+}
+
+/// Shortens the bars of sources by what did not reach the house. If several
+/// sources were in use, nobody knows which one it was, so that their sum is
+/// returned.
+fn shorten(sources: &mut [Values], unused: &Values, used: &Values) -> Values {
+    let mut together = Values::new();
+    for (at, _) in unused.iter().filter(|u| rounded(*u.1) != 0.0) {
+        let total: f64 = sources.iter().filter_map(|s| s.get(at)).sum();
+        let active: Vec<usize> = (0..sources.len()).filter(|i| sources[*i].get(at).is_some_and(|v| *v > total * NEGLIGIBLE)).collect();
+        for source in sources.iter_mut() {
+            source.remove(at);
+        }
+        let used = used.get(at).copied().unwrap_or(0.0);
+        match active.as_slice() {
+            [one] => _ = sources[*one].insert(*at, used),
+            _ if rounded(used) != 0.0 => _ = together.insert(*at, used),
+            _ => (),
+        }
+    }
+    together
+}
+
+pub(crate) fn named(text: &str, name: &str) -> String {
+    text.replace("{name}", name)
+}
+
+/// The time axis for a period.
+fn span(range: Range) -> Span {
+    let start = energy::midnight(range.first).timestamp() as f64;
+    let last = energy::midnight(range.last).timestamp() as f64;
+    match range.period() {
+        Period::Hour => {
+            let end = energy::midnight(range.last + Duration::days(1)).timestamp() as f64;
+            Span { start, end: end - HOUR / 2.0, band: HOUR, parts: 6.0 }
+        }
+        Period::Day => Span { start, end: last, band: DAY, parts: 6.0 },
+        Period::Month => {
+            let month = energy::midnight(energy::month_start(range.last, 0)).timestamp() as f64;
+            let months = (range.last.year() - range.first.year()) * 12 + range.last.month() as i32 - range.first.month() as i32;
+            let starts = (0..=months.max(0)).map(|n| energy::month_start(range.first, n));
+            let starts: Vec<_> = starts.collect();
+            let band = starts.windows(2).map(|m| (m[1] - m[0]).num_days()).min().unwrap_or(30) as f64 * DAY;
+            Span { start: start - MONTH_PADDING * DAY, end: month + MONTH_PADDING * DAY, band, parts: f64::from(months.clamp(1, 5)) }
+        }
+    }
+}
+
+impl Graph {
+    fn sources(self, energy: &Energy) -> Vec<&Source> {
+        let kind = match self {
+            Self::Usage => return vec![],
+            Self::Solar => Kind::Solar,
+            Self::Gas => Kind::Gas,
+            Self::Water => Kind::Water,
+        };
+        energy.of(kind).collect()
+    }
+
+    fn unit(self, energy: &Energy) -> &str {
+        match self {
+            Self::Gas => &energy.gas_unit,
+            Self::Water => &energy.water_unit,
+            _ => "kWh",
+        }
+    }
+
+    fn color(self) -> Rgb {
+        match self {
+            Self::Gas => GAS,
+            Self::Water => WATER,
+            _ => SOLAR,
+        }
+    }
+}
+
+impl Builder<'_> {
+    fn energy_chart(&self, graph: Graph, card: &Value, energy: &Energy) -> Chart {
+        let combine = self.combines(card, energy);
+        let half = if energy.range.period() == Period::Hour { HOUR / 2.0 } else { 0.0 };
+        let mut chart = Chart { unit: graph.unit(energy).into(), span: Some(span(energy.range)), slim: true, ..Default::default() };
+        let mut add = |name: String, color: Rgb, points: Points| {
+            chart.series.push(Series { name, color, opacity: 1.0, fill: 0.5, points, ..Default::default() });
+        };
+        if graph == Graph::Usage {
+            for (name, color, values) in self.usage(energy, combine) {
+                add(name, color, values.into_iter().map(|(at, v)| (at as f64 + half, Some(v))).collect());
+            }
+            return chart;
+        }
+        let sources = graph.sources(energy);
+        let mut groups: Vec<Vec<&Source>> = sources.iter().map(|s| vec![*s]).collect();
+        if combine && sources.len() > 1 {
+            groups = vec![sources];
+        }
+        for (index, group) in groups.iter().enumerate() {
+            let ids: Vec<&str> = group.iter().flat_map(|s| &s.from).map(String::as_str).collect();
+            let points = energy.joined(&ids).into_iter().filter(|p| p.1 != 0.0).map(|(at, v)| (at + half, Some(v)));
+            add(String::new(), shade(graph.color(), index, self.dark), points.collect());
+        }
+        if graph == Graph::Solar {
+            chart.lines = self.expected(energy, &groups, half);
+        }
+        chart
+    }
+
+    /// Lines for what the solar panels are expected to produce.
+    fn expected(&self, energy: &Energy, groups: &[Vec<&Source>], half: f64) -> Vec<Vec<(f64, f64)>> {
+        let (from, to) = (energy::midnight(energy.range.first), energy::midnight(energy.range.last + Duration::days(1)));
+        let mut below = Values::new();
+        let mut lines = vec![];
+        for group in groups {
+            let mut ids: Vec<&String> = group.iter().flat_map(|s| &s.forecasts).collect();
+            ids.sort();
+            ids.dedup();
+            let mut sums = Values::new();
+            for (at, watt_hours) in ids.iter().filter_map(|id| energy.forecasts.get(*id)).flatten() {
+                let Some(time) = Local.timestamp_opt(*at as i64, 0).single().filter(|t| *t >= from && *t < to) else { continue };
+                let start = match energy.range.period() {
+                    Period::Hour => time.timestamp() - i64::from(time.minute() * 60 + time.second()),
+                    Period::Day => energy::midnight(time.date_naive()).timestamp(),
+                    Period::Month => energy::midnight(energy::month_start(time.date_naive(), 0)).timestamp(),
+                };
+                *sums.entry(start).or_default() += watt_hours / 1000.0;
+            }
+            // Several forecasts are on top of each other.
+            let line: Vec<(f64, f64)> = sums
+                .into_iter()
+                .map(|(at, v)| {
+                    let sum = below.entry(at).or_default();
+                    *sum += v;
+                    (at as f64 + half, *sum)
+                })
+                .collect();
+            if !line.is_empty() {
+                lines.push(line);
+            }
+        }
+        lines
+    }
+
+    /// Name, colour and values of the bars of the usage, from the inside to
+    /// the outside. What leaves the house is negative.
+    fn usage(&self, energy: &Energy, combine: bool) -> Vec<(String, Rgb, Values)> {
+        let store = self.context.store;
+        let text = |key| format::text(store, key);
+        let returned = grid_out(self.dark);
+        let label = |ids: &[String]| ids.first().map(|id| energy.label(store, id)).unwrap_or_default();
+        let sum = |ids: &[String]| values(&energy.joined(&ids.iter().map(String::as_str).collect::<Vec<_>>()));
+        let of_steps = |value: &dyn Fn(usize) -> f64| -> Values { energy.steps.iter().enumerate().map(|(i, s)| (s.0 as i64, value(i))).collect() };
+
+        // The sources of one direction, with their names.
+        let direction = |kind: Kind, out: bool| -> Vec<(String, Values)> {
+            let ids = |s: &Source| if out { s.to.clone() } else { s.from.clone() };
+            let list: Vec<&Source> = energy.of(kind).filter(|s| kind == Kind::Battery || !ids(s).is_empty()).collect();
+            let action = |both: bool, name: &str| match (kind, out) {
+                (Kind::Battery, true) => named(text("energy.charged"), name),
+                (Kind::Battery, false) => named(text("energy.discharged"), name),
+                (_, true) if both => named(text("energy.exported"), name),
+                (_, false) if both => named(text("energy.consumed"), name),
+                _ => name.to_string(),
+            };
+            if combine && energy.of(kind).count() > 1 && !list.is_empty() {
+                let both = energy.of(kind).any(|s| if out { !s.from.is_empty() } else { !s.to.is_empty() });
+                let name = text(if kind == Kind::Battery { "energy.battery" } else { "energy.grid" });
+                return vec![(action(both, name), sum(&list.iter().flat_map(|s| ids(s)).collect::<Vec<_>>()))];
+            }
+            list.into_iter()
+                .map(|s| {
+                    let name = s.name.as_ref().map_or_else(|| label(&ids(s)), |name| action(!s.from.is_empty() && !s.to.is_empty(), name));
+                    // A battery that measures its ways shows only what reached the house.
+                    let home = s.ways.as_ref().filter(|_| !out).map(|w| w[2].iter().cloned().collect::<Vec<_>>());
+                    (name, sum(&home.unwrap_or_else(|| ids(s))))
+                })
+                .collect()
+        };
+        let negative = |values: Values| -> Values { values.into_iter().map(|(at, v)| (at, -v)).collect() };
+        let several = |list: Vec<(String, Values)>, color: Rgb| -> Vec<(String, Rgb, Values)> {
+            list.into_iter().enumerate().map(|(i, (name, values))| (name, shade(color, i, self.dark), values)).collect()
+        };
+
+        let mut bars = vec![];
+        let out = |kind, color| several(direction(kind, true).into_iter().map(|(name, v)| (name, negative(v))).collect(), color);
+        bars.extend(out(Kind::Battery, BATTERY_IN));
+        bars.extend(out(Kind::Grid, returned));
+        if energy.has(Kind::Solar) {
+            bars.push((text("energy.solar").into(), SOLAR, of_steps(&|i| energy.steps[i].2.used_solar)));
+        }
+        let combined = |kind| combine && energy.of(kind).count() > 1;
+        let measured = energy.of(Kind::Battery).any(|s| s.ways.is_some());
+        if energy.has(Kind::Battery) {
+            let mut list = direction(Kind::Battery, false);
+            let flags: Vec<bool> = if measured && !combined(Kind::Battery) {
+                energy.of(Kind::Battery).map(|s| s.ways.is_none()).collect()
+            } else {
+                vec![true; list.len()]
+            };
+            let mut estimated: Vec<Values> = list.iter().zip(&flags).filter(|l| *l.1).map(|l| l.0.1.clone()).collect();
+            let known: Vec<&Values> = list.iter().zip(&flags).filter(|l| !*l.1).map(|l| &l.0.1).collect();
+            let of = |list: &[Values], at: f64| list.iter().filter_map(|v| v.get(&(at as i64))).sum::<f64>();
+            let used = of_steps(&|i| {
+                let step = &energy.steps[i];
+                step.2.used_battery - known.iter().filter_map(|v| v.get(&(step.0 as i64))).map(|v| v.max(0.0)).sum::<f64>()
+            });
+            let unused = of_steps(&|i| of(&estimated, energy.steps[i].0) - used.get(&(energy.steps[i].0 as i64)).copied().unwrap_or(0.0));
+            let together = shorten(&mut estimated, &unused, &used);
+            let mut estimated = estimated.into_iter();
+            for (entry, _) in list.iter_mut().zip(&flags).filter(|l| *l.1) {
+                entry.1 = estimated.next().unwrap_or_default();
+            }
+            bars.extend(several(list, BATTERY_OUT));
+            bars.push((text("energy.battery").into(), BATTERY_OUT, together));
+        }
+        let mut list = direction(Kind::Grid, false);
+        let mut together = Values::new();
+        if energy.has(Kind::Battery) {
+            let unused = of_steps(&|i| {
+                let (_, meters, flows) = &energy.steps[i];
+                if measured { meters.from_grid.unwrap_or(0.0) - flows.used_grid } else { flows.grid_to_battery }
+            });
+            let mut all: Vec<Values> = list.iter_mut().map(|l| std::mem::take(&mut l.1)).collect();
+            together = shorten(&mut all, &unused, &of_steps(&|i| energy.steps[i].2.used_grid));
+            for (entry, values) in list.iter_mut().zip(all) {
+                entry.1 = values;
+            }
+        }
+        bars.extend(several(list, GRID_IN));
+        bars.push((text("energy.grid").into(), GRID_IN, together));
+        if energy.total.home.is_some() {
+            let name = energy.of(Kind::Home).find_map(|s| s.name.clone()).unwrap_or_else(|| store.home_name.clone());
+            let rest = of_steps(&|i| {
+                let flows = &energy.steps[i].2;
+                (flows.used_total - flows.used_grid - flows.used_solar - flows.used_battery).max(0.0)
+            });
+            bars.push((name, PRIMARY, rest));
+        }
+        bars.retain(|b| !b.2.is_empty());
+        bars
+    }
+
+    /// What stands at the right of a title.
+    fn energy_chips(&self, graph: Graph, energy: &Energy) -> Vec<String> {
+        let store = self.context.store;
+        let number = |v: f64, digits| format::rounded(v, 0, digits, &store.language);
+        if graph == Graph::Usage {
+            let used = Some(energy.flows.used_total).filter(|v| *v > 0.0);
+            let used = used.map(|v| format!("{} kWh", number(v, 2)));
+            return used.into_iter().chain(energy.net_cost().map(|c| money(store, c))).collect();
+        }
+        let total: f64 = graph.sources(energy).iter().map(|s| energy.sum(&s.from)).sum();
+        if total == 0.0 {
+            return vec![];
+        }
+        let precision = if graph == Graph::Gas { energy.gas_precision(store) } else { None };
+        let shown = precision.map_or_else(|| number(total, 2), |p| format::rounded(total, p, p, &store.language));
+        vec![format::with_unit(shown, graph.unit(energy), &store.language)]
+    }
+
+    fn energy_legend(&self, graph: Graph, card: &Value, chart: &Chart) -> Vec<Entry> {
+        if graph != Graph::Usage || !flag(&card["show_legend"], true) {
+            return vec![];
+        }
+        let entry = |s: &Series| Entry { name: s.name.clone(), value: String::new(), color: rgb(s.color).with_alpha(s.fill), entity: None };
+        chart.series.iter().map(entry).collect()
+    }
+
+    /// The title of a card, with small values at the right. Those that do not
+    /// fit are in a row of their own. Returns the room above the chart.
+    fn energy_title(&self, canvas: &mut Canvas, card: &Value, chips: &[String], width: f32) -> f32 {
+        let palette = self.palette;
+        let Some(title) = card["title"].as_str() else { return PADDING };
+        let wide = |chip: &String| text_width(chip, 14.0, true) + 16.0;
+        let room = (width - 2.0 * PADDING - text_width(title, 24.0, false)).max(0.0);
+        let mut rows: Vec<(f32, Vec<&String>)> = vec![];
+        for chip in chips {
+            match rows.last_mut() {
+                Some((used, row)) if *used + CHIP_GAP + wide(chip) <= room => {
+                    *used += CHIP_GAP + wide(chip);
+                    row.push(chip);
+                }
+                _ => rows.push((wide(chip), vec![chip])),
+            }
+        }
+        let all = rows.len() as f32 * (CHIP + CHIP_GAP) - CHIP_GAP;
+        let high = all.max(TITLE - 20.0);
+        let middle = 21.0 + high / 2.0;
+        let mut left = width;
+        for (index, (used, row)) in rows.iter().enumerate() {
+            let y = middle - all / 2.0 + index as f32 * (CHIP + CHIP_GAP);
+            let mut x = width - PADDING - used;
+            left = left.min(x);
+            for chip in row {
+                canvas.stroke(block(x + 0.5, y + 0.5, wide(chip) - 1.0, CHIP - 1.0, 7.5, 7.5), palette.divider, 1.0);
+                canvas.text(chip, x + 8.0, y + CHIP / 2.0, 14.0, palette.text, true, Align::Left);
+                x += wide(chip) + CHIP_GAP;
+            }
+        }
+        let room = left.min(width - PADDING) - PADDING;
+        canvas.text(&fit(title, 24.0, false, room), PADDING, middle, 24.0, palette.text, false, Align::Left);
+        21.0 + high
+    }
+}
+
+impl Card for Graph {
+    fn masonry_size(&self, _ui: &Builder, _card: &Value) -> f32 {
+        3.0
+    }
+
+    fn height(&self, ui: &mut Builder, card: &Value, width: f32) -> f32 {
+        let inner = width - 2.0 * PADDING;
+        let mut top = if card["title"].is_string() { TITLE + 1.0 } else { PADDING };
+        let legend = ui.energy_now(card).map_or(0.0, |energy| {
+            top = ui.energy_title(&mut Canvas::default(), card, &ui.energy_chips(*self, energy), width);
+            let chart = ui.energy_chart(*self, card, energy);
+            let entries = ui.energy_legend(*self, card, &chart);
+            if entries.is_empty() { 0.0 } else { legend_height(&entries, inner) }
+        });
+        top + (inner / 2.0).clamp(200.0, 350.0) + legend + PADDING
+    }
+
+    fn draw(&self, ui: &mut Builder, card: &Value, area: Rect) {
+        let Some(energy) = ui.energy_or_notice(card, area) else { return };
+        let store = ui.context.store;
+        let mut chart = ui.energy_chart(*self, card, energy);
+        let empty = chart.series.iter().all(|s| s.points.is_empty());
+        if let Some(span) = chart.span.as_mut().filter(|_| empty) {
+            span.band = 0.0;
+        }
+        let width = area.w - 2.0 * PADDING;
+        let mut canvas = Canvas::default();
+        let top = ui.energy_title(&mut canvas, card, &ui.energy_chips(*self, energy), area.w);
+        let place = Rect { x: PADDING, y: top, w: width, h: (width / 2.0).clamp(200.0, 350.0) };
+        let period = if energy.range.period() == Period::Month { "month" } else { "day" };
+        ui.statistics_plot(&mut canvas, &json!({"chart_type": "bar-stack", "period": period}), &chart, place);
+        // The other graphs of the original stay empty without a word.
+        if empty && *self == Graph::Usage {
+            let today = energy.range.first == ui.clock().date_naive();
+            let text = format::text(store, if today { "energy.no_data" } else { "energy.no_data_period" });
+            // The text leaves room for the labels of the axis.
+            let inner = area.w - BORDER - 34.0;
+            let lines = wrap(text, 14.0, inner * 0.6);
+            let left = 33.0 + (inner - lines.iter().map(|l| text_width(l, 14.0, false)).fold(0.0, f32::max)) / 2.0;
+            let first = (area.h - 22.4 * lines.len() as f32) / 2.0 + 11.2;
+            for (index, line) in lines.iter().enumerate() {
+                canvas.text(line, left, first + 22.4 * index as f32, 14.0, ui.palette.text, false, Align::Left);
+            }
+        }
+        ui.canvas(area, canvas, true, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
+        let entries = ui.energy_legend(*self, card, &chart);
+        if !entries.is_empty() {
+            ui.legend(&entries, area.x + PADDING, area.y + place.y + place.h + 12.0, width);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::cards::Builder;
+    use crate::energy_cards::tests::{store, texts, view};
+
+    #[test]
+    fn the_house_gets_what_is_left() {
+        let map = |list: &[(i64, f64)]| list.iter().copied().collect::<Values>();
+        let mut one = [map(&[(1, 5.0), (2, 4.0)])];
+        assert!(shorten(&mut one, &map(&[(1, 2.0), (2, 0.0)]), &map(&[(1, 3.0)])).is_empty());
+        assert_eq!(one[0], map(&[(1, 3.0), (2, 4.0)]));
+        // Nobody knows which of two sources it was.
+        let mut two = [map(&[(1, 5.0)]), map(&[(1, 1.0)])];
+        assert_eq!(shorten(&mut two, &map(&[(1, 2.0)]), &map(&[(1, 4.0)])), map(&[(1, 4.0)]));
+        assert!(two.iter().all(Values::is_empty));
+    }
+
+    #[test]
+    fn bars_add_up_to_what_is_used() {
+        let (store, now) = store();
+        let energy = crate::energy::tests::sample();
+        let ui = Builder::new(&store, 400.0, true, now);
+        let sum = |positive: bool| -> f64 {
+            ui.usage(&energy, false).iter().flat_map(|s| s.2.values().copied()).filter(|v| (*v > 0.0) == positive).sum()
+        };
+        assert!((sum(true) - energy.flows.used_total).abs() < 1e-6, "{} {}", sum(true), energy.flows.used_total);
+        // Into the battery and into the grid.
+        assert!((sum(false) + 2.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn values_go_below_each_other_if_there_is_no_room() {
+        let (store, now) = store();
+        let ui = Builder::new(&store, 400.0, true, now);
+        let chips = ["8,390.28 kWh".to_string(), "€673.67".to_string()];
+        let high = |width: f32| ui.energy_title(&mut Canvas::default(), &json!({"title": "Usage"}), &chips, width);
+        assert!(high(200.0) > high(400.0));
+        assert_eq!(high(400.0), TITLE + 1.0);
+    }
+
+    #[test]
+    fn all_graphs_are_shown() {
+        let (store, now) = store();
+        for (kind, unit) in [("usage", "kWh"), ("solar", "kWh"), ("gas", "m³"), ("water", "L")] {
+            let shown = view(&store, now, json!({"type": format!("energy-{kind}-graph"), "title": "Graph"}));
+            assert!(texts(&shown).contains(&unit.into()), "{kind}");
+        }
+    }
+}

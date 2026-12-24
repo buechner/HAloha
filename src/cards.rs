@@ -66,8 +66,10 @@ pub struct View {
     pub ticking: bool,
     /// Milliseconds after which something in it moves by itself.
     pub beat: Option<u64>,
-    /// Calendars that the view shows.
-    pub calendars: Vec<Feed>,
+    /// What the view needs beside the feeds of its configuration.
+    pub feeds: Vec<Feed>,
+    /// The energy that cards show, by collection.
+    pub energies: Vec<(String, Feed)>,
 }
 
 /// Styles that a card inside of another card does not lose.
@@ -96,7 +98,7 @@ pub struct Builder<'a> {
     /// Whether the height of the card follows from its content only.
     natural: bool,
     /// Height of the visible area, which a panel view fills.
-    height: f32,
+    pub(crate) height: f32,
     /// Whether cards have no border and square corners.
     pub(crate) flat: bool,
     /// Whether cards are parts of another card, without border and background.
@@ -109,7 +111,8 @@ pub struct Builder<'a> {
     pub(crate) frame: Option<Rect>,
     pub(crate) ticking: bool,
     pub(crate) beat: Option<u64>,
-    pub(crate) calendars: Vec<Feed>,
+    pub(crate) feeds: Vec<Feed>,
+    pub(crate) energies: Vec<(String, Feed)>,
     /// Whether a card is laid out for a section, where it can have a fixed number of rows.
     pub(crate) in_grid: bool,
     /// A small window above all cards, and what a tap beside it does.
@@ -196,7 +199,8 @@ impl<'a> Builder<'a> {
             frame: None,
             ticking: false,
             beat: None,
-            calendars: Vec::new(),
+            feeds: Vec::new(),
+            energies: Vec::new(),
             in_grid: false,
             popover: None,
         }
@@ -249,7 +253,7 @@ impl<'a> Builder<'a> {
         }
         let (above, actions): (Vec<Item>, Vec<Actions>) = self.above.into_iter().unzip();
         self.actions.extend(actions);
-        View { items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, beat: self.beat, calendars: self.calendars }
+        View { items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, beat: self.beat, feeds: self.feeds, energies: self.energies }
     }
 
     pub(crate) fn entity(&self, id: &Value) -> Option<&'a Entity> {

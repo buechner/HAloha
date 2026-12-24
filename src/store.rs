@@ -4,6 +4,7 @@ use crate::condition::Zones;
 use crate::links::Links;
 use crate::areas::Area;
 use crate::calendar::{self, Occasions, Shown};
+use crate::energy::{Energy, Known, Picker, Range, Selection};
 use crate::image_colors::Colors;
 use crate::mini_graph_card;
 use crate::pictures::{self, Request};
@@ -68,6 +69,8 @@ pub enum Feed {
     Statistic { id: String, period: String },
     /// Events from `start` to `end`. Unlike the others, the card changes it.
     Calendar { entity: String, start: String, end: String },
+    /// The energy of whole days, with the last one.
+    Energy { start: String, end: String },
     /// The tasks of a to-do list.
     Todo { entity: String },
     /// The text of a markdown card, with the whole card as JSON.
@@ -164,6 +167,17 @@ pub struct Store {
     pub calendars: HashMap<Feed, Occasions>,
     /// What calendar cards show, once somebody has changed it.
     pub shown: HashMap<Rc<str>, Shown>,
+    /// The energy of periods, or why it could not be loaded.
+    pub energy: HashMap<Feed, Result<Energy, String>>,
+    /// What the cards of a collection show until something new is there.
+    pub energy_before: HashMap<String, Feed>,
+    /// What has been selected for each collection.
+    pub selections: HashMap<String, Selection>,
+    /// The open calendar of a date selection.
+    pub picker: Option<Picker>,
+    /// The unit of money.
+    pub currency: String,
+    pub home_name: String,
     /// The tasks of to-do lists.
     pub tasks: HashMap<String, Vec<Rc<Task>>>,
     /// What has been typed into alarm and to-do list cards.
@@ -242,6 +256,29 @@ impl Store {
         })
     }
 
+    /// The energy for a collection. That of the last period stays until the
+    /// next one is there.
+    pub fn energy_of(&self, key: &str, feed: &Feed) -> Known<'_> {
+        let before = || self.energy.get(self.energy_before.get(key)?);
+        match self.energy.get(feed).or_else(before) {
+            None => Known::Loading,
+            Some(Err(error)) => Known::Failed(error),
+            Some(Ok(energy)) => Known::There(energy),
+        }
+    }
+
+    /// Frees all energy that no card shows.
+    pub fn keep_energy(&mut self, shown: &[(String, Feed)]) {
+        self.energy_before.retain(|key, _| shown.iter().any(|s| s.0 == *key));
+        for (key, feed) in shown {
+            if self.energy.contains_key(feed) {
+                self.energy_before.insert(key.clone(), feed.clone());
+            }
+        }
+        let before = &self.energy_before;
+        self.energy.retain(|feed, _| before.values().any(|f| f == feed));
+    }
+
     pub fn get(&self, id: &str) -> Option<&Entity> {
         self.entities.get(id)
     }
@@ -309,6 +346,14 @@ impl Store {
             Feed::Calendar { entity, .. } => {
                 let events = calendar::parse(entity, event);
                 self.calendars.insert(feed, events);
+            }
+            Feed::Energy { start, end } => {
+                let Some(range) = Range::parse(start, end) else { return };
+                let result = event["error"].as_str().map_or_else(|| Ok(Energy::parse(range, event)), |e| Err(e.to_string()));
+                // If loading it again fails, the last values stay.
+                if result.is_ok() || !matches!(self.energy.get(&feed), Some(Ok(_))) {
+                    self.energy.insert(feed, result);
+                }
             }
             // If the list cannot be read, the last tasks stay.
             Feed::Todo { entity } => {

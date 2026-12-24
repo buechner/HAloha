@@ -4,13 +4,21 @@ import { Slide, SlideView } from "slide.slint";
 import { Canvas, Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial, DialView } from "dial.slint";
 
-export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry }
+export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, flow }
 export struct Badge { icon: string, text: string, color: color, has-color: bool }
 // The background of a card that sets its own look.
 // The colours of a gradient go from `paint` over `middle` to `end`.
 export struct Plate {
     paint: color, gradient: bool, angle: float, middle: color, end: color, paint-at: float, middle-at: float, end-at: float,
     line: color, line-width: float, radius: float, shadow: color, shadow-x: float, shadow-y: float, blur: float,
+}
+// A dot on its way along a line, a curve, and another line. It starts at `ax`
+// and turns from `bx` to `cx`; `px` and `qx` are between them.
+export struct Flow {
+    ax: float, ay: float, bx: float, by: float, px: float, py: float, qx: float, qy: float, cx: float, cy: float, dx: float, dy: float,
+    // Lengths of the first line and of the curve, as parts of the whole way.
+    first: float, second: float,
+    seconds: float, size: float,
 }
 export struct Item {
     kind: Kind,
@@ -30,7 +38,7 @@ export struct Item {
     tall: float, pulse: bool,
     // How much of its colour lies on a tile.
     wash: float,
-    dial: Dial, slide: Slide, plate: Plate,
+    dial: Dial, slide: Slide, plate: Plate, flow: Flow,
     // Colour of what is on a button.
     ink: color,
     // Icon in the corner of another icon; `ink` is what it stands on.
@@ -290,6 +298,26 @@ component EntryField inherits Rectangle {
     }
 }
 
+component FlowDot inherits Rectangle {
+    in property <Flow> flow;
+    in property <color> paint;
+    property <float> time: mod(Clock.seconds, max(flow.seconds, 0.1)) / max(flow.seconds, 0.1);
+    property <float> last: max(1 - flow.first - flow.second, 0.0001);
+    // Where on the curve it is, from 0 to 1.
+    property <float> t: clamp((time - flow.first) / max(flow.second, 0.0001), 0, 1);
+    property <float> s: 1 - t;
+    pure function way(a: float, b: float, p: float, q: float, c: float, d: float) -> float {
+        return time < flow.first ? a + (b - a) * time / flow.first
+            : time < flow.first + flow.second ? s * s * s * b + 3 * s * s * t * p + 3 * s * t * t * q + t * t * t * c
+            : c + (d - c) * (time - flow.first - flow.second) / last;
+    }
+    Rectangle {
+        width: flow.size * 1px; height: self.width; border-radius: self.width / 2; background: root.paint;
+        x: way(flow.ax, flow.bx, flow.px, flow.qx, flow.cx, flow.dx) * 1px - self.width / 2;
+        y: way(flow.ay, flow.by, flow.py, flow.qy, flow.cy, flow.dy) * 1px - self.height / 2;
+    }
+}
+
 export component ItemView inherits Rectangle {
     in property <Item> item;
     callback act(int, bool);
@@ -345,6 +373,7 @@ export component ItemView inherits Rectangle {
             Canvas {
                 width: item.scroll * 1px; height: item.h * 1px;
                 shapes: item.shapes; labels: item.labels; pictures: item.pictures;
+                hits: item.hits; touched(index) => { root.control(index); }
                 enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); }
             }
         }
@@ -465,6 +494,7 @@ export component ItemView inherits Rectangle {
         typed(text) => { root.typed(text); }
         send => { root.control(0); }
     }
+    if item.kind == Kind.flow: FlowDot { flow: item.flow; paint: item.color; width: 100%; height: 100%; }
     if item.kind == Kind.hand: Hand { item: root.item; width: 100%; height: 100%; }
     if item.kind == Kind.marquee: Marquee { item: root.item; width: 100%; height: 100%; }
     if item.kind == Kind.divider: Rectangle { background: Theme.divider; }
