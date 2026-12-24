@@ -52,6 +52,7 @@ pub mod image_colors;
 pub mod markdown;
 pub mod links;
 mod media_card;
+mod media_row;
 mod mini_graph_card;
 mod mushroom;
 mod mushroom_chips;

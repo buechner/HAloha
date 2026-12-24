@@ -16,6 +16,8 @@ use crate::dials::{self, DialSpec, Field};
 use crate::features::{self, Press};
 use crate::format;
 use crate::grid::{self, Cell, Rect};
+use crate::media_card;
+use crate::media_row::{self, MediaRow};
 use crate::picture_cards::{Portrait, picture_radius};
 use crate::pictures::Request;
 use crate::store::{Entity, Feed, Store, domain};
@@ -931,7 +933,16 @@ impl<'a> Builder<'a> {
             .collect()
     }
 
+    /// The media player of a row that shows its controls.
+    fn media_player(&self, row: &Value) -> Option<&Entity> {
+        let other = matches!(kind(row), "divider" | "section" | "attribute" | "simple-entity");
+        self.entity(&row["entity"]).filter(|e| !other && e.domain() == "media_player")
+    }
+
     fn row_height(&self, row: &Value, first: bool, w: f32) -> f32 {
+        if let Some(entity) = self.media_player(row) {
+            return MediaRow::new(entity, w).height();
+        }
         let shown = kind(row) == "";
         let store = self.context.store;
         // Two lines of text are higher than the icon.
@@ -1001,7 +1012,7 @@ impl<'a> Builder<'a> {
         let configured = row["color"].as_str().or(card["color"].as_str())
             .or((row["state_color"] == false || card["state_color"] == false).then_some("none"));
         let color = color::icon_color(entity, configured, self.disabled);
-        let secondary = match row["secondary_info"].as_str() {
+        let mut secondary = match row["secondary_info"].as_str() {
             _ if !has_secondary(row) => String::new(),
             Some("entity-id") => id.to_string(),
             Some("last-changed") => format::relative_time(store, entity.last_changed, self.now),
@@ -1021,6 +1032,7 @@ impl<'a> Builder<'a> {
         let mut value = String::new();
         let mut covers = [0; 3];
         let mut controls = vec![];
+        let mut player = None;
         let state = entity.state.as_str();
         match entity.domain() {
             _ if kind(row) == "attribute" => {
@@ -1042,6 +1054,12 @@ impl<'a> Builder<'a> {
                 let step = entity.attr_f64("percentage_step").filter(|s| *s > 0.0).unwrap_or(1.0);
                 dial = Some(DialSpec { entity: id.to_string(), field: Field::Percentage, min: 0.0, max: 100.0, step });
                 slider = Some((layout, entity.attr_f64("percentage"), step));
+            }
+            "media_player" => {
+                let layout = MediaRow::new(entity, area.w);
+                tail = media_row::width(&layout.top).min(area.w - ROW_ICON - ROW_PADDING);
+                secondary = Some(media_card::description(entity)).filter(|d| !d.is_empty()).unwrap_or_else(|| format::state(store, entity));
+                player = Some(layout);
             }
             "humidifier" if !entity.is_missing_value() => {
                 let (label, target, current) = humidifier_texts(store, entity);
@@ -1112,7 +1130,8 @@ impl<'a> Builder<'a> {
             ..Default::default()
         };
         let portrait = icon_is_free(row).then(|| self.portrait(entity, &row["image"], 40.0)).flatten();
-        self.push(Kind::Row, area, |item| {
+        let place = Rect { h: player.as_ref().map_or(area.h, |p| p.first), ..area };
+        self.push(Kind::Row, place, |item| {
             Portrait::put(portrait, item, picture_radius(entity, 40.0));
             item.icon = format::icon(store, entity, &row["icon"]).into();
             item.has_color = true;
@@ -1137,6 +1156,9 @@ impl<'a> Builder<'a> {
             item.button = button.into();
             [item.cover_open, item.cover_stop, item.cover_close] = covers;
         }, actions);
+        if let Some(player) = player {
+            self.media_row(entity, &player, area);
+        }
     }
 }
 
@@ -1314,10 +1336,10 @@ pub fn tabs(dashboard: &Value, user: Option<&str>) -> Vec<(usize, String, String
 }
 
 /// Height of a line of text in a row, and the width in front of its name.
-const LINE: f32 = 22.4;
-const ROW_ICON: f32 = 40.0;
+pub(crate) const LINE: f32 = 22.4;
+pub(crate) const ROW_ICON: f32 = 40.0;
 /// Padding of the name at both sides together.
-const ROW_PADDING: f32 = 24.0;
+pub(crate) const ROW_PADDING: f32 = 24.0;
 
 fn has_secondary(row: &Value) -> bool {
     let info = &row["secondary_info"];
