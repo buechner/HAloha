@@ -1496,7 +1496,7 @@ mod tests {
         let details = |id: &str, state: &str, attributes: Value| {
             let mut store = Store::new("en");
             store.apply_states(&json!({"a": {id: {"s": state, "a": attributes}}}));
-            let view = Builder::new(&store, 352.0, true, 1000.0).details(store.get(id).unwrap(), false);
+            let view = Builder::new(&store, 352.0, true, 1000.0).details(store.get(id).unwrap(), crate::details::Page::Main);
             assert_eq!(view.items.len(), view.actions.len());
             assert!(view.items.iter().all(|i| i.y >= 0.0 && i.y + i.h <= view.height));
             view

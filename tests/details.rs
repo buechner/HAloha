@@ -82,11 +82,25 @@ fn shows_the_history_in_the_details() {
     // A light shows it after a tap on the button at the top.
     open(cards[1].y + 30.0);
     assert!(asked.borrow().is_empty() && window.get_details().chart && !window.get_details_wide());
-    window.invoke_show_history(true);
+    window.invoke_show_page(1);
     assert_eq!(asked.take(), [vec![history("light.a")]]);
     assert!(window.get_details().back && window.get_details_wide());
-    window.invoke_show_history(false);
+    window.invoke_show_page(0);
     assert_eq!(asked.take(), [vec![]]);
+    window.invoke_close_details();
+
+    // The attributes are behind the other button, and need nothing from the server.
+    open(cards[1].y + 30.0);
+    let (dialog_right, dialog_top) = (250.0 + window.get_details_width() / 2.0 + 24.0, 40.0);
+    headless.tap(dialog_right - 32.0, dialog_top + 32.0);
+    headless.update();
+    assert!(window.get_details_wide() && window.get_details().page == "Details" && asked.borrow().is_empty());
+    let texts: Vec<String> = window.get_details_items().iter().flat_map(|i| i.labels.iter().map(|l| l.text.to_string()).collect::<Vec<_>>()).collect();
+    assert!(texts.contains(&"light.a".into()), "{texts:?}");
+    // The arrow leads back, and does not close the window.
+    headless.tap(250.0 - window.get_details_width() / 2.0 + 8.0, dialog_top + 32.0);
+    headless.update();
+    assert!(window.get_details_open() && !window.get_details().back);
     window.invoke_close_details();
 
     // What the dashboard has loaded is not asked for a second time.

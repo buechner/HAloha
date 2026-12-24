@@ -16,7 +16,7 @@ import { Typing, Keyboard } from "keyboard.slint";
 export { Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails }
 
 export struct Tab { title: string, icon: string, index: int }
-export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool }
+export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool, page: string }
 
 export component MainWindow inherits Window {
     in property <string> dashboard-title;
@@ -85,7 +85,8 @@ export component MainWindow inherits Window {
     callback close-event();
     callback close-details();
     callback toggle-details(int);
-    callback show-history(bool);
+    // 0 is the first page, 1 the history and 2 the attributes.
+    callback show-page(int);
     callback answer(bool);
     callback choose(int);
     callback enter-code(string);
@@ -243,20 +244,31 @@ export component MainWindow inherits Window {
             height: min(root.height - 16px, 64px + body);
             border-radius: 24px; background: Theme.card; clip: true;
             TouchArea { }
+            property <length> title-width: self.width - (root.details.back ? 88px : root.details.chart ? 172px : 124px);
+            if root.details.page != "": Text {
+                x: 60px; y: 15px; width: dialog.title-width; height: 20px;
+                text: root.details.name; color: Theme.secondary; vertical-alignment: center; overflow: elide;
+            }
             Text {
-                x: 60px; y: 1px; width: parent.width - (root.details.chart ? 128px : 88px); height: 64px;
-                text: root.details.name; font-size: 20px; font-weight: 500; color: Theme.text; vertical-alignment: center; overflow: elide;
+                x: 60px; y: root.details.page != "" ? 13px : 1px; width: dialog.title-width; height: 64px;
+                text: root.details.page != "" ? root.details.page : root.details.name; font-size: 20px; font-weight: 500; color: Theme.text; vertical-alignment: center; overflow: elide;
             }
             Rectangle {
-                x: 8px; y: 8px; width: 48px; height: 48px;
+                x: 8px; y: 9.5px; width: 48px; height: 48px;
                 Icon { glyph: root.details.back ? "\u{F0141}" : "\u{F0156}"; size: 24px; color: Theme.text; }
-                TouchArea { clicked => { if root.details.back { root.show-history(false); } else { root.close-details(); } } }
+                TouchArea { clicked => { if root.details.back { scroll.content-y = 0; root.show-page(0); } else { root.close-details(); } } }
             }
             if root.details.chart: Rectangle {
-                x: parent.width - 56px; y: 8px; width: 48px; height: 48px;
+                x: parent.width - 104px; y: 9.5px; width: 48px; height: 48px;
                 border-radius: 24px; background: chart.pressed ? Theme.divider : transparent;
                 Icon { glyph: "\u{F154E}"; size: 24px; color: Theme.text; }
-                chart := TouchArea { clicked => { root.show-history(true); } }
+                chart := TouchArea { clicked => { scroll.content-y = 0; root.show-page(1); } }
+            }
+            if !root.details.back: Rectangle {
+                x: parent.width - 56px; y: 9.5px; width: 48px; height: 48px;
+                border-radius: 24px; background: about.pressed ? Theme.divider : transparent;
+                Icon { glyph: "\u{F02FD}"; size: 24px; color: Theme.text; }
+                about := TouchArea { clicked => { scroll.content-y = 0; root.show-page(2); } }
             }
             scroll := Flickable {
                 y: 64px; height: parent.height - 64px;

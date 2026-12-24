@@ -49,7 +49,7 @@ display, create a separate user without administrator rights.
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge and trend graph except those listed below, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
-| Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; the history of the last day, for sensors at once and for others by the button at the top |
+| Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; the history of the last day, for sensors at once and for others by a button at the top; the ID, times and all attributes by the other button |
 | Views | sections, masonry, panel and sidebar, with badges, headers, footers, section backgrounds, tabs, subviews and `visibility` |
 | Actions | toggle, more-info, navigate, perform-action, confirmation; tap, double tap and hold |
 | Other | live updates, reconnect, English and German, dark and light theme |
@@ -90,7 +90,8 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Views: a `background` of the view, such as a picture, and themes of single sections.
   Of the badges, custom ones and the totals of the energy dashboard are missing. In a
   sidebar view on a small tablet, the width of the narrow column is estimated
-- Attributes, the logbook and settings in the details window
+- The logbook and settings in the details window. The keys of nested attributes are in the
+  order of the alphabet, and values end after 200 lines
 - Dashboards that are generated in the browser, including the automatic
   default dashboard. The viewer then lists the saved ones to choose from.
   Set `display.dashboard` to always start with one of them.

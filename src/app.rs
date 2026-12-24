@@ -5,7 +5,7 @@ use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
 use crate::chart_touch::{self, Probe};
 use crate::client::{self, Command, Event};
-use crate::details;
+use crate::details::{self, Page};
 use crate::dials::Field;
 use crate::energy::Turn;
 use crate::config::{Display, Theme as ThemeChoice};
@@ -48,8 +48,7 @@ pub struct App {
     details: Option<String>,
     /// What reaches beyond the window with the details.
     detail_above: Rc<VecModel<Item>>,
-    /// Whether the details show the history instead of the controls.
-    history: bool,
+    page: Page,
     /// Histories that nobody shows any more. Events may still be on their way.
     dropped: Vec<Feed>,
     question: Option<Effect>,
@@ -148,7 +147,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         actions: vec![],
         details: None,
         detail_above,
-        history: false,
+        page: Page::Main,
         dropped: vec![],
         question: None,
         menu: vec![],
@@ -203,9 +202,9 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.store.probe = None;
         app.details = None;
     });
-    connect!(on_show_history, |app, show| {
+    connect!(on_show_page, |app, page| {
         app.store.probe = None;
-        app.history = show;
+        app.page = [Page::Main, Page::History, Page::Attributes].get(page as usize).copied().unwrap_or_default();
     });
     connect!(on_close_event, |app| (app.occasion, app.task) = (None, None));
     connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
@@ -565,7 +564,7 @@ impl App {
                     (self.send)(features::call(&entity, "add_item", json!({"item": text.trim()})));
                 }
             }
-            Press::Details(entity) => (self.details, self.history) = (Some(entity), false),
+            Press::Details(entity) => (self.details, self.page) = (Some(entity), Page::Main),
             Press::Digit { card, digit: Some(digit) } => self.store.codes.entry(card).or_default().push(digit),
             Press::Digit { card, digit: None } => {
                 self.store.codes.remove(&card);
@@ -701,7 +700,7 @@ impl App {
     fn run(&mut self, effect: Effect) {
         match effect {
             Effect::None => {}
-            Effect::MoreInfo(entity) => (self.details, self.history) = (Some(entity), false),
+            Effect::MoreInfo(entity) => (self.details, self.page) = (Some(entity), Page::Main),
             Effect::Send(command) => (self.send)(command),
             Effect::Energy(key, turn) => self.select_energy(key, turn),
             Effect::Message(message) => self.toast(&message, 4),
@@ -791,9 +790,9 @@ impl App {
         let scale = window.window().scale_factor();
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
         let large = entity.is_some_and(|e| details::is_large(&e.id));
-        window.set_details_wide(entity.is_some() && (!large || self.history));
+        window.set_details_wide(entity.is_some() && (!large || self.page != Page::Main));
         let mut controls =
-            entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.history));
+            entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.page));
         let mut view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
         // What the dashboard loads anyway is not asked for again.
         if let Some(controls) = controls.as_mut().filter(|c| !c.feeds.is_empty()) {
@@ -879,8 +878,9 @@ impl App {
                 changed: format::relative_time(&self.store, entity.last_changed, now).into(),
                 toggle: switch.toggle,
                 two_buttons: switch.buttons,
-                chart: large && !self.history && details::has_history(&entity.id),
-                back: large && self.history,
+                chart: large && self.page == Page::Main && details::has_history(&entity.id),
+                back: self.page != Page::Main,
+                page: if self.page == Page::Attributes { format::text(&self.store, "more.details") } else { "" }.into(),
             });
         }
     }

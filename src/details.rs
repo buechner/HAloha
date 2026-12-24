@@ -12,6 +12,15 @@ use crate::store::{Entity, Feed, Store, domain};
 use crate::{color, format, history, statistics};
 use serde_json::{Value, json};
 
+/// What the window shows.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub enum Page {
+    #[default]
+    Main,
+    History,
+    Attributes,
+}
+
 /// Height of the row with the state, and the room around it.
 const ROW: f32 = 48.0;
 const PADDING: f32 = 24.0;
@@ -52,9 +61,9 @@ fn graph(store: &Store, entity: &Entity) -> (Value, Feed) {
 }
 
 impl Builder<'_> {
-    /// The window for an entity, below its title. With `history`, it shows
-    /// only that.
-    pub fn details(mut self, entity: &Entity, history: bool) -> View {
+    /// The window for an entity, below its title. Its pages
+    /// are shown alone.
+    pub fn details(mut self, entity: &Entity, page: Page) -> View {
         let controls: Vec<Value> = detail_controls(entity.domain())
             .iter()
             .filter(|c| supported(entity, c) == Some(true))
@@ -62,8 +71,12 @@ impl Builder<'_> {
             .collect();
         let color = color::tile_color(entity, None, self.disabled);
         let area = Rect { x: 0.0, y: 0.0, w: self.context.width, h: 0.0 };
+        if page == Page::Attributes {
+            let end = self.attributes(entity, area.w);
+            return self.finish(end + PADDING);
+        }
         let large = is_large(&entity.id);
-        if large && !history {
+        if large && page == Page::Main {
             self.features(entity, &controls, area, 1, color, None, 1.0);
             return self.finish(total_height(entity, &controls));
         }
@@ -137,8 +150,8 @@ mod tests {
         store
     }
 
-    fn show(store: &Store, id: &str, history: bool) -> View {
-        let view = Builder::new(store, 532.0, true, 1000.0).details(store.get(id).unwrap(), history);
+    fn show(store: &Store, id: &str, page: Page) -> View {
+        let view = Builder::new(store, 532.0, true, 1000.0).details(store.get(id).unwrap(), page);
         assert_eq!(view.items.len() + view.above.len(), view.actions.len());
         assert!(view.items.iter().all(|i| i.y >= 0.0 && i.y + i.h <= view.height));
         view
@@ -151,21 +164,34 @@ mod tests {
     #[test]
     fn sensors_show_their_history() {
         let mut store = store("sensor.a", "20", json!({"unit_of_measurement": "°C", "state_class": "measurement"}));
-        let view = show(&store, "sensor.a", false);
+        let view = show(&store, "sensor.a", Page::Main);
         assert_eq!((view.items[0].kind, view.items[0].value.as_str()), (Kind::Row, "20 °C"));
         let [statistics] = &view.feeds[..] else { panic!("{:?}", view.feeds) };
         assert!(matches!(statistics, Feed::Statistics { period, .. } if period == "5minute"));
         // Without statistics it is what the recorder has.
         store.statistics.insert(statistics.clone(), Default::default());
-        assert!(matches!(&show(&store, "sensor.a", false).feeds[..], [Feed::History { hours, .. }] if hours == "24"));
+        assert!(matches!(&show(&store, "sensor.a", Page::Main).feeds[..], [Feed::History { hours, .. }] if hours == "24"));
+    }
+
+    #[test]
+    fn attributes_have_their_own_page() {
+        let store = store("light.a", "on", json!({"brightness": 128, "friendly_name": "Lamp"}));
+        let view = show(&store, "light.a", Page::Attributes);
+        assert!(view.feeds.is_empty());
+        let texts = texts(&view);
+        for text in ["Entity", "light.a", "Last updated", "Attributes", "Brightness", "50%", "Friendly name", "Lamp"] {
+            assert!(texts.contains(&text.into()), "{text} is not in {texts:?}");
+        }
+        let store = self::store("light.a", "on", json!({}));
+        assert!(self::texts(&show(&store, "light.a", Page::Attributes)).contains(&"None".into()));
     }
 
     #[test]
     fn others_show_it_on_request() {
         let store = store("light.a", "on", json!({"brightness": 128, "supported_color_modes": ["brightness"]}));
-        let view = show(&store, "light.a", false);
+        let view = show(&store, "light.a", Page::Main);
         assert!(view.feeds.is_empty() && view.items.iter().any(|i| i.kind == Kind::Slide));
-        let view = show(&store, "light.a", true);
+        let view = show(&store, "light.a", Page::History);
         assert_eq!(view.feeds.len(), 1);
         assert_eq!(texts(&view)[0], "History");
         assert!(!view.items.iter().any(|i| i.kind == Kind::Slide));

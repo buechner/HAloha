@@ -476,8 +476,8 @@ impl Store {
         for (key, value) in result["resources"].as_object().into_iter().flatten() {
             if (key.contains(".state.")
                 || key.ends_with(".unit_of_measurement")
-                // Names of device classes, not of attributes.
-                || key.ends_with(".name") && key.contains(".entity_component.") && !key.contains(".state_attributes."))
+                // Names of device classes and attributes.
+                || key.ends_with(".name") && (key.contains(".entity_component.") || key.contains(".state_attributes.")))
                 && let Some(text) = value.as_str()
             {
                 self.translations.insert(key.clone(), text.to_string());
