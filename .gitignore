@@ -1,4 +1,5 @@
 /target
+/build
 /config.toml
 *.token
 /ha_token

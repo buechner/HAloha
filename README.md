@@ -108,10 +108,12 @@ system: a build made on Trixie may not start on Bookworm.
 
 ### Start at every boot
 
-Put the program `haloha` and the two files of the folder `pi` into one folder on the
-device, and run there:
+`pi/build.sh` makes a package for 64-bit Raspberry Pi OS on any computer with Docker,
+as `build/haloha-<version>-linux-arm64.tar.gz`. Copy it to the device, and run there:
 
 ```sh
+tar xzf haloha-*-linux-arm64.tar.gz
+cd haloha-*-linux-arm64
 sudo ./install.sh
 ```
 
@@ -153,7 +155,11 @@ Measure with `footprint <pid>` on macOS before and after larger changes.
 ## Development 🤙
 
 `cargo test` runs the tests. One of them replays events recorded from Home
-Assistant 2026.12.
+Assistant 2026.12. On Debian and Ubuntu, building needs `cmake`, `clang`, `pkg-config`,
+`libfontconfig-dev` and `libxkbcommon-dev`.
+
+For a release, raise the version in `Cargo.toml` and push a tag such as `v0.1.0`. GitHub
+then runs the tests, builds the package and creates a draft of the release.
 
 ## License 📜
 

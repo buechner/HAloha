@@ -1,0 +1,49 @@
+# Runs the tests for every change, and builds the package for the Raspberry Pi.
+# A tag such as v0.1.0 also creates a draft of a release, which is only public
+# after someone has looked at it and published it.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    env:
+      # Without it, linking all tests at once needs too much memory.
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake clang pkg-config libfontconfig-dev libxkbcommon-dev
+      - run: cargo test --locked --no-fail-fast
+
+  package:
+    needs: test
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compare the tag with the version
+        if: github.ref_type == 'tag'
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: pi/build.sh
+      - name: Create a draft of the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes build/*.tar.gz
