@@ -8,7 +8,7 @@ use crate::condition;
 use crate::css::{self, Style};
 use crate::format;
 use crate::grid::Rect;
-use crate::pictures::Request;
+use crate::pictures::{self, Request};
 use crate::store::{Entity, domain};
 use crate::{Item, Kind};
 use serde_json::{Value, json};
@@ -19,6 +19,8 @@ const UNKNOWN: f32 = 0.5625;
 /// Seconds between the images of a camera.
 pub(crate) const CAMERA: u32 = 10;
 pub(crate) const COVER: i32 = 1;
+/// Like `COVER`, but what does not fit is cut off at the right and below.
+const CORNER: i32 = 3;
 
 /// The image that a card shows at the moment.
 #[derive(Default)]
@@ -82,6 +84,40 @@ pub(crate) fn round_like(frame: Option<Rect>, item: &mut Item, area: Rect) {
     }
 }
 
+/// A small picture of an entity, or nothing until it has been loaded.
+pub(crate) struct Portrait {
+    image: Option<slint::Image>,
+}
+
+impl Portrait {
+    /// Puts the picture in the place of the icon.
+    pub fn put(portrait: Option<Self>, item: &mut Item, radius: f32) {
+        let Some(portrait) = portrait else { return };
+        item.portrait = true;
+        item.radius = radius;
+        item.picture = portrait.image.unwrap_or_default();
+    }
+}
+
+/// Corners of the picture of an entity in lists and glance cards.
+pub(crate) fn picture_radius(entity: &Entity, side: f32) -> f32 {
+    match entity.domain() {
+        "update" => 0.0,
+        "media_player" => 0.08 * side,
+        _ => 12.0,
+    }
+}
+
+/// Logos have a variant for dark backgrounds.
+fn dark_brand(source: &str) -> String {
+    let is_brand = source.starts_with(pictures::BRANDS) || source.starts_with("https://brands.home-assistant.io/");
+    let (path, query) = source.split_at(source.find(['?', '#']).unwrap_or(source.len()));
+    match path.rsplit_once('/') {
+        Some((folder, name @ ("icon.png" | "logo.png" | "icon@2x.png" | "logo@2x.png"))) if is_brand => format!("{folder}/dark_{name}{query}"),
+        _ => source.to_string(),
+    }
+}
+
 impl Builder<'_> {
     // ----- Which image, and how large -----
 
@@ -95,7 +131,10 @@ impl Builder<'_> {
                 format!("/api/image_proxy/{id}?token={token}&state={}", entity.state.replace('+', "%2B"))
             }
             "camera" => format!("/api/camera_proxy/{id}?token={}", entity.attr_str("access_token")?),
-            _ => entity.attr_str("entity_picture_local").or_else(|| entity.attr_str("entity_picture"))?.to_string(),
+            _ => {
+                let own = entity.attr_str("entity_picture_local").or_else(|| entity.attr_str("entity_picture"))?;
+                if self.dark { dark_brand(own) } else { own.to_string() }
+            }
         };
         Some((id.to_string(), source))
     }
@@ -217,7 +256,7 @@ impl Builder<'_> {
         let mut failed = shown.is_none();
         if let Some(shown) = &shown {
             // An image that covers a high area has to be wider than the area.
-            let cover = self.aspect(&shown.key).filter(|_| mode == COVER).map_or(w, |a| w.max(h / a));
+            let cover = self.aspect(&shown.key).filter(|_| matches!(mode, COVER | CORNER)).map_or(w, |a| w.max(h / a));
             self.want(shown, cover);
             image = store.picture(&shown.key, &shown.filter);
             failed = store.pictures.get(&shown.key).is_some_and(|p| p.image.is_none());
@@ -242,6 +281,30 @@ impl Builder<'_> {
             canvas.icon(&format::glyph("mdi:image-broken-variant"), area.w / 2.0, area.h / 2.0, 36.0f32.min(area.h), self.palette.secondary);
             self.canvas(area, canvas, false, 0.0, silent());
         }
+    }
+
+    /// The picture that an entity shows instead of its icon: that of the
+    /// configuration, or its own. Not every entity has one.
+    pub(crate) fn portrait(&mut self, entity: &Entity, configured: &Value, side: f32) -> Option<Portrait> {
+        let (key, source) = match configured.as_str().filter(|source| !source.is_empty()) {
+            Some(source) if self.dark => (source.to_string(), dark_brand(source)),
+            Some(source) => (source.to_string(), source.to_string()),
+            None => {
+                let has_own = ["entity_picture_local", "entity_picture"].iter().any(|key| entity.attr_str(key).is_some_and(|p| !p.is_empty()));
+                self.entity_image(&entity.id).filter(|_| has_own)?
+            }
+        };
+        let store = self.context.store;
+        // The icon is a better sign for the entity than an empty place.
+        if store.pictures.get(&key).is_some_and(|p| p.image.is_none()) {
+            self.want(&Shown { key, source, ..Default::default() }, side);
+            return None;
+        }
+        // A wide picture has to be wider than its place to cover it.
+        let width = self.aspect(&key).map_or(side, |a| side.max(side / a));
+        let image = store.picture(&key, "");
+        self.want(&Shown { key, source, ..Default::default() }, width);
+        Some(Portrait { image })
     }
 
     /// Width of an image in pixels, and its height divided by its width.
@@ -512,7 +575,7 @@ impl Builder<'_> {
                     && let Some((key, source)) = self.entity_image(&entity.id).filter(|_| entity.attr("entity_picture").is_some())
                 {
                     let shown = Shown { key, source, ..Default::default() };
-                    return self.image(Some(shown), spot, COVER, false, 20.0 * k, style.opacity, actions);
+                    return self.image(Some(shown), spot, CORNER, false, picture_radius(entity, 40.0) * k, style.opacity, actions);
                 }
                 let configured = (config["state_color"] == false).then_some("none");
                 let ink = color::icon_color(entity, configured, self.disabled);
@@ -737,6 +800,56 @@ mod tests {
         assert_eq!(camera, ("/api/camera_proxy/camera.c?token=tok".into(), String::new(), 10));
         let dark = shown(json!({"image": "/a.png", "dark_mode_image": "/d.png", "dark_mode_filter": "invert(1)"}));
         assert_eq!(dark, ("/d.png".into(), "invert(1)".into(), 0));
+    }
+
+    #[test]
+    fn entities_show_their_picture() {
+        let person = |more: Value| {
+            let mut config = json!({"entity": "person.p"});
+            config.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            config
+        };
+        let tile = |more: Value| {
+            let mut config = person(more);
+            config["type"] = "tile".into();
+            build(json!([config]))
+        };
+        // Tiles only on request, lists always unless they have an icon of their own.
+        assert!(!tile(json!({})).items[0].portrait);
+        let view = tile(json!({"show_entity_picture": true}));
+        assert!(view.items[0].portrait && view.items[0].radius == 12.0);
+        assert_eq!(view.pictures[0].source, "/p.png");
+        for list in ["entities", "glance"] {
+            let view = build(json!([{"type": list, "entities": [
+                "person.p", person(json!({"icon": "mdi:account"})), person(json!({"icon": "mdi:account", "image": "/other.png"})), "light.on",
+            ]}]));
+            let shown: Vec<_> = view.items.iter().filter(|i| matches!(i.kind, Kind::Row | Kind::Glance)).map(|i| i.portrait).collect();
+            assert_eq!(shown, [true, false, true, false], "{list}");
+            let sources: Vec<_> = view.pictures.iter().map(|p| p.source.as_str()).collect();
+            assert_eq!(sources, ["/p.png", "/other.png"], "{list}");
+        }
+    }
+
+    #[test]
+    fn a_picture_that_fails_leaves_the_icon() {
+        let mut store = store();
+        let config = json!({"cards": [{"type": "entities", "entities": ["person.p"]}]});
+        let request = Builder::new(&store, 408.0, true, 0.0).view(&config).pictures[0].clone();
+        let failed = crate::store::Picture { image: None, request, natural: 0, at: 0.0, colors: None };
+        store.pictures.insert("person.p".into(), failed);
+        let view = Builder::new(&store, 408.0, true, 0.0).view(&config);
+        assert!(view.items.iter().all(|i| !i.portrait));
+        // It is still wanted, so that it is tried again.
+        assert_eq!(view.pictures.len(), 1);
+    }
+
+    #[test]
+    fn logos_have_a_dark_variant() {
+        assert_eq!(dark_brand("/api/brands/integration/demo/icon.png?x=1"), "/api/brands/integration/demo/dark_icon.png?x=1");
+        assert_eq!(dark_brand("https://brands.home-assistant.io/_/demo/logo@2x.png"), "https://brands.home-assistant.io/_/demo/dark_logo@2x.png");
+        for other in ["/local/icon.png", "/api/brands/integration/demo/dark_icon.png"] {
+            assert_eq!(dark_brand(other), other);
+        }
     }
 
     #[test]

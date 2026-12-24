@@ -87,9 +87,11 @@ impl Demo {
 
     fn answer_one(&self, command: &Command) -> Event {
         if let Command::LoadImage(request) = command {
-            let cover = request.source.ends_with("cover");
-            let floor: &[u8] = include_bytes!("../assets/demo/floor.svg");
-            let picture = if cover { include_bytes!("../assets/demo/cover.svg") } else { floor };
+            let picture: &[u8] = match request.source.as_str() {
+                "/demo/cover" => include_bytes!("../assets/demo/cover.svg"),
+                "/demo/anna" => include_bytes!("../assets/demo/anna.svg"),
+                _ => include_bytes!("../assets/demo/floor.svg"),
+            };
             let picture = pictures::decode(picture.to_vec(), request.width, request.colors).map_err(|e| e.to_string());
             return Event::Image(request.clone(), picture);
         }

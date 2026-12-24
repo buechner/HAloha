@@ -45,6 +45,8 @@ export struct Item {
     mark: string,
     // 0 keeps the height, 1 covers the area, 2 fits into it, 3 fills it.
     picture: image, picture-height: float, fit: int, radius: float, square-top: bool, square-bottom: bool, opacity: float,
+    // Whether the picture takes the place of the icon.
+    portrait: bool,
     // Space above a tile, for the picture of an area.
     head: float,
     // Stays at its place while the page scrolls.
@@ -69,6 +71,17 @@ component Line inherits Text {
     color: Theme.text;
 }
 
+// The picture of an entity.
+component Portrait inherits Rectangle {
+    in property <Item> item;
+    // Tiles show the middle of a wide or high picture, lists its upper left part.
+    in property <bool> middle;
+    border-radius: item.radius * 1px; clip: true;
+    Image {
+        width: 100%; height: 100%; source: item.picture; image-fit: cover; image-rendering: smooth;
+        horizontal-alignment: middle ? center : left; vertical-alignment: middle ? center : top;
+    }
+}
 component Tile inherits Rectangle {
     in property <Item> item;
     callback act(int, bool);
@@ -98,8 +111,9 @@ component Tile inherits Rectangle {
         x: item.vertical ? (parent.width - 36px) / 2 : 10px;
         y: head + (item.vertical ? top : (body - 36px) / 2);
         width: 36px; height: 36px;
-        if item.icon-tappable: Rectangle { border-radius: 18px; background: tint.with-alpha(icon-press.pressed ? 0.35 : 0.2); }
-        Icon { glyph: item.icon; size: 24px; color: tint; }
+        if item.icon-tappable && !item.portrait: Rectangle { border-radius: 18px; background: tint.with-alpha(icon-press.pressed ? 0.35 : 0.2); }
+        if !item.portrait: Icon { glyph: item.icon; size: 24px; color: tint; }
+        if item.portrait: Portrait { width: 36px; height: 36px; item: item; middle: true; }
         icon-press := Press {
             x: -6px; y: -6px; width: 48px; height: 48px;
             enabled: item.icon-tappable;
@@ -168,7 +182,8 @@ component Glance inherits Rectangle {
     property <length> icon: item.icon == "" ? 0px : 56px;
     Rectangle { border-radius: 12px; background: press.pressed ? Theme.divider : transparent; }
     Line { x: 4px; width: parent.width - 8px; y: 0; height: name; text: item.primary; horizontal-alignment: center; }
-    Icon { x: (parent.width - 24px) / 2; y: name + 16px; glyph: item.icon; size: 24px; color: item.color; }
+    if !item.portrait: Icon { x: (parent.width - 24px) / 2; y: name + 16px; glyph: item.icon; size: 24px; color: item.color; }
+    if item.portrait: Portrait { x: (parent.width - 40px) / 2; y: name + 8px; width: 40px; height: 40px; item: item; }
     Line { x: 4px; width: parent.width - 8px; y: name + icon; height: 22.4px; text: item.secondary; horizontal-alignment: center; }
     press := Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
 }
@@ -192,7 +207,11 @@ component Row inherits Rectangle {
     press := Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
     HorizontalLayout {
         x: 0; width: item.w * 1px; height: item.h * 1px;
-        Rectangle { width: 40px; Icon { glyph: item.icon; size: 24px; color: item.color; } }
+        Rectangle {
+            width: 40px;
+            if !item.portrait: Icon { glyph: item.icon; size: 24px; color: item.color; }
+            if item.portrait: Portrait { width: 40px; height: 40px; item: item; }
+        }
         VerticalLayout {
             padding-left: 16px; padding-right: 8px; alignment: center; horizontal-stretch: 1;
             Line { text: item.primary; height: 22.4px; min-width: item.tail > 0 ? 0px : 40px; }
@@ -389,7 +408,8 @@ export component ItemView inherits Rectangle {
             border-top-left-radius: item.square-top ? 0px : item.radius * 1px; border-top-right-radius: item.square-top ? 0px : item.radius * 1px;
             Image {
                 x: 0; y: 0; width: 100%; height: item.picture-height * 1px; source: item.picture; image-rendering: smooth;
-                image-fit: item.fit == 1 ? ImageFit.cover : item.fit == 2 ? ImageFit.contain : ImageFit.fill;
+                image-fit: item.fit == 1 || item.fit == 3 ? ImageFit.cover : item.fit == 2 ? ImageFit.contain : ImageFit.fill;
+                horizontal-alignment: item.fit == 3 ? left : center; vertical-alignment: item.fit == 3 ? top : center;
                 opacity: item.opacity;
             }
             Rectangle { background: photo.pressed ? Theme.divider : transparent; }

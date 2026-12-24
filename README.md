@@ -88,7 +88,7 @@ No rush, we are on island time. These are still missing or differ from the origi
   `scale` work; rotation, blur, borders and shadows do not
 - Markdown: free CSS, `ha-qr-code`, opening websites, and folding `<details>`.
   Text that is higher than a fixed card height is cut off
-- Entity pictures
+- Entities card: the volume and the play button of a media player. It shows its state
 - Views: a `background` of the view, such as a picture, and themes of single sections.
   Of the badges, custom ones and the totals of the energy dashboard are missing. In a
   sidebar view on a small tablet, the width of the narrow column is estimated

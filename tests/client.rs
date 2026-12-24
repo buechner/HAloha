@@ -518,3 +518,38 @@ async fn loads_the_energy_of_a_day() {
     })
     .await;
 }
+
+#[tokio::test]
+async fn logos_get_a_token_of_their_own() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let mut last_id = 0;
+    serve_until(&mut socket, "subscribe_entities", &mut last_id).await;
+    commands.send(Command::LoadImage(haloha::pictures::Request {
+        key: "update.a".into(),
+        source: "/api/brands/integration/demo/icon.png".into(),
+        width: 40,
+        every: 0,
+        colors: false,
+    })).unwrap();
+    let id = loop {
+        let request = receive(&mut socket).await;
+        if request["type"] == "brands/access_token" {
+            break request["id"].clone();
+        }
+        send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": {}})).await;
+    };
+    send(&mut socket, json!({"id": id, "type": "result", "success": true, "result": {"token": "logo"}})).await;
+    let (mut http, _) = listener.accept().await.unwrap();
+    let mut buffer = vec![0; 4096];
+    let length = http.read(&mut buffer).await.unwrap();
+    let request = String::from_utf8_lossy(&buffer[..length]).to_string();
+    assert!(request.starts_with("GET /api/brands/integration/demo/icon.png?token=logo "), "{request}");
+    // The token of the user stays out of it.
+    assert!(!request.contains("secret"));
+    http.write_all(b"HTTP/1.1 404 Not Found\r\ncontent-length: 0\r\n\r\n").await.unwrap();
+    wait_for(&mut events, |e| matches!(e, Event::Image(request, Err(_)) if !request.source.contains("token"))).await;
+}

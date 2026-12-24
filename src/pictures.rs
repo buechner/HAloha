@@ -13,6 +13,9 @@ use ureq::tls::{RootCerts, TlsConfig};
 
 const MAX_BYTES: u64 = 30 * 1024 * 1024;
 
+/// Logos of integrations. Their address needs a token that changes.
+pub const BRANDS: &str = "/api/brands/";
+
 /// An image that a card wants to show.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Request {

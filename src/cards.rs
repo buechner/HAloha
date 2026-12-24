@@ -16,6 +16,7 @@ use crate::dials::{self, DialSpec, Field};
 use crate::features::{self, Press};
 use crate::format;
 use crate::grid::{self, Cell, Rect};
+use crate::picture_cards::{Portrait, picture_radius};
 use crate::pictures::Request;
 use crate::store::{Entity, Feed, Store, domain};
 use crate::{Badge, Item, Kind};
@@ -182,6 +183,12 @@ pub(crate) fn kind(card: &Value) -> &str {
 
 pub(crate) fn flag(value: &Value, default: bool) -> bool {
     value.as_bool().unwrap_or(default)
+}
+
+/// Whether a picture may take the place of the icon.
+fn icon_is_free(entry: &Value) -> bool {
+    let set = |key: &str| entry[key].as_str().is_some_and(|text| !text.is_empty());
+    set("image") || !set("icon")
 }
 
 /// Rows and cells are written either as an entity ID or as an object.
@@ -652,6 +659,12 @@ impl<'a> Builder<'a> {
             ..Default::default()
         };
         let badge = self.tile_badge(entity);
+        let portrait = flag(&card["show_entity_picture"], false).then(|| self.portrait(entity, &Value::Null, 36.0)).flatten();
+        let radius = match entity.domain() {
+            "update" => 0.0,
+            "media_player" => 4.0,
+            _ => 12.0,
+        };
         let below = below_height(entity, card);
         let beside = if inline(card) { inline_width(self, area) + 12.0 } else { 0.0 };
         self.push(Kind::Tile, area, |item| {
@@ -664,6 +677,7 @@ impl<'a> Builder<'a> {
             item.fixed = fixed;
             item.offset = below;
             item.tail = beside;
+            Portrait::put(portrait, item, radius);
             if let Some((icon, color)) = badge {
                 item.mark = icon.into();
                 item.ink = rgb(color);
@@ -858,7 +872,9 @@ impl<'a> Builder<'a> {
                 icon_hold: none(),
                 ..Default::default()
             };
+            let portrait = (flag(&card["show_icon"], true) && icon_is_free(&entry)).then(|| self.portrait(entity, &entry["image"], 40.0)).flatten();
             self.push(Kind::Glance, cell, |item| {
+                Portrait::put(portrait, item, picture_radius(entity, 40.0));
                 if flag(&card["show_name"], true) {
                     item.primary = format::name(entity, &entry["name"]).into();
                 }
@@ -1091,7 +1107,9 @@ impl<'a> Builder<'a> {
             press: None,
             ..Default::default()
         };
+        let portrait = icon_is_free(row).then(|| self.portrait(entity, &row["image"], 40.0)).flatten();
         self.push(Kind::Row, area, |item| {
+            Portrait::put(portrait, item, picture_radius(entity, 40.0));
             item.icon = format::icon(store, entity, &row["icon"]).into();
             item.has_color = true;
             item.color = rgb(color);

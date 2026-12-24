@@ -139,7 +139,7 @@ impl Badge {
         ui.last_radius(round);
         if let Some((key, source)) = self.picture {
             let place = Rect { x: area.x + 3.0, y: area.y + 3.0, w: PICTURE, h: PICTURE };
-            ui.image(Some(Shown { key, source, ..Default::default() }), place, COVER, false, PICTURE / 2.0, 1.0, silent());
+            ui.image(Some(Shown { key, source, ..Default::default() }), place, COVER, false, 12.0, 1.0, silent());
         }
     }
 }

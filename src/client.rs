@@ -124,6 +124,8 @@ enum Pending {
     Statistics(Feed, Value),
     Energy(Ticket),
     Media(Request),
+    /// The token for the logo of an integration.
+    Brand(Request),
     Service,
     Ignore,
 }
@@ -696,7 +698,12 @@ async fn session(
                     (Some(Pending::Media(request)), Ok(media)) => {
                         fetch(&mut images, &options.url, media["url"].as_str().unwrap_or(""), request);
                     }
-                    (Some(Pending::Media(request)), Err(error)) => {
+                    (Some(Pending::Brand(request)), Ok(answer)) => {
+                        let mark = if request.source.contains('?') { '&' } else { '?' };
+                        let source = format!("{}{mark}token={}", request.source, answer["token"].as_str().unwrap_or(""));
+                        fetch(&mut images, &options.url, &source, request);
+                    }
+                    (Some(Pending::Media(request) | Pending::Brand(request)), Err(error)) => {
                         emit(Event::Image(request, Err(error_text(&error))));
                     }
                     (Some(Pending::Service), Err(error)) => emit(Event::CallFailed(error_text(&error))),
@@ -714,6 +721,8 @@ async fn session(
                     if request.source.starts_with("media-source://") {
                         let message = json!({"type": "media_source/resolve_media", "media_content_id": request.source});
                         socket.request(message, Pending::Media(request)).await?;
+                    } else if request.source.starts_with(pictures::BRANDS) {
+                        socket.request(json!({"type": "brands/access_token"}), Pending::Brand(request)).await?;
                     } else {
                         let source = request.source.clone();
                         fetch(&mut images, &options.url, &source, request);

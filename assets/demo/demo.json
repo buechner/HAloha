@@ -187,7 +187,8 @@
        },
        {
         "type": "tile",
-        "entity": "person.anna"
+        "entity": "person.anna",
+        "show_entity_picture": true
        },
        {
         "type": "tile",
@@ -1679,7 +1680,8 @@
   "person.anna": {
    "s": "home",
    "a": {
-    "friendly_name": "Anna"
+    "friendly_name": "Anna",
+    "entity_picture": "/demo/anna"
    },
    "lc": 1798000000.0
   },
