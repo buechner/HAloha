@@ -106,6 +106,30 @@ Raspberry Pi 3 with Raspberry Pi OS Bookworm (64-bit). The device needs `seatd`,
 and no desktop may be running. Build on the same or an older release of the
 system: a build made on Trixie may not start on Bookworm.
 
+### Start at every boot
+
+Put the program `haloha` and the two files of the folder `pi` into one folder on the
+device, and run there:
+
+```sh
+sudo ./install.sh
+```
+
+It installs `seatd` and a few libraries, asks for the address of Home Assistant and a
+token, and starts HAloha now and at every boot. If a `config.toml` and `ha_token` are in
+the same folder, it takes those. HAloha runs as a user of its own without
+administrator rights, and starts again if it ever stops. The login prompt on the
+first console is off meanwhile; Ctrl+Alt+F2 opens another one.
+
+| | |
+| --- | --- |
+| Settings | `/etc/haloha/config.toml`, then `sudo systemctl restart haloha` |
+| New token | `/etc/haloha/ha_token`, then the same |
+| Messages | `journalctl -u haloha` |
+| Stop, start | `sudo systemctl stop haloha`, `sudo systemctl start haloha` |
+| Update | run `sudo ./install.sh` again with the new program; the settings stay |
+| Remove | `sudo ./install.sh --uninstall`; the settings stay in `/etc/haloha` |
+
 In this build, a keyboard opens on the screen when a text field is touched, for
 new to-do items and codes with letters. It has the German layout if `language` is
 German, and otherwise the English one. With a real keyboard, turn it off with

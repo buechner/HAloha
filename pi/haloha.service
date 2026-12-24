@@ -1,0 +1,23 @@
+[Unit]
+Description=HAloha, a viewer for Home Assistant dashboards
+Wants=seatd.service
+After=seatd.service systemd-user-sessions.service getty@tty1.service
+# The login prompt would use the same screen. Others are on Ctrl+Alt+F2 and so on.
+Conflicts=getty@tty1.service
+# Keep trying, for example until the screen is plugged in.
+StartLimitIntervalSec=0
+
+[Service]
+User=haloha
+ExecStart=/usr/local/bin/haloha --config /etc/haloha/config.toml
+Environment=LIBSEAT_BACKEND=seatd XDG_CACHE_HOME=/var/cache/haloha
+CacheDirectory=haloha
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
