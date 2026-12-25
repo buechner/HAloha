@@ -6,12 +6,12 @@ use crate::Kind;
 use crate::canvas::text_width;
 use crate::cards::{Actions, Builder};
 use crate::client::Command;
-use crate::features::{Choice, Press, call, texts};
+use crate::features::{Choice, Press, Spot, call, texts};
 use crate::format;
 use crate::grid::Rect;
 use crate::picture_cards::silent;
 use crate::store::{Entity, Store};
-use serde_json::json;
+use serde_json::{Value, json};
 
 const FIELD: f32 = 56.0;
 const ICON: f32 = 40.0;
@@ -45,9 +45,22 @@ pub(crate) struct ValueRow {
     kind: Kind,
     pub w: f32,
     pub height: f32,
+    /// Whether the name is inside of the field.
+    pub names: bool,
 }
 
 impl ValueRow {
+    /// The field in the window with the details, which already has the name as its title.
+    pub fn in_window(entity: &Entity, w: f32) -> Option<Self> {
+        let row = Self::new(entity, w)?;
+        Some(match entity.domain() {
+            "select" | "input_select" => Self { kind: Kind::Option, w: w - 44.6, height: 48.0, ..row },
+            "text" => Self { w: w - 37.0, ..row },
+            "input_text" => Self { w: 178.0f32.min(w / 2.0), names: false, ..row },
+            _ => row,
+        })
+    }
+
     /// `None` if the entity has no such field.
     pub fn new(entity: &Entity, w: f32) -> Option<Self> {
         let (kind, w, height) = match entity.domain() {
@@ -56,12 +69,12 @@ impl ValueRow {
             "text" | "input_text" => (Kind::Input, w - ICON, FIELD + 8.0),
             _ => return None,
         };
-        Some(Self { kind, w, height })
+        Some(Self { kind, w, height, names: names_itself(entity) })
     }
 }
 
 /// Whether the name is inside of the field.
-pub(crate) fn names_itself(entity: &Entity) -> bool {
+fn names_itself(entity: &Entity) -> bool {
     matches!(entity.domain(), "select" | "input_select" | "text" | "input_text")
 }
 
@@ -99,6 +112,10 @@ impl Builder<'_> {
         let store = self.context.store;
         let gone = entity.state == "unavailable";
         let place = Rect { x: area.x + area.w - row.w, y: area.y, w: row.w, h: FIELD };
+        if row.kind == Kind::Option {
+            let spot = Spot { entity, config: &Value::Null, area: Rect { h: row.height, ..place }, color: 0, unavailable: gone, turn: 1.0 };
+            return self.dropdown(&spot, choices(store, entity), "", None);
+        }
         if row.kind == Kind::Choice {
             let choices = choices(store, entity);
             let value = choices.iter().find(|c| c.selected).map_or(entity.state.clone(), |c| c.label.clone());
@@ -119,7 +136,7 @@ impl Builder<'_> {
         };
         self.push(Kind::Input, place, |item| {
             item.key = entity.id.as_str().into();
-            item.primary = if number { "" } else { name }.into();
+            item.primary = if row.names { name } else { "" }.into();
             item.value = value.into();
             item.secondary = if number { unit(entity) } else { format::text(store, "empty_value") }.into();
             item.toggle = if number { 2 } else { i32::from(password) };
@@ -154,7 +171,6 @@ mod tests {
     use super::*;
     use crate::cards::View;
     use crate::dials::Field;
-    use serde_json::Value;
 
     fn store(id: &str, state: &str, attributes: Value) -> Store {
         let mut store = Store::new("de");

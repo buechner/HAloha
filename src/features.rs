@@ -299,7 +299,6 @@ pub(crate) fn detail_controls(domain: &str) -> &'static [&'static str] {
         "water_heater" => &["target-temperature"],
         "humidifier" => &["target-humidity"],
         "media_player" => &["media-player-playback", "media-player-volume-slider"],
-        "number" | "input_number" => &["numeric-input"],
         _ => &[],
     }
 }

@@ -22,6 +22,8 @@ const GAP: f32 = 4.0;
 /// A date alone, and the least width beside a time.
 const DATE: f32 = 202.0;
 const LEAST: f32 = 44.0;
+/// With less than this, a date and a time are below each other in the window with the details.
+const NARROW: f32 = 160.0;
 /// From the row to the edge of the card.
 const EDGE: f32 = 15.0;
 
@@ -30,9 +32,44 @@ const EDGE: f32 = 15.0;
 pub(crate) struct DateRow {
     date: Option<(f32, f32)>,
     time: Option<(f32, f32)>,
+    /// How much lower the time is.
+    drop: f32,
 }
 
 impl DateRow {
+    /// The fields in the window with the details, below the state.
+    pub fn in_window(store: &Store, entity: &Entity, w: f32) -> Option<Self> {
+        let row = Self::new(store, entity, w)?;
+        let half_days = store.locale.half_days;
+        let clock = if half_days { 204.0 } else { 124.0 };
+        // A time with 24 hours has a small space beside it.
+        let time = Some((w - clock - if half_days { 0.0 } else { 3.0 }, clock));
+        let helper = entity.domain() == "input_datetime";
+        Some(match (row.date.is_some(), row.time.is_some()) {
+            (true, true) => {
+                let room = time.map_or(0.0, |(x, _)| x) - GAP;
+                let wide = if helper { room } else { room.min(DATE) };
+                if room >= NARROW {
+                    Self { date: Some((room - wide, wide)), time, drop: if helper { 0.0 } else { 4.0 } }
+                } else {
+                    // The time gets its own line.
+                    Self { date: Some((0.0, w)), time, drop: FIELD }
+                }
+            }
+            (true, false) => {
+                let wide = if helper { w } else { DATE.min(w) };
+                Self { date: Some((w - wide, wide)), time: None, drop: 0.0 }
+            }
+            _ => Self { date: None, time, drop: 0.0 },
+        })
+    }
+
+    /// The height of the fields in that window.
+    pub fn window_height(&self, entity: &Entity) -> f32 {
+        let below = if self.date.is_some() && entity.domain() != "input_datetime" { 8.0 } else { 0.0 };
+        (FIELD + self.drop).max(FIELD + below)
+    }
+
     /// `None` if the entity is neither a date nor a time.
     pub fn new(store: &Store, entity: &Entity, w: f32) -> Option<Self> {
         let has = |key: &str| entity.attr(key) == Some(&Value::Bool(true));
@@ -49,14 +86,14 @@ impl DateRow {
             (true, true) => {
                 let date = (w - ICON - GAP - clock).max(LEAST);
                 let x = ICON + date + GAP;
-                Self { date: Some((ICON, date)), time: Some((x, clock.min(w + EDGE - x))) }
+                Self { date: Some((ICON, date)), time: Some((x, clock.min(w + EDGE - x))), drop: 0.0 }
             }
             (true, false) => {
                 let wide = if entity.domain() == "date" { w / 2.0 } else { DATE.min(w * 0.6) };
-                Self { date: Some((w - wide, wide)), time: None }
+                Self { date: Some((w - wide, wide)), time: None, drop: 0.0 }
             }
             // A time with 24 hours has a small space beside it.
-            (false, true) => Self { date: None, time: Some((w - clock - if half_days { 0.0 } else { 3.0 }, clock)) },
+            (false, true) => Self { date: None, time: Some((w - clock - if half_days { 0.0 } else { 3.0 }, clock)), drop: 0.0 },
             (false, false) => return None,
         })
     }
@@ -141,7 +178,8 @@ impl Builder<'_> {
         }
         if let Some(at) = row.time {
             let typed = time_of(entity).map(|time| TypedTime::new(store, time)).unwrap_or_default();
-            self.push(Kind::Time, place(at), |item| {
+            let place = place(at);
+            self.push(Kind::Time, Rect { y: place.y + row.drop, ..place }, |item| {
                 item.key = entity.id.as_str().into();
                 item.value = typed.hour.as_str().into();
                 item.secondary = typed.minute.as_str().into();

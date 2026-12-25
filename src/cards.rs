@@ -1067,8 +1067,9 @@ impl<'a> Builder<'a> {
         let mut covers = [0; 3];
         let mut controls = vec![];
         let mut player = None;
+        let window = row[IN_WINDOW] == true;
         let dates = Some(entity).filter(|_| kind(row) == "").and_then(|e| DateRow::new(store, e, area.w));
-        let field = Some(entity).filter(|_| kind(row) == "").and_then(|e| ValueRow::new(e, area.w));
+        let field = Some(entity).filter(|_| kind(row) == "").and_then(|e| if window { ValueRow::in_window(e, area.w) } else { ValueRow::new(e, area.w) });
         let state = entity.state.as_str();
         match entity.domain() {
             _ if kind(row) == "attribute" => {
@@ -1087,7 +1088,10 @@ impl<'a> Builder<'a> {
             _ if value_row::has_slider(entity) || entity.domain() == "fan" && has_slider(entity) => {
                 let number = entity.domain() != "fan";
                 let words = if number { number_state(store, entity) } else { format::state(store, entity) };
-                let layout = FanSlider::new(area.w, &words);
+                let mut layout = FanSlider::new(area.w, &words);
+                if window {
+                    layout.x += 8.0;
+                }
                 tail = layout.tail;
                 let top = (area.h - LINE * layout.state.len() as f32) / 2.0;
                 for (i, line) in layout.state.iter().enumerate() {
@@ -1193,7 +1197,7 @@ impl<'a> Builder<'a> {
         };
         let portrait = icon_is_free(row).then(|| self.portrait(entity, &row["image"], 40.0)).flatten();
         let name = format::name(entity, &row["name"]);
-        let both = dates.as_ref().is_some_and(DateRow::both) || field.is_some() && value_row::names_itself(entity);
+        let both = dates.as_ref().is_some_and(DateRow::both) || field.as_ref().is_some_and(|f| f.names);
         if both {
             secondary.clear();
         }
@@ -1238,6 +1242,9 @@ impl<'a> Builder<'a> {
         }
     }
 }
+
+/// Set for the row in the window with the details, whose fields have other places.
+pub(crate) const IN_WINDOW: &str = "in window";
 
 fn inside(area: Rect) -> Rect {
     let half = BORDER / 2.0;

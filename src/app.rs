@@ -719,6 +719,12 @@ impl App {
 
     /// Remembers the place of an item on the page, for what opens beside it.
     fn anchor(&self, window: &MainWindow, index: usize) {
+        // In the window with the details, the page itself knows where it was touched.
+        let inside = index as i32 >= window.get_details_start();
+        window.set_menu_inside(inside);
+        if inside {
+            return;
+        }
         let above = || self.above.row_data(index - self.items.row_count());
         let Some(item) = self.items.row_data(index).or_else(above) else { return };
         window.set_menu_x(item.x);
@@ -1053,7 +1059,7 @@ impl App {
         let scale = window.window().scale_factor();
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
         let large = entity.is_some_and(|e| details::is_large(&e.id));
-        window.set_details_wide(self.graph.is_some() || entity.is_some() && (!large || self.page != Page::Main));
+        window.set_details_wide(self.graph.is_some() || entity.is_some_and(|e| details::has_row(&e.id) || self.page != Page::Main));
         window.set_details_full(self.graph.is_some());
         let mut controls =
             entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.page));

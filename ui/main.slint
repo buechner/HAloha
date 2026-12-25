@@ -38,7 +38,7 @@ export component MainWindow inherits Window {
     in property <length> strip-content;
     in property <Backdrop> backdrop;
     property <int> strip-start: items.length + above-items.length;
-    property <int> details-start: strip-start + strip-items.length;
+    out property <int> details-start: strip-start + strip-items.length;
     in property <length> content-height;
     in property <bool> show-header: true;
     in property <string> banner;
@@ -66,6 +66,8 @@ export component MainWindow inherits Window {
     in property <float> menu-w;
     in property <float> menu-h;
     in property <bool> menu-small;
+    // Whether it belongs to something in the window with the details.
+    in property <bool> menu-inside;
     in property <bool> code-open;
     in property <string> code-title;
     in property <bool> code-numeric;
@@ -137,6 +139,22 @@ export component MainWindow inherits Window {
     changed view-width => { root.resized(); }
     changed view-height => { root.resized(); }
     property <bool> writing: TextInputInterface.text-input-focused;
+    // What to open when the field in use has sent its text, which happens a moment after the cursor leaves it:
+    // 1 closes the details, 2 and more are their pages, and 100 and more are the views.
+    property <int> next;
+    function go(to: int) {
+        nothing.focus();
+        next = to;
+    }
+    // One step later than the field.
+    property <int> now;
+    changed next => { now = next; }
+    changed now => {
+        if now >= 100 { root.select-view(now - 100); }
+        else if now >= 2 { root.show-page(now - 2); }
+        else if now == 1 { root.close-details(); }
+        next = 0;
+    }
     changed writing => { Typing.focused = root.writing; }
     init => { Typing.window-height = self.height; }
     changed height => { Typing.window-height = self.height; }
@@ -171,7 +189,7 @@ export component MainWindow inherits Window {
                             color: active ? Theme.text : Theme.text.with-alpha(0.7); vertical-alignment: center;
                         }
                         Rectangle { y: parent.height - 2px; height: 2px; background: active ? Theme.text : transparent; }
-                        TouchArea { clicked => { nothing.focus(); root.select-view(tab.index); } }
+                        TouchArea { clicked => { root.go(100 + tab.index); } }
                     }
                 }
             }
@@ -249,13 +267,100 @@ export component MainWindow inherits Window {
         }
     }
 
+    if root.details-open: Rectangle {
+        background: #00000080;
+        TouchArea { clicked => { root.go(1); } }
+        dialog := Rectangle {
+            property <length> controls-y: root.details-wide ? 0px : root.details.toggle > 0 ? 224px : 168px;
+            property <length> body: root.details-height > 0px ? controls-y + root.details-height + (root.details-wide ? 0px : 12px) : 236px;
+            width: root.details-width + 48px;
+            y: min(40px, (root.height - self.height) / 2) - Typing.lift;
+            height: min(root.height - 16px, 64px + body);
+            border-radius: 24px; background: Theme.card; clip: true;
+            TouchArea { clicked => { nothing.focus(); } }
+            property <length> title-width: self.width - (root.details.back ? 88px : root.details.chart ? 172px : 124px);
+            if root.details.page != "": Text {
+                x: 60px; y: 15px; width: dialog.title-width; height: 20px;
+                text: root.details.name; color: Theme.secondary; vertical-alignment: center; overflow: elide;
+            }
+            Text {
+                x: 60px; y: root.details.page != "" ? 13px : 1px; width: dialog.title-width; height: 64px;
+                text: root.details.page != "" ? root.details.page : root.details.name; font-size: 20px; font-weight: 500; color: Theme.text; vertical-alignment: center; overflow: elide;
+            }
+            Rectangle {
+                x: 8px; y: 9.5px; width: 48px; height: 48px;
+                Icon { glyph: root.details.back ? "\u{F0141}" : "\u{F0156}"; size: 24px; color: Theme.text; }
+                TouchArea { clicked => { if root.details.back { scroll.content-y = 0; root.go(2); } else { root.go(1); } } }
+            }
+            if root.details.chart: Rectangle {
+                x: parent.width - 104px; y: 9.5px; width: 48px; height: 48px;
+                border-radius: 24px; background: chart.pressed ? Theme.divider : transparent;
+                Icon { glyph: "\u{F154E}"; size: 24px; color: Theme.text; }
+                chart := TouchArea { clicked => { scroll.content-y = 0; root.go(3); } }
+            }
+            if !root.details.back && !root.details.graph: Rectangle {
+                x: parent.width - 56px; y: 9.5px; width: 48px; height: 48px;
+                border-radius: 24px; background: about.pressed ? Theme.divider : transparent;
+                Icon { glyph: "\u{F02FD}"; size: 24px; color: Theme.text; }
+                about := TouchArea { clicked => { scroll.content-y = 0; root.go(4); } }
+            }
+            scroll := Flickable {
+                y: 64px; height: parent.height - 64px;
+                content-width: self.width; content-height: max(self.height, body);
+                interactive: !Gesture.dragging && body > self.height;
+                if root.writing: TouchArea { clicked => { nothing.focus(); } }
+                if root.probing: TouchArea { clicked => { root.leave(); } }
+                if !root.details-wide: Rectangle {
+                    y: 0; height: controls-y;
+                    Icon { y: 16px; glyph: root.details.icon; size: 56px; color: root.details.color; }
+                    Text { y: 84px; width: 100%; horizontal-alignment: center; text: root.details.state; font-size: 28px; color: Theme.text; overflow: elide; }
+                    Text { y: 124px; width: 100%; horizontal-alignment: center; text: root.details.changed; color: Theme.secondary; }
+                    if root.details.two-buttons: OnOffButtons {
+                        x: (parent.width - self.width) / 2; y: 154px; height: 56px; size: 56px;
+                        state: root.details.toggle; clicked(part) => { root.toggle-details(part); }
+                    }
+                    if root.details.toggle > 0 && !root.details.two-buttons: Switch {
+                        x: (parent.width - self.width) / 2; y: 160px; width: 76px; height: 48px; big: true;
+                        on: root.details.toggle == 2;
+                        toggled => { root.toggle-details(0); }
+                    }
+                }
+                Rectangle {
+                    x: 24px; y: controls-y; width: root.details-width; height: root.details-height;
+                    for item[index] in root.details-items: ItemView {
+                        item: item;
+                        probe(x, y) => { root.probe(root.details-start + index, x, y); }
+                        control(part) => {
+                            // A menu or a calendar opens beside it.
+                            Touched.x = self.absolute-position.x;
+                            Touched.y = self.absolute-position.y;
+                            Touched.width = self.width;
+                            Touched.height = self.height;
+                            nothing.focus();
+                            root.control(root.details-start + index, part);
+                        }
+                        typed-time(id, text) => { root.typed-time(id, text); }
+                        entered(id, text) => { root.entered(id, text); }
+                        set-dial(target, value) => { root.set-dial(root.details-start + index, target, value); }
+                        step-dial(target, up) => { root.step-dial(root.details-start + index, target, up); }
+                    }
+                }
+            }
+        }
+        for item in root.details-above: Rectangle {
+            x: dialog.x + 24px + item.x * 1px; y: dialog.y + 64px + scroll.content-y + dialog.controls-y + item.y * 1px;
+            width: item.w * 1px; height: item.h * 1px;
+            ItemView { x: 0; y: 0; item: item; }
+        }
+    }
+
     if root.menu-open: Menu {
         entries: root.menu;
         // A small menu ends at the right edge of its button.
-        field-x: root.menu-small ? max(8px, Touched.x + Touched.width - self.field-w) : root.menu-x * 1px;
-        field-y: root.menu-small ? Touched.y : root.height - flick.height + flick.content-y + root.menu-y * 1px;
-        field-w: root.menu-small ? min(root.width - 16px, 264px) : root.menu-w * 1px;
-        field-h: root.menu-small ? Touched.height : root.menu-h * 1px;
+        field-x: root.menu-small ? max(8px, Touched.x + Touched.width - self.field-w) : root.menu-inside ? Touched.x : root.menu-x * 1px;
+        field-y: root.menu-small || root.menu-inside ? Touched.y : root.height - flick.height + flick.content-y + root.menu-y * 1px;
+        field-w: root.menu-small ? min(root.width - 16px, 264px) : root.menu-inside ? Touched.width : root.menu-w * 1px;
+        field-h: root.menu-small || root.menu-inside ? Touched.height : root.menu-h * 1px;
         choose(index) => { root.choose(index); }
     }
 
@@ -297,82 +402,6 @@ export component MainWindow inherits Window {
         }
     }
 
-    if root.details-open: Rectangle {
-        background: #00000080;
-        TouchArea { clicked => { root.close-details(); } }
-        dialog := Rectangle {
-            property <length> controls-y: root.details-wide ? 0px : root.details.toggle > 0 ? 224px : 168px;
-            property <length> body: root.details-height > 0px ? controls-y + root.details-height + (root.details-wide ? 0px : 12px) : 236px;
-            width: root.details-width + 48px;
-            y: min(40px, (root.height - self.height) / 2);
-            height: min(root.height - 16px, 64px + body);
-            border-radius: 24px; background: Theme.card; clip: true;
-            TouchArea { }
-            property <length> title-width: self.width - (root.details.back ? 88px : root.details.chart ? 172px : 124px);
-            if root.details.page != "": Text {
-                x: 60px; y: 15px; width: dialog.title-width; height: 20px;
-                text: root.details.name; color: Theme.secondary; vertical-alignment: center; overflow: elide;
-            }
-            Text {
-                x: 60px; y: root.details.page != "" ? 13px : 1px; width: dialog.title-width; height: 64px;
-                text: root.details.page != "" ? root.details.page : root.details.name; font-size: 20px; font-weight: 500; color: Theme.text; vertical-alignment: center; overflow: elide;
-            }
-            Rectangle {
-                x: 8px; y: 9.5px; width: 48px; height: 48px;
-                Icon { glyph: root.details.back ? "\u{F0141}" : "\u{F0156}"; size: 24px; color: Theme.text; }
-                TouchArea { clicked => { if root.details.back { scroll.content-y = 0; root.show-page(0); } else { root.close-details(); } } }
-            }
-            if root.details.chart: Rectangle {
-                x: parent.width - 104px; y: 9.5px; width: 48px; height: 48px;
-                border-radius: 24px; background: chart.pressed ? Theme.divider : transparent;
-                Icon { glyph: "\u{F154E}"; size: 24px; color: Theme.text; }
-                chart := TouchArea { clicked => { scroll.content-y = 0; root.show-page(1); } }
-            }
-            if !root.details.back && !root.details.graph: Rectangle {
-                x: parent.width - 56px; y: 9.5px; width: 48px; height: 48px;
-                border-radius: 24px; background: about.pressed ? Theme.divider : transparent;
-                Icon { glyph: "\u{F02FD}"; size: 24px; color: Theme.text; }
-                about := TouchArea { clicked => { scroll.content-y = 0; root.show-page(2); } }
-            }
-            scroll := Flickable {
-                y: 64px; height: parent.height - 64px;
-                content-width: self.width; content-height: max(self.height, body);
-                interactive: !Gesture.dragging && body > self.height;
-                if root.probing: TouchArea { clicked => { root.leave(); } }
-                if !root.details-wide: Rectangle {
-                    y: 0; height: controls-y;
-                    Icon { y: 16px; glyph: root.details.icon; size: 56px; color: root.details.color; }
-                    Text { y: 84px; width: 100%; horizontal-alignment: center; text: root.details.state; font-size: 28px; color: Theme.text; overflow: elide; }
-                    Text { y: 124px; width: 100%; horizontal-alignment: center; text: root.details.changed; color: Theme.secondary; }
-                    if root.details.two-buttons: OnOffButtons {
-                        x: (parent.width - self.width) / 2; y: 154px; height: 56px; size: 56px;
-                        state: root.details.toggle; clicked(part) => { root.toggle-details(part); }
-                    }
-                    if root.details.toggle > 0 && !root.details.two-buttons: Switch {
-                        x: (parent.width - self.width) / 2; y: 160px; width: 76px; height: 48px; big: true;
-                        on: root.details.toggle == 2;
-                        toggled => { root.toggle-details(0); }
-                    }
-                }
-                Rectangle {
-                    x: 24px; y: controls-y; width: root.details-width; height: root.details-height;
-                    for item[index] in root.details-items: ItemView {
-                        item: item;
-                        probe(x, y) => { root.probe(root.details-start + index, x, y); }
-                        control(part) => { root.control(root.details-start + index, part); }
-                        set-dial(target, value) => { root.set-dial(root.details-start + index, target, value); }
-                        step-dial(target, up) => { root.step-dial(root.details-start + index, target, up); }
-                    }
-                }
-            }
-        }
-        for item in root.details-above: Rectangle {
-            x: dialog.x + 24px + item.x * 1px; y: dialog.y + 64px + scroll.content-y + dialog.controls-y + item.y * 1px;
-            width: item.w * 1px; height: item.h * 1px;
-            ItemView { x: 0; y: 0; item: item; }
-        }
-    }
-
     if root.question != "": Rectangle {
         background: #00000080;
         TouchArea { }
@@ -386,8 +415,9 @@ export component MainWindow inherits Window {
     }
 
     if root.date.open: DatePicker {
-        field-x: root.menu-x * 1px; field-w: root.menu-w * 1px; field-h: root.menu-h * 1px;
-        field-y: root.height - flick.height + flick.content-y + root.menu-y * 1px;
+        field-x: root.menu-inside ? Touched.x : root.menu-x * 1px; field-w: root.menu-inside ? Touched.width : root.menu-w * 1px;
+        field-h: root.menu-inside ? Touched.height : root.menu-h * 1px;
+        field-y: root.menu-inside ? Touched.y : root.height - flick.height + flick.content-y + root.menu-y * 1px;
         view: root.date; days: root.picker-days; cancel-text: root.cancel-text;
         press(button, index) => { root.pick(button, index); }
     }

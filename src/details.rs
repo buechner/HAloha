@@ -4,12 +4,14 @@
 //! NOTICE.md.
 
 use crate::canvas::{Align, Canvas};
-use crate::cards::{Builder, View, as_config};
+use crate::cards::{Builder, IN_WINDOW, View, as_config};
 use crate::chart_touch::quiet;
+use crate::date_row::DateRow;
 use crate::features::{detail_controls, supported, total_height};
 use crate::grid::Rect;
 use crate::logbook::has_logbook;
 use crate::store::{Entity, Feed, Store, domain};
+use crate::value_row::ValueRow;
 use crate::{color, format, history, statistics};
 use serde_json::{Value, json};
 
@@ -37,6 +39,16 @@ pub fn is_large(id: &str) -> bool {
             | "lawn_mower" | "light" | "lock" | "media_player" | "person" | "remote" | "script" | "scene" | "siren" | "sun"
             | "switch" | "time" | "timer" | "timer_list" | "update" | "vacuum" | "valve" | "water_heater" | "weather"
     )
+}
+
+/// These also show the state in a row, and fields to change it below.
+fn has_dates(id: &str) -> bool {
+    matches!(domain(id), "date" | "datetime" | "input_datetime" | "time")
+}
+
+/// Whether the window begins with a row instead of a large icon.
+pub fn has_row(id: &str) -> bool {
+    !is_large(id) || has_dates(id)
 }
 
 pub fn has_history(id: &str) -> bool {
@@ -77,21 +89,44 @@ impl Builder<'_> {
             return self.finish(end + PADDING);
         }
         let large = is_large(&entity.id);
-        if large && page == Page::Main {
+        let dates = has_dates(&entity.id) && page == Page::Main;
+        if large && page == Page::Main && !dates {
             self.features(entity, &controls, area, 1, color, None, 1.0);
             return self.finish(total_height(entity, &controls));
         }
         let mut y = 16.0;
-        if !large {
+        if !large || dates {
             let row = as_config(&json!({
-                "entity": entity.id, "secondary_info": "last-changed", "tap_action": {"action": "none"}, "hold_action": {"action": "none"},
+                "entity": entity.id, IN_WINDOW: true, "type": if dates { json!("simple-entity") } else { Value::Null }, "secondary_info": "last-changed", "tap_action": {"action": "none"}, "hold_action": {"action": "none"},
             }));
-            self.row(&Value::Null, &row, Rect { y: PADDING, h: ROW, ..area }, true);
-            if let Some(item) = self.last_item() {
+            // Most fields are higher than the state.
+            let place = match entity.domain() {
+                "text" => Rect { y: PADDING + 4.0, h: 60.0, ..area },
+                _ => match ValueRow::in_window(entity, area.w) {
+                    Some(field) => Rect { y: PADDING + 4.0, h: field.height, ..area },
+                    None => Rect { y: PADDING, h: ROW, ..area },
+                },
+            };
+            let first = self.items.len();
+            self.row(&Value::Null, &row, place, true);
+            if let Some(item) = self.items.get_mut(first) {
                 // The name is closer to the icon than in a card.
                 item.vertical = true;
             }
             y = PADDING + ROW;
+            if let Some(field) = ValueRow::in_window(entity, area.w) {
+                y = PADDING + 8.0 + field.height;
+            }
+            if dates {
+                y += 12.0;
+                // A helper keeps its fields, but does not allow to use them.
+                let shown = entity.state != "unavailable" || entity.domain() == "input_datetime";
+                if let Some(fields) = DateRow::in_window(self.context.store, entity, area.w).filter(|_| shown) {
+                    self.date_fields(entity, "", &fields, Rect { y, ..area });
+                    y += fields.window_height(entity);
+                }
+                return self.finish(y + PADDING);
+            }
             if !controls.is_empty() {
                 y += 16.0;
                 self.features(entity, &controls, Rect { y, ..area }, 1, color, None, 1.0);
@@ -225,5 +260,49 @@ mod tests {
         assert_eq!(view.feeds.len(), 2);
         assert_eq!(texts(&view)[0], "History");
         assert!(!view.items.iter().any(|i| i.kind == Kind::Slide));
+    }
+
+    #[test]
+    fn dates_and_times_have_fields() {
+        let show = |id: &str, state: &str, attributes: Value, half_days: bool, w: f32| {
+            let mut store = store(id, state, attributes);
+            store.locale.half_days = half_days;
+            let view = Builder::new(&store, w, true, 1000.0).details(store.get(id).unwrap(), Page::Main);
+            assert!(view.items.iter().all(|i| i.x >= 0.0 && i.x + i.w <= w && i.y + i.h <= view.height), "{id}");
+            assert!(view.feeds.is_empty() && view.items[0].kind == Kind::Row);
+            let fields: Vec<_> = view.items[1..].iter().map(|i| (i.kind, i.x, i.y, i.w)).collect();
+            (view.height, fields)
+        };
+        let both = json!({"has_date": true, "has_time": true});
+        let state = "2026-07-01 08:30:00";
+        assert_eq!(show("date.a", "2026-07-01", json!({}), false, 521.0), (172.0, vec![(Kind::Day, 319.0, 84.0, 202.0)]));
+        assert_eq!(show("time.a", "08:30:00", json!({}), false, 521.0), (164.0, vec![(Kind::Time, 394.0, 84.0, 124.0)]));
+        let (height, fields) = show("datetime.a", "2026-07-01T08:30:00+00:00", json!({}), false, 521.0);
+        assert_eq!((height, fields), (172.0, vec![(Kind::Day, 188.0, 84.0, 202.0), (Kind::Time, 394.0, 88.0, 124.0)]));
+        let (height, fields) = show("input_datetime.a", state, both.clone(), false, 521.0);
+        assert_eq!((height, fields), (164.0, vec![(Kind::Day, 0.0, 84.0, 390.0), (Kind::Time, 394.0, 84.0, 124.0)]));
+        // Below each other in a small window.
+        let (height, fields) = show("input_datetime.a", state, both.clone(), true, 320.0);
+        assert_eq!((height, fields), (220.0, vec![(Kind::Day, 0.0, 84.0, 320.0), (Kind::Time, 116.0, 140.0, 204.0)]));
+        // Without a value, only a helper has fields.
+        assert!(show("date.a", "unavailable", json!({}), false, 521.0).1.is_empty());
+        assert_eq!(show("input_datetime.a", "unavailable", both, false, 521.0).1.len(), 2);
+    }
+
+    #[test]
+    fn values_have_fields_above_the_history() {
+        let show = |id: &str, attributes: Value| {
+            let store = store(id, "1", attributes);
+            let view = show(&store, id, Page::Main);
+            let row = &view.items[0];
+            assert_eq!(row.kind, Kind::Row);
+            let field = view.items.iter().find(|i| matches!(i.kind, Kind::Input | Kind::Option));
+            (field.map(|f| (f.kind, f.x.round(), f.w.round())), !row.primary.is_empty(), texts(&view).contains(&"History".into()))
+        };
+        assert_eq!(show("number.a", json!({"mode": "slider"})), (None, true, true));
+        assert_eq!(show("number.a", json!({"mode": "box", "min": 0, "max": 10})), (Some((Kind::Input, 465.0, 67.0)), true, true));
+        assert_eq!(show("select.a", json!({"options": ["1", "2"]})), (Some((Kind::Option, 45.0, 487.0)), false, true));
+        assert_eq!(show("text.a", json!({})), (Some((Kind::Input, 37.0, 495.0)), false, true));
+        assert_eq!(show("input_text.a", json!({})), (Some((Kind::Input, 354.0, 178.0)), true, true));
     }
 }
