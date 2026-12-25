@@ -51,6 +51,8 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "error" => "Error",
         "not_found" if de => "Entität nicht gefunden",
         "not_found" => "Entity not found",
+        "empty_value" if de => "(leerer Wert)",
+        "empty_value" => "(empty value)",
         "area_not_found" if de => "Bereich nicht gefunden.",
         "area_not_found" => "Area not found.",
         "no_menu" if de => "Ein Seitenmenü gibt es hier nicht",
@@ -761,7 +763,11 @@ pub fn state_parts(store: &Store, entity: &Entity) -> (String, String) {
         || entity.attr("state_class").is_some()
         || matches!(domain, "counter" | "input_number" | "number")
     {
-        let value = number(state, registry.and_then(|r| r.precision), &store.locale);
+        // Whole numbers that change in whole steps have no decimals.
+        let whole = |n: Option<f64>| n.is_some_and(|n| n.fract() == 0.0);
+        let whole = whole(entity.attr_f64("step")) && whole(state.parse().ok());
+        let digits = registry.and_then(|r| r.precision).or(whole.then_some(0));
+        let value = number(state, digits, &store.locale);
         let unit = translated("unit_of_measurement").map(String::as_str).or(unit);
         return (value, unit.unwrap_or("").to_string());
     }
@@ -1302,5 +1308,15 @@ mod tests {
             texts("en"),
             ["In 3 hours", "Tomorrow", "In 2 days", "In 3 days", "Next week", "Next month", "In 2 months", "2 days ago"]
         );
+    }
+
+    #[test]
+    fn whole_steps_have_no_decimals() {
+        let show = |value: &str, step: f64| {
+            let mut store = Store::new("en");
+            store.apply_states(&json!({"a": {"number.a": {"s": value, "a": {"step": step}}}}));
+            state(&store, store.get("number.a").unwrap())
+        };
+        assert_eq!([show("42.0", 1.0), show("42.5", 1.0), show("42.0", 0.5)], ["42", "42.5", "42.0"]);
     }
 }

@@ -1,6 +1,7 @@
 //! Connects Home Assistant events, the open dashboard and the window.
 
 use crate::date_row::{self, Part};
+use crate::value_row;
 use crate::action::{self, Effect};
 use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
@@ -263,6 +264,9 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     });
     connect!(on_typed_time, |app, id, text| if let Some(part) = Part::read(&text) {
         app.set_time(&id, part);
+    });
+    connect!(on_entered, |app, id, text| if let Some(command) = app.store.get(&id).and_then(|e| value_row::set_text(e, &text)) {
+        (app.send)(command);
     });
     connect!(on_toggle_details, |app, part| if let Some(entity) = app.details.as_deref().and_then(|id| app.store.get(id)) {
         let buttons = cards::switch_look(entity).buttons;
@@ -832,9 +836,10 @@ impl App {
         let Some(spec) = self.actions.get(index).and_then(|a| a.dial.clone()) else { return };
         let Some(entity) = self.store.entities.get_mut(&spec.entity) else { return };
         // The window calculates with less precision; remove the error.
-        let value = ((value / spec.step).round() * spec.step * 1000.0).round() / 1000.0;
+        let base = if spec.field == Field::Number { spec.min } else { 0.0 };
+        let value = ((base + ((value - base) / spec.step).round() * spec.step) * 1e6).round() / 1e6;
         let value = value.clamp(spec.min, spec.max);
-        if spec.field == Field::Percentage && entity.attr_f64("percentage") == Some(value) {
+        if matches!(spec.field, Field::Percentage | Field::Number) && spec.field.read(entity, 1) == Some(value) {
             return;
         }
         let before = entity.clone();

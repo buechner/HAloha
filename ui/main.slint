@@ -83,6 +83,8 @@ export component MainWindow inherits Window {
     callback typed(int, string);
     // An entity, and a part of its time.
     callback typed-time(string, string);
+    // An entity, and its new text or number.
+    callback entered(string, string);
     // A place in a chart, and a tap beside everything.
     callback probe(int, float, float);
     callback leave();
@@ -191,6 +193,7 @@ export component MainWindow inherits Window {
                 }
                 typed(text) => { root.typed(index, text); }
                 typed-time(id, text) => { root.typed-time(id, text); }
+                entered(id, text) => { root.entered(id, text); }
                 set-dial(target, value) => { root.set-dial(index, target, value); }
                 step-dial(target, up) => { root.step-dial(index, target, up); }
             }
@@ -232,6 +235,7 @@ export component MainWindow inherits Window {
                 }
                 typed(text) => { root.typed(root.items.length + index, text); }
                 typed-time(id, text) => { root.typed-time(id, text); }
+                entered(id, text) => { root.entered(id, text); }
                 grip(kind, y) => { root.grip(root.items.length + index, kind, y); }
             }
         }

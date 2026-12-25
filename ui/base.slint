@@ -94,25 +94,28 @@ export component Switch inherits Rectangle {
 
 // Percentages from 0 to 100. The value is sent when the finger is lifted.
 export component Slider inherits Rectangle {
-    // Below 0 if there is none; the thumb is then inside the track, as in the original.
+    // Below the least if there is none; the thumb is then inside the track, as in the original.
     in property <float> value;
     in property <float> step: 1;
+    in property <float> least: 0;
+    in property <float> most: 100;
     in property <bool> enabled: true;
     callback changed-to(float);
     property <bool> dragged;
     property <float> position;
-    property <float> shown: dragged ? position : clamp(value, 0, 100);
+    property <float> shown: dragged ? position : clamp(value, least, most);
+    property <float> part: most > least ? (shown - least) / (most - least) : 0;
     pure function value-at(x: length) -> float {
-        return clamp(round(clamp(x / root.width, 0, 1) * 100 / root.step) * root.step, 0, 100);
+        return clamp(least + round(clamp(x / root.width, 0, 1) * (most - least) / root.step) * root.step, least, most);
     }
     opacity: enabled ? 1 : 0.5;
     Rectangle { height: 4px; border-radius: 2px; background: Theme.disabled; }
-    Rectangle { x: 0; height: 4px; width: root.width * shown / 100; border-radius: 2px; background: Theme.primary; }
-    Rectangle { x: !dragged && value < 0 ? 0px : root.width * shown / 100 - 8px; width: 16px; height: 16px; border-radius: 8px; background: Theme.primary; }
+    Rectangle { x: 0; height: 4px; width: root.width * part; border-radius: 2px; background: Theme.primary; }
+    Rectangle { x: !dragged && value < least ? 0px : root.width * part - 8px; width: 16px; height: 16px; border-radius: 8px; background: Theme.primary; }
     if dragged: Rectangle {
-        x: root.width * shown / 100 - self.width / 2; y: -20px; width: tip.preferred-width + 12px; height: 20px;
+        x: root.width * part - self.width / 2; y: -20px; width: tip.preferred-width + 12px; height: 20px;
         border-radius: 4px; background: Theme.tooltip;
-        tip := Text { text: round(shown); font-size: 12px; color: Theme.text; }
+        tip := Text { text: step < 1 ? round(shown * 1000) / 1000 : round(shown); font-size: 12px; color: Theme.text; }
     }
     touch := TouchArea {
         // The thumb reaches over both ends.

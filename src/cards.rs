@@ -4,6 +4,7 @@
 //! (Apache-2.0), see NOTICE.md.
 
 use crate::date_row::DateRow;
+use crate::value_row::{self, ValueRow};
 use crate::canvas::{Align, Canvas, Face, Palette, rgb, styled_width, text_width, wrap};
 use crate::action::{self, toggles_by_default};
 use crate::area_card;
@@ -951,11 +952,15 @@ impl<'a> Builder<'a> {
         if let Some(dates) = self.entity(&row["entity"]).filter(|_| shown).and_then(|e| DateRow::new(store, e, w)) {
             return dates.height();
         }
+        if let Some(value) = self.entity(&row["entity"]).filter(|_| shown).and_then(|e| ValueRow::new(e, w)) {
+            return value.height;
+        }
         // Two lines of text are higher than the icon.
         let two_lines = has_secondary(row)
             || self.entity(&row["entity"]).filter(|_| shown).is_some_and(|e| match e.domain() {
                 "humidifier" => humidifier_texts(store, e).2.is_some(),
                 "fan" if has_slider(e) => FanSlider::new(w, &format::state(store, e)).state.len() > 1,
+                _ if value_row::has_slider(e) => FanSlider::new(w, &number_state(store, e)).state.len() > 1,
                 _ => false,
             });
         let covers = self.entity(&row["entity"]).is_some_and(|e| e.domain() == "cover" && !e.is_missing_value());
@@ -1040,6 +1045,7 @@ impl<'a> Builder<'a> {
         let mut controls = vec![];
         let mut player = None;
         let dates = Some(entity).filter(|_| kind(row) == "").and_then(|e| DateRow::new(store, e, area.w));
+        let field = Some(entity).filter(|_| kind(row) == "").and_then(|e| ValueRow::new(e, area.w));
         let state = entity.state.as_str();
         match entity.domain() {
             _ if kind(row) == "attribute" => {
@@ -1050,19 +1056,27 @@ impl<'a> Builder<'a> {
                 value = format!("{}{text}{}", around("prefix"), around("suffix"));
             }
             _ if kind(row) == "simple-entity" => value = format::state(store, entity),
-            "fan" if has_slider(entity) => {
-                let layout = FanSlider::new(area.w, &format::state(store, entity));
+            _ if value_row::has_slider(entity) || entity.domain() == "fan" && has_slider(entity) => {
+                let number = entity.domain() != "fan";
+                let words = if number { number_state(store, entity) } else { format::state(store, entity) };
+                let layout = FanSlider::new(area.w, &words);
                 tail = layout.tail;
                 let top = (area.h - LINE * layout.state.len() as f32) / 2.0;
                 for (i, line) in layout.state.iter().enumerate() {
                     texts.text(line, area.w, top + LINE * (i as f32 + 0.5), 14.0, self.palette.text, false, Align::Right);
                 }
                 switch.disabled = state == "unavailable";
-                let step = entity.attr_f64("percentage_step").filter(|s| *s > 0.0).unwrap_or(1.0);
-                dial = Some(DialSpec { entity: id.to_string(), field: Field::Percentage, min: 0.0, max: 100.0, step });
-                slider = Some((layout, entity.attr_f64("percentage"), step));
+                let (field, value, (min, max, step)) = if number {
+                    (Field::Number, state.parse().ok(), value_row::limits(entity))
+                } else {
+                    let step = entity.attr_f64("percentage_step").filter(|s| *s > 0.0).unwrap_or(1.0);
+                    (Field::Percentage, entity.attr_f64("percentage"), (0.0, 100.0, step))
+                };
+                dial = Some(DialSpec { entity: id.to_string(), field, min, max, step });
+                slider = Some((layout, value, (min, max, step)));
             }
             _ if dates.is_some() => tail = dates.as_ref().map_or(0.0, |d| d.tail(area.w)),
+            _ if field.is_some() => tail = field.as_ref().map_or(0.0, |f| f.w),
             "media_player" => {
                 let layout = MediaRow::new(entity, area.w);
                 tail = media_row::width(&layout.top).min(area.w - ROW_ICON - ROW_PADDING);
@@ -1139,7 +1153,7 @@ impl<'a> Builder<'a> {
         };
         let portrait = icon_is_free(row).then(|| self.portrait(entity, &row["image"], 40.0)).flatten();
         let name = format::name(entity, &row["name"]);
-        let both = dates.as_ref().is_some_and(DateRow::both);
+        let both = dates.as_ref().is_some_and(DateRow::both) || field.is_some() && value_row::names_itself(entity);
         if both {
             secondary.clear();
         }
@@ -1160,10 +1174,11 @@ impl<'a> Builder<'a> {
                 item.key = texts.key().into();
                 item.labels = ModelRc::new(VecModel::from(texts.labels));
             }
-            if let Some((layout, value, step)) = slider {
+            if let Some((layout, value, (least, most, step))) = slider {
                 item.slider_x = layout.x;
                 item.slider_w = layout.w;
-                item.slider_value = value.unwrap_or(-1.0) as f32;
+                (item.slider_least, item.slider_most) = (least as f32, most as f32);
+                item.slider_value = value.unwrap_or(least - 1.0) as f32;
                 item.slider_step = step as f32;
             }
             item.button = button.into();
@@ -1174,6 +1189,9 @@ impl<'a> Builder<'a> {
         }
         if let Some(dates) = dates {
             self.date_fields(entity, &name, &dates, area);
+        }
+        if let Some(field) = field {
+            self.value_field(entity, &name, &field, area);
         }
     }
 }
@@ -1389,7 +1407,12 @@ fn has_slider(entity: &Entity) -> bool {
     entity.domain() == "fan" && supports(entity, 1) && !supports(entity, 48) && (100.0 / step).round() + 1.0 > 6.0
 }
 
-/// Places of the slider and the state in the row of a fan.
+/// The state beside a slider.
+fn number_state(store: &Store, entity: &Entity) -> String {
+    if entity.domain() == "number" && entity.is_missing_value() { "—".into() } else { format::state(store, entity) }
+}
+
+/// Places of the slider and the state in the row of a fan or a number.
 struct FanSlider {
     tail: f32,
     x: f32,

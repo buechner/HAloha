@@ -146,6 +146,7 @@ impl Builder<'_> {
             let dial = DialSpec { entity: id.to_string(), field: Field::Volume, min: 0.0, max: 100.0, step: 1.0 };
             self.push(Kind::Row, place, |item| {
                 item.slider_w = place.w;
+                item.slider_most = 100.0;
                 item.slider_value = Field::Volume.read(entity, 1).unwrap_or(-1.0) as f32;
                 item.slider_step = 1.0;
             }, Actions { entity: Some(id.to_string()), dial: Some(dial), ..silent() });
