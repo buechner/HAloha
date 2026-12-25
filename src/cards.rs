@@ -3,6 +3,7 @@
 //! Sizes, defaults and behaviour follow the Home Assistant frontend
 //! (Apache-2.0), see NOTICE.md.
 
+use crate::special_rows::{self, Edge};
 use crate::date_row::DateRow;
 use crate::value_row::{self, ValueRow};
 use crate::canvas::{Align, Canvas, Face, Palette, rgb, styled_width, text_width, wrap};
@@ -293,7 +294,10 @@ impl<'a> Builder<'a> {
         match kind(card) {
             "tile" => tile_rows(card) as f32,
             "button" => 4.0 * f32::from(flag(&card["show_icon"], true)) + f32::from(flag(&card["show_name"], true)),
-            "entities" => list("entities").max(1) as f32 + if self.has_header(card) { 2.0 } else { 0.0 },
+            "entities" => {
+                let edges = ["header", "footer"].iter().filter(|k| !card[**k].is_null()).count();
+                list("entities").max(1) as f32 + if self.has_header(card) { 2.0 } else { 0.0 } + 3.0 * edges as f32
+            }
             "glance" => {
                 let per_row = ["show_icon", "show_name", "show_state"].iter().filter(|k| flag(&card[**k], true)).count();
                 let rows = list("entities").div_ceil(card["columns"].as_u64().unwrap_or(5).max(1) as usize);
@@ -319,7 +323,7 @@ impl<'a> Builder<'a> {
                 let numeric = self.entity(&card["entity"]).is_some_and(|e| e.attr_str("code_format") == Some("number"));
                 if numeric { 10.0 } else { 4.0 }
             }
-            "entity" | "sensor" | "statistic" => 2.0 + if crate::sparkline::Footer::of(card).is_some() { 3.0 } else { 0.0 },
+            "entity" | "sensor" | "statistic" => 2.0 + if crate::sparkline::Footer::of(card).is_some() || !card["footer"].is_null() { 3.0 } else { 0.0 },
             "picture" => 5.0,
             "markdown" => card["card_size"].as_f64().map_or_else(
                 || {
@@ -374,9 +378,11 @@ impl<'a> Builder<'a> {
             }
             "entities" => {
                 let rows = self.rows(card);
-                let heights: f32 = rows.iter().enumerate().map(|(i, r)| self.row_height(r, i == 0, w - BORDER - 32.0)).sum();
-                let header = if self.has_header(card) { TITLE - 8.0 } else { 16.0 };
-                header + heights + GAP * rows.len().saturating_sub(1) as f32 + 16.0 + BORDER
+                let on_top = self.starts_with_rows(card);
+                let heights: f32 = rows.iter().enumerate().map(|(i, r)| self.row_height(r, on_top && i == 0, w - BORDER - 32.0)).sum();
+                let title = if self.has_header(card) { TITLE - 8.0 } else { 16.0 };
+                let edges = self.edge_height(&card["header"], Edge::Header, w - BORDER) + self.edge_height(&card["footer"], Edge::Footer, w - BORDER);
+                title + heights + GAP * rows.len().saturating_sub(1) as f32 + edges + BORDER
             }
             "glance" => {
                 let (_, rows, cell) = glance_grid(card);
@@ -921,6 +927,11 @@ impl<'a> Builder<'a> {
         card["title"].is_string() || card["icon"].is_string() || !self.header_toggle(card).is_empty()
     }
 
+    /// Whether nothing is above the rows. Then a section at their start has no line.
+    fn starts_with_rows(&self, card: &Value) -> bool {
+        !self.has_header(card) && card["header"].is_null()
+    }
+
     fn rows(&self, card: &Value) -> Vec<Value> {
         card["entities"]
             .as_array()
@@ -928,11 +939,8 @@ impl<'a> Builder<'a> {
             .flatten()
             .map(as_config)
             .filter_map(|row| {
-                if kind(&row) == "conditional" {
-                    condition::all(&self.context, &row["conditions"]).then(|| as_config(&row["row"]))
-                } else {
-                    self.visible(&row).then_some(row)
-                }
+                let shown = kind(&row) == "conditional" || self.visible(&row);
+                special_rows::resolve(self, row).filter(|_| shown)
             })
             .collect()
     }
@@ -944,6 +952,9 @@ impl<'a> Builder<'a> {
     }
 
     fn row_height(&self, row: &Value, first: bool, w: f32) -> f32 {
+        if special_rows::is_special(row) {
+            return self.special_height(row, w);
+        }
         if let Some(entity) = self.media_player(row) {
             return MediaRow::new(entity, w).height();
         }
@@ -980,6 +991,12 @@ impl<'a> Builder<'a> {
     fn entities(&mut self, card: &Value, area: Rect) {
         self.passive(Kind::Surface, area, |_| {});
         let area = inside(area);
+        let footer = self.edge_height(&card["footer"], Edge::Footer, area.w);
+        self.edge(&card["footer"], Edge::Footer, Rect { y: area.y + area.h - footer, h: footer, ..area });
+        let header = self.edge_height(&card["header"], Edge::Header, area.w);
+        self.edge(&card["header"], Edge::Header, Rect { h: header, ..area });
+        let area = Rect { y: area.y + header, h: area.h - header, ..area };
+        let on_top = self.starts_with_rows(card);
         let mut y = area.y + 16.0;
         if self.has_header(card) {
             self.title(card, Rect { h: TITLE, ..area }, 20.0);
@@ -999,8 +1016,9 @@ impl<'a> Builder<'a> {
             }
         }
         for (index, row) in self.rows(card).iter().enumerate() {
-            let h = self.row_height(row, index == 0, area.w - 32.0);
-            self.row(card, row, Rect { x: area.x + 16.0, y, w: area.w - 32.0, h }, index == 0);
+            let first = on_top && index == 0;
+            let h = self.row_height(row, first, area.w - 32.0);
+            self.row(card, row, Rect { x: area.x + 16.0, y, w: area.w - 32.0, h }, first);
             y += h + GAP;
         }
     }
@@ -1014,6 +1032,7 @@ impl<'a> Builder<'a> {
                     item.vertical = !first;
                 });
             }
+            _ if special_rows::is_special(row) => return self.special_row(row, area),
             "" | "attribute" | "simple-entity" => {}
             // An explicit row type such as "toggle" still has an entity to show.
             _ if row["entity"].is_string() => {}
@@ -1053,11 +1072,16 @@ impl<'a> Builder<'a> {
         let state = entity.state.as_str();
         match entity.domain() {
             _ if kind(row) == "attribute" => {
-                let text = entity.attr(row["attribute"].as_str().unwrap_or("")).map_or("—".into(), |v| {
-                    v.as_str().map_or_else(|| format::number(&v.to_string(), None, &store.locale), str::to_string)
-                });
+                let key = row["attribute"].as_str().unwrap_or("");
                 let around = |key: &str| row[key].as_str().unwrap_or("").to_string();
-                value = format!("{}{text}{}", around("prefix"), around("suffix"));
+                let (prefix, suffix) = (around("prefix"), around("suffix"));
+                let moment = || entity.attr_str(key).filter(|_| !row["time_format"].is_null()).and_then(|t| format::moment(store, t, &row["time_format"], self.now));
+                let text = moment().or_else(|| match suffix.as_str() {
+                    "" => format::attribute(store, entity, key),
+                    // It takes the place of the unit.
+                    _ => format::attribute_parts(store, entity, key).map(|p| p.0),
+                });
+                value = format!("{prefix} {} {suffix}", text.unwrap_or_else(|| "—".into())).trim().to_string();
             }
             _ if kind(row) == "simple-entity" => value = format::state(store, entity),
             _ if value_row::has_slider(entity) || entity.domain() == "fan" && has_slider(entity) => {
@@ -1093,6 +1117,12 @@ impl<'a> Builder<'a> {
                 tail = self.weather_row(entity, &mut texts, area);
             }
             "timer" => value = format::remaining_time(store, entity, self.now),
+            "sensor" if matches!(entity.attr_str("device_class"), Some("timestamp" | "uptime")) && !entity.is_missing_value() => {
+                let total = json!("total");
+                let usual = if entity.attr_str("device_class") == Some("uptime") { &total } else { &Value::Null };
+                let wanted = if row["time_format"].is_null() { usual } else { &row["time_format"] };
+                value = format::moment(store, state, wanted, self.now).unwrap_or_else(|| format::state(store, entity));
+            }
             "humidifier" | "climate" | "water_heater" if !entity.is_missing_value() => {
                 let (label, target, current) = climate_texts(store, entity);
                 let label_w = styled_width(&label, 14.0, Face::Bold);

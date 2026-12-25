@@ -990,6 +990,34 @@ pub fn relative_time(store: &Store, at: f64, now: f64) -> String {
     relative(store, (now - at).max(0.0), local(at), local(now))
 }
 
+/// A time in the way that `time_format` of a row asks for: "relative", "total", "date", "time" or "datetime".
+pub fn moment(store: &Store, text: &str, wanted: &Value, now: f64) -> Option<String> {
+    let at = DateTime::parse_from_rfc3339(text).ok()?.with_timezone(&Local);
+    let seconds = at.timestamp_millis() as f64 / 1000.0;
+    let style = wanted["style"].as_str();
+    Some(match wanted.as_str().or(wanted["type"].as_str()).unwrap_or("relative") {
+        "date" if style == Some("short") => numeric_date(store, at.date_naive()),
+        "date" => long_date(store, at.date_naive()),
+        "time" if style == Some("long") => time_with_seconds(store, &at),
+        "time" => time(store, &at),
+        "datetime" if style == Some("short") => format!("{}, {}", numeric_date(store, at.date_naive()), clock_time(store, at.time())),
+        "datetime" => long_date_time(store, at.naive_local()),
+        "total" => {
+            let today = DateTime::from_timestamp(now as i64, 0)?.with_timezone(&Local).date_naive();
+            let (from, to) = if seconds <= now { (at.date_naive(), today) } else { (today, at.date_naive()) };
+            let (count, en, de, de_many) = distance(store, (now - seconds).abs(), from, to);
+            match (is_german(store), count) {
+                (true, 1) => format!("1 {de}"),
+                // "5 Tage", but "vor 5 Tagen".
+                (true, _) if matches!(en, "day" | "month" | "year") => format!("{count} {}", de_many.trim_end_matches('n')),
+                (true, _) => format!("{count} {de_many}"),
+                (false, _) => format!("{count} {en}{}", if count == 1 { "" } else { "s" }),
+            }
+        }
+        _ => due_time(store, seconds, now),
+    })
+}
+
 /// The same for a time that can also be in the future, such as "In 3 days".
 pub fn due_time(store: &Store, at: f64, now: f64) -> String {
     if at <= now {
@@ -1030,7 +1058,7 @@ pub fn short_relative_time(store: &Store, at: f64, now: f64) -> String {
 
 /// Same limits and rounding as the original: "4.6 minutes" are 5, and days,
 /// weeks and months follow the calendar.
-fn relative(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> String {
+fn distance(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> (i64, &'static str, &'static str, &'static str) {
     let (minutes, hours) = (seconds / 60.0, seconds / 3600.0);
     let days = (to - from).num_days();
     let week = |date: NaiveDate| {
@@ -1039,7 +1067,7 @@ fn relative(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> Stri
     let weeks = (week(to) - week(from)).num_weeks();
     let years = i64::from(to.year() - from.year());
     let months = years * 12 + i64::from(to.month()) - i64::from(from.month());
-    let (count, en, de, de_many) = if seconds < 59.0 {
+    if seconds < 59.0 {
         (seconds.round() as i64, "second", "Sekunde", "Sekunden")
     } else if minutes < 59.0 {
         (minutes.round() as i64, "minute", "Minute", "Minuten")
@@ -1053,7 +1081,11 @@ fn relative(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> Stri
         (months, "month", "Monat", "Monaten")
     } else {
         (years, "year", "Jahr", "Jahren")
-    };
+    }
+}
+
+fn relative(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> String {
+    let (count, en, de, de_many) = distance(store, seconds, from, to);
     if is_german(store) {
         match (count, en) {
             (0, "second") => "Jetzt".into(),

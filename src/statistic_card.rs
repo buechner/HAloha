@@ -149,7 +149,7 @@ impl Builder<'_> {
         // Unlike in an entity card, the value is at the bottom of a higher card.
         // Whole pixels, as a browser places text.
         let spare = (area.h - self.entity_height(card, area.w)).max(0.0).floor();
-        let y = 61.8 + if footer.is_some() { spare / 2.0 } else { spare };
+        let y = 61.8 + if !card["footer"].is_null() { spare / 2.0 } else { spare };
         let unit_width = if unit.is_empty() { 0.0 } else { text_width(&unit, 16.0, false) + 4.0 };
         let value = fit(&value, 28.0, false, width - unit_width);
         let used = canvas.text(&value, 17.0, y, 28.0, self.palette.text, false, Align::Left);
@@ -161,9 +161,7 @@ impl Builder<'_> {
         let tap = if entity.is_some() { Value::Null } else { none() };
         let actions = Actions { entity: entity.map(|e| e.id.clone()), tap, hold: none(), ..Default::default() };
         self.canvas(area, canvas, true, 0.0, actions);
-        if let Some(footer) = footer {
-            self.footer_details(footer, area);
-        }
+        self.lower_edge(card, footer, area);
     }
 }
 

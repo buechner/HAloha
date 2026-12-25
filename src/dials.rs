@@ -9,6 +9,7 @@ use crate::features;
 use crate::format;
 use crate::grid::Rect;
 use crate::sparkline::{self, Footer};
+use crate::special_rows::Edge;
 use crate::store::Entity;
 use crate::{Dial, Kind};
 use serde_json::{Value, json};
@@ -379,7 +380,7 @@ impl Builder<'_> {
         let footer = Footer::of(card);
         let spare = (area.h - self.entity_height(card, area.w)).max(0.0);
         // In a section the graph is fixed to the bottom, and the text stays at the top.
-        let y = 61.8 + if footer.is_some() && self.in_section { 0.0 } else { spare / 2.0 };
+        let y = 61.8 + if (footer.is_some() || !card["footer"].is_null()) && self.in_section { 0.0 } else { spare / 2.0 };
         if let Some(footer) = &footer {
             let accent = if card["color"].is_string() { rgb(icon) } else { rgb(0xff9800) };
             self.footer(&mut canvas, footer, area, accent);
@@ -392,9 +393,17 @@ impl Builder<'_> {
         }
         let actions = self.entity_actions(entity, card);
         self.canvas(area, canvas, true, 0.0, actions);
-        if let Some(footer) = footer {
-            self.footer_details(footer, area);
+        self.lower_edge(card, footer, area);
+    }
+
+    /// What is below the value of an entity or statistic card.
+    pub(crate) fn lower_edge(&mut self, card: &Value, graph: Option<Footer>, area: Rect) {
+        if let Some(footer) = graph {
+            return self.footer_details(footer, area);
         }
+        let area = Rect { x: area.x + 1.0, y: area.y + 1.0, w: area.w - BORDER, h: area.h - BORDER };
+        let h = self.edge_height(&card["footer"], Edge::Below, area.w);
+        self.edge(&card["footer"], Edge::Below, Rect { y: area.y + area.h - h, h, ..area });
     }
 
     /// The graph always opens the details, whatever the card does.
@@ -406,7 +415,7 @@ impl Builder<'_> {
     }
 
     pub(crate) fn entity_height(&self, card: &Value, w: f32) -> f32 {
-        95.6 + if Footer::of(card).is_some() { (w - BORDER) / 5.0 } else { 0.0 }
+        95.6 + if Footer::of(card).is_some() { (w - BORDER) / 5.0 } else { self.edge_height(&card["footer"], Edge::Below, w - BORDER) }
     }
 
     /// Values of a small graph with their times.

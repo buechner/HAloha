@@ -20,6 +20,8 @@ impl Footer {
     pub fn of(card: &Value) -> Option<Self> {
         let source = match card["type"].as_str() {
             Some("sensor") if card["graph"] == "line" => card,
+            // At an edge of another card.
+            Some("graph") => card,
             Some("entity" | "statistic") if card["footer"]["type"] == "graph" => &card["footer"],
             _ => return None,
         };

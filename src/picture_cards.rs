@@ -20,7 +20,7 @@ const UNKNOWN: f32 = 0.5625;
 pub(crate) const CAMERA: u32 = 10;
 pub(crate) const COVER: i32 = 1;
 /// Like `COVER`, but what does not fit is cut off at the right and below.
-const CORNER: i32 = 3;
+pub(crate) const CORNER: i32 = 3;
 
 /// The image that a card shows at the moment.
 #[derive(Default)]
@@ -193,7 +193,7 @@ impl Builder<'_> {
     }
 
     /// Height of an image divided by its width, once it has been loaded.
-    fn aspect(&self, key: &str) -> Option<f32> {
+    pub(crate) fn aspect(&self, key: &str) -> Option<f32> {
         let size = self.context.store.pictures.get(key)?.image.as_ref()?.size();
         Some(size.height as f32 / size.width.max(1) as f32)
     }

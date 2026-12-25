@@ -66,8 +66,8 @@ No rush, we are on island time. These are still missing or differ from the origi
   cards with a graph per device, for the balance of the grid, for flows (sankey) and for power, and those of
   the automatic dashboards, such as `home-summary`, `repairs`, `updates` and `discovered-devices`.
   The old names `shopping-list` and `entity-button` are not known either
-- Entities card: the rows `conditional`, `buttons`, `button`, `text`, `weblink` and `cast`,
-  and its header and footer
+- Entities card: a `weblink` only opens pages of the dashboards, and nothing can be cast.
+  On small screens, buttons in a row break into the next line instead of scrolling sideways
 - Energy: comparing with another period, downloading data, and a battery capacity
   that comes from a sensor. After a restart the cards show today again. The energy dashboard itself
   cannot be opened, because Home Assistant generates it in the browser. The dots
@@ -84,7 +84,6 @@ No rush, we are on island time. These are still missing or differ from the origi
   `/usr/share/zoneinfo`. A smooth second hand moves five times a second, to save power.
 - Shortcut: Assist, websites and the pages of Home Assistant itself, such as the settings,
   cannot be opened here. An app of the supervisor is shown with its short name
-- Entity and statistic card: footers other than a graph
 - Moving pictures: an animated GIF shows its first image. Cameras show a new
   still image every 10 seconds, also with `camera_view: live`
 - Styles of picture elements: position, size, colours, opacity, `translate` and
