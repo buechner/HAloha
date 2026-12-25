@@ -32,6 +32,7 @@ pub mod color;
 pub mod condition;
 pub mod config;
 pub mod css;
+mod date_row;
 mod day_picker;
 pub mod demo;
 mod demo_energy;

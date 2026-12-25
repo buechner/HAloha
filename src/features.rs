@@ -17,7 +17,7 @@ use crate::grid::Rect;
 use crate::sparkline::{self, Footer};
 use crate::store::{Entity, Store, domain};
 use crate::{Kind, Slide};
-use chrono::{DateTime, Local, NaiveDate, SecondsFormat};
+use chrono::{DateTime, Local, NaiveDate, NaiveTime, SecondsFormat};
 use serde_json::{Value, json};
 use slint::{Color, Model, ModelRc, VecModel};
 use std::rc::Rc;
@@ -88,6 +88,8 @@ pub enum Press {
     Add { card: Rc<str>, entity: String, asks: bool },
     /// Opens a calendar to choose the day of an entity.
     Date(String),
+    /// Before or after noon, for the time of an entity.
+    Time(String),
     /// Has to be pressed twice.
     Twice { entity: String, then: Box<Press> },
 }
@@ -162,13 +164,18 @@ pub(crate) fn set_day(entity: &Entity, day: NaiveDate) -> Command {
     match entity.domain() {
         "datetime" => {
             let time = DateTime::parse_from_rfc3339(&entity.state).map(|at| at.with_timezone(&Local).time()).unwrap_or_default();
-            let at = day.and_time(time);
-            let at = at.and_local_timezone(Local).earliest().map_or_else(|| at.and_utc(), |at| at.to_utc());
-            call(&entity.id, "set_value", json!({"datetime": at.to_rfc3339_opts(SecondsFormat::Millis, true)}))
+            set_moment(entity, day, time)
         }
         "input_datetime" => call(&entity.id, "set_datetime", json!({"date": day.to_string()})),
         _ => call(&entity.id, "set_value", json!({"date": day.to_string()})),
     }
+}
+
+/// Sets the day and the time of an entity of the domain `datetime`.
+pub(crate) fn set_moment(entity: &Entity, day: NaiveDate, time: NaiveTime) -> Command {
+    let at = day.and_time(time);
+    let at = at.and_local_timezone(Local).earliest().map_or_else(|| at.and_utc(), |at| at.to_utc());
+    call(&entity.id, "set_value", json!({"datetime": at.to_rfc3339_opts(SecondsFormat::Millis, true)}))
 }
 
 pub(crate) fn texts<'v>(entity: &'v Entity, key: &str) -> Vec<&'v str> {

@@ -117,6 +117,8 @@ export component Digits inherits Rectangle {
     in property <string> known;
     in property <int> highest;
     in property <bool> enabled;
+    // Where the middle of the text is. Otherwise it ends at the right.
+    in property <length> middle;
     out property <bool> active: input.has-focus;
     callback typed(string);
     // The cursor has left it.
@@ -126,9 +128,9 @@ export component Digits inherits Rectangle {
     width: 32px; height: 56px;
     changed known => { if input.text != known { input.text = known; last = known; } }
     Text { x: 0px; y: 9px; height: 16px; text: root.label; font-size: 11px; color: Theme.secondary; vertical-alignment: center; }
-    TouchArea { x: -14px; width: parent.width + 24px; enabled: root.enabled; clicked => { input.focus(); input.select-all(); } }
     input := TextInput {
-        x: 0px; y: 24px; width: 24px; height: 21px; vertical-alignment: center; horizontal-alignment: right;
+        x: middle > 0px ? middle - 20px : 0px; y: 24px; width: middle > 0px ? 40px : 24px; height: 21px;
+        vertical-alignment: center; horizontal-alignment: middle > 0px ? center : right;
         font-size: 14px; color: Theme.text; single-line: true; read-only: !root.enabled; enabled: root.enabled;
         init => { self.text = known; last = known; }
         edited => {
@@ -150,6 +152,8 @@ export component Digits inherits Rectangle {
             }
         }
     }
+    // Above the text, so that each tap chooses all of it.
+    TouchArea { x: -14px; width: parent.width + 24px; enabled: root.enabled; clicked => { input.focus(); input.select-all(); } }
 }
 
 export component DatePicker inherits Rectangle {

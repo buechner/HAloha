@@ -3,6 +3,7 @@
 //! Sizes, defaults and behaviour follow the Home Assistant frontend
 //! (Apache-2.0), see NOTICE.md.
 
+use crate::date_row::DateRow;
 use crate::canvas::{Align, Canvas, Face, Palette, rgb, styled_width, text_width, wrap};
 use crate::action::{self, toggles_by_default};
 use crate::area_card;
@@ -947,6 +948,9 @@ impl<'a> Builder<'a> {
         }
         let shown = kind(row) == "";
         let store = self.context.store;
+        if let Some(dates) = self.entity(&row["entity"]).filter(|_| shown).and_then(|e| DateRow::new(store, e, w)) {
+            return dates.height();
+        }
         // Two lines of text are higher than the icon.
         let two_lines = has_secondary(row)
             || self.entity(&row["entity"]).filter(|_| shown).is_some_and(|e| match e.domain() {
@@ -1035,6 +1039,7 @@ impl<'a> Builder<'a> {
         let mut covers = [0; 3];
         let mut controls = vec![];
         let mut player = None;
+        let dates = Some(entity).filter(|_| kind(row) == "").and_then(|e| DateRow::new(store, e, area.w));
         let state = entity.state.as_str();
         match entity.domain() {
             _ if kind(row) == "attribute" => {
@@ -1057,6 +1062,7 @@ impl<'a> Builder<'a> {
                 dial = Some(DialSpec { entity: id.to_string(), field: Field::Percentage, min: 0.0, max: 100.0, step });
                 slider = Some((layout, entity.attr_f64("percentage"), step));
             }
+            _ if dates.is_some() => tail = dates.as_ref().map_or(0.0, |d| d.tail(area.w)),
             "media_player" => {
                 let layout = MediaRow::new(entity, area.w);
                 tail = media_row::width(&layout.top).min(area.w - ROW_ICON - ROW_PADDING);
@@ -1132,13 +1138,18 @@ impl<'a> Builder<'a> {
             ..Default::default()
         };
         let portrait = icon_is_free(row).then(|| self.portrait(entity, &row["image"], 40.0)).flatten();
+        let name = format::name(entity, &row["name"]);
+        let both = dates.as_ref().is_some_and(DateRow::both);
+        if both {
+            secondary.clear();
+        }
         let place = Rect { h: player.as_ref().map_or(area.h, |p| p.first), ..area };
         self.push(Kind::Row, place, |item| {
             Portrait::put(portrait, item, picture_radius(entity, 40.0));
             item.icon = format::icon(store, entity, &row["icon"]).into();
             item.has_color = true;
             item.color = rgb(color);
-            item.primary = format::name(entity, &row["name"]).into();
+            item.primary = if both { "" } else { name.as_str() }.into();
             item.secondary = secondary.into();
             item.value = value.into();
             item.toggle = switch.toggle;
@@ -1160,6 +1171,9 @@ impl<'a> Builder<'a> {
         }, actions);
         if let Some(player) = player {
             self.media_row(entity, &player, area);
+        }
+        if let Some(dates) = dates {
+            self.date_fields(entity, &name, &dates, area);
         }
     }
 }

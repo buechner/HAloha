@@ -1,5 +1,6 @@
 //! Connects Home Assistant events, the open dashboard and the window.
 
+use crate::date_row::{self, Part};
 use crate::action::{self, Effect};
 use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
@@ -259,6 +260,9 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     });
     connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
         app.store.codes.insert(card, text.into());
+    });
+    connect!(on_typed_time, |app, id, text| if let Some(part) = Part::read(&text) {
+        app.set_time(&id, part);
     });
     connect!(on_toggle_details, |app, part| if let Some(entity) = app.details.as_deref().and_then(|id| app.store.get(id)) {
         let buttons = cards::switch_look(entity).buttons;
@@ -695,6 +699,12 @@ impl App {
         }
     }
 
+    fn set_time(&self, id: &str, part: Part) {
+        if let Some(command) = self.store.get(id).and_then(|entity| date_row::set_part(&self.store, entity, part, now())) {
+            (self.send)(command);
+        }
+    }
+
     /// Remembers the place of an item on the page, for what opens beside it.
     fn anchor(&self, window: &MainWindow, index: usize) {
         let above = || self.above.row_data(index - self.items.row_count());
@@ -770,6 +780,7 @@ impl App {
                 let day = self.store.get(&id).and_then(day_of);
                 self.date = Some((id, DayPicker::open(day, calendar::today(now()), NaiveDate::from_ymd_opt(1970, 1, 1), false)));
             }
+            Press::Time(id) => self.set_time(&id, Part::Half),
             Press::NewOccasion(calendar, day) => {
                 self.occasion_editor = Some(occasion_edit::Editor::add(&self.store, &calendar, day, now()));
             }

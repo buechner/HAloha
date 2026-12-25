@@ -81,6 +81,8 @@ export component MainWindow inherits Window {
     callback select-view(int);
     callback resized();
     callback typed(int, string);
+    // An entity, and a part of its time.
+    callback typed-time(string, string);
     // A place in a chart, and a tap beside everything.
     callback probe(int, float, float);
     callback leave();
@@ -159,7 +161,7 @@ export component MainWindow inherits Window {
                             color: active ? Theme.text : Theme.text.with-alpha(0.7); vertical-alignment: center;
                         }
                         Rectangle { y: parent.height - 2px; height: 2px; background: active ? Theme.text : transparent; }
-                        TouchArea { clicked => { root.select-view(tab.index); } }
+                        TouchArea { clicked => { nothing.focus(); root.select-view(tab.index); } }
                     }
                 }
             }
@@ -177,12 +179,18 @@ export component MainWindow inherits Window {
             interactive: !Gesture.dragging;
             content-height: max(self.height, root.content-height);
             if root.probing: TouchArea { clicked => { root.leave(); } }
+            // A tap beside a field ends the typing, also one on something else.
+            if root.writing: TouchArea { clicked => { nothing.focus(); } }
             for item[index] in root.items: ItemView {
                 item: item;
                 probe(x, y) => { root.probe(index, x, y); }
-                act(part, hold) => { root.act(index, part, hold); }
-                control(part) => { root.control(index, part); }
+                act(part, hold) => { nothing.focus(); root.act(index, part, hold); }
+                control(part) => {
+                    if item.kind != Kind.entry { nothing.focus(); }
+                    root.control(index, part);
+                }
                 typed(text) => { root.typed(index, text); }
+                typed-time(id, text) => { root.typed-time(id, text); }
                 set-dial(target, value) => { root.set-dial(index, target, value); }
                 step-dial(target, up) => { root.step-dial(index, target, up); }
             }
@@ -218,8 +226,12 @@ export component MainWindow inherits Window {
                 act(part, hold) => { root.act(root.items.length + index, part, hold); }
                 set-dial(target, value) => { root.set-dial(root.items.length + index, target, value); }
                 step-dial(target, up) => { root.step-dial(root.items.length + index, target, up); }
-                control(part) => { root.control(root.items.length + index, part); }
+                control(part) => {
+                    if item.kind != Kind.entry { nothing.focus(); }
+                    root.control(root.items.length + index, part);
+                }
                 typed(text) => { root.typed(root.items.length + index, text); }
+                typed-time(id, text) => { root.typed-time(id, text); }
                 grip(kind, y) => { root.grip(root.items.length + index, kind, y); }
             }
         }
