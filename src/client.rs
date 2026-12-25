@@ -12,6 +12,7 @@ use crate::energy_load::{Loader, Requests, Ticket};
 use crate::features;
 use crate::history;
 use crate::markdown;
+use crate::background;
 use crate::pictures::{self, Pixels, Request};
 use crate::sparkline::Footer;
 use crate::statistic_card;
@@ -446,7 +447,7 @@ struct Rooms {
 fn fetch(images: &mut JoinSet<Event>, base: &str, source: &str, request: Request) {
     let address = pictures::address(base, source);
     images.spawn_blocking(move || {
-        let result = address.and_then(|a| pictures::load(&a, request.width, request.colors)).map_err(|e| e.to_string());
+        let result = address.and_then(|a| pictures::load(&a, &request)).map_err(|e| e.to_string());
         Event::Image(request, result)
     });
 }
@@ -1000,8 +1001,11 @@ pub fn feeds_of(config: &Value) -> Vec<Feed> {
 pub fn entity_ids(config: &Value) -> BTreeSet<String> {
     fn walk(value: &Value, out: &mut BTreeSet<String>) {
         match value {
-            Value::String(text) if is_entity_id(text) => {
-                out.insert(text.clone());
+            Value::String(text) => {
+                let id = text.strip_prefix(background::IMAGE_SOURCE).unwrap_or(text);
+                if is_entity_id(id) {
+                    out.insert(id.to_string());
+                }
             }
             Value::Array(items) => items.iter().for_each(|v| walk(v, out)),
             Value::Object(map) => {

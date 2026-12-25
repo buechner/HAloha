@@ -13,6 +13,7 @@ pub mod alarm_card;
 pub mod app;
 pub mod area_card;
 mod attributes;
+pub mod background;
 pub mod areas;
 mod badges;
 mod button_card;

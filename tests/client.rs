@@ -533,7 +533,7 @@ async fn logos_get_a_token_of_their_own() {
         source: "/api/brands/integration/demo/icon.png".into(),
         width: 40,
         every: 0,
-        colors: false,
+        colors: false, fit: None,
     })).unwrap();
     let id = loop {
         let request = receive(&mut socket).await;

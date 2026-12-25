@@ -1,0 +1,37 @@
+// What is behind the cards of a view.
+
+export struct Tint { color: color, at: float }
+// `kind` is 0 without a gradient, 1 for a line and 2 for a circle.
+export struct Gradient { kind: int, angle: float, a: Tint, b: Tint, c: Tint, d: Tint, e: Tint }
+// The picture is drawn at its own place, and repeated in the directions that are tiled.
+export struct Backdrop {
+    shown: bool, color: color, under: Gradient, over: Gradient, opacity: float, fixed: bool, height: float,
+    picture: image, x: float, y: float, w: float, h: float, tiled-x: bool, tiled-y: bool,
+}
+
+component Shade inherits Rectangle {
+    in property <Gradient> data;
+    background: data.kind == 2
+        ? @radial-gradient(circle, data.a.color data.a.at * 100%, data.b.color data.b.at * 100%, data.c.color data.c.at * 100%,
+            data.d.color data.d.at * 100%, data.e.color data.e.at * 100%)
+        : @linear-gradient(data.angle * 1deg, data.a.color data.a.at * 100%, data.b.color data.b.at * 100%,
+            data.c.color data.c.at * 100%, data.d.color data.d.at * 100%, data.e.color data.e.at * 100%);
+}
+
+export component BackdropView inherits Rectangle {
+    in property <Backdrop> data;
+    height: data.height * 1px;
+    opacity: data.opacity;
+    background: data.color;
+    clip: true;
+    if data.under.kind != 0: Shade { data: root.data.under; }
+    if data.picture.width > 0: Image {
+        x: root.data.x * 1px; y: root.data.y * 1px; width: root.data.w * 1px; height: root.data.h * 1px;
+        source: root.data.picture;
+        image-fit: fill;
+        horizontal-alignment: left; vertical-alignment: top;
+        horizontal-tiling: root.data.tiled-x ? ImageTiling.repeat : ImageTiling.none;
+        vertical-tiling: root.data.tiled-y ? ImageTiling.repeat : ImageTiling.none;
+    }
+    if data.over.kind != 0: Shade { data: root.data.over; }
+}

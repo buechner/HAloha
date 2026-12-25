@@ -12,7 +12,8 @@ use crate::dials::Field;
 use crate::energy::Turn;
 use crate::config::{Display, Theme as ThemeChoice};
 use crate::logbook::{self, Entry};
-use crate::pictures::{Pixels, Request};
+use crate::background::{self, Background};
+use crate::pictures::{Pixels, Place, Request};
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::todo_card::{self, Task};
 use crate::todo_edit::{Editor, Step};
@@ -96,6 +97,8 @@ pub struct App {
     order: Option<(String, Vec<Rc<Task>>)>,
     /// Whether the view shows the progress of something.
     ticking: bool,
+    /// The background that is shown, and when its picture came.
+    behind: (Option<Background>, f64),
     /// Moves hands and long lines between two updates of the view.
     beat: Timer,
     /// Images that have been asked for, by key.
@@ -191,6 +194,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         date: None,
         order: None,
         ticking: false,
+        behind: (None, 0.0),
         beat: Timer::default(),
         loading: HashMap::new(),
         unconfirmed: HashMap::new(),
@@ -862,10 +866,11 @@ impl App {
         self.loading.remove(&request.key);
         let natural = result.as_ref().map_or(0, |pixels| pixels.natural);
         let colors = result.as_ref().ok().and_then(|pixels| pixels.colors);
+        let place = result.as_ref().map_or_else(|_| Place::default(), |pixels| pixels.place);
         let image = result.ok().map(|pixels| pixels.buffer.into_image());
         // An entity keeps its last image if a newer one cannot be loaded.
         let image = image.or_else(|| self.store.pictures.get(&request.key).filter(|_| request.source.starts_with("/api/"))?.image.clone());
-        self.store.pictures.insert(request.key.clone(), Picture { request, image, natural, colors, at: now() });
+        self.store.pictures.insert(request.key.clone(), Picture { request, image, natural, colors, place, at: now() });
     }
 
     /// Ask for images that are missing, outdated or of the wrong size.
@@ -874,6 +879,7 @@ impl App {
             let known = self.store.pictures.get(&request.key).is_some_and(|p| {
                 let near = f64::from(p.request.width) / f64::from(request.width);
                 p.request.source == request.source
+                    && p.request.fit == request.fit
                     && (p.request.colors || !request.colors)
                     && (p.image.is_none() || (0.95..1.5).contains(&near))
                     && match (p.image.is_some(), request.every) {
@@ -1003,6 +1009,34 @@ impl App {
         }
     }
 
+    fn background(&self, window: &MainWindow, width: f32, content: f32, now: f64) -> Option<Background> {
+        const HEADER: f32 = 56.0;
+        let config = background::of(&self.dashboard, self.view);
+        let scale = window.window().scale_factor();
+        let height = window.window().size().height as f32 / scale;
+        let header = if self.hide_header { 0.0 } else { HEADER };
+        // It begins behind the header, as in the browser.
+        let page = (width, (header + content).max(height));
+        Builder::new(&self.store, width, self.dark, now).scale(scale).background(config, (width, height), page)
+    }
+
+    /// Images are large, so they are only compared by the time when they came.
+    fn show_background(&mut self, window: &MainWindow, background: Option<Background>) {
+        let picture = background.as_ref().and_then(|b| self.store.pictures.get(&b.picture.as_ref()?.key));
+        let shown = (background.clone(), picture.map_or(0.0, |p| p.at));
+        if self.behind == shown {
+            return;
+        }
+        let mut backdrop = background.map(|b| b.backdrop()).unwrap_or_default();
+        if let Some((picture, image)) = picture.and_then(|p| Some((p, p.image.clone()?))) {
+            backdrop.picture = image;
+            [backdrop.x, backdrop.y, backdrop.w, backdrop.h] = picture.place.area;
+            [backdrop.tiled_x, backdrop.tiled_y] = picture.place.tiled;
+        }
+        window.set_backdrop(backdrop);
+        self.behind = shown;
+    }
+
     pub fn refresh(&mut self) {
         let Some(window) = self.window.upgrade() else { return };
         let now = now();
@@ -1015,6 +1049,8 @@ impl App {
         let mut controls =
             entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.page));
         let mut view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
+        let background = self.background(&window, width, view.height, now);
+        view.pictures.extend(background.as_ref().and_then(|b| b.picture.clone()));
         // What the dashboard loads anyway is not asked for again.
         if let Some(controls) = controls.as_mut().filter(|c| !c.feeds.is_empty()) {
             let own = client::feeds_of(&self.dashboard);
@@ -1025,6 +1061,7 @@ impl App {
         self.ticking = view.ticking;
         self.set_beat(&window, view.beat);
         self.store.keep_pictures(&view.pictures);
+        self.show_background(&window, background);
         self.wanted = view.pictures.clone();
         self.load_pictures(view.pictures, now);
         // Closing this view must not end what a weather card needs in another one.

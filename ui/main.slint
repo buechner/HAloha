@@ -11,12 +11,13 @@ import { ItemView, Item, Kind, Badge, Plate, GripMove } from "cards.slint";
 import { Slide } from "slide.slint";
 import { Menu, MenuEntry, CodeDialog, EventDialog, EventDetails } from "popups.slint";
 import { Shape, Label, Picture, Hit } from "canvas.slint";
+import { BackdropView, Backdrop, Gradient, Tint } from "backdrop.slint";
 import { Dial } from "dial.slint";
 import { Typing, Keyboard } from "keyboard.slint";
 import { FormDay, PickerButton, PickerView, DatePicker } from "form.slint";
 import { TaskDialog, TaskForm, TaskText, TaskButton } from "task.slint";
 import { OccasionDialog, OccasionForm, OccasionText, OccasionButton, RangeDialog, RangeForm } from "occasion.slint";
-export { Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, FormDay, PickerButton, PickerView, TaskForm, TaskText, TaskButton, OccasionForm, OccasionText, OccasionButton, RangeForm, GripMove }
+export { Backdrop, Gradient, Tint, Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, FormDay, PickerButton, PickerView, TaskForm, TaskText, TaskButton, OccasionForm, OccasionText, OccasionButton, RangeForm, GripMove }
 
 export struct Tab { title: string, icon: string, index: int }
 export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool, page: string }
@@ -35,6 +36,7 @@ export component MainWindow inherits Window {
     in property <length> strip-w;
     in property <length> strip-h;
     in property <length> strip-content;
+    in property <Backdrop> backdrop;
     property <int> strip-start: items.length + above-items.length;
     property <int> details-start: strip-start + strip-items.length;
     in property <length> content-height;
@@ -137,6 +139,10 @@ export component MainWindow inherits Window {
     init => { Typing.window-height = self.height; }
     changed height => { Typing.window-height = self.height; }
 
+    if root.backdrop.shown: BackdropView {
+        x: 0; y: root.backdrop.fixed ? 0px : flick.content-y - Typing.lift; width: 100%;
+        data: root.backdrop;
+    }
     VerticalLayout {
         y: -Typing.lift; width: 100%; height: 100%;
         if root.show-header: Rectangle {
@@ -207,11 +213,11 @@ export component MainWindow inherits Window {
                     }
                 }
                 // Fades out where there is more.
-                if strip.content-x < -1px: Rectangle {
+                if !root.backdrop.shown && strip.content-x < -1px: Rectangle {
                     x: 0; width: 16px;
                     background: @linear-gradient(90deg, Theme.background, Theme.background.with-alpha(0));
                 }
-                if strip.content-x > strip.width - strip.content-width + 1px: Rectangle {
+                if !root.backdrop.shown && strip.content-x > strip.width - strip.content-width + 1px: Rectangle {
                     x: parent.width - 16px; width: 16px;
                     background: @linear-gradient(90deg, Theme.background.with-alpha(0), Theme.background);
                 }

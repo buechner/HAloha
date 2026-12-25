@@ -150,7 +150,7 @@ impl Demo {
                 "/demo/anna" => include_bytes!("../assets/demo/anna.svg"),
                 _ => include_bytes!("../assets/demo/floor.svg"),
             };
-            let picture = pictures::decode(picture.to_vec(), request.width, request.colors).map_err(|e| e.to_string());
+            let picture = pictures::decode(picture.to_vec(), request.width, request.colors, request.fit.as_ref()).map_err(|e| e.to_string());
             return Event::Image(request.clone(), picture);
         }
         let Command::CallService { service, data, target, .. } = command else {

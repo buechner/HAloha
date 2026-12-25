@@ -52,7 +52,7 @@ display, create a separate user without administrator rights.
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
 | To-do lists | checking off, adding, changing and deleting items, with description, due date and time; moving items by their handles, after choosing "Reorder items" in the menu |
 | Calendars | adding events with `show_add_event`, changing and deleting them from their details, with place, description, whole days and repetitions; "only this event" or all future ones |
-| Views | sections, masonry, panel and sidebar, with badges, headers, footers, section backgrounds, tabs, subviews and `visibility` |
+| Views | sections, masonry, panel and sidebar, with badges, headers, footers, backgrounds of views and sections, tabs, subviews and `visibility` |
 | Actions | toggle, more-info, navigate, perform-action, confirmation; tap, double tap and hold |
 | Other | live updates, reconnect, English and German, dark and light theme; the formats of numbers, dates and times and the first day of the week from your profile in Home Assistant |
 
@@ -88,7 +88,9 @@ No rush, we are on island time. These are still missing or differ from the origi
   `scale` work; rotation, blur, borders and shadows do not
 - Markdown: free CSS, `ha-qr-code`, opening websites, and folding `<details>`.
   Text that is higher than a fixed card height is cut off
-- Views: a `background` of the view, such as a picture, and themes of single sections.
+- Views: themes of single sections, and the background of a theme. A `background` shows one picture,
+  and gradients of up to five colours in front of it and behind it, but no patterns of small gradients.
+  Behind a page longer than two screens the picture is less sharp, to save memory.
   Of the badges, custom ones and the totals of the energy dashboard are missing. In a
   sidebar view on a small tablet, the width of the narrow column is estimated
 - The settings in the details window. The keys of nested attributes are in the order of the

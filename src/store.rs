@@ -10,7 +10,7 @@ use crate::chart_touch::Probe;
 use crate::energy::{Energy, Known, Picker, Range, Selection};
 use crate::image_colors::Colors;
 use crate::mini_graph_card;
-use crate::pictures::{self, Request};
+use crate::pictures::{self, Place, Request};
 use crate::statistic_card::{self, Figure};
 use crate::statistics::{self, Statistics};
 use crate::todo_card::{self, Drag, Task};
@@ -154,6 +154,8 @@ pub struct Picture {
     /// Width of the original in pixels.
     pub natural: u32,
     pub colors: Option<Colors>,
+    /// Of a background.
+    pub place: Place,
     pub at: f64,
 }
 
@@ -528,10 +530,10 @@ mod tests {
     #[test]
     fn unused_images_are_freed() {
         let mut store = Store::new("en");
-        let request = |key: &str| Request { key: key.into(), source: key.into(), width: 1, every: 0, colors: false };
+        let request = |key: &str| Request { key: key.into(), source: key.into(), width: 1, every: 0, colors: false, fit: None };
         for key in ["a", "b"] {
             let image = slint::Image::from_rgb8(slint::SharedPixelBuffer::new(2, 2));
-            store.pictures.insert(key.into(), Picture { request: request(key), image: Some(image), natural: 2, colors: None, at: 1.0 });
+            store.pictures.insert(key.into(), Picture { request: request(key), image: Some(image), natural: 2, colors: None, place: Place::default(), at: 1.0 });
             store.picture(key, "invert(1)").unwrap();
         }
         store.keep_pictures(&[request("a"), request("b")]);

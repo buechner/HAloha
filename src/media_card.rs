@@ -182,7 +182,7 @@ fn progress(entity: &Entity, now: f64) -> f64 {
 
 thread_local! {
     /// The picture of a note for players without an image. It is white and translucent.
-    static NOTE: slint::Image = pictures::decode(include_bytes!("../assets/ha/media-player.png").to_vec(), 62, false)
+    static NOTE: slint::Image = pictures::decode(include_bytes!("../assets/ha/media-player.png").to_vec(), 62, false, None)
         .map(|p| p.buffer.into_image())
         .unwrap_or_default();
 }
