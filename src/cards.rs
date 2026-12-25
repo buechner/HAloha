@@ -958,11 +958,15 @@ impl<'a> Builder<'a> {
         // Two lines of text are higher than the icon.
         let two_lines = has_secondary(row)
             || self.entity(&row["entity"]).filter(|_| shown).is_some_and(|e| match e.domain() {
-                "humidifier" => humidifier_texts(store, e).2.is_some(),
+                "humidifier" | "climate" | "water_heater" => climate_texts(store, e).2.is_some(),
                 "fan" if has_slider(e) => FanSlider::new(w, &format::state(store, e)).state.len() > 1,
                 _ if value_row::has_slider(e) => FanSlider::new(w, &number_state(store, e)).state.len() > 1,
                 _ => false,
             });
+        if let Some(entity) = self.entity(&row["entity"]).filter(|e| shown && e.domain() == "weather") {
+            let least = if two_lines { 2.0 * LINE } else { ROW_ICON };
+            return self.weather_lines(entity).max(least);
+        }
         let covers = self.entity(&row["entity"]).is_some_and(|e| e.domain() == "cover" && !e.is_missing_value());
         // The icon buttons of covers are higher than other rows.
         match kind(row) {
@@ -1083,8 +1087,14 @@ impl<'a> Builder<'a> {
                 secondary = Some(media_card::description(entity)).filter(|d| !d.is_empty()).unwrap_or_else(|| format::state(store, entity));
                 player = Some(layout);
             }
-            "humidifier" if !entity.is_missing_value() => {
-                let (label, target, current) = humidifier_texts(store, entity);
+            "weather" => {
+                let missing = self.weather_forecast(entity).filter(|f| !self.feeds.contains(f));
+                self.feeds.extend(missing);
+                tail = self.weather_row(entity, &mut texts, area);
+            }
+            "timer" => value = format::remaining_time(store, entity, self.now),
+            "humidifier" | "climate" | "water_heater" if !entity.is_missing_value() => {
+                let (label, target, current) = climate_texts(store, entity);
                 let label_w = styled_width(&label, 14.0, Face::Bold);
                 let first_w = label_w + text_width(&target, 14.0, false);
                 let second_w = current.as_ref().map_or(0.0, |c| text_width(c, 14.0, false));
@@ -1160,7 +1170,9 @@ impl<'a> Builder<'a> {
         let place = Rect { h: player.as_ref().map_or(area.h, |p| p.first), ..area };
         self.push(Kind::Row, place, |item| {
             Portrait::put(portrait, item, picture_radius(entity, 40.0));
-            item.icon = format::icon(store, entity, &row["icon"]).into();
+            // The weather is drawn with the texts.
+            let drawn = kind(row) == "" && entity.domain() == "weather";
+            item.icon = if drawn { String::new() } else { format::icon(store, entity, &row["icon"]) }.into();
             item.has_color = true;
             item.color = rgb(color);
             item.primary = if both { "" } else { name.as_str() }.into();
@@ -1173,6 +1185,7 @@ impl<'a> Builder<'a> {
             if tail > 0.0 {
                 item.key = texts.key().into();
                 item.labels = ModelRc::new(VecModel::from(texts.labels));
+                item.pictures = ModelRc::new(VecModel::from(texts.pictures));
             }
             if let Some((layout, value, (least, most, step))) = slider {
                 item.slider_x = layout.x;
@@ -1380,21 +1393,32 @@ fn has_secondary(row: &Value) -> bool {
     !info.is_null() && info != "" && *info != false
 }
 
-/// State, target and measured value of a humidifier.
-fn humidifier_texts(store: &Store, entity: &Entity) -> (String, String, Option<String>) {
+/// State, target and measured value of a thermostat, water heater or humidifier.
+fn climate_texts(store: &Store, entity: &Entity) -> (String, String, Option<String>) {
     if entity.is_missing_value() {
         return (format::state(store, entity), String::new(), None);
     }
     let text = |key: &str| entity.attr(key).filter(|v| !v.is_null()).and_then(|_| format::attribute(store, entity, key));
     let mut label = format::state(store, entity);
-    if let Some(action) = text("action").filter(|_| entity.state != "off") {
+    let humidifier = entity.domain() == "humidifier";
+    if let Some(action) = text(if humidifier { "action" } else { "hvac_action" }).filter(|_| entity.state != "off") {
         label = format!("{action} ({label})");
     }
-    if let Some(mode) = text("mode") {
+    let preset = || text("preset_mode").filter(|_| entity.attr_str("preset_mode") != Some("none"));
+    if let Some(mode) = if humidifier { text("mode") } else { preset() } {
         label = format!("{label} - {mode}");
     }
-    let current = text("current_humidity").map(|c| format!("{}: {c}", format::text(store, "currently")));
-    (label + " ", text("humidity").unwrap_or_default(), current)
+    let range = |low: &str, high: &str| Some(format!("{}-{}", text(low)?, text(high)?));
+    let current = match (text("current_temperature"), text("current_humidity")) {
+        (Some(temperature), Some(humidity)) => Some(format!("{temperature}/ {humidity}")),
+        (temperature, humidity) => temperature.or(humidity),
+    };
+    let current = current.map(|c| format!("{}: {c}", format::text(store, "currently")));
+    let target = range("target_temp_low", "target_temp_high")
+        .or_else(|| text("temperature"))
+        .or_else(|| range("target_humidity_low", "target_humidity_high"))
+        .or_else(|| text("humidity"));
+    (label + " ", target.unwrap_or_default(), current)
 }
 
 pub(crate) fn supports(entity: &Entity, features: u64) -> bool {
@@ -1702,6 +1726,53 @@ mod tests {
     }
 
     #[test]
+    fn thermostats_tell_their_temperatures() {
+        let show = |id: &str, state: &str, attributes: Value| {
+            let mut store = Store::new("en");
+            store.temperature_unit = "°C".into();
+            store.apply_states(&json!({"a": {id: {"s": state, "a": attributes}}}));
+            let (label, target, current) = climate_texts(&store, store.get(id).unwrap());
+            (format!("{label}{target}"), current.unwrap_or_default())
+        };
+        let words = |a: &str, b: &str| (a.to_string(), b.to_string());
+        let both = json!({"hvac_action": "heating", "preset_mode": "home", "target_temp_low": 21, "target_temp_high": 24, "temperature": null, "current_temperature": 23});
+        assert_eq!(show("climate.a", "heat_cool", both), words("Heating (Heat/Cool) - Home 21 °C-24 °C", "Currently: 23 °C"));
+        let off = json!({"hvac_action": "off", "preset_mode": "none", "temperature": 21, "current_temperature": 19.5, "current_humidity": 54});
+        assert_eq!(show("climate.a", "off", off), words("Off 21 °C", "Currently: 19.5 °C/ 54%"));
+        assert_eq!(show("climate.a", "dry", json!({"humidity": 50, "current_humidity": 55})), words("Dry 50%", "Currently: 55%"));
+        assert_eq!(show("climate.a", "heat", json!({})), words("Heat ", ""));
+        assert_eq!(show("water_heater.a", "eco", json!({"temperature": 48.3})), words("Eco 48.3 °C", ""));
+        assert_eq!(show("climate.a", "unknown", json!({"temperature": 20})), words("Unknown", ""));
+    }
+
+    #[test]
+    fn weather_and_timers_have_rows_of_their_own() {
+        use slint::Model;
+        let mut store = Store::new("en");
+        store.apply_states(&json!({"a": {
+            "weather.a": {"s": "rainy", "a": {"temperature": 7.5, "temperature_unit": "°C", "supported_features": 1}},
+            "weather.b": {"s": "strange", "a": {"humidity": 81}},
+            "weather.c": {"s": "unavailable", "a": {}},
+            "timer.a": {"s": "active", "a": {"remaining": "0:05:00", "finishes_at": "1970-01-01T00:20:00+00:00"}},
+        }}));
+        let feed = Feed::Forecast { entity: "weather.a".into(), kind: "daily".into() };
+        let day = |hours: i64| chrono::DateTime::from_timestamp(900 + hours * 3600, 0).unwrap().to_rfc3339();
+        let forecast = json!({"type": "daily", "forecast": [{"datetime": day(0), "temperature": 9, "templow": 3}, {"datetime": day(48), "temperature": 30, "templow": -30}]});
+        store.apply_feed(feed.clone(), &forecast, 900.0);
+        let card = json!({"type": "entities", "entities": ["weather.a", "weather.b", "weather.c", "timer.a"]});
+        let view = Builder::new(&store, 400.0, true, 900.0).view(&json!({"cards": [card]}));
+        assert!(view.feeds.contains(&feed));
+        let rows: Vec<_> = view.items.iter().filter(|i| i.kind == Kind::Row).collect();
+        let texts = |row: &Item| row.labels.iter().filter(|l| !l.icon).map(|l| l.text.to_string()).collect::<Vec<_>>();
+        assert_eq!(texts(rows[0]), ["7.5 °C", "9 °C / 3 °C"]);
+        assert_eq!((rows[0].pictures.row_count(), rows[1].pictures.row_count()), (1, 0));
+        assert_eq!(texts(rows[1]), ["strange", "81%"]);
+        assert_eq!(texts(rows[2]), ["Unavailable"]);
+        assert!(rows[0].h > 40.0 && rows[1].h > rows[0].h && rows[2].h == 40.0);
+        assert_eq!(rows[3].value, "5:00");
+    }
+
+    #[test]
     fn rows_with_two_lines_are_higher() {
         let mut store = Store::new("en");
         store.apply_states(&json!({"a": {
@@ -1720,7 +1791,7 @@ mod tests {
         assert_eq!(rows.iter().map(|(i, _)| i.h).collect::<Vec<_>>(), [40.0, 44.8, 48.0, 44.8, 40.0, 40.0, 44.8]);
         assert_eq!((rows[4].0.slider_value, rows[4].1.dial.as_ref().unwrap().max), (40.0, 100.0));
         assert_eq!((rows[5].0.slider_w, rows[5].0.value.as_str()), (0.0, "On"));
-        let (label, target, current) = humidifier_texts(&store, store.get("humidifier.h").unwrap());
+        let (label, target, current) = climate_texts(&store, store.get("humidifier.h").unwrap());
         assert!(label.ends_with("(On) - Eco ") && target == "50%" && current.as_deref() == Some("Currently: 43%"), "{label}{target}{current:?}");
     }
 

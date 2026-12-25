@@ -57,6 +57,11 @@ pub fn has_forecast(entity: &Entity) -> bool {
     entity.domain() == "weather" && supports(entity, DAILY | HOURLY | TWICE_DAILY)
 }
 
+/// The kind of forecast that is shown if none is configured.
+pub fn usual_kind(entity: &Entity) -> Option<&'static str> {
+    has_forecast(entity).then(|| kind(entity, &Value::Null))
+}
+
 /// The configured kind of forecast, or else the first one that the service has.
 fn kind(entity: &Entity, config: &Value) -> &'static str {
     let kinds = [("daily", DAILY), ("twice_daily", TWICE_DAILY), ("hourly", HOURLY)];

@@ -2,7 +2,8 @@
 
 use crate::canvas::{Align, Canvas, fit, text_width};
 use crate::card::{Card, GridSize};
-use crate::cards::{Actions, BORDER, Builder, ROW, flag, none};
+use crate::cards::{Actions, BORDER, Builder, LINE, ROW, flag, none};
+use crate::forecast::usual_kind;
 use crate::format;
 use crate::grid::Rect;
 use crate::store::{Entity, Feed, Store};
@@ -63,6 +64,13 @@ struct Slot<'a> {
     at: DateTime<Local>,
 }
 
+impl<'a> Slot<'a> {
+    fn new(raw: &'a Value) -> Option<Self> {
+        let at = DateTime::parse_from_rfc3339(raw["datetime"].as_str()?).ok()?.with_timezone(&Local);
+        Some(Self { raw, at })
+    }
+}
+
 fn slots<'a>(store: &'a Store, card: &Value) -> Vec<Slot<'a>> {
     if !flag(&card["show_forecast"], true) {
         return vec![];
@@ -75,10 +83,7 @@ fn slots<'a>(store: &'a Store, card: &Value) -> Vec<Slot<'a>> {
     }
     list.iter()
         .take(count)
-        .filter_map(|raw| {
-            let at = DateTime::parse_from_rfc3339(raw["datetime"].as_str()?).ok()?.with_timezone(&Local);
-            Some(Slot { raw, at })
-        })
+        .filter_map(Slot::new)
         .collect()
 }
 
@@ -122,7 +127,66 @@ fn wind(store: &Store, entity: &Entity) -> String {
     format!("{speed} ({bearing})")
 }
 
+/// The states with a picture. Others have an icon.
+const PICTURES: [&str; 15] = [
+    "clear-night", "cloudy", "exceptional", "fog", "hail", "lightning", "lightning-rainy", "partlycloudy", "pouring", "rainy", "snowy",
+    "snowy-rainy", "sunny", "windy", "windy-variant",
+];
+
+/// An icon makes the second line higher.
+const ICON_LINE: f32 = 24.3;
+
+type Second = Option<(Option<&'static str>, String)>;
+
 impl Builder<'_> {
+    /// The forecast that the row in a list needs.
+    pub(crate) fn weather_forecast(&self, entity: &Entity) -> Option<Feed> {
+        Some(Feed::Forecast { entity: entity.id.clone(), kind: usual_kind(entity)?.into() })
+    }
+
+    /// Temperature or state, and high and low of today or something else.
+    fn weather_texts(&self, entity: &Entity) -> (String, Second) {
+        let store = self.context.store;
+        let key = (entity.id.clone(), usual_kind(entity).unwrap_or("").to_string());
+        let list = store.forecasts.get(&key).map_or(&[][..], Vec::as_slice);
+        let slots: Vec<Slot> = list.iter().filter_map(Slot::new).collect();
+        let temperature = entity.attr("temperature").filter(|t| !t.is_null() && !entity.is_missing_value());
+        let first = temperature.and_then(|_| format::attribute(store, entity, "temperature"));
+        (first.unwrap_or_else(|| format::state(store, entity)), self.weather_attribute(&Value::Null, entity, &slots, false))
+    }
+
+    /// Height of the texts in a list.
+    pub(crate) fn weather_lines(&self, entity: &Entity) -> f32 {
+        LINE + self.weather_texts(entity).1.map_or(0.0, |(icon, _)| if icon.is_some() { ICON_LINE } else { LINE })
+    }
+
+    /// Draws the picture and the texts of a row in a list. Returns the width of the texts.
+    pub(crate) fn weather_row(&self, entity: &Entity, canvas: &mut Canvas, area: Rect) -> f32 {
+        const PICTURE: f32 = 40.0;
+        // The name keeps some space.
+        const LEAST: f32 = 60.0;
+        let middle = area.h / 2.0;
+        if PICTURES.contains(&entity.state.as_str()) {
+            canvas.picture(&entity.state, PICTURE / 2.0, middle, PICTURE);
+        } else {
+            canvas.icon(&format::icon(self.context.store, entity, &Value::Null), PICTURE / 2.0, middle, PICTURE, self.palette.text);
+        }
+        let (first, second) = self.weather_texts(entity);
+        let end = middle + self.weather_lines(entity) / 2.0;
+        let y = middle - self.weather_lines(entity) / 2.0 + LINE / 2.0;
+        let mut width = canvas.text(&first, area.w, y, 14.0, self.palette.text, false, Align::Right);
+        if let Some((icon, text)) = second {
+            let y = end - if icon.is_some() { ICON_LINE } else { LINE } / 2.0;
+            let mut used = canvas.text(&text, area.w, y, 14.0, self.palette.secondary, false, Align::Right);
+            if let Some(icon) = icon {
+                canvas.icon(&format::glyph(icon), area.w - used - 15.5, y, 24.0, self.palette.secondary);
+                used += 27.5;
+            }
+            width = width.max(used);
+        }
+        width.min(area.w - PICTURE - 24.0 - LEAST)
+    }
+
     fn weather_heights(&self, card: &Value, slots: &[Slot], short: bool) -> (f32, f32, f32) {
         let current = slots.is_empty() || flag(&card["show_current"], true);
         let header = if !current { 0.0 } else if short { 48.0 } else { 64.0 };

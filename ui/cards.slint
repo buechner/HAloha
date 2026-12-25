@@ -239,7 +239,7 @@ component Row inherits Rectangle {
         }
     }
     // Too long texts end at the edge of the card.
-    if item.tail > 0: Canvas { x: 0; width: parent.width + 15px; height: 100%; labels: item.labels; enabled: false; }
+    if item.tail > 0: Canvas { x: 0; width: parent.width + 15px; height: 100%; labels: item.labels; pictures: item.pictures; enabled: false; }
     if item.slider-w > 0: Slider {
         x: item.slider-x * 1px; width: item.slider-w * 1px; height: 32px;
         value: item.slider-value; step: item.slider-step; least: item.slider-least; most: item.slider-most; enabled: !item.disabled;

@@ -74,8 +74,6 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Features of custom cards
 - Dates and times are written out in German and English only. Times are those of the time zone of
   this computer, also if the profile in Home Assistant is set to the time zone of the server
-- Entities card: the rows of thermostats, water heaters, the weather and running timers show only
-  the state, without temperatures or the remaining time
 - History graph: opening the history by its title, zooming, a logarithmic axis,
   and long-term statistics before the recorded states. It shows what the recorder keeps, 10 days by default.
 - Statistics graph: opening the history by its title, zooming, and the period `year`

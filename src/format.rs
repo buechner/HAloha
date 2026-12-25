@@ -917,7 +917,8 @@ pub fn clock(seconds: f64) -> String {
     }
 }
 
-fn remaining_time(store: &Store, entity: &Entity, now: f64) -> String {
+/// The state of a timer, or how long it still runs.
+pub fn remaining_time(store: &Store, entity: &Entity, now: f64) -> String {
     let state = state(store, entity);
     let remaining = match entity.state.as_str() {
         "active" => entity.attr_str("finishes_at").and_then(parse_time).map(|end| (end - now).max(0.0)),
