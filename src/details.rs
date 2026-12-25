@@ -157,7 +157,9 @@ impl Builder<'_> {
         let place = |w: f32, h: f32| Rect { x: -CARD, y: 0.0, w: w + 2.0 * CARD, h };
         self.bare = true;
         let outer = self.context.width + 2.0 * CARD;
-        let height = if card["type"] == "statistics-graph" {
+        let height = if card["type"] == "logbook" {
+            self.activity_page(&card, place(self.context.width, 0.0)) + 8.0
+        } else if card["type"] == "statistics-graph" {
             let height = self.statistics_height(&card, outer);
             self.statistics_graph(&card, place(self.context.width, height));
             height

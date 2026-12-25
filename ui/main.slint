@@ -7,7 +7,7 @@ import "../assets/fonts/Roboto-BoldItalic.ttf";
 import "../assets/fonts/RobotoMono-Regular.ttf";
 import "../assets/fonts/MaterialDesignIcons.ttf";
 import { Theme, Touched, Clock, Gesture, Icon, Press, Switch, OnOffButtons, TextButton } from "base.slint";
-import { ItemView, Item, Kind, Badge, Plate, GripMove } from "cards.slint";
+import { ItemView, Item, Kind, Badge, Stop, Page, Plate, GripMove } from "cards.slint";
 import { Slide } from "slide.slint";
 import { Menu, MenuEntry, CodeDialog, EventDialog, EventDetails } from "popups.slint";
 import { Shape, Label, Picture, Hit } from "canvas.slint";
@@ -17,7 +17,7 @@ import { Typing, Keyboard } from "keyboard.slint";
 import { FormDay, PickerButton, PickerView, DatePicker } from "form.slint";
 import { TaskDialog, TaskForm, TaskText, TaskButton } from "task.slint";
 import { OccasionDialog, OccasionForm, OccasionText, OccasionButton, RangeDialog, RangeForm } from "occasion.slint";
-export { Backdrop, Gradient, Tint, Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, FormDay, PickerButton, PickerView, TaskForm, TaskText, TaskButton, OccasionForm, OccasionText, OccasionButton, RangeForm, GripMove }
+export { Backdrop, Gradient, Tint, Item, Kind, Badge, Stop, Page, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, FormDay, PickerButton, PickerView, TaskForm, TaskText, TaskButton, OccasionForm, OccasionText, OccasionButton, RangeForm, GripMove }
 
 export struct Tab { title: string, icon: string, index: int }
 export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool, page: string, graph: bool }

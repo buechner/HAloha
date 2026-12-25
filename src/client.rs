@@ -17,6 +17,7 @@ use crate::pictures::{self, Pixels, Request};
 use crate::sparkline::Footer;
 use crate::statistic_card;
 use crate::statistics;
+use crate::targets::{self, Targets};
 use crate::store::{Feed, domain};
 use anyhow::{Context, Result, anyhow, bail};
 use futures_util::{SinkExt, StreamExt};
@@ -45,6 +46,8 @@ pub enum Event {
     Profile(Value),
     /// The registry, and the entities of the dashboard.
     Registry(Value, BTreeSet<String>),
+    /// What the targets of activity cards stand for.
+    Targets(Targets),
     /// The areas of the dashboard, by their ID.
     Areas(HashMap<String, Area>),
     /// ID of the user who is logged in.
@@ -365,10 +368,11 @@ impl Socket {
                 json!({"type": "calendar/event/subscribe", "entity_id": entity, "start": start, "end": end})
             }
             Feed::Todo { entity } => json!({"type": "todo/item/subscribe", "entity_id": entity}),
-            Feed::Logbook { entity } => {
+            Feed::Logbook { entities, hours, .. } => {
                 self.ask_for_people().await?;
-                let start = chrono::Utc::now() - chrono::Duration::days(1);
-                json!({"type": "logbook/event_stream", "entity_ids": [entity], "start_time": start.to_rfc3339()})
+                let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
+                let start = chrono::Utc::now() - chrono::Duration::seconds(seconds as i64);
+                json!({"type": "logbook/event_stream", "entity_ids": entities, "start_time": start.to_rfc3339()})
             }
             Feed::Statistics { .. } | Feed::Statistic { .. } | Feed::Energy { .. } => bail!("statistics have no subscription"),
             Feed::History { entities, hours } => {
@@ -438,6 +442,7 @@ impl Socket {
 /// What is known about the areas of a dashboard until the last answer arrives.
 struct Rooms {
     needed: HashMap<String, BTreeSet<&'static str>>,
+    targets: Vec<Value>,
     areas: Option<Value>,
     devices: Option<Value>,
     entities: Option<(Value, BTreeSet<String>)>,
@@ -622,6 +627,7 @@ async fn session(
                         let wanted = feeds_of(&config);
                         let with_options = entities_with_options(&config);
                         let needed = areas::needed(&config);
+                        let targets = targets::wanted(&config);
                         links = links::wanted(&config);
                         places = Places::of(&config);
                         let mut known = links.take_views(options.dashboard.as_deref().unwrap_or("lovelace"), &config);
@@ -648,7 +654,7 @@ async fn session(
                         }
                         // Answers for the areas of the last dashboard no longer count.
                         socket.pending.retain(|_, p| !matches!(p, Pending::Registry(_) | Pending::Areas | Pending::Devices | Pending::Panels | Pending::Views(_)));
-                        rooms = (!needed.is_empty() || links.needs_rooms() || places.needs_areas()).then_some(Rooms { needed, areas: None, devices: None, entities: None });
+                        rooms = (!needed.is_empty() || !targets.is_empty() || links.needs_rooms() || places.needs_areas()).then_some(Rooms { needed, targets, areas: None, devices: None, entities: None });
                         if rooms.is_some() {
                             socket.request(json!({"type": "config/area_registry/list"}), Pending::Areas).await?;
                             socket.request(json!({"type": "config/device_registry/list"}), Pending::Devices).await?;
@@ -867,16 +873,22 @@ async fn finish_rooms(
     language: &str,
     emit: &impl Fn(Event),
 ) -> Result<()> {
-    let Some(Rooms { needed, areas: Some(list), devices: Some(devices), entities: Some(_) }) = rooms.as_ref() else {
+    let Some(Rooms { needed, targets, areas: Some(list), devices: Some(devices), entities: Some(_) }) = rooms.as_ref() else {
         return Ok(());
     };
     let Some((registry, mut ids)) = rooms.as_ref().and_then(|r| r.entities.clone()) else { return Ok(()) };
     let areas = areas::build(needed, list, devices, &registry);
+    let targets = targets::resolve(targets, list, devices, &registry);
     emit(Event::Links(links.rooms(list, devices, &registry)));
     find_places(places, &registry, list, &ids, socket, subscriptions, emit).await?;
     *rooms = None;
-    let more: BTreeSet<String> = areas::entities(&areas).difference(&ids).cloned().collect();
+    let mut more = areas::entities(&areas);
+    more.extend(targets.targets.values().flat_map(|t| t.entities.iter().cloned()));
+    more.retain(|id| !ids.contains(id));
     emit(Event::Areas(areas));
+    if !targets.targets.is_empty() {
+        emit(Event::Targets(targets));
+    }
     if !more.is_empty() {
         let message = json!({"type": "subscribe_entities", "entity_ids": &more});
         subscriptions.push(socket.request(message, Pending::Subscribe).await?);

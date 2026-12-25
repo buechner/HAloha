@@ -364,6 +364,7 @@ impl App {
             Event::Profile(profile) => self.store.locale = self.store.locale.with_profile(&profile),
             Event::Registry(result, ids) => self.store.set_registry(&result, &ids),
             Event::Areas(areas) => self.store.areas = Some(areas),
+            Event::Targets(targets) => self.store.targets = targets,
             Event::User(id) => self.store.user = id,
             Event::Zones(zones) => self.store.zones = zones,
             // The persons come first, and their names count.
@@ -431,6 +432,7 @@ impl App {
                 self.store.conditions.clear();
                 self.store.tasks.clear();
                 self.store.logbook.clear();
+                self.store.targets = Default::default();
                 self.store.areas = None;
                 self.store.links.clear();
                 self.store.zones.clear();
@@ -1097,8 +1099,8 @@ impl App {
                 if matches!(feed, Feed::History { .. }) && self.store.history.remove(feed).is_some() {
                     self.dropped.push(feed.clone());
                 }
-                if let Feed::Logbook { entity } = feed {
-                    self.store.logbook.remove(entity);
+                if let Feed::Logbook { .. } = feed {
+                    self.store.logbook.remove(feed);
                     self.dropped.push(feed.clone());
                 }
             }
@@ -1214,6 +1216,8 @@ fn update(model: &VecModel<Item>, items: Vec<Item>) {
         hits: ModelRc::default(),
         labels: ModelRc::default(),
         pictures: ModelRc::default(),
+        stops: ModelRc::default(),
+        pages: ModelRc::default(),
         slide: Slide { colors: ModelRc::default(), slats: ModelRc::default(), ..item.slide.clone() },
         ..item.clone()
     };

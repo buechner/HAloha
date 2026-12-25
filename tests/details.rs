@@ -83,7 +83,7 @@ fn shows_the_history_in_the_details() {
     open(cards[1].y + 30.0);
     assert!(asked.borrow().is_empty() && window.get_details().chart && !window.get_details_wide());
     window.invoke_show_page(1);
-    let logbook = Feed::Logbook { entity: "light.a".into() };
+    let logbook = Feed::logbook("light.a");
     assert_eq!(asked.take(), [vec![history("light.a"), logbook.clone()]]);
     assert!(window.get_details().back && window.get_details_wide());
 

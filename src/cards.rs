@@ -252,6 +252,8 @@ impl<'a> Builder<'a> {
     }
 
     pub(crate) fn finish(mut self, height: f32) -> View {
+        // What stays at its place is in front of the lists that scroll below it.
+        self.above.sort_by_key(|(item, _)| item.pinned);
         if let Some((mut area, canvas, close)) = self.popover.take() {
             let all = Rect { x: 0.0, y: 0.0, w: self.context.width, h: height.max(self.height) };
             let mut behind = Canvas::default();

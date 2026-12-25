@@ -835,6 +835,18 @@
        {
         "type": "alert",
         "entity": "alarm_control_panel.house"
+       },
+       {
+        "type": "logbook",
+        "title": "Activity",
+        "hours_to_show": 48,
+        "target": {
+         "entity_id": [
+          "light.sofa",
+          "light.ceiling",
+          "binary_sensor.window"
+         ]
+        }
        }
       ]
      }

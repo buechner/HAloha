@@ -4,6 +4,7 @@ use crate::condition::Zones;
 use crate::locale::Locale;
 use crate::links::Links;
 use crate::logbook::{self, Entry};
+use crate::targets::Targets;
 use crate::areas::Area;
 use crate::calendar::{self, Occasions, Shown};
 use crate::chart_touch::Probe;
@@ -29,6 +30,11 @@ pub struct Entity {
 }
 
 impl Feed {
+    /// The last day of one entity.
+    pub fn logbook(entity: &str) -> Self {
+        Feed::Logbook { entities: vec![entity.to_string()], hours: "24".into(), states: vec![] }
+    }
+
     /// Whether this one has everything that the other one has.
     pub fn covers(&self, other: &Feed) -> bool {
         match (self, other) {
@@ -88,8 +94,8 @@ pub enum Feed {
     Energy { start: String, end: String },
     /// The tasks of a to-do list.
     Todo { entity: String },
-    /// What happened to an entity during the last day.
-    Logbook { entity: String },
+    /// What happened to entities. If there are `states`, only changes to them count.
+    Logbook { entities: Vec<String>, hours: String, states: Vec<String> },
     /// The text of a markdown card, with the whole card as JSON.
     Template { card: String },
     /// Whether a visibility condition is met, which is kept as JSON.
@@ -181,8 +187,8 @@ pub struct Store {
     /// By entity and type, for example "daily".
     pub forecasts: HashMap<(String, String), Vec<Value>>,
     pub history: HashMap<Feed, HashMap<String, Vec<Point>>>,
-    /// By entity, newest first. `None` if Home Assistant has no logbook.
-    pub logbook: HashMap<String, Option<Vec<Rc<Entry>>>>,
+    /// Newest first. `None` if Home Assistant has no logbook.
+    pub logbook: HashMap<Feed, Option<Vec<Rc<Entry>>>>,
     /// Names of the users by their ID, once the logbook has been open.
     pub people: HashMap<String, String>,
     pub statistics: HashMap<Feed, Statistics>,
@@ -212,6 +218,8 @@ pub struct Store {
     pub codes: HashMap<Rc<str>, String>,
     pub entities: HashMap<String, Entity>,
     pub registry: HashMap<String, Registry>,
+    /// The entities of activity cards, once they are known.
+    pub targets: Targets,
     /// The areas that the dashboard shows, once they are known.
     pub areas: Option<HashMap<String, Area>>,
     /// What shortcuts and alerts show about their targets.
@@ -386,9 +394,10 @@ impl Store {
                 }
             }
             // If the list cannot be read, the last tasks stay.
-            Feed::Logbook { entity } => {
-                let list = logbook::merge(self.logbook.get_mut(entity), event, now);
-                self.logbook.insert(entity.clone(), list);
+            Feed::Logbook { hours, states, .. } => {
+                let hours = hours.parse().unwrap_or(24.0);
+                let list = logbook::merge(self.logbook.get_mut(&feed), event, now, hours, states);
+                self.logbook.insert(feed, list);
             }
             Feed::Todo { entity } => {
                 if event["items"].is_array() {

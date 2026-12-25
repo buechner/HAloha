@@ -181,6 +181,47 @@ async fn subscribes_to_the_entities_of_an_area() {
     }
 }
 
+/// The entities of an activity card come from the registries, and their states are needed too.
+#[tokio::test]
+async fn finds_the_entities_of_an_activity_card() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let (asked_tx, mut asked) = unbounded_channel();
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let result = match request["type"].as_str().unwrap() {
+                "lovelace/config" => json!({"views": [{"cards": [{"type": "logbook", "target": {"area_id": "a"}}, {"type": "tile", "entity": "light.tile"}]}]}),
+                "config/area_registry/list" => json!([{"area_id": "a", "name": "Attic"}]),
+                "config/device_registry/list" => json!([{"id": "d", "area_id": "a"}]),
+                "config/entity_registry/list_for_display" => json!({"entities": [
+                    {"ei": "light.own", "en": "Own", "ai": "a"}, {"ei": "light.device", "di": "d"}, {"ei": "light.tile"},
+                ]}),
+                "subscribe_entities" | "logbook/event_stream" => {
+                    let _ = asked_tx.send(request["entity_ids"].clone());
+                    Value::Null
+                }
+                _ => json!({}),
+            };
+            send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+        }
+    });
+    let both = ["light.device".to_string(), "light.own".to_string()];
+    let found = both.clone();
+    wait_for(&mut events, move |e| {
+        matches!(e, Event::Targets(t) if t.names["light.own"].area == "Attic" && t.targets.values().next().is_some_and(|t| t.entities == found))
+    })
+    .await;
+    commands.send(Command::Feeds(vec![Feed::Logbook { entities: both.to_vec(), hours: "48".into(), states: vec![] }])).unwrap();
+    for expected in [json!(["light.tile"]), json!(both), json!(both)] {
+        let next = tokio::time::timeout(Duration::from_secs(10), asked.recv()).await.expect("not asked");
+        assert_eq!(next.unwrap(), expected);
+    }
+}
+
 /// The user, and the persons and zones for location conditions.
 #[tokio::test]
 async fn finds_where_the_user_is() {
@@ -594,7 +635,7 @@ async fn the_logbook_asks_once_for_the_names_of_users() {
         let (mut events, commands) = start(listener.local_addr().unwrap().port());
         let mut socket = login(&listener).await;
         send(&mut socket, json!({"type": "auth_ok"})).await;
-        let feed = |entity: &str| Feed::Logbook { entity: entity.into() };
+        let feed = |entity: &str| Feed::logbook(entity);
         let mut asked: Vec<String> = vec![];
         let mut opened = 0;
         while opened < 2 {
@@ -630,7 +671,7 @@ async fn the_logbook_asks_once_for_the_names_of_users() {
                 }
             }
         }
-        wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::Logbook { entity }, _) if entity == "light.b")).await;
+        wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::Logbook { entities, .. }, _) if *entities == ["light.b"])).await;
         assert_eq!(asked.len(), if admin { 2 } else { 1 });
     }
 }

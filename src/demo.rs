@@ -4,6 +4,7 @@ use crate::links;
 use crate::areas;
 use crate::client::{Command, Event};
 use crate::demo_energy;
+use crate::targets;
 use crate::energy::Range;
 use crate::features::hue_color;
 use crate::pictures;
@@ -43,6 +44,8 @@ impl Demo {
             .collect();
         let needed = areas::needed(&data["dashboard"]);
         let rooms = areas::build(&needed, &data["areas"], &Value::Null, &json!({"entities": data["entities"]}));
+        let wanted = targets::wanted(&data["dashboard"]);
+        let targets = targets::resolve(&wanted, &data["areas"], &Value::Null, &json!({"entities": data["entities"]}));
         let mut links = links::wanted(&data["dashboard"]);
         let mut known = links.take_views("lovelace", &data["dashboard"]);
         known.extend(links.rooms(&data["areas"], &Value::Null, &json!({"entities": data["entities"]})));
@@ -52,6 +55,7 @@ impl Demo {
             Event::StatesReset,
             Event::Links(known),
             Event::Areas(rooms),
+            Event::Targets(targets),
             Event::States(json!({"a": data["states"]})),
             Event::States(json!({"c": {RADIO: {"+": {"a": {"media_position_updated_at": Utc::now().to_rfc3339()}}}}})),
         ];
@@ -382,10 +386,11 @@ fn feed_event(feed: &Feed) -> Value {
         }
         Feed::Energy { start, end } => Range::parse(start, end).map_or_else(|| json!({}), demo_energy::event),
         Feed::Todo { .. } => json!({"items": tasks()}),
-        Feed::Logbook { entity } => {
+        Feed::Logbook { entities, hours, .. } => {
+            let step = hours.parse().unwrap_or(24.0) * 3600.0 / 12.5;
             let now = now.timestamp() as f64;
             let events = (0..12).map(|i| {
-                let mut entry = json!({"entity_id": entity, "state": if i % 2 == 0 { "off" } else { "on" }, "when": now - f64::from(12 - i) * 6900.0});
+                let mut entry = json!({"entity_id": entities[i as usize % entities.len()], "state": if i % 2 == 0 { "off" } else { "on" }, "when": now - f64::from(12 - i) * step});
                 if i % 3 != 0 {
                     entry["context_event_type"] = "automation_triggered".into();
                     entry["context_name"] = if i % 3 == 1 { "Good morning" } else { "Good night" }.into();
