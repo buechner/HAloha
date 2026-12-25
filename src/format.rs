@@ -213,6 +213,10 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "target_humidity" => "{name} target humidity",
         "loading_history" if de => "Zustandsverlauf wird geladen …",
         "loading_history" => "Loading state history…",
+        "source_history" if de => "Quelle: Verlauf",
+        "source_history" => "Source: History",
+        "source_stats" if de => "Quelle: Langzeitstatistik",
+        "source_stats" => "Source: Long term statistics",
         "no_history" if de => "Kein Zustandsverlauf gefunden.",
         "no_history" => "No state history found.",
         "loading_statistics" if de => "Statistiken werden geladen …",
@@ -569,6 +573,16 @@ pub fn weekday(store: &Store, day: chrono::Weekday) -> String {
 /// Time of day, with 12 or 24 hours.
 pub fn time(store: &Store, at: &DateTime<Local>) -> String {
     time_of_day(store, at.time())
+}
+
+pub fn time_with_seconds(store: &Store, at: &DateTime<Local>) -> String {
+    let short = store.locale.german() || store.locale.british();
+    let format = match store.locale.half_days {
+        true => half_day(store, "%-I:%M:%S %p", "%-I:%M:%S %P"),
+        false if short => "%-H:%M:%S",
+        false => "%H:%M:%S",
+    };
+    at.format(format).to_string()
 }
 
 fn time_of_day(store: &Store, time: NaiveTime) -> String {

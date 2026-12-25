@@ -62,6 +62,8 @@ pub struct App {
     /// Of the items, of those above, of those in the strip, and then of those in the details.
     actions: Vec<Actions>,
     details: Option<String>,
+    /// The card whose graph is open in the same window.
+    graph: Option<Value>,
     /// What reaches beyond the window with the details.
     detail_above: Rc<VecModel<Item>>,
     page: Page,
@@ -174,6 +176,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         detail_items,
         actions: vec![],
         details: None,
+        graph: None,
         detail_above,
         page: Page::Main,
         dropped: vec![],
@@ -235,6 +238,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     connect!(on_close_details, |app| {
         app.store.probe = None;
         app.details = None;
+        app.graph = None;
     });
     connect!(on_show_page, |app, page| {
         app.store.probe = None;
@@ -762,7 +766,11 @@ impl App {
                     (self.send)(features::call(&entity, "add_item", json!({"item": text.trim()})));
                 }
             }
-            Press::Details(entity) => (self.details, self.page) = (Some(entity), Page::Main),
+            Press::Details(entity) => (self.details, self.page, self.graph) = (Some(entity), Page::Main, None),
+            Press::Graph(card) => {
+                self.store.probe = None;
+                (self.details, self.graph) = (None, serde_json::from_str(&card).ok());
+            }
             Press::Digit { card, digit: Some(digit) } => self.store.codes.entry(card).or_default().push(digit),
             Press::Digit { card, digit: None } => {
                 self.store.codes.remove(&card);
@@ -1045,9 +1053,13 @@ impl App {
         let scale = window.window().scale_factor();
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
         let large = entity.is_some_and(|e| details::is_large(&e.id));
-        window.set_details_wide(entity.is_some() && (!large || self.page != Page::Main));
+        window.set_details_wide(self.graph.is_some() || entity.is_some() && (!large || self.page != Page::Main));
+        window.set_details_full(self.graph.is_some());
         let mut controls =
             entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.page));
+        if let Some(card) = &self.graph {
+            controls = Some(Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).graph_page(card));
+        }
         let mut view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
         let background = self.background(&window, width, view.height, now);
         view.pictures.extend(background.as_ref().and_then(|b| b.picture.clone()));
@@ -1158,7 +1170,10 @@ impl App {
         }
         window.set_range_open(self.range.is_some());
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
-        window.set_details_open(entity.is_some());
+        window.set_details_open(entity.is_some() || self.graph.is_some());
+        if let Some(card) = &self.graph {
+            window.set_details(Details { name: card["title"].as_str().unwrap_or("").into(), graph: true, ..Default::default() });
+        }
         window.set_details_height(controls.as_ref().map_or(0.0, |c| c.height));
         let (items, above, actions) = controls.map(|c| (c.items, c.above, c.actions)).unwrap_or_default();
         update(&self.detail_above, above);
@@ -1177,6 +1192,7 @@ impl App {
                 two_buttons: switch.buttons,
                 chart: large && self.page == Page::Main && details::has_history(&entity.id),
                 back: self.page != Page::Main,
+                graph: false,
                 page: if self.page == Page::Attributes { format::text(&self.store, "more.details") } else { "" }.into(),
             });
         }

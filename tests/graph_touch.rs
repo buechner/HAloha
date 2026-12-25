@@ -16,7 +16,7 @@ fn shows_values_and_hides_lines() {
     window.show().unwrap();
     let config: Config = toml::from_str("[home_assistant]\nurl = \"http://localhost\"\n").unwrap();
     let app: Shared = app::start(&window, &config.display, |_| ());
-    let card = json!({"type": "history-graph", "entities": ["sensor.a", "sensor.b"], "hours_to_show": 1});
+    let card = json!({"type": "history-graph", "entities": ["sensor.a", "sensor.b"], "hours_to_show": 1, "title": "Power"});
     let feed = history::feed(&card);
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs_f64();
     let sensor = |state: &str, name: &str| json!({"s": state, "a": {"unit_of_measurement": "W", "friendly_name": name}, "lc": now, "lu": now});
@@ -99,4 +99,17 @@ fn shows_values_and_hides_lines() {
     headless.tap(legend[0].x + 40.0, y);
     headless.update();
     assert!(window.get_details_open());
+    window.invoke_close_details();
+    headless.update();
+
+    // The arrow beside the title opens the graph in a window of its own.
+    let card = items(Kind::Canvas)[0].clone();
+    headless.tap(card.x + card.w - 29.0, top + card.y + 37.0);
+    headless.update();
+    assert!(window.get_details_open());
+    assert_eq!(window.get_details().name, "Power");
+    assert_eq!(window.get_details_items().iter().filter(|i| i.kind == Kind::Probe).count(), 1);
+    window.invoke_close_details();
+    headless.update();
+    assert!(!window.get_details_open());
 }

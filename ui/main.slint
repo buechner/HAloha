@@ -20,7 +20,7 @@ import { OccasionDialog, OccasionForm, OccasionText, OccasionButton, RangeDialog
 export { Backdrop, Gradient, Tint, Item, Kind, Badge, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, FormDay, PickerButton, PickerView, TaskForm, TaskText, TaskButton, OccasionForm, OccasionText, OccasionButton, RangeForm, GripMove }
 
 export struct Tab { title: string, icon: string, index: int }
-export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool, page: string }
+export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool, page: string, graph: bool }
 
 export component MainWindow inherits Window {
     in property <string> dashboard-title;
@@ -52,7 +52,9 @@ export component MainWindow inherits Window {
     in property <length> details-height;
     // Whether the items are everything below the title.
     in property <bool> details-wide;
-    out property <length> details-width: min(root.width - 32px, root.details-wide ? 580px : 400px) - 48px;
+    // For a graph, which uses all the width that a screen has.
+    in property <bool> details-full;
+    out property <length> details-width: min(root.width - 32px, root.details-full ? 1100px : root.details-wide ? 580px : 400px) - 48px;
     in property <bool> event-open;
     in property <EventDetails> event;
     in property <string> question;
@@ -326,7 +328,7 @@ export component MainWindow inherits Window {
                 Icon { glyph: "\u{F154E}"; size: 24px; color: Theme.text; }
                 chart := TouchArea { clicked => { scroll.content-y = 0; root.show-page(1); } }
             }
-            if !root.details.back: Rectangle {
+            if !root.details.back && !root.details.graph: Rectangle {
                 x: parent.width - 56px; y: 9.5px; width: 48px; height: 48px;
                 border-radius: 24px; background: about.pressed ? Theme.divider : transparent;
                 Icon { glyph: "\u{F02FD}"; size: 24px; color: Theme.text; }

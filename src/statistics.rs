@@ -575,7 +575,7 @@ fn bar_path(x: f32, w: f32, from: f32, to: f32, round: bool) -> String {
 }
 
 /// An axis whose steps are powers of ten.
-fn log_axis(low: f64, high: f64, card: &Value) -> Axis {
+pub(crate) fn log_axis(low: f64, high: f64, card: &Value) -> Axis {
     let whole = |v: f64, round: fn(f64) -> f64| if v.abs() < 1.0 { v } else { round(v) };
     let fit_data = flag(&card["fit_y_data"], false);
     let bound = |key: &str| card[key].as_f64();
@@ -700,7 +700,7 @@ impl Builder<'_> {
         let mut y = 17.0;
         if let Some(title) = card["title"].as_str() {
             canvas.text(&fit(title, 24.0, false, width - 32.0), left, 35.4, 24.0, palette.text, false, Align::Left);
-            canvas.icon(&format::glyph("mdi:chevron-right"), area.w - 29.0, 37.0, 24.0, palette.text);
+            self.opener(&mut canvas, card, area.w);
             y = 1.0 + TITLE;
         }
         let mut found = self.statistics_of(card);
@@ -794,7 +794,9 @@ impl Builder<'_> {
 
         // The last label must not leave the card.
         let mut plot_width = area.x + area.w - 1.0 - plot_left;
-        let seen = time_axis::visible(&ticks, (start, end), |t| ((t - from) / span) as f32 * plot_width);
+        let full_width = plot_width;
+        let full = |t: f64| ((t - from) / span) as f32 * full_width;
+        let seen = time_axis::visible(&ticks, (start, end), full, full);
         for tick in ticks.iter().filter(|t| t.at == end || seen.iter().any(|s| s.0.at == t.at)) {
             let share = ((tick.at - from) / span) as f32;
             if share > 0.5 {
@@ -816,6 +818,9 @@ impl Builder<'_> {
         let mut grid = String::new();
         for v in &axis.ticks {
             let _ = write!(grid, "M {:.1} {:.1} H {right:.1} ", plot_left - 5.0, scale(*v));
+            if !axis.is_labelled(*v, &scale) {
+                continue;
+            }
             canvas.text(&tick_text(*v), plot_left - 8.0, scale(*v) - 1.0, FONT, palette.text, false, Align::Right);
         }
         let inner = ticks.iter().map(|t| t.at).filter(|t| *t != start && *t != end);
@@ -825,7 +830,7 @@ impl Builder<'_> {
         if bars {
             let _ = write!(grid, "M {plot_left:.1} {top:.1} V {bottom:.1}");
         }
-        for (tick, middle) in time_axis::visible(&ticks, (start, end), x) {
+        for (tick, middle) in time_axis::visible(&ticks, (start, end), full, x) {
             let _ = write!(grid, "M {middle:.1} {bottom:.1} v 5 ");
             canvas.text(&tick.text, middle, bottom + 13.5, FONT, palette.text, tick.bold, Align::Center);
         }

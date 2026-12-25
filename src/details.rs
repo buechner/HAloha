@@ -112,6 +112,28 @@ impl Builder<'_> {
         self.finish(y + if large { 0.0 } else { 18.0 })
     }
 
+    /// The graph of a card alone.
+    pub fn graph_page(mut self, card: &Value) -> View {
+        let mut card = card.clone();
+        if let Some(card) = card.as_object_mut() {
+            card.remove("title");
+            card.remove("grid_options");
+        }
+        let place = |w: f32, h: f32| Rect { x: -CARD, y: 0.0, w: w + 2.0 * CARD, h };
+        self.bare = true;
+        let outer = self.context.width + 2.0 * CARD;
+        let height = if card["type"] == "statistics-graph" {
+            let height = self.statistics_height(&card, outer);
+            self.statistics_graph(&card, place(self.context.width, height));
+            height
+        } else {
+            let height = self.history_height(&card, outer);
+            self.history(&card, place(self.context.width, height));
+            height
+        };
+        self.finish(height + 8.0)
+    }
+
     /// The history of the last day. Returns where it ends.
     fn details_graph(&mut self, entity: &Entity, y: f32, width: f32) -> f32 {
         let palette = self.palette;

@@ -47,7 +47,7 @@ display, create a separate user without administrator rights.
 | --- | --- |
 | Cards | tile, heading, button, entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, clock, date, entity filter, shortcut, alert, to-do list, energy (date selection, distribution, usage, solar, gas and water graph, sources table, devices graph, the four gauges), grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
-| Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one |
+| Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; the arrow beside the title opens the graph in a large window |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge, trend graph, `date-set` and the forecasts of temperature and precipitation, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
 | To-do lists | checking off, adding, changing and deleting items, with description, due date and time; moving items by their handles, after choosing "Reorder items" in the menu |
@@ -62,8 +62,12 @@ A card that is not supported shows a notice in its place.
 
 No rush, we are on island time. These are still missing or differ from the original:
 
-- All other standard cards: map, the energy cards with a graph per device, for the
-  balance of the grid, for flows (sankey) and for power, …
+- Standard cards: map, activity (`logbook`), webpage (`iframe`), distribution, plant status, the energy
+  cards with a graph per device, for the balance of the grid, for flows (sankey) and for power, and those of
+  the automatic dashboards, such as `home-summary`, `repairs`, `updates` and `discovered-devices`.
+  The old names `shopping-list` and `entity-button` are not known either
+- Entities card: the rows `conditional`, `buttons`, `button`, `text`, `weblink` and `cast`,
+  and its header and footer
 - Energy: comparing with another period, downloading data, and a battery capacity
   that comes from a sensor. After a restart the cards show today again. The energy dashboard itself
   cannot be opened, because Home Assistant generates it in the browser. The dots
@@ -74,14 +78,13 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Features of custom cards
 - Dates and times are written out in German and English only. Times are those of the time zone of
   this computer, also if the profile in Home Assistant is set to the time zone of the server
-- History graph: opening the history by its title, zooming, a logarithmic axis,
-  and long-term statistics before the recorded states. It shows what the recorder keeps, 10 days by default.
-- Statistics graph: opening the history by its title, zooming, and the period `year`
+- History and statistics graph: zooming, and for the latter the period `year`. The arrow beside the title opens a large
+  window instead of the history page of Home Assistant, where other times and entities can be chosen
 - Clock and date: other time zones are those that the system has installed in
   `/usr/share/zoneinfo`. A smooth second hand moves five times a second, to save power.
 - Shortcut: Assist, websites and the pages of Home Assistant itself, such as the settings,
   cannot be opened here. An app of the supervisor is shown with its short name
-- Footers other than the graph of an entity or statistic card
+- Entity and statistic card: footers other than a graph
 - Moving pictures: an animated GIF shows its first image. Cameras show a new
   still image every 10 seconds, also with `camera_view: live`
 - Styles of picture elements: position, size, colours, opacity, `translate` and
@@ -93,7 +96,8 @@ No rush, we are on island time. These are still missing or differ from the origi
   Behind a page longer than two screens the picture is less sharp, to save memory.
   Of the badges, custom ones and the totals of the energy dashboard are missing. In a
   sidebar view on a small tablet, the width of the narrow column is estimated
-- The settings in the details window. The keys of nested attributes are in the order of the
+- Details window: settings, and fields to change dates, times, selections and texts, which work in the
+  rows of the entities card. The keys of nested attributes are in the order of the
   alphabet, and values end after 200 lines. The activity shows users with their initials
   instead of their picture, and its details name the cause but not the whole chain before it
 - Dashboards that are generated in the browser, including the automatic

@@ -49,6 +49,8 @@ struct Series {
     area: bool,
     hidden: bool,
     points: Vec<(f64, Option<f64>)>,
+    /// How many of the points come from the long-term statistics.
+    past: usize,
 }
 
 impl Series {
@@ -90,6 +92,17 @@ pub fn feed(card: &Value) -> Feed {
     }
 }
 
+/// The hourly statistics of the entities that have some. They reach further back than the states.
+fn past_feed(store: &Store, card: &Value) -> Option<Feed> {
+    let hours = hours(card);
+    let has_some = |id: &String| store.get(id).is_some_and(|e| e.domain() == "sensor" && e.attr("state_class").is_some());
+    let Feed::History { entities, .. } = feed(card) else { return None };
+    let ids: Vec<String> = entities.into_iter().filter(has_some).collect();
+    let types = ["mean", "state"].map(str::to_string).to_vec();
+    (hours >= 1.0 && !ids.is_empty())
+        .then(|| Feed::Statistics { ids, days: (hours / 24.0).to_string(), period: "hour".into(), types, unit: None })
+}
+
 fn hours(card: &Value) -> f64 {
     card["hours_to_show"].as_f64().filter(|h| *h > 0.0).unwrap_or(24.0)
 }
@@ -116,6 +129,18 @@ pub(crate) struct Axis {
     pub max: f64,
     pub ticks: Vec<f64>,
     pub digits: usize,
+}
+
+impl Axis {
+    /// Whether the label at a tick is shown. The first and the last one give way to their neighbour.
+    pub fn is_labelled(&self, tick: f64, y: &dyn Fn(f64) -> f32) -> bool {
+        const HIGH: f32 = 11.9;
+        let near = |other: Option<&f64>| other.is_some_and(|o| (y(*o) - y(tick)).abs() < HIGH);
+        let n = self.ticks.len();
+        let next = if self.ticks.first() == Some(&tick) { self.ticks.get(1) } else { None };
+        let before = if self.ticks.last() == Some(&tick) { n.checked_sub(2).map(|i| &self.ticks[i]) } else { None };
+        !near(next) && !near(before)
+    }
 }
 
 /// `gap` is the part of the range that is free above and below the data.
@@ -151,65 +176,118 @@ pub(crate) fn axis(low: f64, high: f64, unit: &str, card: &Value, gap: f64) -> A
     }
     let first = (min / step - 1e-6).ceil() as i64;
     let last = (max / step + 1e-6).floor() as i64;
+    let mut ticks: Vec<f64> = (first..=last).map(|n| n as f64 * step).collect();
+    // Chosen ends that are not round have a tick of their own.
+    if ticks.first().is_none_or(|t| t - min > step * 1e-6) {
+        ticks.insert(0, min);
+    }
+    if ticks.last().is_none_or(|t| max - t > step * 1e-6) {
+        ticks.push(max);
+    }
     Axis {
         min,
         max,
-        ticks: (first..=last).map(|n| n as f64 * step).collect(),
+        ticks,
         digits: (-(step.log10() + 1e-9).floor()).max(0.0) as usize,
     }
 }
 
-/// Commands of a step line, and of the area below it. Values in between
-/// that would share a pixel column are reduced to their range.
-fn step_path(points: &[(f64, Option<f64>)], x: impl Fn(f64) -> f32, y: impl Fn(f64) -> f32, end: f64, bottom: Option<f32>) -> String {
+/// Draws a line without its tiny parts, as ECharts does. This turns many small steps into a slope.
+struct Pen {
+    path: String,
+    at: (f32, f32),
+}
+
+impl Pen {
+    fn to(&mut self, x: f32, y: f32) {
+        let (dx, dy) = (x - self.at.0, y - self.at.1);
+        if dx * dx + dy * dy < 0.5 {
+            return;
+        }
+        let _ = match (dx == 0.0, dy == 0.0) {
+            (_, true) => write!(self.path, " H {x:.1}"),
+            (true, _) => write!(self.path, " V {y:.1}"),
+            _ => write!(self.path, " L {x:.1} {y:.1}"),
+        };
+        self.at = (x, y);
+    }
+}
+
+/// Commands of a step line. Values in between that would share a pixel column are reduced to
+/// their range.
+fn step_line(points: &[(f64, Option<f64>)], x: impl Fn(f64) -> f32, y: impl Fn(f64) -> f32, end: f64) -> String {
+    let mut pen = Pen { path: String::new(), at: (0.0, 0.0) };
+    let mut height: Option<f32> = None;
+    let mut index = 0;
+    while index < points.len() {
+        let column = (x(points[index].0) * 2.0).round();
+        // The lowest and the highest value, each with its place in the order.
+        let (mut low, mut high, mut last) = ((f32::INFINITY, 0), (f32::NEG_INFINITY, 0), None);
+        while index < points.len() && (x(points[index].0) * 2.0).round() == column {
+            last = points[index].1.map(&y);
+            if let Some(v) = last {
+                low = if v < low.0 { (v, index) } else { low };
+                high = if v > high.0 { (v, index) } else { high };
+            }
+            index += 1;
+        }
+        let at = column / 2.0;
+        if let Some(v) = height {
+            pen.to(at, v);
+        }
+        if low.0.is_finite() {
+            let (first, second) = if low.1 < high.1 { (low.0, high.0) } else { (high.0, low.0) };
+            if height.is_none() {
+                let _ = write!(pen.path, " M {at:.1} {first:.1}");
+                pen.at = (at, first);
+            }
+            for v in [first, second, last.unwrap_or(second)] {
+                pen.to(at, v);
+            }
+        }
+        height = last;
+    }
+    if let Some(v) = height {
+        pen.to(x(end).max(pen.at.0), v);
+    }
+    pen.path.trim_start().to_string()
+}
+
+/// Commands of the area below a step line.
+fn step_area(points: &[(f64, Option<f64>)], x: impl Fn(f64) -> f32, y: impl Fn(f64) -> f32, end: f64, bottom: f32) -> String {
     let mut out = String::new();
     let mut open = false;
     let mut index = 0;
     let mut last_x = 0.0;
     while index < points.len() {
         let column = (x(points[index].0) * 2.0).round();
-        let (mut low, mut high, mut last) = (f32::INFINITY, f32::NEG_INFINITY, None);
+        let (mut last, mut seen) = (None, None);
         while index < points.len() && (x(points[index].0) * 2.0).round() == column {
             last = points[index].1.map(&y);
-            if let Some(v) = last {
-                low = low.min(v);
-                high = high.max(v);
-            }
+            seen = last.or(seen);
             index += 1;
         }
         let at = column / 2.0;
         last_x = at;
-        if low.is_finite() {
-            let v = last.unwrap_or(high);
+        if let Some(v) = seen {
             if open {
                 let _ = write!(out, " H {at:.1}");
             } else {
-                match bottom {
-                    Some(b) => _ = write!(out, " M {at:.1} {b:.1} L {at:.1} {v:.1}"),
-                    None => _ = write!(out, " M {at:.1} {v:.1}"),
-                }
+                let _ = write!(out, " M {at:.1} {bottom:.1} L {at:.1} {v:.1}");
                 open = true;
-            }
-            if high - low > 0.3 && bottom.is_none() {
-                let _ = write!(out, " V {low:.1} V {high:.1}");
             }
             let _ = write!(out, " V {v:.1}");
         }
         if last.is_none() && open {
-            if !low.is_finite() {
+            if seen.is_none() {
                 let _ = write!(out, " H {at:.1}");
             }
-            if let Some(b) = bottom {
-                let _ = write!(out, " V {b:.1} Z");
-            }
+            let _ = write!(out, " V {bottom:.1} Z");
             open = false;
         }
     }
     if open {
-        let _ = write!(out, " H {:.1}", x(end).max(last_x));
-        if let Some(b) = bottom {
-            let _ = write!(out, " V {b:.1} Z");
-        }
+        let _ = write!(out, " H {:.1} V {bottom:.1} Z", x(end).max(last_x));
     }
     out.trim_start().to_string()
 }
@@ -320,6 +398,7 @@ impl Builder<'_> {
         let store = self.context.store;
         let feed = feed(card);
         let mut content = Content { bars: vec![], lines: vec![] };
+        let past = past_feed(store, card).and_then(|f| store.statistics.get(&f));
         for entry in card["entities"].as_array().into_iter().flatten().map(as_config) {
             let Some(id) = entry["entity"].as_str() else { continue };
             let entity = store.get(id);
@@ -362,6 +441,17 @@ impl Builder<'_> {
                 }
             };
             self.series(&mut lines.series, id, &name, configured, entity, recorded);
+            let past = past.and_then(|p| p.list.iter().find(|s| s.id == id));
+            if let (Some(past), Some(series)) = (past, lines.series.last_mut()) {
+                let first = series.points.first().map_or(f64::INFINITY, |p| p.0);
+                let values = |kind: &str| past.values.iter().find(|v| v.0 == kind).map(|v| &v.1);
+                let (mean, state) = (values("mean"), values("state"));
+                let value = |i: usize| [mean, state].into_iter().flatten().map(|v| v[i]).find(|v| v.is_finite());
+                let before = past.times.iter().enumerate().take_while(|(_, t)| t.1 < first).map(|(i, t)| (t.1, value(i)));
+                let before: Vec<_> = before.filter(|p| p.1.is_some()).collect();
+                series.past = before.len();
+                series.points.splice(0..0, before);
+            }
         }
         for lines in &mut content.lines {
             if let Some((unit, _)) = lines.unit.split_once('_') {
@@ -377,7 +467,7 @@ impl Builder<'_> {
         let add = |out: &mut Vec<Series>, name: String, value: String, color: Option<Rgb>, area: bool, points| {
             let used = out.iter().filter(|s: &&Series| !s.area).count();
             let color = color.unwrap_or(COLORS[used % COLORS.len()]);
-            out.push(Series { entity: id.to_string(), name, value, color, area, hidden: false, points });
+            out.push(Series { entity: id.to_string(), name, value, color, area, hidden: false, points, past: 0 });
         };
         let attribute = |key: &str| -> Vec<(f64, Option<f64>)> {
             recorded.iter().map(|p| (p.at, p.attribute(key).and_then(number))).collect()
@@ -444,6 +534,12 @@ impl Builder<'_> {
         }
     }
 
+    /// The arrow beside the title of a graph, which opens it in a large window.
+    pub(crate) fn opener(&self, canvas: &mut Canvas, card: &Value, w: f32) {
+        canvas.icon(&format::glyph("mdi:chevron-right"), w - 29.0, 37.0, 24.0, self.palette.text);
+        canvas.hit(Rect { x: w - 49.0, y: 17.0, w: 40.0, h: 40.0 }, 20.0, Press::Graph(card.to_string().into()));
+    }
+
     /// Draws a legend whose first row starts at the given place, on top of the
     /// card. The icons hide what is in the chart. The names do the same, or
     /// show details if there are any.
@@ -503,7 +599,8 @@ impl Builder<'_> {
         let (left, width) = (17.0, area.w - BORDER - 32.0);
         let mut y = 1.0;
         if let Some(title) = card["title"].as_str() {
-            canvas.text(&fit(title, 24.0, false, width), left, y + 34.4, 24.0, palette.text, false, Align::Left);
+            canvas.text(&fit(title, 24.0, false, width - 32.0), left, y + 34.4, 24.0, palette.text, false, Align::Left);
+            self.opener(&mut canvas, card, area.w);
             y += TITLE;
         }
         let content = self.history_content(card);
@@ -522,6 +619,14 @@ impl Builder<'_> {
             let first = store.history_of(&feed).into_iter().flat_map(|h| h.values()).filter_map(|p| p.first()).map(|p| p.at);
             start = first.fold(end - 60.0, f64::min).max(start);
         }
+        // What the recorder no longer has is asked for only if something is missing.
+        let recorded = |s: &Series| s.points.get(s.past).is_none_or(|p| p.0 <= start + 3600.0);
+        if let Some(past) = past_feed(store, card).filter(|f| !self.feeds.contains(f))
+            && content.lines.iter().flat_map(|l| &l.series).any(|s| !recorded(s))
+        {
+            self.feeds.push(past);
+        }
+        let log = flag(&card["logarithmic_scale"], false);
         let ticks = time_axis::ticks(store, start, end, (end - start) / DAY, false);
 
         // All charts of a card share the width of the labels on the left.
@@ -532,9 +637,13 @@ impl Builder<'_> {
                 let values = lines.series.iter().filter(|s| !s.hidden).flat_map(|s| {
                     // The state before the window is still valid at its start.
                     let first = s.points.iter().rposition(|p| p.0 <= start).unwrap_or(0);
-                    s.points[first..].iter().filter_map(|p| p.1)
+                    s.points[first..].iter().filter_map(|p| p.1).filter(|v| !log || *v > 0.0)
                 });
                 let (low, high) = values.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(v), b.max(v)));
+                if log {
+                    let (low, high) = if low.is_finite() { (low, high) } else { (1.0, 1.0) };
+                    return crate::statistics::log_axis(low, high, card);
+                }
                 if low.is_finite() { axis(low, high, &lines.unit, card, GAP_OF_DATA) } else { axis(0.0, 1.0, "", card, GAP_OF_DATA) }
             })
             .collect();
@@ -547,31 +656,34 @@ impl Builder<'_> {
         let mut gutter = if axes.is_empty() { 0.0 } else { 25.0f32 };
         for axis in &axes {
             for v in &axis.ticks {
-                gutter = gutter.max(text_width(&tick_text(axis, *v), FONT, false) + 5.0);
+                gutter = gutter.max(text_width(&tick_text(axis, *v), FONT, false).ceil() + 5.0);
             }
         }
+        let mut beside = 0.0f32;
         if names && !below {
             let limit = if card["grid_options"]["columns"].as_u64().unwrap_or(12) <= 12 { 105.0 } else { 185.0 };
             for row in &content.bars {
-                gutter = gutter.max((text_width(&row.name, FONT, false) + 8.0).min(limit));
+                let w = text_width(&row.name, FONT, false);
+                gutter = gutter.max((w.ceil() + 5.0).min(limit));
+                beside = beside.max(w);
             }
         }
-        let plot_left = left + gutter;
         let (window, span) = ((start, end), end - start);
-        // The last label must not leave the card.
-        let mut plot_width = left + width - 1.0 - plot_left;
-        for Tick { at, text, bold, .. } in &ticks {
-            let share = ((at - start) / span) as f32;
-            if share > 0.5 {
-                let room = left + width - text_width(text, FONT, *bold) / 2.0 - plot_left;
-                plot_width = plot_width.min(room / share);
+        let share = |t: f64| ((t - start) / span).clamp(0.0, 1.0) as f32;
+        // The place of a chart. Its own labels need a little more room than those of the others.
+        let place = |widest: f32| {
+            let gutter = gutter.max(widest + 8.0);
+            let full = width - 1.0 - gutter;
+            // The last label must not leave the card.
+            let mut w = full;
+            for Tick { at, text, bold, .. } in ticks.iter().filter(|t| share(t.at) > 0.5) {
+                w = w.min((width - gutter - text_width(text, FONT, *bold) / 2.0) / share(*at));
             }
-        }
-        let x = |t: f64| plot_left + (((t - start) / span).clamp(0.0, 1.0) as f32) * plot_width;
-        let right = plot_left + plot_width;
-        let seen = time_axis::visible(&ticks, window, x);
-        let times = |canvas: &mut Canvas, y: f32| {
-            for (tick, middle) in &seen {
+            let seen = time_axis::visible(&ticks, window, |t| share(t) * full, |t| left + gutter + share(t) * w);
+            (gutter, w, seen)
+        };
+        let times = |canvas: &mut Canvas, seen: &[(&Tick, f32)], y: f32| {
+            for (tick, middle) in seen {
                 canvas.text(&tick.text, *middle, y, FONT, palette.text, tick.bold, Align::Center);
             }
         };
@@ -584,6 +696,9 @@ impl Builder<'_> {
             let row_height = (height - 40.0) / content.bars.len() as f32;
             let mut generic = HashMap::new();
             let key = chart_touch::key(card, 0);
+            let (gutter, plot_width, seen) = place(beside.min(gutter - 5.0));
+            let plot_left = left + gutter;
+            let x = |t: f64| plot_left + share(t) * plot_width;
             let place = Rect { x: left, y, w: width, h: height };
             let probed = self.probed(&key).filter(|at| at.0 >= gutter && at.0 <= gutter + plot_width);
             let mut tip = None;
@@ -608,7 +723,7 @@ impl Builder<'_> {
             let bottom = y + height - 30.0;
             let marks: String = seen.iter().map(|t| format!("M {:.1} {bottom:.1} v 5 ", t.1)).collect();
             canvas.stroke(marks, palette.divider, 1.0);
-            times(&mut canvas, bottom + 13.0);
+            times(&mut canvas, &seen, bottom + 13.0);
             y += height;
         }
 
@@ -627,12 +742,19 @@ impl Builder<'_> {
             }
             y += 8.0;
             let (top, bottom) = (y + PLOT_TOP, y + chart - PLOT_BOTTOM);
-            let scale = |v: f64| bottom - ((v - axis.min) / (axis.max - axis.min)) as f32 * (bottom - top);
+            let widest = axis.ticks.iter().map(|v| text_width(&tick_text(axis, *v), FONT, false)).fold(0.0, f32::max);
+            let (gutter, plot_width, seen) = place(widest);
+            let (plot_left, right) = (left + gutter, left + gutter + plot_width);
+            let x = |t: f64| plot_left + share(t) * plot_width;
+            let part = |v: f64| if log { v.max(axis.min).log10() } else { v };
+            let scale = |v: f64| bottom - ((part(v) - part(axis.min)) / (part(axis.max) - part(axis.min))) as f32 * (bottom - top);
             canvas.text(&lines.unit, plot_left, y + 5.0, FONT, palette.text, false, Align::Left);
             let mut grid = String::new();
             for v in &axis.ticks {
                 let _ = write!(grid, "M {:.1} {:.1} H {right:.1} ", plot_left - 5.0, scale(*v));
-                canvas.text(&tick_text(axis, *v), plot_left - 5.0, scale(*v) - 0.5, FONT, palette.text, false, Align::Right);
+                if axis.is_labelled(*v, &scale) {
+                    canvas.text(&tick_text(axis, *v), plot_left - 5.0, scale(*v) - 0.5, FONT, palette.text, false, Align::Right);
+                }
             }
             for t in &ticks {
                 let _ = write!(grid, "M {:.1} {top:.1} V {bottom:.1} ", x(t.at));
@@ -640,16 +762,22 @@ impl Builder<'_> {
             seen.iter().for_each(|t| _ = write!(grid, "M {:.1} {bottom:.1} v 5 ", t.1));
             let _ = write!(grid, "M {plot_left:.1} {top:.1} V {bottom:.1} M {right:.1} {top:.1} V {bottom:.1}");
             canvas.stroke(grid, palette.divider, 1.0);
-            times(&mut canvas, bottom + 13.0);
+            times(&mut canvas, &seen, bottom + 13.0);
             // Values outside of a fixed axis stay inside of the chart.
             let clamped = |v: f64| scale(v).clamp(top, bottom);
             for s in &lines.series {
                 if s.area {
-                    canvas.fill(step_path(&s.points, x, clamped, end, Some(bottom)), rgb(s.color).with_alpha(0.35));
+                    canvas.fill(step_area(&s.points, x, clamped, end, bottom), rgb(s.color).with_alpha(0.35));
                 }
             }
             for s in lines.series.iter().filter(|s| !s.area && !s.hidden) {
-                canvas.stroke(step_path(&s.points, x, clamped, end, None), rgb(s.color), 1.5);
+                let recorded = &s.points[s.past..];
+                if s.past > 0 {
+                    let past = &s.points[..(s.past + 1).min(s.points.len())];
+                    let until = recorded.first().map_or(end, |p| p.0);
+                    canvas.stroke(step_line(past, x, clamped, until), rgb(s.color).with_alpha(0.5), 1.5);
+                }
+                canvas.stroke(step_line(recorded, x, clamped, end), rgb(s.color), 1.5);
             }
             let key = chart_touch::key(card, index + 1);
             let inside = |at: &(f32, f32)| at.0 >= gutter && at.0 <= gutter + plot_width && (top..=bottom).contains(&(at.1 + y));
@@ -700,6 +828,11 @@ impl Builder<'_> {
                 None => format::with_unit(format::number(&value.to_string(), None, &store.locale), lines.unit.trim(), &store.locale),
             };
             rows.push(Line::dot(rgb(s.color), format!("{}: {text}", s.name)));
+            if s.past > 0 {
+                let recorded = s.points.get(s.past).is_some_and(|p| p.0 <= time);
+                let source = format::text(store, if recorded { "source_history" } else { "source_stats" });
+                rows.push(Line::plain(format!("\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}{source}")));
+            }
         }
         Some(Tip { place: Place::Top, marks, lines: rows })
     }
@@ -756,7 +889,7 @@ impl Builder<'_> {
             }
             canvas.fill(format!("M {a:.1} {:.1} H {b:.1} V {:.1} H {a:.1} Z", middle - 10.0, middle + 10.0), rgb(color));
             let text = self.state_text(entity, state);
-            if text_width(&text, FONT, false) < b - a - 8.0 {
+            if text_width(&text, FONT, false).ceil() < b - a - 8.0 {
                 let ink = if is_light(color) { Color::from_rgb_u8(0, 0, 0) } else { Color::from_rgb_u8(255, 255, 255) };
                 canvas.text(&text, a + 4.0, middle, FONT, ink, false, Align::Left);
             }
@@ -807,9 +940,58 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn chosen_ends_have_labels() {
+        let a = axis(6.2, 20.0, "", &json!({"min_y_axis": 0, "max_y_axis": 17.3}), 0.02);
+        assert_eq!(a.ticks, [0.0, 3.0, 6.0, 9.0, 12.0, 15.0, 17.3]);
+        let near = |tick| a.is_labelled(tick, &|v| 200.0 - v as f32 * 5.0);
+        assert!(!near(17.3) && near(15.0) && near(0.0));
+        assert!(a.is_labelled(17.3, &|v| 200.0 - v as f32 * 10.0));
+    }
+
+    #[test]
+    fn small_steps_become_a_slope() {
+        let points: Vec<_> = (0..6).map(|n| (n as f64 * 0.5, Some(n as f64 * 0.5))).collect();
+        let path = step_line(&points, |t| t as f32, |v| v as f32, 3.0);
+        assert_eq!(path, "M 0.0 0.0 L 0.5 0.5 L 1.0 1.0 L 1.5 1.5 L 2.0 2.0 L 2.5 2.5");
+    }
+
+    /// Statistics are only asked for if states are missing, and end where those begin.
+    #[test]
+    fn statistics_come_before_the_states() {
+        const NOW: f64 = 1_000_000.0;
+        let card = json!({"type": "history-graph", "entities": ["sensor.a"], "hours_to_show": 48});
+        let new_store = || {
+            let mut store = Store::new("en");
+            let sensor = json!({"s": "5", "a": {"unit_of_measurement": "W", "state_class": "measurement"}, "lc": NOW});
+            store.apply_states(&json!({"a": {"sensor.a": sensor}}));
+            store
+        };
+        let mut store = new_store();
+        let ago = |hours: f64| NOW - hours * 3600.0;
+        let states = |first: f64| json!({"states": {"sensor.a": [{"s": "4", "a": {}, "lu": ago(first)}]}, "start_time": ago(48.0), "end_time": NOW});
+        let past = past_feed(&store, &card).unwrap();
+        let asks = |store: &Store| {
+            let mut builder = Builder::new(store, 500.0, true, NOW);
+            builder.history(&card, Rect { x: 0.0, y: 0.0, w: 500.0, h: 300.0 });
+            builder.feeds.contains(&past)
+        };
+        store.apply_feed(feed(&card), &states(48.0), NOW);
+        assert!(!asks(&store));
+        let mut store = new_store();
+        store.apply_feed(feed(&card), &states(24.0), NOW);
+        let rows: Vec<Value> = (0..48).map(|n| json!({"start": ago(48.0 - n as f64) * 1000.0, "end": ago(47.0 - n as f64) * 1000.0, "mean": n})).collect();
+        store.apply_feed(past.clone(), &json!({"statistics": {"sensor.a": rows}, "info": []}), NOW);
+        assert!(asks(&store));
+        let content = Builder::new(&store, 500.0, true, NOW).history_all(&card);
+        let line = &content.lines[0].series[0];
+        assert_eq!((line.past, line.points.len(), line.points[22].1, line.points[23].1), (23, 24, Some(22.0), Some(4.0)));
+        assert!(past_feed(&store, &json!({"entities": ["sensor.a"], "hours_to_show": 0.5})).is_none());
+    }
+
+    #[test]
     fn a_line_has_the_value_that_was_valid() {
         let points = vec![(0.0, Some(1.0)), (10.0, Some(3.0)), (20.0, None), (30.0, Some(2.0))];
-        let line = Series { entity: "sensor.a".into(), name: "A".into(), value: String::new(), color: 0, area: false, hidden: false, points };
+        let line = Series { entity: "sensor.a".into(), name: "A".into(), value: String::new(), color: 0, area: false, hidden: false, points, past: 0 };
         let at = |time| line.at(time, 5.0, 40.0);
         assert_eq!(at(10.0), Some((3.0, true)));
         assert_eq!(at(15.0), Some((3.0, false)));
@@ -845,16 +1027,16 @@ mod tests {
     #[test]
     fn lines_hold_their_value_and_have_gaps() {
         let points = [(0.0, Some(1.0)), (10.0, Some(3.0)), (20.0, None), (30.0, Some(2.0))];
-        let path = step_path(&points, |t| t as f32, |v| v as f32, 40.0, None);
-        assert_eq!(path, "M 0.0 1.0 V 1.0 H 10.0 V 3.0 H 20.0 M 30.0 2.0 V 2.0 H 40.0");
-        let area = step_path(&points[..2], |t| t as f32, |v| v as f32, 20.0, Some(9.0));
+        let path = step_line(&points, |t| t as f32, |v| v as f32, 40.0);
+        assert_eq!(path, "M 0.0 1.0 H 10.0 V 3.0 H 20.0 M 30.0 2.0 H 40.0");
+        let area = step_area(&points[..2], |t| t as f32, |v| v as f32, 20.0, 9.0);
         assert!(area.ends_with("H 20.0 V 9.0 Z"), "{area}");
     }
 
     #[test]
     fn many_points_stay_a_short_path() {
         let points: Vec<_> = (0..50_000).map(|i| (f64::from(i), Some(f64::from(i % 7)))).collect();
-        let path = step_path(&points, |t| t as f32 / 250.0, |v| v as f32, 50_000.0, None);
+        let path = step_line(&points, |t| t as f32 / 250.0, |v| v as f32, 50_000.0);
         assert!(path.len() < 20_000, "{}", path.len());
     }
 }

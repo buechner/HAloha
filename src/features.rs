@@ -59,6 +59,8 @@ pub enum Press {
     Code { title: String, numeric: bool, command: Command },
     /// Opens the details of an entity.
     Details(String),
+    /// Opens the graph of a card, given as JSON, in a large window.
+    Graph(Rc<str>),
     /// Adds a digit to the code in an alarm card, or removes the code.
     Digit { card: Rc<str>, digit: Option<char> },
     /// Shows the values of a chart at the place that is touched.

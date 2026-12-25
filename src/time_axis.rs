@@ -187,6 +187,8 @@ pub fn parted_ticks(store: &Store, start: f64, end: f64, days: f64, months: bool
                 (format::short_date(store, &time), time.day() == 1)
             } else if days > 2.0 {
                 (format::weekday(store, time.weekday()), false)
+            } else if (1.0..5.0).contains(&(days * DAY / MINUTE).floor()) {
+                (format::time_with_seconds(store, &time), false)
             } else if time.hour() == 0 && time.minute() == 0 && time.second() == 0 {
                 (format::short_date(store, &time), true)
             } else {
@@ -198,8 +200,15 @@ pub fn parted_ticks(store: &Store, start: f64, end: f64, days: f64, months: bool
 }
 
 /// The ticks whose labels have enough room, with the position of the middle.
-/// Those of a higher level come first.
-pub fn visible<'t>(ticks: &'t [Tick], (start, end): (f64, f64), x: impl Fn(f64) -> f32) -> Vec<(&'t Tick, f32)> {
+///
+/// ECharts looks for them twice, before and after it makes room for the last label (`full`
+/// and `x`). At first those of a higher level win, but then all those that lost before.
+pub fn visible<'t>(ticks: &'t [Tick], window: (f64, f64), full: impl Fn(f64) -> f32, x: impl Fn(f64) -> f32) -> Vec<(&'t Tick, f32)> {
+    let first: Vec<f64> = pass(ticks, window, &[], full).iter().map(|t| t.0.at).collect();
+    pass(ticks, window, &first, x)
+}
+
+fn pass<'t>(ticks: &'t [Tick], (start, end): (f64, f64), seen: &[f64], x: impl Fn(f64) -> f32) -> Vec<(&'t Tick, f32)> {
     let half = |t: &Tick| text_width(&t.text, FONT, t.bold) / 2.0 + MARGIN;
     let apart = |a: &Tick, b: &Tick| (x(a.at) - x(b.at)).abs() >= half(a) + half(b);
     let mut from = 0;
@@ -210,7 +219,7 @@ pub fn visible<'t>(ticks: &'t [Tick], (start, end): (f64, f64), x: impl Fn(f64) 
         to -= usize::from(ticks[to - 1].at == end && !apart(&ticks[to - 2], &ticks[to - 1]));
     }
     let mut order: Vec<&Tick> = ticks[from.min(to)..to].iter().collect();
-    order.sort_by_key(|t| std::cmp::Reverse(t.level));
+    order.sort_by_key(|t| (seen.contains(&t.at), std::cmp::Reverse(t.level)));
     let mut out: Vec<(&Tick, f32)> = vec![];
     for tick in order {
         if out.iter().all(|(other, _)| apart(tick, other)) {
@@ -256,9 +265,27 @@ mod tests {
         let store = Store::new("de");
         let (start, end) = (at(11, 23, 18), at(12, 23, 19));
         let list = ticks(&store, start, end, 30.0, false);
-        let mut shown: Vec<_> = visible(&list, (start, end), |t| ((t - start) / (end - start)) as f32 * 326.0).into_iter().collect();
+        let x = |t: f64| ((t - start) / (end - start)) as f32 * 326.0;
+        let mut shown: Vec<_> = visible(&list, (start, end), x, x).into_iter().collect();
         shown.sort_by(|a, b| a.1.total_cmp(&b.1));
         let shown: Vec<_> = shown.iter().map(|t| t.0.text.as_str()).collect();
-        assert_eq!(shown, ["25. Nov.", "1. Dez.", "5. Dez.", "9. Dez.", "17. Dez."]);
+        assert_eq!(shown, ["29. Nov.", "5. Dez.", "13. Dez.", "21. Dez."]);
+    }
+
+    /// Both are what the frontend shows in a chart of this width.
+    #[test]
+    fn labels_that_lost_at_first_win() {
+        let store = Store::new("de");
+        let shown = |start: f64, end: f64, width: f32| {
+            let list = ticks(&store, start, end, (end - start) / DAY, false);
+            let x = |t: f64| ((t - start) / (end - start)) as f32 * width;
+            let mut shown: Vec<_> = visible(&list, (start, end), x, x).into_iter().map(|t| (t.0.at, t.0.text.clone())).collect();
+            shown.sort_by(|a, b| a.0.total_cmp(&b.0));
+            shown.into_iter().map(|t| t.1).collect::<Vec<_>>()
+        };
+        let end = at(12, 25, 19);
+        assert_eq!(shown(end - 20.0 * DAY, end, 431.0), ["7. Dez.", "11. Dez.", "15. Dez.", "19. Dez.", "23. Dez."]);
+        let end = at(12, 25, 19) + 22.0 * MINUTE + 11.0;
+        assert_eq!(shown(end - 180.0, end, 440.0), ["19:29:40", "19:30:20", "19:31:20", "19:32:00"]);
     }
 }
