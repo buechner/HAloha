@@ -13,7 +13,8 @@ use crate::energy_cards::{BATTERY_IN, BATTERY_OUT, GAS, GRID_IN, SOLAR, WATER, g
 use crate::energy_date::PRIMARY;
 use crate::format;
 use crate::grid::Rect;
-use crate::history::{Entry, legend_height, local};
+use crate::history::local;
+use crate::legend::Entry;
 use crate::statistics::{Chart, Dashed, Plot, Points, Series, Span, TITLE};
 use crate::time_axis::DAY;
 use chrono::{Datelike, Duration, Local, TimeZone, Timelike};
@@ -429,7 +430,7 @@ impl Card for Graph {
             top = ui.energy_title(&mut Canvas::default(), card, &ui.energy_chips(*self, energy), width);
             let chart = ui.energy_chart(*self, card, energy);
             let entries = ui.energy_legend(*self, card, &chart);
-            if entries.is_empty() { 0.0 } else { legend_height(&entries, inner) }
+            ui.legend(card, &chart_touch::key(card, 0), entries, inner).height()
         });
         top + (inner / 2.0).clamp(200.0, 350.0) + legend + PADDING
     }
@@ -467,9 +468,8 @@ impl Card for Graph {
         let tip = ui.probed(&key).and_then(|at| ui.energy_tip(*self, energy, &chart, &plot, at));
         ui.canvas(area, canvas, true, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
         ui.probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
-        if !entries.is_empty() {
-            ui.legend(&key, &entries, area.x + PADDING, area.y + place.y + place.h + 12.0, width);
-        }
+        let legend = ui.legend(card, &key, entries, width);
+        ui.draw_legend(&legend, area.x + PADDING, area.y + place.y + place.h);
     }
 }
 

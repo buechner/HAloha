@@ -12,7 +12,8 @@ use crate::energy::{self, Energy, Turn};
 use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
-use crate::history::{COLORS, Entry, axis, legend_height};
+use crate::history::{COLORS, axis};
+use crate::legend::{Entry, Legend};
 use crate::statistics::TITLE;
 use serde_json::{Value, json};
 use std::f32::consts::{PI, TAU};
@@ -25,8 +26,6 @@ const RIGHT: f32 = 40.0;
 const BELOW: f32 = 20.5;
 const BAR: f32 = 20.0;
 const BUTTON: f32 = 48.0;
-/// Smallest height of the ring without its legend.
-const RING: f32 = 200.0;
 const LOWEST: f32 = 300.0;
 const UNKNOWN: Rgb = 0x606060;
 /// Smaller parts of the ring have no name next to them.
@@ -260,9 +259,9 @@ fn head(card: &Value, both: bool) -> f32 {
 }
 
 impl Shown {
-    fn height(&self, legend: f32) -> f32 {
+    fn height(&self, legend: &Legend) -> f32 {
         let lowest = if self.with_ring { LOWEST } else { 100.0 };
-        lowest.max(self.parts.len() as f32 * 28.0 + 50.0).max(if self.ring { RING + legend } else { 0.0 })
+        lowest.max(self.parts.len() as f32 * 28.0 + 50.0).max(legend.lowest())
     }
 }
 
@@ -275,8 +274,8 @@ impl Card for Devices {
         let Some(energy) = ui.energy_now(card) else { return LOWEST };
         let shown = ui.devices(card, energy);
         let entries = ui.device_legend(&shown);
-        let legend = if entries.is_empty() { 0.0 } else { legend_height(&entries, width - 2.0 * PADDING) };
-        head(card, shown.both) + shown.height(legend) + PADDING
+        let legend = ui.legend(card, &chart_touch::key(card, 0), entries, width - 2.0 * PADDING);
+        head(card, shown.both) + shown.height(&legend) + PADDING
     }
 
     fn draw(&self, ui: &mut Builder, card: &Value, area: Rect) {
@@ -307,10 +306,10 @@ impl Card for Devices {
             canvas.hit(Rect { x, y: middle - 24.0, w: BUTTON, h: BUTTON }, 24.0, Press::Energy { key, turn: Turn::Ring(card.to_string()) });
         }
         let entries = ui.device_legend(&shown);
-        let legend = if entries.is_empty() { 0.0 } else { legend_height(&entries, width) };
-        let place = Rect { x: PADDING, y: head(card, shown.both), w: width, h: shown.height(legend) };
         let chart = chart_touch::key(card, 0);
-        let place = if shown.ring { Rect { h: place.h - legend, ..place } } else { place };
+        let legend = ui.legend(card, &chart, entries, width);
+        let place = Rect { x: PADDING, y: head(card, shown.both), w: width, h: shown.height(&legend) };
+        let place = if shown.ring { Rect { h: place.h - legend.height(), ..place } } else { place };
         // The names beside bars show details instead.
         let beside = if shown.ring { 0.0 } else { ui.device_names(&shown.parts) };
         let at = ui.probed(&chart).map(|(x, y)| (x + place.x + beside, y + place.y));
@@ -323,9 +322,7 @@ impl Card for Devices {
         ui.canvas(area, canvas, true, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
         let touch = Rect { x: area.x + place.x + beside, y: area.y + place.y, w: width - beside, ..place };
         ui.probe(&chart, touch, tip);
-        if !entries.is_empty() {
-            ui.legend(&chart, &entries, area.x + PADDING, area.y + place.y + place.h + 12.0, width);
-        }
+        ui.draw_legend(&legend, area.x + PADDING, area.y + place.y + place.h);
     }
 }
 

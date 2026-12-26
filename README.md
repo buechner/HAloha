@@ -72,7 +72,7 @@ No rush, we are on island time. These are still missing or differ from the origi
   that comes from a sensor. After a restart the cards show today again. The energy dashboard itself
   cannot be opened, because Home Assistant generates it in the browser. The dots
   of the distribution move ten times a second, to save power
-- Graphs: a long legend is always shown in full, without a button for more. The distribution card has it
+- Graphs: when a long legend is opened in a card with a fixed height, only what fits is shown, and it does not scroll
 - Activity card: it shows the latest 100 entries of its period. The arrow beside the title opens a large window
   instead of the activity page of Home Assistant. Devices that Home Assistant has since split into several
   are reported as missing

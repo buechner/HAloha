@@ -1,13 +1,13 @@
 //! The history graph card: recorded states as lines or coloured bars.
 
 use crate::canvas::{Align, Canvas, fit, rgb, text_width};
-use crate::Kind;
-use crate::cards::{Actions, BORDER, Builder, GAP, as_config, flag, row_count};
-use crate::chart_touch::{self, Key, Line, Place, Tip, quiet};
+use crate::cards::{BORDER, Builder, as_config, flag, row_count};
+use crate::chart_touch::{self, Line, Place, Tip, quiet};
 use crate::color::{self, Rgb};
 use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
+use crate::legend::{Entry, Legend};
 use crate::store::{Entity, Feed, Point, Recorded, Store};
 use crate::time_axis::{self, DAY, FONT, Tick};
 use chrono::{DateTime, Local};
@@ -18,7 +18,6 @@ use std::fmt::Write;
 
 const TITLE: f32 = 48.8;
 const ROW: f32 = 30.0;
-const LEGEND_ROW: f32 = 24.0;
 /// The unit above the axis needs this much room.
 const PLOT_TOP: f32 = 19.0;
 const PLOT_BOTTOM: f32 = 20.0;
@@ -332,53 +331,11 @@ pub(crate) fn local(at: f64) -> DateTime<Local> {
     DateTime::from_timestamp_millis((at * 1000.0) as i64).unwrap_or_default().with_timezone(&Local)
 }
 
-/// An entry of a legend.
-pub(crate) struct Entry {
-    /// What a touch hides.
-    pub id: String,
-    pub name: String,
-    pub value: String,
-    pub color: Color,
-    /// Shown when the entry is touched.
-    pub entity: Option<String>,
-}
-
-pub(crate) fn legend_height(entries: &[Entry], width: f32) -> f32 {
-    let rows = legend_rows(entries, width).len() as f32;
-    12.0 + rows * LEGEND_ROW + (rows - 1.0) * GAP
-}
-
-/// Rows of a legend, each with the names and widths of its entries.
-fn legend_rows(entries: &[Entry], width: f32) -> Vec<Vec<(usize, String, f32)>> {
-    let mut rows: Vec<Vec<(usize, String, f32)>> = vec![vec![]];
-    let mut used = 0.0;
-    for (index, entry) in entries.iter().enumerate() {
-        let value = if entry.value.is_empty() { 0.0 } else { 4.0 + text_width(&entry.value, FONT, false) };
-        let extra = 2.0 + 18.0 + 4.0 + value + 2.0;
-        let limit = if entries.len() > 1 { width.min(300.0) } else { width };
-        let name = fit(&entry.name, FONT, false, limit - extra);
-        let w = extra + text_width(&name, FONT, false);
-        if used > 0.0 && used + GAP + w > width + 2.0 {
-            rows.push(vec![]);
-            used = 0.0;
-        }
-        used += w + if used > 0.0 { GAP } else { 0.0 };
-        if let Some(row) = rows.last_mut() {
-            row.push((index, name, w));
-        }
-    }
-    rows
-}
-
 fn entries(lines: &Lines) -> Vec<Entry> {
     let visible = lines.series.iter().filter(|s| !s.area);
     visible
         .map(|s| Entry { id: s.id(), name: s.name.clone(), value: s.value.clone(), color: rgb(s.color), entity: Some(s.entity.clone()) })
         .collect()
-}
-
-fn legend_of(card: &Value, lines: &Lines, width: f32) -> f32 {
-    if flag(&card["show_names"], true) { legend_height(&entries(lines), width) } else { 0.0 }
 }
 
 impl Builder<'_> {
@@ -540,36 +497,10 @@ impl Builder<'_> {
         canvas.hit(Rect { x: w - 49.0, y: 17.0, w: 40.0, h: 40.0 }, 20.0, Press::Graph(card.to_string().into()));
     }
 
-    /// Draws a legend whose first row starts at the given place, on top of the
-    /// card. The icons hide what is in the chart. The names do the same, or
-    /// show details if there are any.
-    pub(crate) fn legend(&mut self, chart: &Key, entries: &[Entry], x: f32, y: f32, width: f32) {
-        let palette = self.palette;
-        let all: Vec<String> = entries.iter().map(|e| e.id.clone()).collect();
-        for (index, row) in legend_rows(entries, width).into_iter().enumerate() {
-            let total: f32 = row.iter().map(|e| e.2).sum::<f32>() + GAP * row.len().saturating_sub(1) as f32;
-            let mut at = x + (width - total) / 2.0;
-            for (entry, name, w) in row {
-                let place = Rect { x: at, y: y + index as f32 * (LEGEND_ROW + GAP), w, h: LEGEND_ROW };
-                at += w + GAP;
-                let entry = &entries[entry];
-                let mut canvas = Canvas::default();
-                let hidden = self.is_hidden(chart, &entry.id);
-                let (icon, color, ink) = if hidden {
-                    ("mdi:circle-outline", palette.secondary, palette.secondary)
-                } else {
-                    ("mdi:check-circle", entry.color, palette.text)
-                };
-                canvas.icon(&format::glyph(icon), 11.0, 12.0, 18.0, color);
-                let used = canvas.text(&name, 24.0, 12.0, FONT, ink, false, Align::Left);
-                canvas.text(&entry.value, 28.0 + used, 12.0, FONT, palette.secondary, false, Align::Left);
-                let hide = Press::Hide { chart: chart.clone(), id: entry.id.clone() };
-                let name = entry.entity.clone().map_or_else(|| hide.clone(), Press::Details);
-                let solo = Press::Solo { chart: chart.clone(), id: entry.id.clone(), all: all.clone() };
-                self.push(Kind::Legend, place, |_| {}, Actions { presses: vec![hide, name, solo], ..quiet() });
-                self.fill_last(canvas);
-            }
-        }
+    /// The legend of one of the charts with lines, which come after the bars.
+    fn legend_of(&self, card: &Value, index: usize, lines: &Lines, width: f32) -> Legend {
+        let entries = if flag(&card["show_names"], true) { entries(lines) } else { vec![] };
+        self.legend(card, &chart_touch::key(card, index + 1), entries, width)
     }
 
     /// Whether the states of a card are shown as coloured bars.
@@ -586,7 +517,7 @@ impl Builder<'_> {
         }
         let chart = (width / 2.0).clamp(200.0, 350.0);
         let bars = if content.bars.is_empty() { 0.0 } else { 16.0 + bars_height(card, content.bars.len()) };
-        let lines: f32 = content.lines.iter().map(|l| 8.0 + chart + legend_of(card, l, width)).sum();
+        let lines: f32 = content.lines.iter().enumerate().map(|(i, l)| 8.0 + chart + self.legend_of(card, i, l, width).height()).sum();
         let blocks = content.lines.len() + usize::from(!content.bars.is_empty());
         BORDER + title + bars + lines + 18.0 * blocks.saturating_sub(1) as f32 + 8.0
     }
@@ -687,7 +618,7 @@ impl Builder<'_> {
                 canvas.text(&tick.text, *middle, y, FONT, palette.text, tick.bold, Align::Center);
             }
         };
-        let mut legends = vec![];
+        let mut below_charts = vec![];
         let mut probes = vec![];
 
         if !content.bars.is_empty() {
@@ -727,20 +658,23 @@ impl Builder<'_> {
             y += height;
         }
 
-        let legend: f32 = content.lines.iter().map(|l| legend_of(card, l, width)).sum();
-        let count = content.lines.len() as f32;
-        let chart = if row_count(card).is_some() {
+        let mut legends: Vec<Legend> = content.lines.iter().enumerate().map(|(i, l)| self.legend_of(card, i, l, width)).collect();
+        // Each chart gets the same height together with its legend.
+        let room = row_count(card).map(|_| {
+            let count = content.lines.len() as f32;
             let separators = (count - f32::from(content.bars.is_empty())).max(0.0) * 18.0;
-            ((area.h - 1.0 - 8.0 - y - separators - legend) / count.max(1.0) - 8.0).max(60.0)
-        } else {
-            (width / 2.0).clamp(200.0, 350.0)
-        };
+            (area.h - 1.0 - 8.0 - y - separators) / count.max(1.0) - 8.0
+        });
+        if let Some(room) = room {
+            legends = legends.into_iter().map(|l| l.within(room)).collect();
+        }
         for (index, (lines, axis)) in content.lines.iter().zip(&axes).enumerate() {
             if index > 0 || !content.bars.is_empty() {
                 canvas.stroke(format!("M {left:.1} {0:.1} H {1:.1}", y + 17.0, left + width), palette.divider, 2.0);
                 y += 18.0;
             }
             y += 8.0;
+            let chart = room.map_or((width / 2.0).clamp(200.0, 350.0), |room| (room - legends[index].height()).max(60.0));
             let (top, bottom) = (y + PLOT_TOP, y + chart - PLOT_BOTTOM);
             let widest = axis.ticks.iter().map(|v| text_width(&tick_text(axis, *v), FONT, false)).fold(0.0, f32::max);
             let (gutter, plot_width, seen) = place(widest);
@@ -785,19 +719,17 @@ impl Builder<'_> {
                 let time = start + f64::from((at.0 - gutter) / plot_width) * span;
                 self.lines_tip(lines, window, time, (top - y, bottom - y), &|t| x(t) - left, &|v| clamped(v) - y)
             });
-            probes.push((key.clone(), Rect { x: left, y, w: width, h: chart }, tip));
+            probes.push((key, Rect { x: left, y, w: width, h: chart }, tip));
             y += chart;
-            if names {
-                legends.push((key, y + 12.0, entries(lines)));
-                y += legend_of(card, lines, width);
-            }
+            below_charts.push(y);
+            y += legends[index].height();
         }
         self.canvas(area, canvas, true, 0.0, quiet());
         for (key, place, tip) in probes {
             self.probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
         }
-        for (key, y, entries) in legends {
-            self.legend(&key, &entries, area.x + left, area.y + y, width);
+        for (legend, y) in legends.iter().zip(below_charts) {
+            self.draw_legend(legend, area.x + left, area.y + y);
         }
     }
 

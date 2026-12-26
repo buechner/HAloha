@@ -7,7 +7,8 @@ use crate::color::{self, Rgb};
 use crate::energy::{self, Period, Range};
 use crate::format;
 use crate::grid::Rect;
-use crate::history::{Axis, COLORS, Entry, GAP_OF_DATA, axis, legend_height, local, nice};
+use crate::history::{Axis, COLORS, GAP_OF_DATA, axis, local, nice};
+use crate::legend::Entry;
 use crate::statistic_card;
 use crate::store::{Feed, Store};
 use crate::time_axis::{self, DAY, FONT};
@@ -679,6 +680,7 @@ impl Builder<'_> {
     }
 
     pub(crate) fn statistics_height(&mut self, card: &Value, w: f32) -> f32 {
+        let key = chart_touch::key(card, 0);
         let card = &*self.dated(card);
         let width = w - BORDER - 32.0;
         let top = if card["title"].is_string() { TITLE } else { 16.0 };
@@ -686,8 +688,8 @@ impl Builder<'_> {
             return BORDER + top + 60.0 + 16.0;
         };
         let entries = legend_entries(card, self.context.store, data, &chart);
-        let legend = if entries.is_empty() { 0.0 } else { legend_height(&entries, width) };
-        BORDER + top + (width / 2.0).clamp(200.0, 350.0) + legend + 16.0
+        let legend = self.legend(card, &key, entries, width);
+        BORDER + top + (width / 2.0).clamp(200.0, 350.0) + legend.height() + 16.0
     }
 
     pub(crate) fn statistics_graph(&mut self, card: &Value, area: Rect) {
@@ -711,11 +713,13 @@ impl Builder<'_> {
             return self.canvas(area, canvas, true, 0.0, quiet());
         };
         let entries = legend_entries(card, store, data, chart);
-        let legend = if entries.is_empty() { 0.0 } else { legend_height(&entries, width) };
-        let height = if row_count(card).is_some() {
-            (area.h - 17.0 - y - legend).max(60.0)
+        let legend = self.legend(card, &key, entries, width);
+        let (height, legend) = if row_count(card).is_some() {
+            let room = area.h - 17.0 - y;
+            let legend = legend.within(room);
+            ((room - legend.height()).max(60.0), legend)
         } else {
-            (width / 2.0).clamp(200.0, 350.0)
+            ((width / 2.0).clamp(200.0, 350.0), legend)
         };
         self.hide_statistics(&key, data, chart);
         let place = Rect { x: left, y, w: width, h: height };
@@ -723,9 +727,7 @@ impl Builder<'_> {
         let tip = self.probed(&key).and_then(|at| self.statistics_tip(card, data, chart, &plot, at));
         self.canvas(area, canvas, true, 0.0, quiet());
         self.probe(&key, Rect { x: area.x + left, y: area.y + y, ..place }, tip);
-        if !entries.is_empty() {
-            self.legend(&key, &entries, area.x + left, area.y + y + height + 12.0, width);
-        }
+        self.draw_legend(&legend, area.x + left, area.y + y + height);
     }
 
     /// Returns where the chart is in the area.

@@ -10,6 +10,7 @@ use crate::cards::{Actions, Builder, none};
 use crate::color::Rgb;
 use crate::features::Press;
 use crate::grid::Rect;
+use crate::legend::MORE;
 use serde_json::Value;
 use slint::Color;
 use std::collections::BTreeSet;
@@ -57,7 +58,10 @@ pub(crate) fn toggle(hidden: &mut BTreeSet<String>, id: &str) {
 /// Shows only this entry, or all of them if that is already so.
 pub(crate) fn solo(hidden: &mut BTreeSet<String>, id: &str, all: &[String]) {
     let others: BTreeSet<String> = all.iter().filter(|other| *other != id).cloned().collect();
+    // This does not open or close the legend.
+    let more = hidden.take(MORE);
     *hidden = if *hidden == others { BTreeSet::new() } else { others };
+    hidden.extend(more);
 }
 
 /// A line of the small window with the values.
@@ -240,6 +244,12 @@ mod tests {
         assert_eq!(hidden, BTreeSet::from(["a".to_string(), "c".to_string()]));
         solo(&mut hidden, "b", &all);
         assert!(hidden.is_empty());
+        // An open legend stays open.
+        toggle(&mut hidden, MORE);
+        solo(&mut hidden, "b", &all);
+        assert_eq!(hidden.len(), 3);
+        solo(&mut hidden, "b", &all);
+        assert_eq!(hidden, BTreeSet::from([MORE.to_string()]));
     }
 
     #[test]

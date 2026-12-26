@@ -4,14 +4,15 @@
 //! Sizes and behaviour follow the Home Assistant frontend (Apache-2.0), see
 //! NOTICE.md.
 
-use crate::canvas::{Align, Canvas, arc, block, rgb, text_width, wrap};
+use crate::canvas::{Align, Canvas, arc, rgb, text_width, wrap};
 use crate::card::{Card, GridSize};
-use crate::cards::{Actions, Builder, ROW, TITLE, as_config, flag, none};
+use crate::cards::{Actions, Builder, ROW, TITLE, as_config, none};
 use crate::chart_touch::{Key, key};
 use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
 use crate::history::COLORS;
+use crate::legend::{BUTTON, Button};
 use crate::store::domain;
 use serde_json::Value;
 use slint::Color;
@@ -27,19 +28,12 @@ const FONT: f32 = 12.0;
 const LINE: f32 = 19.2;
 /// Height of a row with the button for more.
 const HIGH: f32 = 24.3;
-const CHIP: f32 = 24.0;
-const CHIP_FONT: f32 = 12.25;
 const BULLET: f32 = 12.0;
 /// Before the name, and before the value.
 const INDENT: f32 = 16.0;
 const ASIDE: f32 = 8.0;
-/// A legend has two rows, and three if it is narrow.
-const ROWS: usize = 2;
-const NARROW: f32 = 450.0;
 const TEXT: f32 = 14.0;
 const TEXT_LINE: f32 = 22.4;
-/// Stands among the hidden entries for the button that shows all of the legend.
-const MORE: &str = "";
 
 pub(crate) struct Distribution;
 
@@ -66,8 +60,7 @@ enum Content {
 /// The legend as it is laid out.
 struct Legend {
     entries: Vec<Entry>,
-    /// Place and text of the button, and whether all is shown.
-    more: Option<(Rect, String, bool)>,
+    more: Option<(Rect, Button)>,
     height: f32,
 }
 
@@ -91,28 +84,6 @@ fn factor(unit: Option<&str>) -> f64 {
         '\u{b5}' | '\u{3bc}' => 1e-6,
         _ => 1.0,
     }
-}
-
-/// How many entries fit in the rows, with room for the button after them unless
-/// all of them fit.
-fn fitting(widths: &[f32], more: f32, width: f32, rows: usize) -> usize {
-    let fits = |end: f32, w: f32| end == 0.0 || end + SPACE + w <= width;
-    let (mut row, mut end, mut fit) = (1, 0.0, 0);
-    for (index, w) in widths.iter().enumerate() {
-        if row < rows || fits(end, more) {
-            fit = index;
-        }
-        if fits(end, *w) {
-            end += if end == 0.0 { *w } else { SPACE + w };
-        } else {
-            row += 1;
-            end = *w;
-        }
-        if row > rows {
-            return fit;
-        }
-    }
-    widths.len()
 }
 
 /// The part of the bar from `from` to `to`. The bar has round corners.
@@ -204,19 +175,11 @@ impl Builder<'_> {
 
     /// The legend in rows from the upper left corner.
     fn distribution_legend(&self, card: &Value, chart: &Key, parts: &[Part], width: f32) -> Legend {
-        let store = self.context.store;
         let value = |part: &Part| if part.text.is_empty() { 0.0 } else { ASIDE + text_width(&part.text, FONT, false) };
         // A name that is too long for a row breaks into lines.
         let widths: Vec<f32> = parts.iter().map(|p| (INDENT + text_width(&p.name, FONT, false) + value(p)).min(width)).collect();
-        let button = |text: &str| ASIDE + text_width(text, CHIP_FONT, true) + 4.0 + 18.0 + ASIDE;
-        let more = |count: usize| format!("{} ({count})", format::text(store, "legend.more"));
-        let rows = if width < NARROW { ROWS + 1 } else { ROWS };
-        // The button is as wide as it will be.
-        let first = fitting(&widths, button(&more(parts.len())), width, rows);
-        let fit = fitting(&widths, button(&more(parts.len() - first)), width, rows);
+        let (shown, more) = self.shorten(card, chart, &widths, width, SPACE, 0.0);
 
-        let all = flag(&card["expand_legend"], false) != self.is_hidden(chart, MORE);
-        let shown = if all { parts.len() } else { fit };
         let mut entries: Vec<Entry> = vec![];
         let (mut x, mut y, mut high) = (0.0, 0.0, 0.0f32);
         // The entries of a row are as high as its highest one.
@@ -238,11 +201,10 @@ impl Builder<'_> {
             entries.push(Entry { part, lines, place });
             height = end;
         }
-        let more = (fit < parts.len()).then(|| {
-            let text = if all { format::text(store, "legend.less").to_string() } else { more(parts.len() - fit) };
-            let (place, end) = put(button(&text), HIGH);
+        let more = more.map(|button| {
+            let (place, end) = put(button.width(), HIGH);
             height = end;
-            (place, text, all)
+            (place, button)
         });
         for index in 0..entries.len() {
             let row = |e: &&Entry| e.place.y == entries[index].place.y;
@@ -362,14 +324,8 @@ impl Card for Distribution {
                 canvas.hit(touch, 8.0, Press::Hide { chart: chart.clone(), id: part.entity.clone() });
             }
         }
-        if let Some((place, text, all)) = &legend.more {
-            let place = Rect { x: left + place.x, y: y + place.y + (place.h - CHIP) / 2.0, w: place.w, h: CHIP };
-            let middle = place.y + CHIP / 2.0;
-            canvas.fill(block(place.x, place.y, place.w, place.h, CHIP / 2.0, CHIP / 2.0), rgb(if ui.dark { 0x393939 } else { 0xdedede }));
-            canvas.text(text, place.x + ASIDE, middle, CHIP_FONT, palette.text, true, Align::Left);
-            let icon = if *all { "mdi:chevron-up" } else { "mdi:chevron-down" };
-            canvas.icon(&format::glyph(icon), place.x + place.w - ASIDE - 9.0, middle, 18.0, palette.text);
-            canvas.hit(Rect { y: place.y - 5.0, h: CHIP + 10.0, ..place }, 12.0, Press::Hide { chart: chart.clone(), id: MORE.into() });
+        if let Some((place, button)) = &legend.more {
+            ui.legend_button(&mut canvas, button, &chart, left + place.x, y + place.y + (place.h - BUTTON) / 2.0);
         }
         ui.canvas(area, canvas, true, 0.0, quiet);
     }
@@ -379,6 +335,7 @@ impl Card for Distribution {
 mod tests {
     use super::*;
     use crate::cards::View;
+    use crate::legend::MORE;
     use crate::store::Store;
     use serde_json::json;
     use slint::Model;
@@ -466,14 +423,6 @@ mod tests {
         // There is nothing to open if all of it fits.
         card["entities"] = json!(["sensor.a"]);
         assert_eq!(last(&view(&store, 300.0, &card)), "250 W");
-    }
-
-    #[test]
-    fn fits_entries_like_the_original() {
-        assert_eq!(fitting(&[100.0, 100.0, 100.0, 100.0], 50.0, 212.0, 2), 4);
-        assert_eq!(fitting(&[100.0; 5], 50.0, 212.0, 2), 3);
-        assert_eq!(fitting(&[100.0; 5], 50.0, 100.0, 3), 2);
-        assert_eq!(fitting(&[], 50.0, 100.0, 3), 0);
     }
 
     #[test]

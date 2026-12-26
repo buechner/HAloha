@@ -58,6 +58,7 @@ pub mod headless;
 pub mod history;
 pub mod image_colors;
 pub mod markdown;
+mod legend;
 pub mod links;
 pub mod locale;
 mod activity_card;
