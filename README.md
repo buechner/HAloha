@@ -133,6 +133,9 @@ Raspberry Pi 3 with Raspberry Pi OS Bookworm (64-bit). The device needs `seatd`,
 and no desktop may be running. Build on the same or an older release of the
 system: a build made on Trixie may not start on Bookworm.
 
+It uses a changed copy of Slint's output, in `vendor/`, which draws only what moved instead
+of the whole screen. Look at `CHANGES-HALOHA.md` there before you update Slint.
+
 ### Start at every boot
 
 `pi/build.sh` makes a package for 64-bit Raspberry Pi OS on any computer with Docker,

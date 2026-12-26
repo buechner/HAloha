@@ -288,3 +288,23 @@ Ask the user whether `~/haloha-test` and packages that were installed for the te
 5. Is the suspicion about the full screen confirmed, refuted or still open? Why?
 6. What did not work or was not tested.
 7. The recommendation from the table above.
+
+## Afterwards: checking the fix
+
+The tests confirmed the suspicion: at 1024x600 and 100 ms, the energy view took 38.1 % of a
+core, and 8.0 % with variant 2 of test 8. That is now part of the kiosk build, see
+`vendor/i-slint-backend-linuxkms/CHANGES-HALOHA.md`. It was written anew and has not run on
+a Pi yet, so please check with the package of `pi/build.sh`:
+
+1. Test 8 again: CPU, frames per second and memory of `--demo --view energy`. About 8 % of
+   a core and 10 frames per second are expected.
+2. Test 6: scrolling, changing views, and opening and closing a window for 90 seconds.
+   There must be no leftovers of old pictures.
+3. Scrolling and dragging a slider, with this build and the one before. These draw large
+   parts, and were not measured yet.
+4. If the screen is turned (`SLINT_KMS_ROTATION`): the same look again.
+
+There is no need to test timers for each dot again. Dots with timers of their own that are
+out of step make each frame cheaper, because it moves only some of them, but need more
+frames: 12.7 % of a core at 20 frames per second, against 8.0 % at 10 for the same
+movement. HAloha moves all dots with one timer.

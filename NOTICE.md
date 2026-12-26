@@ -39,4 +39,6 @@ HAloha is not affiliated with Home Assistant or the Open Home Foundation.
   italic and bold italic are reduced to Latin, Greek and Cyrillic characters.
 - **Roboto Mono**, SIL Open Font License 1.1
   (`assets/fonts/LICENSE-RobotoMono.txt`), reduced in the same way.
-- **Slint**, used under GPL-3.0-only.
+- **Slint**, used under GPL-3.0-only. `vendor/i-slint-backend-linuxkms` is a
+  changed copy of its output for screens without a desktop; `CHANGES-HALOHA.md` there says
+  what is different.

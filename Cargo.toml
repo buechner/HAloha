@@ -40,3 +40,8 @@ opt-level = "s"
 lto = true
 codegen-units = 1
 strip = true
+
+# Slint's output for the kiosk build, changed to draw only what moved. See
+# CHANGES-HALOHA.md in that folder. Its version must be the one of Slint.
+[patch.crates-io]
+i-slint-backend-linuxkms = { path = "vendor/i-slint-backend-linuxkms" }
