@@ -8,7 +8,7 @@ use crate::grid::Rect;
 use crate::store::Feed;
 use crate::energy_cards::Gauge;
 use crate::energy_graph::Graph;
-use crate::{activity_card, button_card, clock_card, dials, energy_date, energy_devices, energy_flow, energy_table, entity_filter, mini_graph_card, mushroom, mushroom_chips, mushroom_devices, mushroom_template, stack_in_card, tile_cards, todo_card, weather};
+use crate::{activity_card, button_card, clock_card, dials, distribution_card, energy_date, energy_devices, energy_flow, energy_table, entity_filter, mini_graph_card, mushroom, mushroom_chips, mushroom_devices, mushroom_template, stack_in_card, tile_cards, todo_card, weather};
 use serde_json::Value;
 
 /// Size of a card in a section, unless its configuration sets another one.
@@ -88,6 +88,7 @@ pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
         "alert" => &tile_cards::Alert,
         "clock" => &clock_card::Clock,
         "date" => &clock_card::Date,
+        "distribution" => &distribution_card::Distribution,
         "energy-carbon-consumed-gauge" => &Gauge::Carbon,
         "energy-date-selection" => &energy_date::DateSelection,
         "energy-devices-graph" => &energy_devices::Devices,

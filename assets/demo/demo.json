@@ -318,6 +318,19 @@
           "type": "humidifier-toggle"
          }
         ]
+       },
+       {
+        "type": "distribution",
+        "title": "Power now",
+        "entities": [
+         "sensor.power_washer",
+         "sensor.power_oven",
+         "sensor.power_fridge",
+         "sensor.power_lights",
+         "sensor.power_tv",
+         "sensor.power_computer",
+         "sensor.power_heater"
+        ]
        }
       ]
      },
@@ -1934,6 +1947,76 @@
    "a": {
     "friendly_name": "Holiday",
     "icon": "mdi:beach"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.power_washer": {
+   "s": "0.42",
+   "a": {
+    "friendly_name": "Washing machine",
+    "unit_of_measurement": "kW",
+    "device_class": "power",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.power_oven": {
+   "s": "1.1",
+   "a": {
+    "friendly_name": "Oven",
+    "unit_of_measurement": "kW",
+    "device_class": "power",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.power_fridge": {
+   "s": "95",
+   "a": {
+    "friendly_name": "Fridge",
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.power_lights": {
+   "s": "64",
+   "a": {
+    "friendly_name": "Lights",
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.power_tv": {
+   "s": "120",
+   "a": {
+    "friendly_name": "TV",
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.power_computer": {
+   "s": "180",
+   "a": {
+    "friendly_name": "Computer",
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.power_heater": {
+   "s": "0",
+   "a": {
+    "friendly_name": "Towel heater",
+    "unit_of_measurement": "W",
+    "device_class": "power",
+    "state_class": "measurement"
    },
    "lc": 1798000000.0
   }

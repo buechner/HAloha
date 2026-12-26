@@ -41,6 +41,7 @@ mod demo_energy;
 mod detail_rows;
 pub mod details;
 pub mod dials;
+mod distribution_card;
 pub mod energy;
 pub mod energy_cards;
 pub mod energy_date;

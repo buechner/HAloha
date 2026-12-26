@@ -580,6 +580,18 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "energy.untracked_use" => "Untracked consumption",
         "energy.untracked" if de => "nicht erfasst",
         "energy.untracked" => "untracked",
+        "legend.more" if de => "Mehr",
+        "legend.more" => "More",
+        "legend.less" if de => "Weniger",
+        "legend.less" => "Less",
+        "distribution.domains" if de => "Alle Entitäten müssen aus derselben Domain stammen. Gefunden:",
+        "distribution.domains" => "All entities must be from the same domain. Found:",
+        "distribution.classes" if de => "Alle Entitäten müssen derselben Geräteklasse angehören. Gefunden:",
+        "distribution.classes" => "All entities must have the same device class. Found:",
+        "distribution.no_data" if de => "Keine Daten zum Anzeigen. Alle Entitäten sind versteckt oder haben den Wert Null.",
+        "distribution.no_data" => "No data to display. All entities are hidden or have zero values.",
+        "distribution.empty" if de => "Füge Entitäten hinzu, die im Verteilungsdiagramm angezeigt werden sollen.",
+        "distribution.empty" => "Add entities to display in the distribution chart",
         other => other,
     }
 }
@@ -603,9 +615,11 @@ pub fn number(value: &str, precision: Option<usize>, locale: &Locale) -> String 
     if !parsed.is_finite() {
         return value.to_string();
     }
-    let digits = precision
-        .unwrap_or_else(|| value.trim().split_once('.').map_or(0, |(_, d)| d.len()).min(20));
-    let plain = format!("{:.*}", digits, parsed.abs());
+    let own = value.trim().split_once('.').map_or(0, |(_, d)| d.len()).min(20);
+    let digits = precision.unwrap_or(own);
+    // Halves are rounded away from zero, as in a browser.
+    let size = if digits < own { parsed.abs().next_up() } else { parsed.abs() };
+    let plain = format!("{size:.digits$}");
     let (whole, fraction) = plain.split_once('.').unwrap_or((&plain, ""));
     let (group, decimal) = (locale.group, locale.decimal);
     let mut out = String::new();
@@ -1274,6 +1288,18 @@ pub fn icon(store: &Store, entity: &Entity, configured: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rounds_halves_like_a_browser() {
+        let locale = Store::new("en").locale;
+        let cases = [("64.5", 0), ("65.5", 0), ("-64.5", 0), ("0.125", 2), ("0.375", 2), ("1.005", 2), ("2.5", 0), ("0.5", 0), ("-0.5", 0), ("1.45", 1), ("0.25", 1)];
+        let all = cases.map(|(value, digits)| number(value, Some(digits), &locale));
+        assert_eq!(all, ["65", "66", "-65", "0.13", "0.38", "1.01", "3", "1", "-1", "1.5", "0.3"]);
+        // Nothing is added to what is not rounded.
+        assert_eq!(["64.49", "0.0", "0.1", "0.4"].map(|v| number(v, Some(0), &locale)), ["64", "0", "0", "0"]);
+        assert_eq!(number("0.1", Some(20), &locale).len(), 22);
+        assert_eq!(number("21.55", None, &locale), "21.55");
+    }
 
     #[test]
     fn tiles_describe_special_entities() {
