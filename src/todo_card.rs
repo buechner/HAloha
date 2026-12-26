@@ -3,6 +3,7 @@
 //! Sizes and behaviour follow the Home Assistant frontend (Apache-2.0), see NOTICE.md.
 
 use crate::action::Effect;
+use crate::attributes::compare;
 use crate::calendar;
 use crate::canvas::{Align, Canvas, block, fit, rgb, wrap};
 use crate::card::Card;
@@ -15,10 +16,14 @@ use crate::{GripMove, Kind};
 use chrono::{DateTime, Datelike, Days, Local, Months, NaiveDate, NaiveDateTime, NaiveTime, TimeZone};
 use serde_json::{Value, json};
 use slint::Color;
+use std::borrow::Cow;
 use std::cmp::Ordering;
 use std::rc::Rc;
 
 pub(crate) struct TodoList;
+
+/// The older card, which finds its list by itself.
+pub(crate) struct ShoppingList;
 
 pub(crate) const CREATE: u64 = 1;
 pub(crate) const DELETE: u64 = 2;
@@ -564,6 +569,55 @@ impl Card for TodoList {
     }
 }
 
+/// Whether a card has to find a to-do list by itself.
+pub(crate) fn finds_list(card: &Value) -> bool {
+    card["type"] == "shopping-list" && card["entity"].as_str().is_none_or(str::is_empty)
+}
+
+/// The card with its list, if there is one: that of the integration for
+/// shopping lists, or else the first one by name.
+fn with_list<'c>(ui: &Builder, card: &'c Value) -> Option<Cow<'c, Value>> {
+    if !finds_list(card) {
+        return Some(Cow::Borrowed(card));
+    }
+    let store = ui.context.store;
+    // It stays the same while it is unavailable. Nothing may end up on another list.
+    let shopping = |e: &&Entity| store.registry.get(&e.id).is_some_and(|r| r.platform == "shopping_list");
+    let lists = || {
+        let mut all: Vec<(String, &Entity)> = store.entities.values().filter(|e| e.domain() == "todo").map(|e| (format::name(e, &Value::Null), e)).collect();
+        all.sort_by(|a, b| compare(&a.0, &b.0).then_with(|| a.1.id.cmp(&b.1.id)));
+        all.into_iter().map(|(_, e)| e)
+    };
+    let list = lists().find(shopping).or_else(|| lists().find(|e| e.state != "unavailable"))?;
+    let mut card = card.clone();
+    card["entity"] = list.id.as_str().into();
+    Some(Cow::Owned(card))
+}
+
+impl Card for ShoppingList {
+    fn masonry_size(&self, ui: &Builder, card: &Value) -> f32 {
+        TodoList.masonry_size(ui, card)
+    }
+
+    fn height(&self, ui: &mut Builder, card: &Value, width: f32) -> f32 {
+        with_list(ui, card).map_or(0.0, |card| TodoList.height(ui, &card, width))
+    }
+
+    fn feeds(&self, card: &Value) -> Vec<Feed> {
+        TodoList.feeds(card)
+    }
+
+    fn draw(&self, ui: &mut Builder, card: &Value, area: Rect) {
+        // Without any list there is nothing to see.
+        let Some(found) = with_list(ui, card) else { return };
+        if matches!(found, Cow::Owned(_)) {
+            let feeds = TodoList.feeds(&found).into_iter().filter(|f| !ui.feeds.contains(f)).collect::<Vec<_>>();
+            ui.feeds.extend(feeds);
+        }
+        TodoList.draw(ui, &found, area);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -720,5 +774,33 @@ mod tests {
         assert!(fixed.items.is_empty() && fixed.above[0].tall > fixed.above[0].h && fixed.above[0].head > 0.0);
         assert!(matches!(fixed.actions[0].presses.last(), Some(Press::Add { .. })));
         assert!(section(json!("auto")).above.is_empty());
+    }
+
+    #[test]
+    fn a_shopping_list_finds_its_list() {
+        let mut store = Store::new("en");
+        let list = |name: &str, state: &str| json!({"s": state, "a": {"friendly_name": name, "supported_features": 15}});
+        let show = |store: &Store, card: Value| Builder::new(store, 400.0, true, noon()).view(&json!({"cards": [card]}));
+        let old = || json!({"type": "shopping-list", "title": "Buy"});
+        let asked = |view: &View| view.feeds.iter().map(|f| if let Feed::Todo { entity } = f { entity.clone() } else { String::new() }).collect::<Vec<_>>();
+        // The states may not be there yet, or there is no list.
+        assert!(labels(&show(&store, old())).is_empty());
+
+        store.apply_states(&json!({"a": {"todo.z": list("Alpha", "1"), "todo.a": list("Beta", "1"), "todo.gone": list("Aaa", "unavailable"), "light.a": {"s": "on", "a": {}}}}));
+        assert_eq!(asked(&show(&store, old())), ["todo.z"]);
+        let registry = json!({"entities": [{"ei": "todo.a", "pl": "shopping_list"}, {"ei": "todo.z", "pl": "local_todo"}]});
+        store.set_registry(&registry, &["todo.a", "todo.z"].map(String::from).into());
+        assert_eq!(asked(&show(&store, old())), ["todo.a"]);
+        store.apply_feed(Feed::Todo { entity: "todo.a".into() }, &json!({"items": [task("Milk", "", "needs_action")]}), noon());
+        assert!(labels(&show(&store, old())).contains(&"Milk".into()));
+        // It does not turn to another list for a while.
+        store.apply_states(&json!({"c": {"todo.a": {"+": {"s": "unavailable"}}}}));
+        assert_eq!(asked(&show(&store, old())), ["todo.a"]);
+
+        // A list that is named is one of the dashboard.
+        let named = json!({"type": "shopping-list", "entity": "todo.z"});
+        assert_eq!(ShoppingList.feeds(&named), [Feed::Todo { entity: "todo.z".into() }]);
+        assert!(asked(&show(&store, named)).is_empty());
+        assert!(ShoppingList.feeds(&old()).is_empty());
     }
 }

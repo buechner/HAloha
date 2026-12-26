@@ -1107,10 +1107,11 @@ impl App {
         self.show_background(&window, background);
         self.wanted = view.pictures.clone();
         self.load_pictures(view.pictures, now);
-        // Closing this view must not end what a weather card needs in another one.
-        if view.feeds.iter().any(|f| matches!(f, Feed::Forecast { .. })) {
+        // Closing this view must not end what a card needs in another one.
+        let shared = |f: &Feed| matches!(f, Feed::Forecast { .. } | Feed::Todo { .. });
+        if view.feeds.iter().any(shared) {
             let own = crate::client::feeds_of(&self.dashboard);
-            view.feeds.retain(|f| !matches!(f, Feed::Forecast { .. }) || !own.contains(f));
+            view.feeds.retain(|f| !shared(f) || !own.contains(f));
         }
         self.store.calendars.retain(|feed, _| view.feeds.contains(feed));
         self.store.keep_energy(&view.energies);

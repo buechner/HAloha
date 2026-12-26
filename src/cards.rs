@@ -187,7 +187,11 @@ pub(crate) fn cards(config: &Value) -> impl Iterator<Item = &Value> {
 }
 
 pub(crate) fn kind(card: &Value) -> &str {
-    card["type"].as_str().unwrap_or("")
+    match card["type"].as_str().unwrap_or("") {
+        // Its old name.
+        "entity-button" => "button",
+        name => name,
+    }
 }
 
 pub(crate) fn flag(value: &Value, default: bool) -> bool {
@@ -806,6 +810,9 @@ impl<'a> Builder<'a> {
 
     fn button(&mut self, card: &Value, area: Rect) {
         let entity = self.entity(&card["entity"]);
+        if card["type"] == "entity-button" && card["entity"].as_str().is_none_or(str::is_empty) {
+            return self.notice(area, "Entity must be specified");
+        }
         if card["entity"].is_string() && entity.is_none() {
             return self.missing(area, &card["entity"]);
         }
@@ -1856,6 +1863,22 @@ mod tests {
         assert_eq!(rows[1].1.controls, ["turn_off", "turn_on"].map(|s| action::service("switch", s, "switch.guess")));
         assert_eq!(rows[2].1.controls, ["turn_off", "turn_on"].map(|s| action::service("homeassistant", s, "group.unknown")));
         assert!(rows[3].1.controls.is_empty());
+    }
+
+    #[test]
+    fn the_old_name_of_the_button_card() {
+        let store = store();
+        let build = |card: Value| {
+            let mut card = card;
+            card["show_state"] = true.into();
+            Builder::new(&store, 1280.0, true, 0.0).view(&json!({"type": "sections", "sections": [{"cards": [card]}]}))
+        };
+        let (old, new) = (build(json!({"type": "entity-button", "entity": "light.a"})), build(json!({"type": "button", "entity": "light.a"})));
+        assert_eq!((old.items[0].kind, old.items[0].w, old.items[0].h), (Kind::Button, new.items[0].w, new.items[0].h));
+        assert_eq!(old.actions[0].tap, new.actions[0].tap);
+        // Only the old one needs an entity.
+        assert_eq!(build(json!({"type": "entity-button"})).items[0].primary, "Entity must be specified");
+        assert_eq!(build(json!({"type": "button", "name": "A"})).items[0].kind, Kind::Button);
     }
 
     /// Sizes measured in the original frontend.

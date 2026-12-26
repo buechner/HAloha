@@ -181,6 +181,41 @@ async fn subscribes_to_the_entities_of_an_area() {
     }
 }
 
+/// A shopping list without an entity can be any to-do list, with or without areas on the dashboard.
+#[tokio::test]
+async fn subscribes_to_all_lists_for_a_shopping_list() {
+    for area in [false, true] {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+        let mut socket = login(&listener).await;
+        send(&mut socket, json!({"type": "auth_ok"})).await;
+        let (ids_tx, mut ids) = unbounded_channel();
+        tokio::spawn(async move {
+            while let Some(Ok(message)) = socket.next().await {
+                let Message::Text(text) = message else { continue };
+                let request: Value = serde_json::from_str(&text).unwrap();
+                let other = if area { json!({"type": "area", "area": "a"}) } else { json!({"type": "tile", "entity": "light.a"}) };
+                let result = match request["type"].as_str().unwrap() {
+                    "lovelace/config" => json!({"views": [{"cards": [{"type": "vertical-stack", "cards": [{"type": "shopping-list"}]}, other]}]}),
+                    "config/area_registry/list" => json!([{"area_id": "a", "name": "Attic"}]),
+                    "config/device_registry/list" => json!([]),
+                    "config/entity_registry/list_for_display" => json!({"entities": [{"ei": "todo.b"}, {"ei": "light.b"}, {"ei": "todo.a", "pl": "shopping_list"}]}),
+                    "subscribe_entities" => {
+                        let _ = ids_tx.send(request["entity_ids"].clone());
+                        Value::Null
+                    }
+                    _ => json!({}),
+                };
+                send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+            }
+        });
+        // Its entry tells which one is the shopping list.
+        wait_for(&mut events, |e| matches!(e, Event::Registry(_, ids) if ids.contains("todo.a") && ids.contains("todo.b") && !ids.contains("light.b"))).await;
+        let lists = async { while ids.recv().await.unwrap() != json!(["todo.b", "todo.a"]) {} };
+        tokio::time::timeout(Duration::from_secs(10), lists).await.expect("no subscription");
+    }
+}
+
 /// The entities of an activity card come from the registries, and their states are needed too.
 #[tokio::test]
 async fn finds_the_entities_of_an_activity_card() {

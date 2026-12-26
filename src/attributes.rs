@@ -331,7 +331,7 @@ pub(crate) fn lines(text: &str, width: f32) -> Vec<String> {
 }
 
 /// The order of a dictionary, with numbers by their value.
-fn compare(a: &str, b: &str) -> Ordering {
+pub(crate) fn compare(a: &str, b: &str) -> Ordering {
     fn parts(text: &str) -> Vec<(u64, String)> {
         let mut out: Vec<(u64, String)> = vec![];
         let mut digits = false;

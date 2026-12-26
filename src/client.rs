@@ -18,6 +18,7 @@ use crate::sparkline::Footer;
 use crate::statistic_card;
 use crate::statistics;
 use crate::targets::{self, Targets};
+use crate::todo_card;
 use crate::store::{Feed, domain};
 use anyhow::{Context, Result, anyhow, bail};
 use futures_util::{SinkExt, StreamExt};
@@ -535,6 +536,8 @@ async fn session(
     let mut rooms: Option<Rooms> = None;
     let mut links = Wanted::default();
     let mut places = Places::default();
+    // Whether a card has to find a to-do list by itself.
+    let mut finds_lists = false;
     let mut images: JoinSet<Event> = JoinSet::new();
     let mut feeds: HashMap<u64, Feed> = HashMap::new();
     // Weather services may start later than Home Assistant itself.
@@ -593,7 +596,10 @@ async fn session(
                     }
                     (Some(Pending::Profile), Ok(r)) => socket.set_profile(&r["value"], &mut periodic, emit),
                     // Areas come from three registries, and also decide which states are needed.
-                    (Some(Pending::Registry(ids)), Ok(r)) if rooms.is_some() => {
+                    (Some(Pending::Registry(mut ids)), Ok(r)) if rooms.is_some() => {
+                        if finds_lists {
+                            find_lists(&r, &mut ids, &mut socket, &mut subscriptions).await?;
+                        }
                         rooms.iter_mut().for_each(|w| w.entities = Some((r.clone(), ids.clone())));
                         finish_rooms(&mut rooms, &links, &places, &mut socket, &mut subscriptions, &options.language, emit).await?;
                     }
@@ -608,7 +614,10 @@ async fn session(
                         rooms.iter_mut().for_each(|w| w.devices = Some(r.clone()));
                         finish_rooms(&mut rooms, &links, &places, &mut socket, &mut subscriptions, &options.language, emit).await?;
                     }
-                    (Some(Pending::Registry(ids)), Ok(r)) => {
+                    (Some(Pending::Registry(mut ids)), Ok(r)) => {
+                        if finds_lists {
+                            find_lists(&r, &mut ids, &mut socket, &mut subscriptions).await?;
+                        }
                         find_places(&places, &r, &Value::Null, &ids, &mut socket, &mut subscriptions, emit).await?;
                         socket.load_texts(&options.language, &r, &ids).await?;
                         emit(Event::Registry(r, ids));
@@ -646,6 +655,7 @@ async fn session(
                         let targets = targets::wanted(&config);
                         links = links::wanted(&config);
                         places = Places::of(&config);
+                        finds_lists = needs_lists(&config);
                         let mut known = links.take_views(options.dashboard.as_deref().unwrap_or("lovelace"), &config);
                         known.extend(links.fixed(&options.language));
                         emit(Event::Dashboard { url_path: path, config });
@@ -935,6 +945,26 @@ async fn find_places(
         subscriptions.push(socket.request(json!({"type": "subscribe_entities", "entity_ids": more}), Pending::Subscribe).await?);
     }
     emit(Event::Zones(places.zones(registry, areas)));
+    Ok(())
+}
+
+fn needs_lists(config: &Value) -> bool {
+    todo_card::finds_list(config)
+        || match config {
+            Value::Array(items) => items.iter().any(needs_lists),
+            Value::Object(map) => map.values().any(needs_lists),
+            _ => false,
+        }
+}
+
+/// Adds all to-do lists to the entities of the dashboard.
+async fn find_lists(registry: &Value, ids: &mut BTreeSet<String>, socket: &mut Socket, subscriptions: &mut Vec<u64>) -> Result<()> {
+    let all = registry["entities"].as_array().into_iter().flatten().filter_map(|e| e["ei"].as_str());
+    let more: Vec<String> = all.filter(|id| id.starts_with("todo.") && !ids.contains(*id)).map(str::to_string).collect();
+    if !more.is_empty() {
+        subscriptions.push(socket.request(json!({"type": "subscribe_entities", "entity_ids": &more}), Pending::Subscribe).await?);
+        ids.extend(more);
+    }
     Ok(())
 }
 

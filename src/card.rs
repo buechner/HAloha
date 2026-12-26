@@ -103,6 +103,7 @@ pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
         "energy-water-graph" => &Graph::Water,
         "entity-filter" => &entity_filter::EntityFilter,
         "gauge" => &dials::Gauge,
+        "shopping-list" => &todo_card::ShoppingList,
         "shortcut" => &tile_cards::Shortcut,
         "todo-list" => &todo_card::TodoList,
         "weather-forecast" => &weather::Weather,
