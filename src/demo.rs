@@ -225,7 +225,15 @@ impl Demo {
                 let on = service == "turn_on" || service == "toggle" && state == "off";
                 value = if on { json!({"brightness": 181}) } else { json!({"brightness": null}) };
             }
+            match service.as_str() {
+                "install" => value = json!({"installed_version": "2.1", "skipped_version": null}),
+                "skip" => value["skipped_version"] = "2.1".into(),
+                "clear_skipped" => value["skipped_version"] = Value::Null,
+                _ => {}
+            }
             *state = match (service.as_str(), state.as_str()) {
+                ("install" | "skip", _) => "off",
+                ("clear_skipped", _) => "on",
                 ("media_play" | "turn_on", _) if id == RADIO => "playing",
                 ("media_pause", _) => "paused",
                 ("media_seek" | "media_next_track" | "media_previous_track" | "volume_set" | "volume_mute", state) => state,
@@ -386,6 +394,9 @@ fn feed_event(feed: &Feed) -> Value {
         }
         Feed::Energy { start, end } => Range::parse(start, end).map_or_else(|| json!({}), demo_energy::event),
         Feed::Todo { .. } => json!({"items": tasks()}),
+        // All states are there from the start.
+        Feed::Members { .. } | Feed::BackupSettings => json!({}),
+        Feed::ReleaseNotes { .. } => json!({"release_notes": "**Faster and safer**\n\n- Better range\n- Fixes for the guest network", "messages": []}),
         Feed::Logbook { entities, hours, .. } => {
             let step = hours.parse().unwrap_or(24.0) * 3600.0 / 12.5;
             let now = now.timestamp() as f64;

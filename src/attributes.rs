@@ -142,7 +142,7 @@ fn translated<'s>(store: &'s Store, entity: &Entity, what: &str) -> Option<&'s S
     own.or_else(class).or_else(|| find(format!("component.{domain}.entity_component._.state_attributes.{what}")))
 }
 
-fn label(store: &Store, entity: &Entity, key: &str) -> String {
+pub(crate) fn label(store: &Store, entity: &Entity, key: &str) -> String {
     if let Some(name) = translated(store, entity, &format!("{key}.name")) {
         return name.clone();
     }
@@ -229,7 +229,7 @@ fn single(store: &Store, entity: &Entity, key: &str, value: &Value) -> String {
 }
 
 /// The value of an attribute, in lines that can still be too long.
-fn value(store: &Store, entity: &Entity, key: &str, value: &Value) -> Vec<String> {
+pub(crate) fn value(store: &Store, entity: &Entity, key: &str, value: &Value) -> Vec<String> {
     if key == "supported_features"
         && let Some(known) = features(entity.domain())
     {

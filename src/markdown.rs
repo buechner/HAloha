@@ -17,6 +17,7 @@ use slint::Color;
 /// Size and line height of normal text.
 const TEXT: f32 = 14.0;
 const LINE: f32 = 1.6;
+const CLOSE: f32 = 16.0 / 14.0;
 /// Height of Roboto above and below the baseline, as a share of its size.
 const ABOVE: f32 = 0.927;
 const BELOW: f32 = 0.244;
@@ -1010,8 +1011,14 @@ fn has_template(content: &str) -> bool {
     ["{{", "{%", "{#"].iter().any(|m| content.contains(m))
 }
 
+/// Set for texts from elsewhere, which are not templates.
+pub(crate) const AS_WRITTEN: &str = "as written";
+
 /// The subscription that a card needs. Text without a template needs none.
 pub fn feed(card: &Value) -> Option<Feed> {
+    if card[AS_WRITTEN] == true {
+        return None;
+    }
     has_template(card["content"].as_str()?).then(|| Feed::Template { card: card.to_string() })
 }
 
@@ -1040,7 +1047,8 @@ impl Builder<'_> {
         };
         let look = Look {
             size: TEXT,
-            line: LINE,
+            // Outside of a card, lines are closer.
+            line: if card[AS_WRITTEN] == true { CLOSE } else { LINE },
             bold: false,
             italic: false,
             code: false,

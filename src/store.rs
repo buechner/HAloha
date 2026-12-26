@@ -1,6 +1,7 @@
 //! Entity states and the metadata needed to show them.
 
 use crate::condition::Zones;
+use crate::detail_rows::Typed;
 use crate::locale::Locale;
 use crate::links::Links;
 use crate::logbook::{self, Entry};
@@ -64,6 +65,15 @@ impl Entity {
     }
 }
 
+/// The text about an update, with important messages first.
+fn release_notes(answer: &Value) -> String {
+    let text = |value: &Value| value.as_str().unwrap_or("").to_string();
+    // Older versions only send the text.
+    let notes = if answer.is_string() { text(answer) } else { text(&answer["release_notes"]) };
+    let messages = answer["messages"].as_array().into_iter().flatten().map(|m| text(&m["message"]));
+    messages.chain([notes]).filter(|t| !t.is_empty()).collect::<Vec<_>>().join("\n\n")
+}
+
 pub fn domain(id: &str) -> &str {
     id.split('.').next().unwrap_or("")
 }
@@ -98,6 +108,12 @@ pub enum Feed {
     Logbook { entities: Vec<String>, hours: String, states: Vec<String> },
     /// The text of a markdown card, with the whole card as JSON.
     Template { card: String },
+    /// The states of entities that the dashboard need not have, such as the members of a group.
+    Members { entities: Vec<String> },
+    /// What is new in an update.
+    ReleaseNotes { entity: String },
+    /// Whether the system makes backups before updates.
+    BackupSettings,
     /// Whether a visibility condition is met, which is kept as JSON.
     Condition { condition: String },
 }
@@ -245,6 +261,12 @@ pub struct Store {
     pub hidden: HashMap<Rc<str>, BTreeSet<String>>,
     /// The slider that a light card shows, if it has several.
     pub controls: HashMap<String, u8>,
+    /// What is new in updates whose details are open.
+    pub notes: HashMap<String, String>,
+    /// Whether there are backups before updates of Home Assistant and of apps.
+    pub backups: Option<(bool, bool)>,
+    /// What has been changed in the window with the details.
+    pub typed: Typed,
 }
 
 impl Store {
@@ -264,6 +286,14 @@ impl Store {
         let result = pictures::filtered(image, filter)?;
         cache.insert(id, Filtered { at: picture.at, image: result.clone(), used: true });
         Some(result)
+    }
+
+    /// Those of other domains stay.
+    pub fn add_component_icons(&mut self, icons: Value) {
+        match (&mut self.component_icons, icons) {
+            (Value::Object(known), Value::Object(icons)) => known.extend(icons),
+            (known, icons) => *known = icons,
+        }
     }
 
     /// Frees all images that the open view does not show.
@@ -398,6 +428,14 @@ impl Store {
                 let hours = hours.parse().unwrap_or(24.0);
                 let list = logbook::merge(self.logbook.get_mut(&feed), event, now, hours, states);
                 self.logbook.insert(feed, list);
+            }
+            Feed::Members { .. } => self.apply_states(event),
+            Feed::ReleaseNotes { entity } => {
+                self.notes.insert(entity.clone(), release_notes(event));
+            }
+            Feed::BackupSettings => {
+                let wanted = |key: &str| event[key] == true;
+                self.backups = Some((wanted("core_backup_before_update"), wanted("add_on_backup_before_update")));
             }
             Feed::Todo { entity } => {
                 if event["items"].is_array() {

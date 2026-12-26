@@ -74,6 +74,10 @@ pub enum Press {
     Calendar { card: Rc<str>, turn: Turn },
     /// Shows a text for a while.
     Note(&'static str),
+    /// The same for a text that is made up.
+    Tell(String),
+    /// Whether there is a backup before the update in the window with the details.
+    Backup(bool),
     /// Changes the period of energy cards.
     Energy { key: String, turn: energy::Turn },
     /// Opens the details of an event with the colour of its calendar.

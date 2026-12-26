@@ -38,6 +38,7 @@ mod value_row;
 mod day_picker;
 pub mod demo;
 mod demo_energy;
+mod detail_rows;
 pub mod details;
 pub mod dials;
 pub mod energy;

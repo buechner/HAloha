@@ -713,3 +713,34 @@ async fn follows_the_profile_of_the_user() {
     send(&mut socket, json!({"id": id, "type": "result", "success": true, "result": {"value": {"time_format": "12"}}})).await;
     wait_for(&mut events, shows("12")).await;
 }
+
+/// The window with the details asks for what is not in the dashboard.
+#[tokio::test]
+async fn asks_for_members_and_release_notes() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let mut last_id = 0;
+    serve_until(&mut socket, "config/entity_registry/list_for_display", &mut last_id).await;
+    wait_for(&mut events, |e| matches!(e, Event::Registry(..))).await;
+
+    // Texts are only loaded for kinds of entities that are new.
+    let members = Feed::Members { entities: vec!["light.b".into(), "sensor.c".into()] };
+    commands.send(Command::Feeds(vec![members.clone()])).unwrap();
+    let texts = serve_until(&mut socket, "frontend/get_translations", &mut last_id).await;
+    let texts = if texts["integration"] == json!(["sensor"]) { texts } else { serve_until(&mut socket, "frontend/get_translations", &mut last_id).await };
+    assert_eq!((&texts["category"], &texts["integration"]), (&json!("entity_component"), &json!(["sensor"])));
+    let states = serve_until(&mut socket, "subscribe_entities", &mut last_id).await;
+    assert_eq!(states["entity_ids"], json!(["light.b", "sensor.c"]));
+    send(&mut socket, json!({"id": states["id"], "type": "event", "event": {"a": {}}})).await;
+    wait_for(&mut events, |e| matches!(e, Event::Feed(f, _) if *f == members)).await;
+
+    let notes = Feed::ReleaseNotes { entity: "update.a".into() };
+    commands.send(Command::Feeds(vec![notes.clone(), Feed::BackupSettings])).unwrap();
+    let request = serve_until(&mut socket, "update/release_notes", &mut last_id).await;
+    assert_eq!(request["entity_id"], "update.a");
+    wait_for(&mut events, |e| matches!(e, Event::Feed(f, answer) if *f == notes && answer.is_object())).await;
+    serve_until(&mut socket, "hassio/update/config/info", &mut last_id).await;
+    wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::BackupSettings, _))).await;
+}

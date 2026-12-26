@@ -270,7 +270,12 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
         app.store.codes.insert(card, text.into());
     });
-    connect!(on_typed_time, |app, id, text| if let Some(part) = Part::read(&text) {
+    connect!(on_typed_time, |app, id, text| if id.starts_with("timer.") {
+        let store = &mut app.store;
+        if let Some(timer) = store.entities.get(id.as_str()) {
+            store.typed.set_duration(timer, &text);
+        }
+    } else if let Some(part) = Part::read(&text) {
         app.set_time(&id, part);
     });
     connect!(on_entered, |app, id, text| if let Some(command) = app.store.get(&id).and_then(|e| value_row::set_text(e, &text)) {
@@ -385,7 +390,7 @@ impl App {
                     .collect();
             }
             Event::Translations(result) => self.store.add_translations(&result),
-            Event::ComponentIcons(icons) => self.store.component_icons = icons,
+            Event::ComponentIcons(icons) => self.store.add_component_icons(icons),
             Event::EntityIcons(icons) => self.store.entity_icons = icons,
             Event::Dashboard { url_path, config } => {
                 if self.choices.take().is_some() {
@@ -774,7 +779,10 @@ impl App {
                     (self.send)(features::call(&entity, "add_item", json!({"item": text.trim()})));
                 }
             }
-            Press::Details(entity) => (self.details, self.page, self.graph) = (Some(entity), Page::Main, None),
+            Press::Details(entity) => {
+                self.graph = None;
+                self.open_details(entity);
+            }
             Press::Graph(card) => {
                 self.store.probe = None;
                 (self.details, self.graph) = (None, serde_json::from_str(&card).ok());
@@ -797,6 +805,8 @@ impl App {
                 self.store.shown.entry(card.clone()).or_insert_with(start).turn(turn, today);
             }
             Press::Note(text) => self.toast(text, 10),
+            Press::Tell(text) => self.toast(&text, 10),
+            Press::Backup(on) => self.store.typed.backup = Some(on),
             Press::Energy { key, turn } => self.select_energy(key, turn),
             Press::Occasion(event, color) => self.occasion = Some(OpenOccasion { event, color, waiting: false, error: String::new() }),
             Press::Date(id) => {
@@ -927,7 +937,7 @@ impl App {
     fn run(&mut self, effect: Effect) {
         match effect {
             Effect::None => {}
-            Effect::MoreInfo(entity) => (self.details, self.page) = (Some(entity), Page::Main),
+            Effect::MoreInfo(entity) => self.open_details(entity),
             Effect::Send(command) => {
                 if let (Command::Change { moves: None, .. }, Some(editor)) = (&command, &mut self.editor) {
                     editor.wait();
@@ -951,6 +961,11 @@ impl App {
                 }
             }
         }
+    }
+
+    fn open_details(&mut self, entity: String) {
+        (self.details, self.page) = (Some(entity), Page::Main);
+        self.store.typed = Default::default();
     }
 
     fn select_energy(&mut self, key: String, turn: Turn) {
@@ -1061,7 +1076,7 @@ impl App {
         let scale = window.window().scale_factor();
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
         let large = entity.is_some_and(|e| details::is_large(&e.id));
-        window.set_details_wide(self.graph.is_some() || entity.is_some_and(|e| details::has_row(&e.id) || self.page != Page::Main));
+        window.set_details_wide(self.graph.is_some() || entity.is_some_and(|e| details::has_row(e) || self.page != Page::Main));
         window.set_details_full(self.graph.is_some());
         let mut controls =
             entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.page));
@@ -1071,6 +1086,14 @@ impl App {
         let mut view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
         let background = self.background(&window, width, view.height, now);
         view.pictures.extend(background.as_ref().and_then(|b| b.picture.clone()));
+        if let Some(controls) = &mut controls {
+            for more in std::mem::take(&mut controls.pictures) {
+                match view.pictures.iter_mut().find(|p| p.key == more.key) {
+                    Some(known) => (known.width, known.every) = (known.width.max(more.width), known.every.max(more.every)),
+                    None => view.pictures.push(more),
+                }
+            }
+        }
         // What the dashboard loads anyway is not asked for again.
         if let Some(controls) = controls.as_mut().filter(|c| !c.feeds.is_empty()) {
             let own = client::feeds_of(&self.dashboard);
@@ -1098,6 +1121,9 @@ impl App {
                 self.store.statistics.remove(feed);
                 if matches!(feed, Feed::History { .. }) && self.store.history.remove(feed).is_some() {
                     self.dropped.push(feed.clone());
+                }
+                if let Feed::ReleaseNotes { entity } = feed {
+                    self.store.notes.remove(entity);
                 }
                 if let Feed::Logbook { .. } = feed {
                     self.store.logbook.remove(feed);
@@ -1190,13 +1216,18 @@ impl App {
         if let Some(entity) = entity {
             let switch = if cards::can_switch(entity) { cards::switch_look(entity) } else { Default::default() };
             let rgb = color::icon_color(entity, None, 0x9e9e9e);
+            let own = details::headline(&self.store, entity, now);
+            let (state, changed) = own.clone().unwrap_or_else(|| {
+                (format::state_content(&self.store, entity, &Value::Null, now), format::relative_time(&self.store, entity.last_changed, now))
+            });
             window.set_details(Details {
                 name: format::name(entity, &Value::Null).into(),
-                state: format::state_content(&self.store, entity, &Value::Null, now).into(),
+                state: state.into(),
                 icon: format::icon(&self.store, entity, &Value::Null).into(),
                 color: slint::Color::from_argb_encoded(0xff00_0000 | rgb),
-                changed: format::relative_time(&self.store, entity.last_changed, now).into(),
-                toggle: switch.toggle,
+                changed: changed.into(),
+                // A script has buttons of its own.
+                toggle: if own.is_some() { 0 } else { switch.toggle },
                 two_buttons: switch.buttons,
                 chart: large && self.page == Page::Main && details::has_history(&entity.id),
                 back: self.page != Page::Main,

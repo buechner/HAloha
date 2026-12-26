@@ -329,6 +329,8 @@ export component MainWindow inherits Window {
                     x: 24px; y: controls-y; width: root.details-width; height: root.details-height;
                     for item[index] in root.details-items: ItemView {
                         item: item;
+                        // Buttons at the lower edge stay there.
+                        y: (item.clipped ? item.clip-y : item.y) * 1px + (item.pinned ? min(0px, scroll.height - body - scroll.content-y) : 0px);
                         probe(x, y) => { root.probe(root.details-start + index, x, y); }
                         control(part) => {
                             // A menu or a calendar opens beside it.

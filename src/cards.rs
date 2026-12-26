@@ -1123,6 +1123,8 @@ impl<'a> Builder<'a> {
                 tail = self.weather_row(entity, &mut texts, area);
             }
             "timer" => value = format::remaining_time(store, entity, self.now),
+            // Also shows how far it is.
+            "update" if window => value = format::state_content(store, entity, &Value::Null, self.now),
             "sensor" if matches!(entity.attr_str("device_class"), Some("timestamp" | "uptime")) && !entity.is_missing_value() => {
                 let total = json!("total");
                 let usual = if entity.attr_str("device_class") == Some("uptime") { &total } else { &Value::Null };

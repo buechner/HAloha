@@ -7,6 +7,7 @@ use crate::canvas::{Align, Canvas};
 use crate::cards::{Builder, IN_WINDOW, View, as_config};
 use crate::chart_touch::quiet;
 use crate::date_row::DateRow;
+use crate::detail_rows;
 use crate::features::{detail_controls, supported, total_height};
 use crate::grid::Rect;
 use crate::logbook::has_logbook;
@@ -47,9 +48,11 @@ fn has_dates(id: &str) -> bool {
 }
 
 /// Whether the window begins with a row instead of a large icon.
-pub fn has_row(id: &str) -> bool {
-    !is_large(id) || has_dates(id)
+pub fn has_row(entity: &Entity) -> bool {
+    !is_large(&entity.id) || has_dates(&entity.id) || detail_rows::has_row(entity) || detail_rows::only_picture(entity)
 }
+
+pub(crate) use crate::detail_rows::headline;
 
 pub fn has_history(id: &str) -> bool {
     !matches!(domain(id), "camera" | "configurator")
@@ -90,12 +93,18 @@ impl Builder<'_> {
         }
         let large = is_large(&entity.id);
         let dates = has_dates(&entity.id) && page == Page::Main;
-        if large && page == Page::Main && !dates {
+        let listed = detail_rows::has_row(entity) && page == Page::Main;
+        if page == Page::Main && detail_rows::only_picture(entity) {
+            let end = self.whole_picture(entity, 0.0, area.w);
+            return self.finish(end + PADDING);
+        }
+        if large && page == Page::Main && !dates && !listed {
             self.features(entity, &controls, area, 1, color, None, 1.0);
-            return self.finish(total_height(entity, &controls));
+            let end = self.below_controls(entity, total_height(entity, &controls), area.w);
+            return self.finish(end);
         }
         let mut y = 16.0;
-        if !large || dates {
+        if !large || dates || listed {
             let row = as_config(&json!({
                 "entity": entity.id, IN_WINDOW: true, "type": if dates { json!("simple-entity") } else { Value::Null }, "secondary_info": "last-changed", "tap_action": {"action": "none"}, "hold_action": {"action": "none"},
             }));
@@ -112,6 +121,10 @@ impl Builder<'_> {
             if let Some(item) = self.items.get_mut(first) {
                 // The name is closer to the icon than in a card.
                 item.vertical = true;
+            }
+            if listed {
+                let end = self.below_row(entity, area.w);
+                return self.finish(end);
             }
             y = PADDING + ROW;
             if let Some(field) = ValueRow::in_window(entity, area.w) {

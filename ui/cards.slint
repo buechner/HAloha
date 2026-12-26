@@ -222,9 +222,11 @@ component Row inherits Rectangle {
             if item.portrait: Portrait { width: 40px; height: 40px; item: item; }
         }
         VerticalLayout {
-            padding-left: item.vertical ? 8px : 16px; padding-right: 8px; alignment: center; horizontal-stretch: 1;
+            // In the window with the details, both lines are closer.
+            property <bool> close: item.vertical && item.secondary != "";
+            padding-left: item.vertical ? 8px : 16px; padding-right: 8px; padding-bottom: close ? 7.6px : 0px; alignment: center; horizontal-stretch: 1;
             Line { text: item.primary; height: 22.4px; min-width: item.tail > 0 ? 0px : 40px; }
-            if item.secondary != "": Line { text: item.secondary; height: 22.4px; color: Theme.secondary; min-width: item.tail > 0 ? 0px : 40px; }
+            if item.secondary != "": Line { text: item.secondary; height: close ? 16.4px : 22.4px; color: Theme.secondary; min-width: item.tail > 0 ? 0px : 40px; }
         }
         if item.tail > 0: Rectangle { width: item.tail * 1px; }
         if item.value != "": Line { text: item.value; horizontal-alignment: right; max-width: item.w * 0.5px; horizontal-stretch: 0; }
@@ -369,6 +371,7 @@ component TimeField inherits Rectangle {
         root.text = text;
         entity = item.key;
         new = true;
+        if item.vertical { root.leave(); }
     }
     function leave() {
         if new {
@@ -377,10 +380,12 @@ component TimeField inherits Rectangle {
         }
     }
     function reveal() { Typing.field-end = root.absolute-position.y + root.height + Typing.lift; }
+    // The duration of a timer also has seconds, and counts as soon as it is typed.
+    property <bool> lasts: item.vertical;
     // Taps between the parts do not reach the row.
     TouchArea { }
     hours := Digits {
-        x: 16px; y: 0; label: "hh"; known: item.value; highest: halves ? 12 : 23; middle: 20px; enabled: !item.disabled;
+        x: 16px; y: 0; label: "hh"; known: item.value; highest: lasts ? 99 : halves ? 12 : 23; middle: 20px; enabled: !item.disabled;
         typed(text) => { root.type("h" + text); }
         left => { root.leave(); }
         cursor => { root.reveal(); }
@@ -398,7 +403,14 @@ component TimeField inherits Rectangle {
         Icon { x: 45px; glyph: "\u{F035D}"; size: 24px; color: Theme.secondary; }
         half := TouchArea { enabled: !item.disabled; clicked => { root.turn(); } }
     }
-    FieldLine { y: parent.height - self.height; active: hours.active || minutes.active; }
+    if lasts: Text { x: 124px; height: 100%; vertical-alignment: center; text: ":"; color: Theme.secondary; }
+    seconds := Digits {
+        x: 144px; y: 0; visible: lasts; label: "ss"; known: item.primary; highest: 59; middle: 8px; enabled: lasts && !item.disabled;
+        typed(text) => { root.type("s" + text); }
+        left => { root.leave(); }
+        cursor => { root.reveal(); }
+    }
+    FieldLine { y: parent.height - self.height; active: hours.active || minutes.active || seconds.active; }
 }
 
 // What is chosen of a list. A tap opens a menu.
@@ -763,7 +775,10 @@ export component ItemView inherits Rectangle {
         slide: item.slide; width: item.w * 1px; height: item.h * 1px;
         changed-to(value) => { root.set-dial(item.slide.target, value); }
     }
-    if item.kind == Kind.switch: Switch { on: item.toggle == 2; toggled => { root.control(0); } }
+    if item.kind == Kind.switch: Switch {
+        // The one before an update is a little larger than those in lists.
+        track-w: item.vertical ? 48px : 38px; track-h: item.vertical ? 24px : 20px; thumb: item.vertical ? 18px : 14px;
+        on: item.toggle == 2; enabled: !item.disabled; toggled => { root.control(0); } }
     if item.kind == Kind.title: Rectangle {
         property <length> indent: item.icon == "" ? 0px : 50px;
         if item.icon != "": Icon { x: 24px; y: item.offset * 1px + 2px; glyph: item.icon; size: 24px; color: Theme.text; }

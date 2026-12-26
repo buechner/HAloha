@@ -218,6 +218,9 @@ struct Socket {
     locale: Locale,
     admin: bool,
     asked_people: bool,
+    /// Domains whose texts and icons are there.
+    known: BTreeSet<String>,
+    language: String,
 }
 
 impl Socket {
@@ -368,6 +371,16 @@ impl Socket {
                 json!({"type": "calendar/event/subscribe", "entity_id": entity, "start": start, "end": end})
             }
             Feed::Todo { entity } => json!({"type": "todo/item/subscribe", "entity_id": entity}),
+            Feed::Members { entities } => {
+                let new: BTreeSet<String> = entities.iter().filter(|id| !self.known.contains(domain(id))).cloned().collect();
+                if !new.is_empty() {
+                    let language = self.language.clone();
+                    self.load_texts(&language, &Value::Null, &new).await?;
+                }
+                json!({"type": "subscribe_entities", "entity_ids": entities})
+            }
+            Feed::ReleaseNotes { entity } => json!({"type": "update/release_notes", "entity_id": entity}),
+            Feed::BackupSettings => json!({"type": "hassio/update/config/info"}),
             Feed::Logbook { entities, hours, .. } => {
                 self.ask_for_people().await?;
                 let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
@@ -397,6 +410,7 @@ impl Socket {
     /// integrations would be many times more.
     async fn load_texts(&mut self, language: &str, registry: &Value, ids: &BTreeSet<String>) -> Result<()> {
         let domains: BTreeSet<&str> = ids.iter().map(|id| domain(id)).collect();
+        self.known.extend(domains.iter().map(ToString::to_string));
         let entries = registry["entities"].as_array().into_iter().flatten();
         let platforms: BTreeSet<&str> = entries
             .filter(|e| e["ei"].as_str().is_some_and(|id| ids.contains(id)))
@@ -474,6 +488,8 @@ async fn session(
         locale: Locale::new(&options.language),
         admin: false,
         asked_people: false,
+        known: BTreeSet::new(),
+        language: options.language.clone(),
     };
 
     if socket.receive_json().await?["type"] != "auth_required" {
@@ -723,6 +739,10 @@ async fn session(
                     }
                     (Some(Pending::Subscribe), Err(error)) => {
                         return Err(anyhow!("cannot subscribe to entities: {}", error_text(&error)).into());
+                    }
+                    // These are answered once.
+                    (Some(Pending::Feed(feed @ (Feed::ReleaseNotes { .. } | Feed::BackupSettings))), result) if feeds.contains_key(&id) => {
+                        emit(Event::Feed(feed, result.unwrap_or(Value::Null)));
                     }
                     (Some(Pending::Feed(feed)), Err(error)) => {
                         // Only if this is not left over from an earlier dashboard.

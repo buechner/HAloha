@@ -1916,7 +1916,8 @@
     "friendly_name": "Router firmware",
     "latest_version": "2.1",
     "installed_version": "2.0",
-    "supported_features": 1
+    "title": "Router",
+    "supported_features": 25
    },
    "lc": 1798000000.0
   },

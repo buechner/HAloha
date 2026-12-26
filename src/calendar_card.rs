@@ -5,7 +5,7 @@
 
 use crate::calendar::{self, Mode, Occasion, Shown, Turn};
 use crate::calendar_layout::{self, Slice, Span};
-use crate::canvas::{Align, Canvas, Face, block, rgb, styled_width, text_width, wrap};
+use crate::canvas::{Align, Canvas, Face, block, fit, rgb, styled_width, text_width, wrap};
 use crate::cards::{Actions, Builder, none, supports};
 use crate::color::{self, Rgb};
 use crate::features::Press;
@@ -221,7 +221,7 @@ impl Builder<'_> {
         let body = if self.calendar_grows(card) {
             let inner = w - 18.0;
             match content.shown.mode {
-                Mode::List => match self.list(&content, inner, w < NARROW).1 {
+                Mode::List => match self.list(&content, inner, w < NARROW, false).1 {
                     0.0 => 140.0,
                     height => height,
                 },
@@ -255,7 +255,7 @@ impl Builder<'_> {
         let body = Rect { x: 9.0, y: 1.0 + head, w: area.w - 18.0, h: (area.h - 10.0 - head - self.calendar_foot(card)).max(0.0) };
         let grows = self.calendar_grows(card);
         let add = self.calendar_add(card);
-        let list = (content.shown.mode == Mode::List).then(|| self.list(&content, body.w, narrow));
+        let list = (content.shown.mode == Mode::List).then(|| self.list(&content, body.w, narrow, false));
         let mut canvas = match list {
             Some(_) => Canvas::default(),
             None => self.day_grid(&content, body, narrow, grows).0,
@@ -620,8 +620,26 @@ impl Builder<'_> {
         }
     }
 
+    /// The next seven days of one calendar without a card around them. Returns the height.
+    pub(crate) fn next_days(&mut self, calendar: &str, area: Rect) -> f32 {
+        let store = self.context.store;
+        let content = self.calendar_content(&serde_json::json!({"type": "calendar", "entities": [calendar], "initial_view": "listWeek"}));
+        self.feeds.extend(content.feeds.iter().cloned());
+        let (mut canvas, mut height) = self.list(&content, area.w, true, true);
+        if height == 0.0 {
+            height = NOTICE;
+            if content.loaded {
+                let text = format::text(store, if content.failed { "calendar.failed" } else { "calendar.none" });
+                canvas.fill(block(0.0, 0.0, area.w, height, 4.0, 4.0), self.palette.text.with_alpha(0.076));
+                canvas.text(&fit(text, 14.0, false, area.w - 16.0), area.w / 2.0, height / 2.0, 14.0, self.palette.text, false, Align::Center);
+            }
+        }
+        self.canvas(Rect { h: height, ..area }, canvas, false, 0.0, crate::picture_cards::silent());
+        height
+    }
+
     /// The events of seven days below each other. Also returns the height.
-    fn list(&self, content: &Content, w: f32, narrow: bool) -> (Canvas, f32) {
+    fn list(&self, content: &Content, w: f32, narrow: bool, brief: bool) -> (Canvas, f32) {
         let store = self.context.store;
         let palette = self.palette;
         let mut canvas = Canvas::default();
@@ -636,11 +654,19 @@ impl Builder<'_> {
                 continue;
             }
             fills.add(palette.divider, &format!("M 0 {y:.2} h {w:.2} v 1 h -{w:.2} Z"));
-            canvas.text(&format::long_weekday(store, day), 12.0, y + 20.4, 16.0, palette.text, false, Align::Left);
-            canvas.text(&format::long_date(store, day), w - 12.0, y + 20.4, 16.0, palette.text, false, Align::Right);
+            let title = match (day - content.today).num_days() {
+                _ if !brief => format::long_weekday(store, day),
+                0 => format::text(store, "today").into(),
+                1 => format::text(store, "tomorrow").into(),
+                _ => format::weekday_and_day(store, day),
+            };
+            canvas.text(&title, 12.0, y + 20.4, 16.0, palette.text, false, Align::Left);
+            if !brief {
+                canvas.text(&format::long_date(store, day), w - 12.0, y + 20.4, 16.0, palette.text, false, Align::Right);
+            }
             y += 39.8;
             for (event, color) in events {
-                let mut time = event.time(store, (day, after(day, 1)), true);
+                let mut time = event.time(store, (day, after(day, 1)), !brief);
                 if time.is_empty() {
                     time = format::text(store, "all_day").into();
                 }

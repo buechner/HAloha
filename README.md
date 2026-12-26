@@ -49,7 +49,7 @@ display, create a separate user without administrator rights.
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; the arrow beside the title opens the graph in a large window |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge, trend graph, `date-set` and the forecasts of temperature and precipitation, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
-| Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; fields to change numbers, dates, times, selections and texts; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
+| Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; fields to change numbers, dates, times, selections and texts; running automations and scripts, counting, starting timers for a typed duration, installing and skipping updates with their release notes and a backup; the members of groups and scenes, the next events of a calendar, the times of the sun, and the picture of a camera or image; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
 | To-do lists | checking off, adding, changing and deleting items, with description, due date and time; moving items by their handles, after choosing "Reorder items" in the menu |
 | Calendars | adding events with `show_add_event`, changing and deleting them from their details, with place, description, whole days and repetitions; "only this event" or all future ones |
 | Views | sections, masonry, panel and sidebar, with badges, headers, footers, backgrounds of views and sections, tabs, subviews and `visibility` |
@@ -98,7 +98,9 @@ No rush, we are on island time. These are still missing or differ from the origi
   Behind a page longer than two screens the picture is less sharp, to save memory.
   Of the badges, custom ones and the totals of the energy dashboard are missing. In a
   sidebar view on a small tablet, the width of the narrow column is estimated
-- Details window: settings. The keys of nested attributes are in the order of the
+- Details window: settings, the map of a person, fields of scripts, presets of timers, and
+  websites with release notes. An old group of lights or covers has a switch and its members, but
+  no slider for all of them, and cameras show a still image. The keys of nested attributes are in the order of the
   alphabet, and values end after 200 lines. The activity shows users with their initials
   instead of their picture, and its details name the cause but not the whole chain before it
 - Dashboards that are generated in the browser, including the automatic
