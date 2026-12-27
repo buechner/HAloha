@@ -28,6 +28,13 @@ The demo needs no Home Assistant:
 cargo run --release -- --demo
 ```
 
+## Download 🥥
+
+For a Raspberry Pi or a similar device with a 64-bit system and no desktop, there is a
+finished package under [Releases](https://github.com/buechner/HAloha/releases).
+See [Install it on a Raspberry Pi](#install-it-on-a-raspberry-pi). For other
+computers, build HAloha with Rust, as in the commands here.
+
 ## Connect it to Home Assistant 🌴
 
 1. Create a long-lived access token in your Home Assistant profile (Security)
@@ -136,18 +143,22 @@ system: a build made on Trixie may not start on Bookworm.
 It uses a changed copy of Slint's output, in `vendor/`, which draws only what moved instead
 of the whole screen. Look at `CHANGES-HALOHA.md` there before you update Slint.
 
-### Start at every boot
+### Install it on a Raspberry Pi
 
-`pi/build.sh` makes a package for 64-bit Raspberry Pi OS on any computer with Docker,
-as `build/haloha-<version>-linux-arm64.tar.gz`. Copy it to the device, and run there:
+The package is for 64-bit Raspberry Pi OS or Debian, from version 12 (Bookworm). It was tried on a
+Raspberry Pi 3; newer models should work too. 32-bit systems are not supported.
+
+Download the `.tar.gz` file and the `.sha256` file of the same name from
+[Releases](https://github.com/buechner/HAloha/releases) to an empty folder on the device, and run there:
 
 ```sh
+sha256sum --check haloha-*.sha256
 tar xzf haloha-*-linux-arm64.tar.gz
 cd haloha-*-linux-arm64
 sudo ./install.sh
 ```
 
-It installs `seatd` and a few libraries, asks for the address of Home Assistant and a
+The first command checks that the download is complete. The installer sets up `seatd` and a few libraries, asks for the address of Home Assistant and a
 token, and starts HAloha now and at every boot. If a `config.toml` and `ha_token` are in
 the same folder, it takes those. HAloha runs as a user of its own without
 administrator rights, and starts again if it ever stops. The login prompt on the
@@ -161,6 +172,8 @@ first console is off meanwhile; Ctrl+Alt+F2 opens another one.
 | Stop, start | `sudo systemctl stop haloha`, `sudo systemctl start haloha` |
 | Update | run `sudo ./install.sh` again with the new program; the settings stay |
 | Remove | `sudo ./install.sh --uninstall`; the settings stay in `/etc/haloha` |
+
+To make the package yourself, run `pi/build.sh` on any computer with Docker. The result is in `build/`.
 
 In this build, a keyboard opens on the screen when a text field is touched, for
 new to-do items, events and codes with letters. It has the German layout if `language` is
@@ -188,8 +201,9 @@ Measure with `footprint <pid>` on macOS before and after larger changes.
 Assistant 2026.12. On Debian and Ubuntu, building needs `cmake`, `clang`, `pkg-config`,
 `libfontconfig-dev` and `libxkbcommon-dev`.
 
-For a release, raise the version in `Cargo.toml` and push a tag such as `v0.1.0`. GitHub
-then runs the tests, builds the package and creates a draft of the release.
+For a release, raise the version in `Cargo.toml`, describe it in `CHANGELOG.md` and push a tag such as
+`v0.1.0`. GitHub then runs the tests, builds the package and creates a draft of the release, with
+the text from the changelog. Versions that start with 0 are marked as pre-releases.
 
 ## License 📜
 

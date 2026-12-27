@@ -28,12 +28,13 @@ cargo build --release --locked --no-default-features --features kiosk
 /target/release/haloha --demo --screenshot /tmp/demo.png
 test -s /tmp/demo.png
 
-rm -rf "/out/$NAME" "/out/$NAME.tar.gz"
+rm -rf "/out/$NAME" "/out/$NAME.tar.gz" "/out/$NAME.tar.gz.sha256"
 mkdir "/out/$NAME"
 cp /target/release/haloha pi/install.sh pi/haloha.service config.example.toml \
-    README.md NOTICE.md LICENSE* "/out/$NAME/"
+    README.md CHANGELOG.md NOTICE.md LICENSE* "/out/$NAME/"
 tar -C /out --owner=0 --group=0 --numeric-owner -czf "/out/$NAME.tar.gz" "$NAME"
-chown -R "$OWNER" "/out/$NAME" "/out/$NAME.tar.gz"
+(cd /out && sha256sum "$NAME.tar.gz" >"$NAME.tar.gz.sha256")
+chown -R "$OWNER" "/out/$NAME" "/out/$NAME.tar.gz" "/out/$NAME.tar.gz.sha256"
 INSIDE
 
 echo "Done: build/$name.tar.gz"

@@ -37,13 +37,21 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Compare the tag with the version
+      - name: Compare the tag with the version, and take its notes from the changelog
         if: github.ref_type == 'tag'
-        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          grep -qx "version = \"$version\"" Cargo.toml
+          awk -v heading="## $version" '/^## /{found = $0 == heading; next} found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q . "$RUNNER_TEMP/notes.md"
       - run: pi/build.sh
       - name: Create a draft of the release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes build/*.tar.gz
+        run: |
+          options=(--verify-tag --draft --title "HAloha ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md")
+          # Versions before 1.0 are for trying out.
+          if [[ $GITHUB_REF_NAME == v0.* ]]; then options+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "${options[@]}" build/*.tar.gz build/*.sha256
