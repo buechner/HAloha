@@ -515,7 +515,7 @@ impl Store {
     /// Result of `config/entity_registry/list_for_display`.
     pub fn set_registry(&mut self, result: &Value, ids: &BTreeSet<String>) {
         let text = |v: &Value| v.as_str().map(str::to_string);
-        self.registry = result["entities"]
+        let entries = result["entities"]
             .as_array()
             .into_iter()
             .flatten()
@@ -531,8 +531,9 @@ impl Store {
                         precision: e["dp"].as_u64().map(|p| p as usize),
                     },
                 ))
-            })
-            .collect();
+            });
+        // Entries of entities that are found later come on their own.
+        self.registry.extend(entries);
     }
 
     /// Keep only what the viewer shows; the full set is several times larger.

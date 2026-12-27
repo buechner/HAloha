@@ -242,6 +242,10 @@
           "type": "climate-hvac-modes"
          }
         ]
+       },
+       {
+        "type": "plant-status",
+        "entity": "plant.monstera"
        }
       ]
      },
@@ -1732,6 +1736,84 @@
    "a": {
     "friendly_name": "Window",
     "device_class": "window"
+   },
+   "lc": 1798000000.0
+  },
+  "plant.monstera": {
+   "s": "problem",
+   "a": {
+    "friendly_name": "Monstera",
+    "entity_picture": "/demo/plant",
+    "problem": "moisture low",
+    "sensors": {
+     "moisture": "sensor.plant_moisture",
+     "temperature": "sensor.plant_temperature",
+     "brightness": "sensor.plant_brightness",
+     "conductivity": "sensor.plant_conductivity",
+     "battery": "sensor.plant_battery"
+    },
+    "unit_of_measurement_dict": {
+     "moisture": "%",
+     "temperature": "°C",
+     "brightness": "lx",
+     "conductivity": "µS/cm",
+     "battery": "%"
+    },
+    "moisture": 14,
+    "temperature": 21.4,
+    "brightness": 3200,
+    "conductivity": 410,
+    "battery": 78
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.plant_moisture": {
+   "s": "14",
+   "a": {
+    "friendly_name": "Monstera Moisture",
+    "unit_of_measurement": "%",
+    "device_class": "moisture",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.plant_temperature": {
+   "s": "21.4",
+   "a": {
+    "friendly_name": "Monstera Temperature",
+    "unit_of_measurement": "°C",
+    "device_class": "temperature",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.plant_brightness": {
+   "s": "3200",
+   "a": {
+    "friendly_name": "Monstera Brightness",
+    "unit_of_measurement": "lx",
+    "device_class": "illuminance",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.plant_conductivity": {
+   "s": "410",
+   "a": {
+    "friendly_name": "Monstera Conductivity",
+    "unit_of_measurement": "µS/cm",
+    "device_class": "conductivity",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.plant_battery": {
+   "s": "78",
+   "a": {
+    "friendly_name": "Monstera Battery",
+    "unit_of_measurement": "%",
+    "device_class": "battery",
+    "state_class": "measurement"
    },
    "lc": 1798000000.0
   },

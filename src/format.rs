@@ -940,6 +940,18 @@ pub fn attribute_icon(store: &Store, entity: &Entity, key: &str, value: &str) ->
     glyph(&own.or_else(general).unwrap_or_else(|| "mdi:circle-medium".into()))
 }
 
+/// The icon for the level of a battery.
+pub fn battery_icon(level: Option<f64>) -> String {
+    match level {
+        None => "mdi:battery-unknown".into(),
+        Some(level) if level <= 5.0 => "mdi:battery-alert-variant-outline".into(),
+        Some(level) => match (level / 10.0).round() as i64 {
+            10.. => "mdi:battery".into(),
+            step => format!("mdi:battery-{}", step * 10),
+        },
+    }
+}
+
 /// The value of an attribute without its unit, and the unit.
 pub fn attribute_parts(store: &Store, entity: &Entity, key: &str) -> Option<(String, String)> {
     let value = entity.attr(key)?;
@@ -1258,11 +1270,7 @@ pub fn icon(store: &Store, entity: &Entity, configured: &Value) -> String {
             && entity.attr_str("device_class") == Some("battery")
             && let Ok(level) = entity.state.parse::<f64>()
         {
-            return Some(match (level / 10.0).round() as i64 {
-                10.. => "mdi:battery".into(),
-                ..=0 => "mdi:battery-alert-variant-outline".into(),
-                step => format!("mdi:battery-{}", step * 10),
-            });
+            return Some(battery_icon(Some(level)));
         }
         from_translations(entry, &entity.state)
     };

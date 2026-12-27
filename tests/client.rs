@@ -216,6 +216,52 @@ async fn subscribes_to_all_lists_for_a_shopping_list() {
     }
 }
 
+/// The sensors of a plant are named only in its state. Their entries have the number of decimals.
+#[tokio::test]
+async fn loads_the_sensors_of_a_plant() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let (asked_tx, mut asked) = unbounded_channel();
+    tokio::spawn(async move {
+        while let Some(Ok(message)) = socket.next().await {
+            let Message::Text(text) = message else { continue };
+            let request: Value = serde_json::from_str(&text).unwrap();
+            let id = &request["id"];
+            let result = match request["type"].as_str().unwrap() {
+                "lovelace/config" => json!({"views": [{"cards": [{"type": "plant-status", "entity": "plant.a"}]}]}),
+                "config/entity_registry/get_entries" => json!({
+                    "sensor.wet": {"platform": "x", "icon": null, "options": {"sensor": {"suggested_display_precision": 2, "display_precision": 0}}},
+                    "sensor.warm": null,
+                }),
+                "subscribe_entities" => {
+                    let _ = asked_tx.send(request["entity_ids"].clone());
+                    if request["entity_ids"] == json!(["plant.a"]) {
+                        send(&mut socket, json!({"id": id, "type": "result", "success": true, "result": null})).await;
+                        let sensors = json!({"moisture": "sensor.wet", "temperature": "sensor.warm"});
+                        // The same sensors are asked for only once.
+                        for event in [json!({"a": {"plant.a": {"s": "ok", "a": {"sensors": sensors}}}}), json!({"c": {"plant.a": {"+": {"a": {"sensors": sensors}}}}})] {
+                            send(&mut socket, json!({"id": id, "type": "event", "event": event})).await;
+                        }
+                        continue;
+                    }
+                    Value::Null
+                }
+                _ => json!({}),
+            };
+            send(&mut socket, json!({"id": id, "type": "result", "success": true, "result": result})).await;
+        }
+    });
+    wait_for(&mut events, |e| {
+        matches!(e, Event::Registry(r, ids) if ids.len() == 2 && r["entities"].as_array().is_some_and(|l| l.len() == 1) && r["entities"][0]["ei"] == "sensor.wet" && r["entities"][0]["dp"] == 0)
+    })
+    .await;
+    assert_eq!(asked.try_recv().unwrap(), json!(["plant.a"]));
+    assert_eq!(asked.try_recv().unwrap(), json!(["sensor.warm", "sensor.wet"]));
+    assert!(asked.try_recv().is_err());
+}
+
 /// The entities of an activity card come from the registries, and their states are needed too.
 #[tokio::test]
 async fn finds_the_entities_of_an_activity_card() {

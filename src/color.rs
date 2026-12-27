@@ -19,6 +19,15 @@ const ORANGE: Rgb = 0xff9800;
 const RED: Rgb = 0xf44336;
 const TEAL: Rgb = 0x009688;
 
+/// The colour for the level of a battery.
+pub fn battery(level: f64) -> Rgb {
+    match level {
+        v if v >= 70.0 => GREEN,
+        v if v >= 30.0 => ORANGE,
+        _ => RED,
+    }
+}
+
 /// Domains whose state is the time of the last event.
 pub fn is_timestamp_domain(domain: &str) -> bool {
     matches!(
@@ -76,11 +85,7 @@ pub fn color_for(entity: &Entity, state: &str, unavailable: Rgb) -> Option<Rgb> 
     let active = is_active(entity);
     let by_activity = |color| if active { color } else { GREY };
     Some(match entity.domain() {
-        "sensor" if class == "battery" => match state.parse::<f64>().ok()? {
-            v if v >= 70.0 => GREEN,
-            v if v > 20.0 => ORANGE,
-            _ => RED,
-        },
+        "sensor" if class == "battery" => battery(state.parse().ok()?),
         "alarm_control_panel" => match state {
             "arming" | "disarming" | "pending" => ORANGE,
             "triggered" => RED,

@@ -74,6 +74,7 @@ mod mushroom_template;
 mod occasion_edit;
 pub mod picture_cards;
 pub mod pictures;
+mod plant_card;
 mod repeat;
 mod script;
 pub mod sparkline;

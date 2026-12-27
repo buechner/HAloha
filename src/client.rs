@@ -18,7 +18,7 @@ use crate::sparkline::Footer;
 use crate::statistic_card;
 use crate::statistics;
 use crate::targets::{self, Targets};
-use crate::todo_card;
+use crate::{plant_card, todo_card};
 use crate::store::{Feed, domain};
 use anyhow::{Context, Result, anyhow, bail};
 use futures_util::{SinkExt, StreamExt};
@@ -119,6 +119,8 @@ enum Pending {
     Profiles,
     Profile,
     Registry(BTreeSet<String>),
+    /// The entries of entities that were found later.
+    Entries(BTreeSet<String>),
     Options,
     Areas,
     Devices,
@@ -549,6 +551,8 @@ async fn session(
     let mut energy = Loader::default();
     // Meters and devices whose states have been asked for.
     let mut metered: BTreeSet<String> = BTreeSet::new();
+    // The same for the sensors of plants.
+    let mut planted: BTreeSet<String> = BTreeSet::new();
     // While no dashboard can be shown, the list of the others is kept current.
     let mut choosing = false;
     let mut found: Vec<Value> = Vec::new();
@@ -563,7 +567,15 @@ async fn session(
                 let id = message["id"].as_u64().unwrap_or(0);
                 if message["type"] == "event" {
                     if subscriptions.contains(&id) {
+                        let more: BTreeSet<String> =
+                            plant_card::sensors(&message["event"]).into_iter().filter(|id| planted.insert(id.clone())).collect();
                         emit(Event::States(message["event"].clone()));
+                        if !more.is_empty() {
+                            let states = json!({"type": "subscribe_entities", "entity_ids": &more});
+                            subscriptions.push(socket.request(states, Pending::Subscribe).await?);
+                            let entries = json!({"type": "config/entity_registry/get_entries", "entity_ids": &more});
+                            socket.request(entries, Pending::Entries(more)).await?;
+                        }
                     } else if let Some(feed) = feeds.get(&id) {
                         emit(Event::Feed(feed.clone(), message["event"].clone()));
                     } else if id == profile {
@@ -622,6 +634,11 @@ async fn session(
                         socket.load_texts(&options.language, &r, &ids).await?;
                         emit(Event::Registry(r, ids));
                     }
+                    (Some(Pending::Entries(ids)), Ok(r)) => {
+                        let entries = for_display(&r);
+                        socket.load_texts(&options.language, &entries, &ids).await?;
+                        emit(Event::Registry(entries, ids));
+                    }
                     (Some(Pending::Panels), r) => {
                         let (found, dashboards) = links.panels(&r.unwrap_or_default(), &options.language);
                         emit(Event::Links(found));
@@ -670,6 +687,7 @@ async fn session(
                         extra.clear();
                         energy.retain(|_| false);
                         metered.clear();
+                        planted.clear();
                         emit(Event::StatesReset);
                         emit(Event::Links(known));
                         // Without IDs, Home Assistant would send every entity.
@@ -679,7 +697,7 @@ async fn session(
                             );
                         }
                         // Answers for the areas of the last dashboard no longer count.
-                        socket.pending.retain(|_, p| !matches!(p, Pending::Registry(_) | Pending::Areas | Pending::Devices | Pending::Panels | Pending::Views(_)));
+                        socket.pending.retain(|_, p| !matches!(p, Pending::Registry(_) | Pending::Entries(_) | Pending::Areas | Pending::Devices | Pending::Panels | Pending::Views(_)));
                         rooms = (!needed.is_empty() || !targets.is_empty() || links.needs_rooms() || places.needs_areas()).then_some(Rooms { needed, targets, areas: None, devices: None, entities: None });
                         if rooms.is_some() {
                             socket.request(json!({"type": "config/area_registry/list"}), Pending::Areas).await?;
@@ -946,6 +964,17 @@ async fn find_places(
     }
     emit(Event::Zones(places.zones(registry, areas)));
     Ok(())
+}
+
+/// Full entries of the registry in the short form of the list of all entities.
+fn for_display(entries: &Value) -> Value {
+    let short = |(id, entry): (&String, &Value)| {
+        let sensor = &entry["options"]["sensor"];
+        let precision = sensor["display_precision"].as_u64().or_else(|| sensor["suggested_display_precision"].as_u64());
+        json!({"ei": id, "ic": entry["icon"], "pl": entry["platform"], "tk": entry["translation_key"], "dp": precision})
+    };
+    let all = entries.as_object().into_iter().flatten().filter(|(_, entry)| entry.is_object());
+    json!({"entities": all.map(short).collect::<Vec<_>>()})
 }
 
 fn needs_lists(config: &Value) -> bool {

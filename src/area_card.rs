@@ -385,7 +385,7 @@ impl<'a> Builder<'a> {
     }
 
     /// Below a picture there may be text on the same card.
-    fn square_bottom(&mut self) {
+    pub(crate) fn square_bottom(&mut self) {
         if let Some(item) = self.last_picture() {
             item.square_bottom = true;
         }

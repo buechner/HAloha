@@ -431,6 +431,7 @@ impl App {
             }
             Event::StatesReset => {
                 self.store.entities.clear();
+                self.store.registry.clear();
                 self.store.forecasts.clear();
                 self.store.history.clear();
                 self.store.templates.clear();

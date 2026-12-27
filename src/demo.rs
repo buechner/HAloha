@@ -152,6 +152,7 @@ impl Demo {
             let picture: &[u8] = match request.source.as_str() {
                 "/demo/cover" => include_bytes!("../assets/demo/cover.svg"),
                 "/demo/anna" => include_bytes!("../assets/demo/anna.svg"),
+                "/demo/plant" => include_bytes!("../assets/demo/plant.svg"),
                 _ => include_bytes!("../assets/demo/floor.svg"),
             };
             let picture = pictures::decode(picture.to_vec(), request.width, request.colors, request.fit.as_ref()).map_err(|e| e.to_string());
