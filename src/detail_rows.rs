@@ -14,6 +14,7 @@ use crate::format;
 use crate::grid::Rect;
 use crate::markdown::AS_WRITTEN;
 use crate::picture_cards::{CAMERA, Shown, silent};
+use crate::script_fields::{self, Filled};
 use crate::store::{Entity, Feed, Store, domain};
 use serde_json::{Value, json};
 use slint::Color;
@@ -31,6 +32,11 @@ const LARGE: f32 = 40.0;
 const FIELD: f32 = 56.0;
 const DURATION: f32 = 191.0;
 const PICTURE: f32 = 200.0;
+/// The buttons for other durations of a timer.
+const PILL: f32 = 72.0;
+const HIGH: f32 = 36.0;
+const APART: f32 = 40.0;
+const WIDEST: f32 = 384.0;
 /// The filled buttons.
 const BRAND: color::Rgb = 0x009ac7;
 
@@ -48,6 +54,12 @@ pub struct Typed {
     pub duration: Option<[String; 3]>,
     /// Whether there is a backup before an update.
     pub backup: Option<bool>,
+    /// The fields of a script.
+    pub fields: Filled,
+    /// What the controls of a group belong to, as it was last known.
+    pub stand_in: Option<Entity>,
+    /// The entity whose window this is.
+    pub owner: Option<String>,
 }
 
 impl Typed {
@@ -69,13 +81,13 @@ fn duration(timer: &Entity) -> [String; 3] {
 }
 
 /// The entities of a group, or those that a scene changes.
-fn members(entity: &Entity) -> Vec<&str> {
+pub(crate) fn members(entity: &Entity) -> Vec<&str> {
     let list = ["group_entities", "entity_id"].iter().find_map(|key| entity.attr(key)?.as_array());
     list.into_iter().flatten().filter_map(Value::as_str).collect()
 }
 
 /// The domain that all entities of a group have.
-fn common_domain(group: &Entity) -> Option<&str> {
+pub(crate) fn common_domain(group: &Entity) -> Option<&str> {
     let members = members(group);
     let first = domain(members.first()?);
     members.iter().all(|id| domain(id) == first).then_some(first)
@@ -405,12 +417,13 @@ impl Builder<'_> {
             y += 21.0 + LINE;
         }
         let several = matches!(mode, "queued" | "parallel") && current > 1.0;
-        let object = entity.id.split_once('.').map_or("", |(_, object)| object);
+        y = self.script_fields(entity, y, w);
+        let object = script_fields::service(store, &entity.id);
         // A new run also has to work while another one goes on, unlike with `turn_on`.
-        let run = crate::client::Command::CallService { domain: "script".into(), service: object.into(), data: json!({}), target: None };
+        let run = crate::client::Command::CallService { domain: "script".into(), service: object.into(), data: script_fields::data(store), target: None };
         let buttons = [
             ("mdi:stop", if several { "cancel_all" } else { "cancel" }, call(&entity.id, "turn_off", Value::Null), current > 0.0),
-            ("mdi:play", "run", run, entity.state != "unavailable"),
+            ("mdi:play", "run", run, entity.state != "unavailable" && script_fields::ready(store, entity)),
         ];
         let wide = (w - 12.0) / 2.0;
         for (index, (icon, text, command, enabled)) in buttons.into_iter().enumerate() {
@@ -451,7 +464,54 @@ impl Builder<'_> {
             "paused" => [button("timer.set", "start", start), button("timer.start", "start", Value::Null)].into_iter().chain(ends()).collect(),
             _ => vec![],
         };
-        self.small_buttons(buttons, y + FIELD + PADDING, w, GAP)
+        let end = self.small_buttons(buttons, y + FIELD + PADDING, w, GAP);
+        self.presets(entity, end, w)
+    }
+
+    /// Buttons that start a timer with other durations.
+    fn presets(&mut self, entity: &Entity, y: f32, w: f32) -> f32 {
+        let store = self.context.store;
+        self.feeds.push(Feed::Entry { entity: entity.id.clone() });
+        let mut presets: Vec<i64> = vec![];
+        for preset in store.options.get(&entity.id).and_then(|o| o["timer"]["presets"].as_array()).into_iter().flatten() {
+            let seconds = preset.as_f64().or_else(|| preset.as_str()?.trim().parse().ok()).unwrap_or(0.0) as i64;
+            if seconds > 0 && !presets.contains(&seconds) {
+                presets.push(seconds);
+            }
+        }
+        if presets.is_empty() {
+            return y;
+        }
+        let enabled = entity.state != "unavailable";
+        let label = |seconds: i64| if seconds < 60 { format::numbered(store, "unit.second", seconds) } else { format::clock(seconds as f64) };
+        let pills: Vec<(i64, String, f32)> = presets.into_iter().map(|p| (p, label(p))).map(|(p, l)| (p, l.clone(), PILL.max(text_width(&l, FONT, true) + LINE))).collect();
+        let mut lines: Vec<(f32, Vec<(i64, String, f32)>)> = vec![];
+        for pill in pills {
+            match lines.last_mut() {
+                Some((used, line)) if *used + APART + pill.2 <= w.min(WIDEST) => {
+                    *used += APART + pill.2;
+                    line.push(pill);
+                }
+                _ => lines.push((pill.2, vec![pill])),
+            }
+        }
+        let ink = if enabled { self.palette.text } else { self.palette.disabled };
+        let mut y = y + PADDING;
+        for (used, line) in lines {
+            let mut x = (w - used) / 2.0;
+            for (seconds, text, wide) in line {
+                let mut labels = Canvas::default();
+                labels.text(&text, wide / 2.0, HIGH / 2.0, FONT, ink, true, Align::Center);
+                let start = Press::Call(call(&entity.id, "start", json!({"duration": seconds})));
+                self.press(Rect { x, y, w: wide, h: HIGH }, self.track(), ink, "", 0.0, labels, enabled.then_some(start), None);
+                if let Some(pill) = self.items.last_mut() {
+                    pill.offset = HIGH / 2.0;
+                }
+                x += wide + APART;
+            }
+            y += HIGH + LINE;
+        }
+        y - LINE
     }
 
     // ----- Updates -----
@@ -791,6 +851,23 @@ mod tests {
         };
         assert_eq!(services("active"), ["start", "pause", "cancel", "finish"]);
         assert_eq!(services("paused"), ["start", "start", "cancel", "finish"]);
+    }
+
+    #[test]
+    fn timers_have_buttons_for_other_durations() {
+        let mut store = store("timer.a", "idle", json!({"duration": "0:05:00"}));
+        let feed = Feed::Entry { entity: "timer.a".into() };
+        assert!(show(&store, "timer.a").feeds.contains(&feed));
+        assert_eq!(sent(&show(&store, "timer.a")).len(), 1);
+        store.apply_feed(feed, &json!({"timer.a": {"options": {"timer": {"presets": [30, 300.7, 3723, 300, 0]}}}}), 0.0);
+        let view = show(&store, "timer.a");
+        let durations: Vec<Value> = sent(&view).into_iter().skip(1).map(|(service, data)| {
+            assert_eq!(service, "start");
+            data["duration"].clone()
+        }).collect();
+        assert_eq!(durations, [json!(30), json!(300), json!(3723)]);
+        let labels = texts(&view).join(" ");
+        assert!(["30 seconds", "5:00", "1:02:03"].iter().all(|l| labels.contains(l)), "{labels}");
     }
 
     fn update(state: &str, more: Value) -> Store {

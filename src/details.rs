@@ -13,7 +13,7 @@ use crate::grid::Rect;
 use crate::logbook::has_logbook;
 use crate::store::{Entity, Feed, Store, domain};
 use crate::value_row::ValueRow;
-use crate::{color, format, history, statistics};
+use crate::{color, format, history, script_fields, statistics};
 use serde_json::{Value, json};
 
 /// What the window shows.
@@ -80,12 +80,15 @@ impl Builder<'_> {
     /// The window for an entity, below its title. Its pages
     /// are shown alone.
     pub fn details(mut self, entity: &Entity, page: Page) -> View {
-        let controls: Vec<Value> = detail_controls(entity.domain())
+        // A group has the controls of what is in it.
+        let store = self.context.store;
+        let shown = script_fields::controls_of(store, entity).unwrap_or(entity);
+        let controls: Vec<Value> = detail_controls(shown.domain())
             .iter()
-            .filter(|c| supported(entity, c) == Some(true))
+            .filter(|c| supported(shown, c) == Some(true))
             .map(|c| json!({"type": c}))
             .collect();
-        let color = color::tile_color(entity, None, self.disabled);
+        let color = color::tile_color(shown, None, self.disabled);
         let area = Rect { x: 0.0, y: 0.0, w: self.context.width, h: 0.0 };
         if page == Page::Attributes {
             let end = self.attributes(entity, area.w);
@@ -99,8 +102,8 @@ impl Builder<'_> {
             return self.finish(end + PADDING);
         }
         if large && page == Page::Main && !dates && !listed {
-            self.features(entity, &controls, area, 1, color, None, 1.0);
-            let end = self.below_controls(entity, total_height(entity, &controls), area.w);
+            self.features(shown, &controls, area, 1, color, None, 1.0);
+            let end = self.below_controls(entity, total_height(shown, &controls), area.w);
             return self.finish(end);
         }
         let mut y = 16.0;

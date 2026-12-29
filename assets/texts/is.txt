@@ -191,6 +191,7 @@ event.start Upphaf:
 event.title Samantekt
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Svæði
 first_weekday sun
 half_days false
 high hátt
@@ -284,6 +285,7 @@ rule.weeks vikur
 rule.year ár
 rule.years ár
 run Keyra
+script.fields Keyra skriftu
 script.idle Aðgerðarlaust
 script.running Keyrandi…
 seconds.24 {h}:{min}:{sec}

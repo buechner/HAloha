@@ -241,6 +241,9 @@ event.update_which Which events do you want to update?
 events_failed Could not retrieve events for calendars
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Area
+field.entity Select an entity
+field.unsupported This field cannot be filled in here yet
 first_weekday sun
 half_days true
 high high
@@ -385,6 +388,7 @@ rule.weeks weeks
 rule.year year
 rule.years years
 run Run
+script.fields Run script
 script.idle Idle
 script.parallel {active} running…
 script.queued {queued} queued

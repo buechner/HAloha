@@ -2,6 +2,7 @@
 
 use crate::condition::Zones;
 use crate::detail_rows::Typed;
+use crate::script_fields::{self, Candidate};
 use crate::locale::Locale;
 use crate::links::Links;
 use crate::logbook::{self, Entry};
@@ -117,6 +118,14 @@ pub enum Feed {
     ReleaseNotes { entity: String },
     /// Whether the system makes backups before updates.
     BackupSettings,
+    /// The settings of an entity, such as the presets of a timer.
+    Entry { entity: String },
+    /// What all scripts say about themselves.
+    Scripts,
+    /// Entities to choose from, by domain, or all of them.
+    Candidates { domains: Vec<String> },
+    /// Areas to choose from.
+    Places,
     /// Whether a visibility condition is met, which is kept as JSON.
     Condition { condition: String },
 }
@@ -272,6 +281,12 @@ pub struct Store {
     pub notes: HashMap<String, String>,
     /// Whether there are backups before updates of Home Assistant and of apps.
     pub backups: Option<(bool, bool)>,
+    /// The names of scripts as actions, by entity.
+    pub unique_ids: HashMap<String, String>,
+    /// For the window of a script: all scripts with their fields, and what can be chosen in those.
+    pub scripts: Option<Value>,
+    pub candidates: Option<Vec<Candidate>>,
+    pub places: Vec<(String, String)>,
     /// What has been changed in the window with the details.
     pub typed: Typed,
 }
@@ -439,6 +454,22 @@ impl Store {
             Feed::Members { .. } => self.apply_states(event),
             Feed::ReleaseNotes { entity } => {
                 self.notes.insert(entity.clone(), release_notes(event));
+            }
+            Feed::Entry { entity } => {
+                let entry = &event[entity.as_str()];
+                if let Some(id) = entry["unique_id"].as_str() {
+                    self.unique_ids.insert(entity.clone(), id.into());
+                }
+                if entry.is_object() {
+                    self.options.insert(entity.clone(), entry["options"].clone());
+                }
+            }
+            Feed::Scripts => self.scripts = Some(event.clone()),
+            Feed::Candidates { .. } => self.candidates = Some(script_fields::candidates(event)),
+            Feed::Places => {
+                let text = |area: &Value, key: &str| area[key].as_str().unwrap_or("").to_string();
+                self.places = event.as_array().into_iter().flatten().map(|a| (text(a, "area_id"), text(a, "name"))).collect();
+                self.places.sort_by_cached_key(|p| p.1.to_lowercase());
             }
             Feed::BackupSettings => {
                 let wanted = |key: &str| event[key] == true;

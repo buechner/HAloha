@@ -242,6 +242,8 @@ event.update_which Mitä tapahtumia haluat päivittää?
 events_failed Kalenterien tapahtumia ei voitu hakea
 exact.12 {i}.{min}.{sec} {a}
 exact.24 {hh}.{min}.{sec}
+field.area Huone
+field.entity Valitse entiteetti
 first_weekday mon
 half_days false
 high korkea
@@ -374,6 +376,7 @@ rule.weeks viikkoa
 rule.year vuosi
 rule.years vuotta
 run Suorita
+script.fields Suorita skripti
 script.idle Toimeton
 script.parallel {active} käynnissä…
 script.queued {queued} jonossa

@@ -632,6 +632,15 @@
      {
       "cards": [
        {
+        "type": "entities",
+        "title": "Details to try",
+        "entities": [
+         "timer.eggs",
+         "script.announce",
+         "group.lamps"
+        ]
+       },
+       {
         "type": "entity-filter",
         "entities": [
          "light.sofa",
@@ -1669,6 +1678,9 @@
   ]
  },
  "states": {
+  "timer.eggs": {"s": "idle", "a": {"friendly_name": "Eggs", "icon": "mdi:egg", "duration": "0:06:00"}, "lc": 1798000000.0},
+  "script.announce": {"s": "off", "a": {"friendly_name": "Announcement", "mode": "single", "current": 0}, "lc": 1798000000.0},
+  "group.lamps": {"s": "on", "a": {"friendly_name": "All lamps", "entity_id": ["light.sofa", "light.ceiling"]}, "lc": 1798000000.0},
   "light.sofa": {
    "s": "on",
    "a": {

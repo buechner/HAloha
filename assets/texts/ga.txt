@@ -310,6 +310,8 @@ event.title Achoimre
 event.update Imeacht nuashonraithe
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Achar
+field.entity Roghnaigh eintiteas
 first_weekday mon
 half_days false
 high ard
@@ -440,6 +442,7 @@ rule.weeks seachtainí
 rule.year bliain
 rule.years blianta
 run Rith
+script.fields Rith script
 script.idle Díomhaoin
 script.queued {queued} scuaine
 script.running Ag rith…

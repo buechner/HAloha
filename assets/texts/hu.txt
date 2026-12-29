@@ -246,6 +246,8 @@ event.update_which Mely eseményeket szeretné frissíteni?
 events_failed Nem sikerült lekérni a naptárak eseményeit
 exact.12 {a} {i}:{min}:{sec}
 exact.24 {hh}:{min}:{sec}
+field.area Terület
+field.entity Válasszon entitást
 first_weekday mon
 half_days false
 high magas
@@ -379,6 +381,7 @@ rule.weeks hetek
 rule.year év
 rule.years évek
 run Mehet
+script.fields Szkript futtatása
 script.idle Tétlen
 script.parallel {active} fut…
 script.queued {queued} várólistára került

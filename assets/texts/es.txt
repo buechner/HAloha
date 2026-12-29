@@ -242,6 +242,8 @@ event.update_which ¿Qué eventos quieres actualizar?
 events_failed No se pudieron recuperar eventos para los calendarios
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Área
+field.entity Selecciona una entidad
 first_weekday mon
 half_days false
 high máximo
@@ -374,6 +376,7 @@ rule.weeks semanas
 rule.year año
 rule.years años
 run Ejecutar
+script.fields Ejecutar script
 script.idle Inactivo
 script.parallel {active} en ejecución…
 script.queued {queued} en cola

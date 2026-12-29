@@ -245,6 +245,8 @@ event.update_which Vilka händelser vill du uppdatera?
 events_failed Det gick inte att hämta händelser för kalendrar
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Område
+field.entity Välj en entitet
 first_weekday mon
 half_days false
 high hög
@@ -375,6 +377,7 @@ rule.weeks veckor
 rule.year år
 rule.years år
 run Kör
+script.fields Kör skript
 script.idle Inaktiv
 script.parallel {active} körs...
 script.queued {queued} köad

@@ -264,6 +264,8 @@ event.update_which Które wydarzenia chcesz zaktualizować?
 events_failed Nie udało się pobrać wydarzeń z kalendarzy.
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Obszar
+field.entity Wybierz encję
 first_weekday mon
 half_days false
 high wysoka
@@ -396,6 +398,7 @@ rule.weeks tygodnie
 rule.year rok
 rule.years lata
 run Uruchom
+script.fields Uruchom skrypt
 script.idle Nieaktywny
 script.parallel {active} uruchamianie…
 script.queued {queued} w kolejce

@@ -134,6 +134,7 @@ event.start Start:
 event.title Resumé
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Beräich
 first_weekday mon
 half_days false
 high héich

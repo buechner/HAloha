@@ -266,6 +266,8 @@ event.update Posodobi dogodek
 events_failed Dogodkov za koledarje ni bilo mogoče pridobiti
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Območje
+field.entity Izberi entiteto
 first_weekday mon
 half_days false
 high visoka
@@ -392,6 +394,7 @@ rule.weeks tedni
 rule.year leto
 rule.years leta
 run Poženi
+script.fields Zaženi skripto
 script.idle Mirovanje
 script.parallel {active} teče …
 script.queued {queued} v čakalni vrsti

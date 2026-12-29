@@ -233,6 +233,8 @@ event.update_which Vil du kun opdatere denne begivenhed, eller denne og alle fre
 events_failed Kunne ikke hente begivenheder for kalendere
 exact.12 {i}.{min}.{sec} {a}
 exact.24 {hh}.{min}.{sec}
+field.area Område
+field.entity Vælg en entitet
 first_weekday mon
 half_days false
 high høj
@@ -361,6 +363,7 @@ rule.weeks uger
 rule.year år
 rule.years år
 run Kør
+script.fields Kør script
 script.idle Inaktiv
 script.parallel {active} kører...
 script.queued {queued} i kø

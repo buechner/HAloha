@@ -45,6 +45,11 @@ pub fn counted(store: &Store, key: &str, count: usize) -> String {
     store.locale.counted(key, count as u64).unwrap_or_default().replace("{count}", &count.to_string())
 }
 
+/// A number with its unit, such as "5 seconds".
+pub fn numbered(store: &Store, key: &str, count: i64) -> String {
+    store.locale.counted(key, count.unsigned_abs()).unwrap_or_default().replace("{n}", &count.to_string())
+}
+
 fn capitalized(text: &str) -> String {
     let mut letters = text.chars();
     letters.next().map(|first| first.to_uppercase().chain(letters).collect()).unwrap_or_default()

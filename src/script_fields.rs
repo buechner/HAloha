@@ -1,0 +1,767 @@
+//! The fields of a script in the window with its details, and the controls of a group in it.
+//!
+//! Both use what there is for entities: every field gets an entity of its own, such as `input_number.=volume`,
+//! and a group one of the domain of its members, such as `light.>group.lamps`. No real entity has these
+//! signs in its name. Commands for them are caught before they are sent.
+//!
+//! Sizes and rules follow the Home Assistant frontend (Apache-2.0), see NOTICE.md.
+
+use crate::Kind;
+use crate::canvas::{Align, Canvas, block, fit, rgb, wrap};
+use crate::cards::{Actions, Builder};
+use crate::client::Command;
+use crate::day_picker::number;
+use crate::detail_rows::{common_domain, members};
+use crate::dials::{DialSpec, Field as Changes};
+use crate::features::{Choice, Press, call, detail_controls};
+use crate::format;
+use crate::grid::Rect;
+use crate::picture_cards::silent;
+use crate::store::{Entity, Feed, Store, domain};
+use crate::value_row::limits;
+use serde_json::{Map, Value, json};
+use std::collections::{BTreeMap, BTreeSet};
+
+const FIELD: &str = ".=";
+const GROUP: &str = ".>";
+
+const FONT: f32 = 14.0;
+const SMALL: f32 = 12.0;
+const LINE: f32 = 16.0;
+const HIGH: f32 = 56.0;
+/// Fields that can show a hint keep the room for it.
+const HINT: f32 = 84.0;
+const EDGE: f32 = 17.0;
+const GAP: f32 = 16.0;
+const LEAST: f32 = 72.0;
+const BOX: f32 = 28.0;
+const SPACER: f32 = 32.0;
+const NUMBER: f32 = 82.0;
+const RADIO: f32 = 44.0;
+const BETWEEN: f32 = 10.5;
+const CHECK: f32 = 40.0;
+const TIME: f32 = 191.0;
+const DATE: f32 = 202.0;
+
+/// What has been filled in.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct Filled {
+    /// Unknown until the fields have been loaded.
+    data: Option<Map<String, Value>>,
+    /// Optional fields that are used, even if they have no value yet.
+    checked: BTreeSet<String>,
+    /// Durations as they are typed.
+    durations: BTreeMap<String, [String; 3]>,
+}
+
+/// An entity that fields and members can choose.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Candidate {
+    pub id: String,
+    pub name: String,
+    class: Option<String>,
+    features: u64,
+}
+
+pub fn candidates(list: &Value) -> Vec<Candidate> {
+    let mut all: Vec<Candidate> = list
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|state| {
+            let id = state["entity_id"].as_str()?;
+            let more = &state["attributes"];
+            Some(Candidate {
+                id: id.into(),
+                name: more["friendly_name"].as_str().unwrap_or(id).into(),
+                class: more["device_class"].as_str().map(str::to_string),
+                features: more["supported_features"].as_u64().unwrap_or(0),
+            })
+        })
+        .collect();
+    all.sort_by_cached_key(|c| c.name.to_lowercase());
+    all
+}
+
+/// What `selector` of a field asks for.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Sort {
+    Switch,
+    Text,
+    Number,
+    Slider,
+    /// All options at once.
+    List,
+    Lists,
+    /// The options in a menu.
+    Menu,
+    Menus,
+    Date,
+    Time,
+    Moment,
+    Duration,
+    /// Always has its value.
+    Constant,
+    Other,
+}
+
+struct Field<'d> {
+    key: &'d str,
+    raw: &'d Value,
+    sort: Sort,
+}
+
+fn list(value: &Value) -> Vec<&Value> {
+    match value {
+        Value::Null => vec![],
+        Value::Array(items) => items.iter().collect(),
+        one => vec![one],
+    }
+}
+
+fn words(value: &Value) -> Vec<&str> {
+    list(value).into_iter().filter_map(Value::as_str).collect()
+}
+
+impl<'d> Field<'d> {
+    fn new(key: &'d str, raw: &'d Value) -> Option<Self> {
+        let (kind, more) = raw["selector"].as_object()?.iter().next()?;
+        let several = more["multiple"] == true;
+        let options = more["options"].as_array().map_or(0, Vec::len);
+        let sort = match kind.as_str() {
+            "boolean" => Sort::Switch,
+            "text" if several => Sort::Other,
+            "text" => Sort::Text,
+            "number" if more["mode"] == "box" || !more["min"].is_number() || !more["max"].is_number() => Sort::Number,
+            "number" => Sort::Slider,
+            "select" if more["custom_value"] == true && !several => Sort::Text,
+            "select" => {
+                let all = match more["mode"].as_str() {
+                    Some("dropdown") => false,
+                    Some(_) => true,
+                    None => options < 6,
+                };
+                match (all, several) {
+                    (true, false) => Sort::List,
+                    (true, true) => Sort::Lists,
+                    (false, false) => Sort::Menu,
+                    (false, true) => Sort::Menus,
+                }
+            }
+            "entity" | "area" if several => Sort::Menus,
+            "entity" | "area" => Sort::Menu,
+            "date" => Sort::Date,
+            "time" => Sort::Time,
+            "datetime" => Sort::Moment,
+            "duration" if more["enable_day"] != true && more["allow_negative"] != true && more["mode"].as_str().is_none_or(|m| m == "positive") => Sort::Duration,
+            "constant" => Sort::Constant,
+            _ => Sort::Other,
+        };
+        Some(Self { key, raw, sort })
+    }
+
+    fn kind(&self) -> (&'d str, &'d Value) {
+        self.raw["selector"].as_object().and_then(|s| s.iter().next()).map_or(("", &Value::Null), |(kind, more)| (kind.as_str(), more))
+    }
+
+    fn required(&self) -> bool {
+        self.raw["required"] == true
+    }
+
+    /// Whether a box in front of it decides if it is used.
+    fn optional(&self) -> bool {
+        let default = &self.raw["default"];
+        let falsy = default.is_null() || *default == false || *default == "" || *default == 0;
+        !self.required() && (self.sort != Sort::Switch || falsy)
+    }
+
+    fn name(&self) -> &'d str {
+        self.raw["name"].as_str().filter(|n| !n.is_empty()).unwrap_or(self.key)
+    }
+
+    fn id(&self) -> String {
+        let domain = match self.sort {
+            Sort::Switch => "input_boolean",
+            Sort::Number | Sort::Slider => "input_number",
+            Sort::Menu | Sort::Menus | Sort::List | Sort::Lists => "input_select",
+            Sort::Date | Sort::Time | Sort::Moment => "input_datetime",
+            Sort::Duration => "duration",
+            _ => "input_text",
+        };
+        format!("{domain}{FIELD}{}", self.key)
+    }
+
+    /// The value and the text of what can be chosen.
+    fn options(&self, store: &Store) -> Vec<(String, String)> {
+        let (kind, more) = self.kind();
+        match kind {
+            "area" => store.places.iter().cloned().collect(),
+            "entity" => {
+                // Older scripts have the filter beside the other settings.
+                let filters = if more["filter"].is_null() { vec![more] } else { list(&more["filter"]) };
+                let (include, exclude) = (&more["include_entities"], words(&more["exclude_entities"]));
+                let fits = |candidate: &Candidate| {
+                    filters.iter().any(|filter| {
+                        let (domains, classes) = (words(&filter["domain"]), words(&filter["device_class"]));
+                        let features: Vec<u64> = list(&filter["supported_features"]).into_iter().filter_map(Value::as_u64).collect();
+                        (domains.is_empty() || domains.contains(&domain(&candidate.id)))
+                            && (classes.is_empty() || candidate.class.as_deref().is_some_and(|c| classes.contains(&c)))
+                            && (features.is_empty() || features.iter().any(|f| candidate.features & f == *f))
+                    })
+                };
+                let named = |candidate: &&Candidate| {
+                    (include.is_null() || words(include).contains(&candidate.id.as_str())) && !exclude.contains(&candidate.id.as_str())
+                };
+                let all = store.candidates.iter().flatten();
+                all.filter(named).filter(|c| fits(c)).map(|c| (c.id.clone(), c.name.clone())).collect()
+            }
+            _ => {
+                let mut options: Vec<(String, String)> = list(&more["options"])
+                    .into_iter()
+                    .filter_map(|option| match option {
+                        Value::String(text) => Some((text.clone(), text.clone())),
+                        other => {
+                            let value = other["value"].as_str()?;
+                            Some((value.into(), other["label"].as_str().unwrap_or(value).into()))
+                        }
+                    })
+                    .collect();
+                if more["sort"] == true {
+                    options.sort_by_cached_key(|o| o.1.to_lowercase());
+                }
+                options
+            }
+        }
+    }
+
+    /// The entity whose controls the field uses.
+    fn entity(&self, value: &Value) -> Entity {
+        let (_, more) = self.kind();
+        let state = match value {
+            Value::Null => "unknown".to_string(),
+            Value::String(text) => text.clone(),
+            other => other.to_string(),
+        };
+        let attributes = match self.sort {
+            Sort::Number | Sort::Slider => {
+                let (least, most) = (more["min"].as_f64(), more["max"].as_f64());
+                let step = more["step"].as_f64().unwrap_or_else(|| {
+                    let mut step = 1.0;
+                    if let (true, Some(least), Some(most)) = (more["step"] == "any", least, most) {
+                        while step > (most - least) / 100.0 && step > 1e-6 {
+                            step /= 10.0;
+                        }
+                    }
+                    step
+                });
+                json!({"min": least, "max": most, "step": step, "mode": "box", "unit_of_measurement": more["unit_of_measurement"]})
+            }
+            Sort::Date | Sort::Time | Sort::Moment => json!({"has_date": self.sort != Sort::Time, "has_time": self.sort != Sort::Date}),
+            Sort::Text => json!({"mode": if more["type"] == "password" { "password" } else { "text" }}),
+            _ => json!({}),
+        };
+        let state = if self.sort == Sort::Text && value.is_null() { String::new() } else { state };
+        let attributes = match attributes {
+            Value::Object(all) => all.into_iter().filter(|(_, v)| !v.is_null()).collect(),
+            _ => Map::new(),
+        };
+        Entity { id: self.id(), state, attributes, ..Default::default() }
+    }
+}
+
+/// The description of a script and its fields, once it has been loaded.
+fn definition<'s>(store: &'s Store, script: &str) -> Option<&'s Value> {
+    let known = &store.scripts.as_ref()?[service(store, script)];
+    known.is_object().then_some(known)
+}
+
+/// The action that runs a script. It keeps its name when the entity gets another ID.
+pub(crate) fn service<'s>(store: &'s Store, script: &'s str) -> &'s str {
+    store.unique_ids.get(script).map_or_else(|| script.split_once('.').map_or("", |(_, name)| name), String::as_str)
+}
+
+/// The fields in the order of the script. Those in a section stand between the others.
+fn fields(definition: &Value) -> Vec<Field<'_>> {
+    let mut all = vec![];
+    for (key, raw) in definition["fields"].as_object().into_iter().flatten() {
+        match raw["fields"].as_object() {
+            Some(inner) => all.extend(inner.iter().filter_map(|(key, raw)| Field::new(key, raw))),
+            None => all.extend(Field::new(key, raw)),
+        }
+    }
+    all
+}
+
+/// What the fields have before anything is changed.
+fn defaults(fields: &[Field]) -> Map<String, Value> {
+    fields
+        .iter()
+        .filter_map(|field| {
+            let value = match &field.raw["default"] {
+                Value::Null if field.required() && field.sort == Sort::Switch => Value::Bool(false),
+                Value::Null => return None,
+                value => value.clone(),
+            };
+            Some((field.key.to_string(), value))
+        })
+        .collect()
+}
+
+/// What a script gets when it runs.
+pub(crate) fn data(store: &Store) -> Value {
+    Value::Object(store.typed.fields.data.clone().unwrap_or_default())
+}
+
+/// Whether everything has been filled in that a script needs, and it may run now.
+pub(crate) fn ready(store: &Store, script: &Entity) -> bool {
+    let Some(definition) = definition(store, &script.id) else { return true };
+    let mut required = definition["fields"].as_object().into_iter().flatten().filter(|(_, raw)| raw["required"] == true).peekable();
+    if required.peek().is_none() || script.attr_str("mode") == Some("restart") {
+        return true;
+    }
+    let current = script.attr_f64("current").unwrap_or(0.0);
+    let more = matches!(script.attr_str("mode"), Some("queued" | "parallel")) && current < script.attr_f64("max").unwrap_or(10.0);
+    let data = store.typed.fields.data.as_ref();
+    required.all(|(key, _)| data.is_some_and(|d| d.contains_key(key))) && (script.state == "off" || script.state == "on" && more)
+}
+
+/// A whole number stays one.
+fn exact(value: f64) -> Value {
+    if value.fract() == 0.0 && value.abs() < 1e15 { json!(value as i64) } else { json!(value) }
+}
+
+fn duration(value: &Value) -> [String; 3] {
+    let part = |key: &str| value[key].as_f64().unwrap_or(0.0);
+    let seconds = match value {
+        Value::Number(all) => all.as_f64().unwrap_or(0.0),
+        Value::String(text) => text.split(':').fold(0.0, |sum, part| sum * 60.0 + part.trim().parse::<f64>().unwrap_or(0.0)),
+        _ => part("hours") * 3600.0 + part("minutes") * 60.0 + part("seconds"),
+    }
+    .max(0.0) as i64;
+    [(seconds / 3600).to_string(), format!("{:02}", seconds / 60 % 60), format!("{:02}", seconds % 60)]
+}
+
+/// Takes a command that is for a field. One for a group becomes a command for the real one.
+pub(crate) fn catch(command: Command) -> Result<Command, Command> {
+    let Command::CallService { domain, service, mut data, target } = command else { return Err(command) };
+    let id = data["entity_id"].as_str().unwrap_or("").to_string();
+    if let Some((_, group)) = id.split_once(GROUP) {
+        data["entity_id"] = group.into();
+    }
+    let command = Command::CallService { domain, service, data, target };
+    if id.contains(FIELD) { Ok(command) } else { Err(command) }
+}
+
+pub(crate) fn is_field(id: &str) -> bool {
+    id.contains(FIELD)
+}
+
+/// Changes a field.
+pub(crate) fn apply(store: &mut Store, command: &Command) {
+    let Command::CallService { service, data: sent, .. } = command else { return };
+    let Some((_, key)) = sent["entity_id"].as_str().and_then(|id| id.split_once(FIELD)) else { return };
+    let has = |part: &str| store.get(&format!("input_datetime{FIELD}{key}")).is_some_and(|e| e.attr(part) == Some(&Value::Bool(true)));
+    let both = has("has_date") && has("has_time");
+    let form = &mut store.typed.fields;
+    let data = form.data.get_or_insert_default();
+    let known = data.get(key).cloned().unwrap_or(Value::Null);
+    let value = match service.as_str() {
+        "use" => {
+            if sent["on"] == true {
+                form.checked.insert(key.into());
+                sent["value"].clone()
+            } else {
+                form.checked.remove(key);
+                form.durations.remove(key);
+                Value::Null
+            }
+        }
+        "set_datetime" => {
+            // A moment has both, and changes only one of them.
+            let (day, time) = known.as_str().map_or((None, None), |k| k.split_once(' ').map_or((Some(k), None), |(d, t)| (Some(d), Some(t))));
+            match (sent["date"].as_str(), sent["time"].as_str(), both) {
+                (Some(date), _, true) => format!("{date} {}", time.unwrap_or("00:00:00")).into(),
+                (_, Some(time), true) => day.map_or(Value::Null, |day| format!("{day} {time}").into()),
+                (Some(text), ..) | (_, Some(text), _) => text.into(),
+                _ => return,
+            }
+        }
+        "select_option" => sent["option"].clone(),
+        "toggle_option" => {
+            let mut chosen: Vec<Value> = list(&known).into_iter().filter(|v| **v != "").cloned().collect();
+            match chosen.iter().position(|v| *v == sent["option"]) {
+                Some(at) => _ = chosen.remove(at),
+                None => chosen.push(sent["option"].clone()),
+            }
+            if chosen.is_empty() { Value::Null } else { chosen.into() }
+        }
+        _ => match &sent["value"] {
+            Value::String(text) if text.is_empty() => Value::Null,
+            Value::Number(value) => value.as_f64().map_or(Value::Null, exact),
+            value => value.clone(),
+        },
+    };
+    // An empty field is left out.
+    if value.is_null() {
+        data.remove(key);
+    } else {
+        data.insert(key.into(), value);
+    }
+}
+
+/// A part of a duration has been typed. `false` if it is not for a field.
+pub(crate) fn typed(store: &mut Store, id: &str, text: &str) -> bool {
+    let Some(key) = id.strip_prefix("duration").and_then(|id| id.strip_prefix(FIELD)) else { return false };
+    let form = &mut store.typed.fields;
+    let data = form.data.get_or_insert_default();
+    let parts = form.durations.entry(key.into()).or_insert_with(|| duration(data.get(key).unwrap_or(&Value::Null)));
+    if let Some(index) = text.chars().next().and_then(|part| "hms".find(part)) {
+        parts[index] = text[1..].to_string();
+    }
+    let [hours, minutes, seconds] = parts.each_ref().map(|part| number(part));
+    data.insert(key.into(), json!({"hours": hours, "minutes": minutes, "seconds": seconds}));
+    true
+}
+
+/// The entity that stands for a group with its own controls: the one of its members with the state of the group.
+fn stand_in(store: &Store, group: &Entity) -> Option<Entity> {
+    let common = common_domain(group).filter(|_| group.domain() == "group")?;
+    if detail_controls(common).is_empty() {
+        return None;
+    }
+    let known: Vec<&Entity> = members(group).into_iter().filter_map(|id| store.get(id)).collect();
+    let base = known.iter().find(|e| e.state == group.state).or(known.first())?;
+    let mut entity = Entity { id: format!("{common}{GROUP}{}", group.id), ..(*base).clone() };
+    if let Some(name) = group.attr("friendly_name") {
+        entity.attributes.insert("friendly_name".into(), name.clone());
+    }
+    Some(entity)
+}
+
+/// The ID of the entity whose controls a group shows.
+pub(crate) fn controls_of<'s>(store: &'s Store, group: &Entity) -> Option<&'s Entity> {
+    store.get(&store.typed.stand_in.as_ref()?.id).filter(|e| e.id.ends_with(&format!("{GROUP}{}", group.id)))
+}
+
+/// Keeps the entities for the open window up to date, and removes them with it.
+pub(crate) fn prepare(store: &mut Store, open: Option<&str>) {
+    if store.typed.owner.as_deref() != open {
+        store.entities.retain(|id, _| !id.contains(FIELD) && !id.contains(GROUP));
+        store.typed = crate::detail_rows::Typed { owner: open.map(str::to_string), ..Default::default() };
+        (store.scripts, store.candidates, store.places) = (None, None, vec![]);
+    }
+    let Some(entity) = open.and_then(|id| store.get(id)).cloned() else { return };
+    match entity.domain() {
+        "group" => {
+            let fresh = stand_in(store, &entity);
+            // Its slider may have been moved already, so only news replace it.
+            if fresh != store.typed.stand_in || fresh.as_ref().is_some_and(|e| store.get(&e.id).is_none()) {
+                if let Some(entity) = &fresh {
+                    store.entities.insert(entity.id.clone(), entity.clone());
+                }
+                store.typed.stand_in = fresh;
+            }
+        }
+        "script" => {
+            let Some(definition) = definition(store, &entity.id) else { return };
+            let fields = fields(definition);
+            let data = store.typed.fields.data.clone().unwrap_or_else(|| defaults(&fields));
+            let entities: Vec<Entity> = fields.iter().map(|field| field.entity(data.get(field.key).unwrap_or(&Value::Null))).collect();
+            store.typed.fields.data = Some(data);
+            store.entities.extend(entities.into_iter().map(|e| (e.id.clone(), e)));
+        }
+        _ => {}
+    }
+}
+
+impl Builder<'_> {
+    /// What a script says about itself, and its fields. Returns where they end.
+    pub(crate) fn script_fields(&mut self, script: &Entity, y: f32, w: f32) -> f32 {
+        let store = self.context.store;
+        self.feeds.push(Feed::Entry { entity: script.id.clone() });
+        self.feeds.push(Feed::Scripts);
+        let Some(definition) = definition(store, &script.id) else { return y };
+        let mut y = y;
+        let about = plain(definition["description"].as_str().unwrap_or(""));
+        if !about.is_empty() {
+            let mut canvas = Canvas::default();
+            let lines: Vec<String> = about.lines().flat_map(|line| wrap(line, FONT, w - 32.0)).collect();
+            for (index, line) in lines.iter().enumerate() {
+                canvas.text(line, w / 2.0, 10.0 + 20.0 * index as f32, FONT, self.palette.text, false, Align::Center);
+            }
+            let h = 20.0 * lines.len() as f32;
+            self.canvas(Rect { x: 0.0, y, w, h }, canvas, false, 0.0, silent());
+            y += h + GAP;
+        }
+        let fields = fields(definition);
+        if fields.is_empty() {
+            return y;
+        }
+        self.ask_for_choices(&fields);
+        let boxes = fields.iter().any(Field::optional);
+        let first = self.items.len();
+        let mut end = y + EDGE + LINE;
+        for field in &fields {
+            end = self.script_field(field, boxes, end, w);
+        }
+        end += EDGE;
+        let mut canvas = Canvas::default();
+        canvas.stroke(block(0.5, 0.5, w - 1.0, end - y - 1.0, 8.0, 8.0), self.palette.divider, 1.0);
+        canvas.text(format::text(store, "script.fields"), EDGE, EDGE + LINE / 2.0, FONT, self.palette.text, true, Align::Left);
+        let count = self.items.len();
+        self.canvas(Rect { x: 0.0, y, w, h: end - y }, canvas, false, 0.0, silent());
+        // Its line is behind the fields.
+        let added = self.items.len() - count;
+        self.items[first..].rotate_right(added);
+        self.actions[first..].rotate_right(added);
+        end + GAP
+    }
+
+    fn ask_for_choices(&mut self, fields: &[Field]) {
+        let of = |kind: &str| fields.iter().filter(|f| f.kind().0 == kind).map(|f| f.kind().1).collect::<Vec<_>>();
+        if !of("area").is_empty() {
+            self.feeds.push(Feed::Places);
+        }
+        let mut domains = BTreeSet::new();
+        for more in of("entity") {
+            for filter in if more["filter"].is_null() { vec![more] } else { list(&more["filter"]) } {
+                let wanted = words(&filter["domain"]);
+                // An empty text stands for all of them.
+                domains.extend(if wanted.is_empty() { vec![""] } else { wanted }.into_iter().map(str::to_string));
+            }
+        }
+        if !domains.is_empty() {
+            let domains = if domains.contains("") { vec![] } else { domains.into_iter().collect() };
+            self.feeds.push(Feed::Candidates { domains });
+        }
+    }
+
+    /// One field with its name. Returns where it ends.
+    fn script_field(&mut self, field: &Field, boxes: bool, y: f32, w: f32) -> f32 {
+        let store = self.context.store;
+        let inner = w - 2.0 * EDGE;
+        let form = &store.typed.fields;
+        let value = form.data.as_ref().and_then(|d| d.get(field.key)).unwrap_or(&Value::Null);
+        let optional = field.optional();
+        let on = !value.is_null() || form.checked.contains(field.key);
+        let enabled = !optional || on;
+        let prefix = if optional { BOX } else if boxes { SPACER } else { 0.0 };
+        // As in a narrow window of the original, where only a switch is beside its name.
+        let below = field.sort != Sort::Switch;
+        let words_w = inner - prefix - if below { 0.0 } else { 48.0 + GAP };
+        let about = plain(field.raw["description"].as_str().unwrap_or(""));
+        let about: Vec<String> = about.lines().flat_map(|line| wrap(line, SMALL, words_w)).collect();
+        let h = field_height(field, store, inner);
+        let texts = LINE + 4.0 + 14.0 * about.len() as f32;
+        let head = LEAST.max(texts + GAP);
+        let (row, top) = if below { (head, y + head) } else { (head.max(h + 2.0 * GAP), y + (head.max(h + 2.0 * GAP) - 24.0) / 2.0) };
+        let mut canvas = Canvas::default();
+        let middle = row / 2.0;
+        if optional {
+            self.tick(&mut canvas, 0.0, middle - 10.0, on, true);
+            let fallback = match &field.raw["default"] {
+                Value::Null => match field.sort {
+                    Sort::Switch => Value::Bool(false),
+                    Sort::Number | Sort::Slider => exact(field.kind().1["min"].as_f64().unwrap_or(0.0)),
+                    Sort::Constant => field.kind().1["value"].clone(),
+                    _ => Value::Null,
+                },
+                value => value.clone(),
+            };
+            canvas.hit(Rect { x: 0.0, y: 0.0, w: prefix + words_w, h: row }, 4.0, Press::Call(call(&field.id(), "use", json!({"on": !on, "value": if on { Value::Null } else { fallback }}))));
+        }
+        let start = middle - texts / 2.0;
+        canvas.text(&fit(field.name(), FONT, false, words_w), prefix, start + LINE / 2.0, FONT, self.palette.text, false, Align::Left);
+        for (index, line) in about.iter().enumerate() {
+            canvas.text(line, prefix, start + LINE + 4.0 + 7.0 + 14.0 * index as f32, SMALL, self.palette.secondary, false, Align::Left);
+        }
+        self.canvas(Rect { x: EDGE, y, w: prefix + words_w, h: row }, canvas, false, 0.0, silent());
+        self.field_control(field, value, enabled, Rect { x: EDGE, y: top, w: inner, h });
+        if below { top + h + 8.0 } else { y + row }
+    }
+
+    /// The box of an option that can be chosen or not.
+    fn tick(&self, canvas: &mut Canvas, x: f32, y: f32, on: bool, enabled: bool) {
+        let shade = if enabled { 1.0 } else { 0.5 };
+        if !on {
+            let line = rgb(if self.dark { 0x7a7a7a } else { 0x989898 }).with_alpha(shade);
+            canvas.stroke(block(x + 1.0, y + 1.0, 18.0, 18.0, 3.0, 3.0), line, 2.0);
+            return;
+        }
+        canvas.fill(block(x, y, 20.0, 20.0, 4.0, 4.0), rgb(0x009ac7).with_alpha(shade));
+        canvas.stroke(format!("M {:.1} {:.1} L {:.1} {:.1} L {:.1} {:.1}", x + 5.0, y + 11.3, x + 8.4, y + 14.6, x + 14.8, y + 5.9), rgb(0xffffff), 1.8);
+    }
+
+    fn field_control(&mut self, field: &Field, value: &Value, enabled: bool, area: Rect) {
+        let store = self.context.store;
+        let id = field.id();
+        let Some(entity) = store.get(&id) else { return };
+        let place = Rect { h: HIGH, ..area };
+        match field.sort {
+            Sort::Switch => {
+                let on = *value == true;
+                let place = Rect { x: area.x + area.w - 48.0, y: area.y, w: 48.0, h: 24.0 };
+                let press = if enabled { Press::Call(call(&id, "set", json!({"value": !on}))) } else { Press::Nothing };
+                self.push(Kind::Switch, place, |item| {
+                    item.toggle = if on { 2 } else { 1 };
+                    item.vertical = true;
+                    item.disabled = !enabled;
+                }, Actions { press: Some(press), ..silent() });
+            }
+            Sort::Text | Sort::Number => self.typed_field(field, entity, enabled, place),
+            Sort::Slider => {
+                let (min, max, step) = limits(entity);
+                let wide = area.w - NUMBER - GAP;
+                let known: Option<f64> = entity.state.parse().ok();
+                self.push(Kind::Row, Rect { y: area.y + 12.0, w: wide, h: 32.0, ..area }, |item| {
+                    item.disabled = !enabled;
+                    item.slider_w = wide;
+                    item.slider_value = known.unwrap_or(min) as f32;
+                    (item.slider_least, item.slider_most, item.slider_step) = (min as f32, max as f32, step as f32);
+                }, Actions { dial: Some(DialSpec { entity: id.clone(), field: Changes::Number, min, max, step }), ..silent() });
+                self.typed_field(field, entity, enabled, Rect { x: area.x + area.w - NUMBER, w: NUMBER, ..place });
+            }
+            Sort::List | Sort::Lists => {
+                let several = field.sort == Sort::Lists;
+                let chosen = words(value);
+                let mut canvas = Canvas::default();
+                let ink = if enabled { self.palette.text } else { self.palette.disabled };
+                let (step, first) = if several { (CHECK, 0.0) } else { (RADIO + BETWEEN, 12.0) };
+                for (index, (option, label)) in field.options(store).into_iter().enumerate() {
+                    let on = chosen.contains(&option.as_str());
+                    let top = index as f32 * step;
+                    let middle = top + if several { CHECK } else { RADIO } / 2.0;
+                    if several {
+                        self.tick(&mut canvas, 0.0, middle - 10.0, on, enabled);
+                    } else {
+                        let icon = if on { "mdi:radiobox-marked" } else { "mdi:radiobox-blank" };
+                        let tint = if on && enabled { self.palette.accent } else { self.palette.secondary.with_alpha(if enabled { 1.0 } else { 0.5 }) };
+                        canvas.icon(&format::glyph(icon), first + 10.0, middle, 22.0, tint);
+                    }
+                    canvas.text(&fit(&label, FONT, false, area.w - first - BOX), first + BOX, middle, FONT, ink, false, Align::Left);
+                    if enabled {
+                        let service = if several { "toggle_option" } else { "select_option" };
+                        canvas.hit(Rect { x: 0.0, y: top, w: area.w, h: step.min(RADIO) }, 4.0, Press::Call(call(&id, service, json!({"option": option}))));
+                    }
+                }
+                self.canvas(area, canvas, false, 0.0, silent());
+            }
+            Sort::Menu | Sort::Menus => {
+                let several = field.sort == Sort::Menus;
+                let chosen = words(value);
+                let options = field.options(store);
+                let named = |value: &&str| options.iter().find(|o| o.0 == **value).map_or_else(|| value.to_string(), |o| o.1.clone());
+                let shown = chosen.iter().map(named).collect::<Vec<_>>().join(", ");
+                let hint = match field.kind().0 {
+                    "entity" => format::text(store, "field.entity"),
+                    "area" => format::text(store, "field.area"),
+                    _ => "",
+                };
+                let service = if several { "toggle_option" } else { "select_option" };
+                let choices: Vec<Choice> = options
+                    .iter()
+                    .map(|(option, label)| Choice {
+                        label: label.clone(),
+                        icon: String::new(),
+                        selected: chosen.contains(&option.as_str()),
+                        command: call(&id, service, json!({"option": option})),
+                    })
+                    .collect();
+                let press = if enabled && !choices.is_empty() { Press::Menu(choices) } else { Press::Nothing };
+                self.push(Kind::Choice, place, |item| {
+                    item.primary = hint.into();
+                    item.value = shown.into();
+                    item.disabled = !enabled;
+                }, Actions { press: Some(press), ..silent() });
+            }
+            Sort::Date | Sort::Time | Sort::Moment => self.day_and_time(field, entity, enabled, area),
+            Sort::Duration => {
+                let [h, m, s] = store.typed.fields.durations.get(field.key).cloned().unwrap_or_else(|| duration(value));
+                self.push(Kind::Time, Rect { w: TIME, ..place }, |item| {
+                    item.key = id.as_str().into();
+                    (item.value, item.secondary, item.primary) = (h.into(), m.into(), s.into());
+                    item.vertical = true;
+                    item.disabled = !enabled;
+                }, Actions { entity: Some(id.clone()), ..silent() });
+            }
+            Sort::Constant | Sort::Other => {
+                let text = match field.sort {
+                    Sort::Constant => field.kind().1["label"].as_str().unwrap_or(""),
+                    _ => format::text(store, "field.unsupported"),
+                };
+                let mut canvas = Canvas::default();
+                for (index, line) in wrap(text, SMALL, area.w).iter().enumerate() {
+                    canvas.text(line, 0.0, 8.0 + 14.0 * index as f32, SMALL, self.palette.secondary, false, Align::Left);
+                }
+                self.canvas(area, canvas, false, 0.0, silent());
+            }
+        }
+    }
+
+    fn typed_field(&mut self, field: &Field, entity: &Entity, enabled: bool, place: Rect) {
+        let store = self.context.store;
+        let number = field.sort != Sort::Text;
+        let value = match entity.state.parse::<f64>() {
+            Ok(value) if number => value.to_string().replace('.', store.locale.decimal),
+            _ if number => String::new(),
+            _ => entity.state.clone(),
+        };
+        let more = field.kind().1;
+        let hint = if number { &more["unit_of_measurement"] } else { &more["placeholder"] }.as_str().unwrap_or("");
+        self.push(Kind::Input, place, |item| {
+            item.key = entity.id.as_str().into();
+            item.value = value.into();
+            item.secondary = hint.into();
+            item.toggle = if number { 2 } else { i32::from(more["type"] == "password") };
+            // At the left, unlike in lists.
+            item.vertical = true;
+            item.disabled = !enabled;
+        }, silent());
+    }
+
+    fn day_and_time(&mut self, field: &Field, entity: &Entity, enabled: bool, area: Rect) {
+        let store = self.context.store;
+        let mut time_at = Rect { h: HIGH, ..area };
+        if field.sort != Sort::Time {
+            let place = Rect { w: if field.sort == Sort::Date { area.w } else { DATE.min(area.w) }, h: HIGH, ..area };
+            let press = if enabled { Press::Date(entity.id.clone()) } else { Press::Nothing };
+            self.push(Kind::Day, place, |item| {
+                item.value = crate::features::day_of(entity).map(|day| format::numeric_date(store, day)).unwrap_or_default().into();
+                item.disabled = !enabled;
+            }, Actions { press: Some(press), ..silent() });
+            if two_lines(area.w) { time_at.y += HIGH + 8.0 } else { time_at.x += DATE + 4.0 }
+        }
+        if field.sort != Sort::Date {
+            let clock = if store.locale.half_days { 204.0 } else { 124.0 };
+            self.time_field(entity, !enabled || field.sort == Sort::Moment && entity.state == "unknown", Rect { w: clock, ..time_at });
+        }
+    }
+}
+
+/// Whether a date and a time do not fit beside each other.
+fn two_lines(w: f32) -> bool {
+    w < DATE + 4.0 + 204.0
+}
+
+fn field_height(field: &Field, store: &Store, room: f32) -> f32 {
+    let count = || field.options(store).len().max(1) as f32;
+    match field.sort {
+        Sort::Text | Sort::Number | Sort::Date => HINT,
+        Sort::Slider => HIGH + 8.0,
+        Sort::List => count() * (RADIO + BETWEEN) - BETWEEN,
+        Sort::Lists => count() * CHECK,
+        Sort::Moment if two_lines(room) => 2.0 * HIGH + 8.0,
+        Sort::Moment => HIGH + 8.0,
+        Sort::Constant | Sort::Other => 14.0 * wrap(format::text(store, "field.unsupported"), SMALL, room).len() as f32 + 2.0,
+        _ => HIGH,
+    }
+}
+
+/// A short text without its signs for bold and code.
+fn plain(text: &str) -> String {
+    text.trim().replace("**", "").replace("__", "").replace('`', "")
+}
+
+#[cfg(test)]
+#[path = "script_fields_tests.rs"]
+mod tests;

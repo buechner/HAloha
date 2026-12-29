@@ -235,6 +235,8 @@ event.update_which Hokker eveneminten wolsto bywurkje?
 events_failed Koe de barrens foar de aginda’s net ophelje:
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Romte
+field.entity Selektearje in entiteit
 first_weekday mon
 half_days false
 high heech
@@ -363,6 +365,7 @@ rule.weeks wiken
 rule.year jier
 rule.years jierren
 run Utfiere
+script.fields Script útfiere
 script.idle Ynaktyf
 script.parallel {active} yn útfiering...
 script.queued {queued} yn wachtrige

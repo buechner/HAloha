@@ -83,6 +83,7 @@ mod sankey;
 mod sankey_cards;
 mod repeat;
 mod script;
+mod script_fields;
 pub mod sparkline;
 mod special_rows;
 mod stack_in_card;

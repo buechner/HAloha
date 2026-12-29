@@ -252,6 +252,8 @@ event.title Sumar
 event.update Actualizare eveniment
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Spațiu
+field.entity Selectează o entitate
 first_weekday mon
 half_days false
 high ridicat
@@ -357,6 +359,7 @@ rule.weeks săptămâni
 rule.year an
 rule.years ani
 run Rulează
+script.fields Rulează scriptul
 script.idle Inactiv
 script.parallel {active} rulează...
 script.queued {queued} în așteptare

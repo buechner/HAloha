@@ -245,6 +245,7 @@ event.update_which Quali eventi desideri aggiornare?
 events_failed Non è stato possibile recuperare gli eventi dei calendari.
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.entity Seleziona un'entità
 first_weekday mon
 half_days false
 high alto
@@ -375,6 +376,7 @@ rule.weeks settimane
 rule.year anno
 rule.years anni
 run Esegui
+script.fields Esegui script
 script.idle Inattivo
 script.parallel {active} in esecuzione…
 script.queued {queued} in coda

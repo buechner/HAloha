@@ -325,5 +325,8 @@
  "wind.w": "ui.card.weather.cardinal_direction.w",
  "wind.wnw": "ui.card.weather.cardinal_direction.wnw",
  "wind.wsw": "ui.card.weather.cardinal_direction.wsw",
- "yesterday": "ui.components.selectors.period.periods.yesterday"
+ "yesterday": "ui.components.selectors.period.periods.yesterday",
+ "script.fields": "ui.card.script.run_script",
+ "field.entity": "ui.components.entity.entity-picker.placeholder",
+ "field.area": "ui.components.area-picker.area"
 }

@@ -233,6 +233,8 @@ event.update_which Ποια συμβάντα θέλετε να ενημερώσ�
 events_failed Δεν ήταν δυνατή η ανάκτηση συμβάντων για ημερολόγια
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Περιοχή
+field.entity Επιλέξτε μια οντότητα
 first_weekday mon
 half_days true
 high υψηλός
@@ -358,6 +360,7 @@ rule.weeks εβδομάδες
 rule.year έτος
 rule.years έτη
 run Εκτέλεση
+script.fields Εκτέλεση σεναρίου
 script.idle Σε αδράνεια
 script.parallel {active} εκτελείται…
 script.queued {queued} σε ουρά

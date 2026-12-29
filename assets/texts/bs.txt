@@ -197,6 +197,7 @@ event.start Začátek:
 event.update Izmijeni događaj
 exact.12 {ii}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Područje
 first_weekday mon
 half_days false
 high visoko
@@ -274,6 +275,7 @@ rule.weeks sedmice
 rule.year rok
 rule.years godine
 run Pokreni
+script.fields Pokreni skriptu
 seconds.24 {h}:{min}:{sec}
 settings.automation Automatizacije
 settings.devices Uređaji

@@ -225,6 +225,15 @@ impl Demo {
                 value["media_position"] = position.into();
                 value["media_position_updated_at"] = Utc::now().to_rfc3339().into();
             }
+            if id.starts_with("timer.") {
+                let length = &data["duration"];
+                let part = |key: &str| length[key].as_i64().unwrap_or(0);
+                let seconds = length.as_i64().unwrap_or_else(|| part("hours") * 3600 + part("minutes") * 60 + part("seconds"));
+                if service == "start" {
+                    let text = format!("{}:{:02}:{:02}", seconds / 3600, seconds / 60 % 60, seconds % 60);
+                    value = json!({"duration": text, "remaining": text, "finishes_at": (Utc::now() + Duration::seconds(seconds)).to_rfc3339()});
+                }
+            }
             // A lamp that is off has no brightness.
             if id.starts_with("light.") && value.as_object().is_none_or(|v| v.is_empty()) {
                 let on = service == "turn_on" || service == "toggle" && state == "off";
@@ -252,6 +261,8 @@ impl Demo {
                 ("alarm_arm_away", _) => "armed_away",
                 ("alarm_disarm", _) => "disarmed",
                 ("lock", _) => "locked",
+                ("start", _) => "active",
+                ("cancel" | "finish", _) => "idle",
                 ("unlock", _) => "unlocked",
                 _ => continue,
             }
@@ -402,6 +413,17 @@ fn feed_event(feed: &Feed) -> Value {
         Feed::Todo { .. } => json!({"items": tasks()}),
         // All states are there from the start.
         Feed::Members { .. } | Feed::BackupSettings => json!({}),
+        Feed::Entry { .. } => json!({"timer.eggs": {"options": {"timer": {"presets": [30, 300, 480]}}}}),
+        Feed::Scripts => json!({"announce": {
+            "name": "Announcement", "description": "Says something in the **whole** house.", "fields": {
+                "message": {"name": "Message", "description": "What to say", "required": true, "selector": {"text": null}},
+                "volume": {"name": "Volume", "default": 40, "selector": {"number": {"min": 0, "max": 100, "unit_of_measurement": "%"}}},
+                "voice": {"name": "Voice", "required": true, "default": "Anna", "selector": {"select": {"options": ["Anna", "Ben"], "mode": "dropdown"}}},
+                "chime": {"name": "Chime", "description": "Play a sound first", "default": true, "selector": {"boolean": null}},
+                "at": {"name": "At", "selector": {"time": null}},
+            },
+        }}),
+        Feed::Candidates { .. } | Feed::Places => json!([]),
         Feed::ReleaseNotes { .. } => json!({"release_notes": "**Faster and safer**\n\n- Better range\n- Fixes for the guest network", "messages": []}),
         Feed::Logbook { entities, hours, .. } => {
             let step = hours.parse().unwrap_or(24.0) * 3600.0 / 12.5;

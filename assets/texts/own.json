@@ -54,5 +54,9 @@
  "no_websites": {
   "en": "Websites cannot be opened here",
   "de": "Webseiten lassen sich hier nicht öffnen"
+ },
+ "field.unsupported": {
+  "en": "This field cannot be filled in here yet",
+  "de": "Dieses Feld lässt sich hier noch nicht ausfüllen"
  }
 }

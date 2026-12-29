@@ -245,6 +245,8 @@ event.update_which Milliseid sündmusi soovid uuendada?
 events_failed Kalendrite sündmusi ei õnnestunud kätte saada
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Ala
+field.entity Vali olem
 first_weekday mon
 half_days false
 high kiire
@@ -376,6 +378,7 @@ rule.weeks nädalat
 rule.year aasta
 rule.years aastat
 run Käivita
+script.fields Käivita skript
 script.idle Ootel
 script.parallel {active} töötab...
 script.queued {queued} on järjekorras

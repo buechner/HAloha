@@ -246,6 +246,8 @@ event.update_which Hangi olayları güncellemek istiyorsunuz?
 events_failed Takvimler için etkinlikler alınamadı
 exact.12 {a} {i}:{min}:{sec}
 exact.24 {hh}:{min}:{sec}
+field.area Alan
+field.entity Bir varlık seçin
 first_weekday mon
 half_days false
 high yüksek
@@ -378,6 +380,7 @@ rule.weeks haftalar
 rule.year yıl
 rule.years yıllar
 run Çalıştır
+script.fields Senaryoyu çalıştır
 script.idle Boşta
 script.parallel {active} çalışıyor…
 script.queued {queued} sıraya alındı

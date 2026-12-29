@@ -275,6 +275,8 @@ event.update_which Які події ви хочете оновити?
 events_failed Не вдалося отримати події для календарів
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Приміщення
+field.entity Виберіть сутність
 first_weekday mon
 half_days false
 high високий
@@ -410,6 +412,7 @@ rule.weeks тижднів
 rule.year рік
 rule.years років
 run Запустити
+script.fields Запустити скрипт
 script.idle Очікування
 script.parallel {active} виконується…
 script.queued {queued} у черзі

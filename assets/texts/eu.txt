@@ -246,6 +246,8 @@ event.update_which Zein gertaera eguneratu nahi dituzu?
 events_failed Ezin izan dira egutegietako gertaerak berreskuratu
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Gunea
+field.entity Hautatuta entitate bat
 first_weekday mon
 half_days false
 high altua
@@ -379,6 +381,7 @@ rule.weeks asteak
 rule.year urtea
 rule.years urteak
 run Exekutatu
+script.fields Script-a exekutatu
 script.idle Geldirik
 script.parallel {active} exekutatzen…
 script.queued {queued} ilaran

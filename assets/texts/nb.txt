@@ -244,6 +244,8 @@ event.update_which Hvilke hendelser ønsker du å oppdatere?
 events_failed Kunne ikke hente hendelser for kalendere
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Område
+field.entity Velg en entitet
 first_weekday mon
 half_days false
 high høy
@@ -374,6 +376,7 @@ rule.weeks uker
 rule.year år
 rule.years årene
 run Kjør
+script.fields Kjør skript
 script.idle Inaktiv
 script.parallel {active} kjører…
 script.queued {queued} i kø

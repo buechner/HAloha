@@ -275,6 +275,8 @@ event.update_which Какие события вы хотите обновить?
 events_failed Не удалось получить события для календарей:
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Пространство
+field.entity Выберите объект
 first_weekday mon
 half_days false
 high высокий
@@ -411,6 +413,7 @@ rule.weeks нед.
 rule.year год
 rule.years г.
 run Запустить
+script.fields Запустить скрипт
 script.idle Бездействие
 script.parallel {active} выполняется…
 script.queued {queued} в очереди

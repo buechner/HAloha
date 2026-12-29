@@ -215,6 +215,7 @@ event.update_which Peristiwa mana yang ingin diperbarui?
 events_failed Tidak dapat mengambil acara untuk kalender
 exact.12 {i}.{min}.{sec} {a}
 exact.24 {hh}.{min}.{sec}
+field.entity Pilih entitas
 first_weekday sun
 half_days false
 high tinggi
@@ -345,6 +346,7 @@ rule.weeks minggu
 rule.year tahun
 rule.years tahun
 run Jalankan
+script.fields Jalankan skrip
 script.idle Diam
 script.parallel {active} sedang berjalan…
 script.queued {queued} Diantrekan

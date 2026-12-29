@@ -226,6 +226,8 @@ event.title Kopsavilkums
 event.update Atjaunināt notikumu
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Apgabals
+field.entity Atlasīt vienību
 first_weekday mon
 half_days false
 high augsts

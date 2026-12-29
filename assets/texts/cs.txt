@@ -275,6 +275,8 @@ event.update_which Které události chcete aktualizovat?
 events_failed Nezdařilo se načíst události pro kalendáře
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Oblast
+field.entity Vyberte entitu
 first_weekday mon
 half_days false
 high vysoká
@@ -409,6 +411,7 @@ rule.weeks týdny
 rule.year rok
 rule.years roky
 run Spustit
+script.fields Spustit skript
 script.idle Nečinný
 script.parallel {active} - běží…
 script.queued {queued} - ve frontě

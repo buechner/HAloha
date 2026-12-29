@@ -217,6 +217,8 @@ event.update_which Bạn muốn cập nhật những sự kiện nào?
 events_failed Không thể truy xuất sự kiện cho lịch
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Khu vực
+field.entity Chọn một thực thể
 first_weekday mon
 half_days false
 high cao
@@ -351,6 +353,7 @@ rule.weeks tuần
 rule.year năm
 rule.years năm
 run Chạy
+script.fields Chạy tập lệnh
 script.idle Không hoạt động
 script.parallel {active} đang chạy…
 script.queued {queued} đang xếp hàng

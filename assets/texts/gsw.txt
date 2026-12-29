@@ -183,6 +183,8 @@ event.title Zämefassig
 event.update Termin Aktualisiere
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Bereich
+field.entity Wähl en Entität uus
 first_weekday mon
 half_days false
 high höch
@@ -270,6 +272,7 @@ rule.weeks Wuche
 rule.year Jahr
 rule.years Jahr
 run Usfüehre
+script.fields Skript usfüehre
 script.idle Läärlouf
 script.queued {queued} hingerenand
 script.running Louft...

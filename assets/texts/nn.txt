@@ -177,6 +177,8 @@ event.start Start:
 event.title Oppsummering
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Område
+field.entity Vel ei oppføring
 first_weekday mon
 half_days false
 high høg

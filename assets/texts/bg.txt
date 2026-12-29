@@ -217,6 +217,8 @@ event.update Актуализиране на събитието
 events_failed Неуспешно извличане на събития за календарите
 exact.12 {i}:{min}:{sec} ч. {a}
 exact.24 {hh}:{min}:{sec}
+field.area Област
+field.entity Изберете обект
 first_weekday mon
 half_days false
 high високо
@@ -326,6 +328,7 @@ rule.weeks седмици
 rule.year година
 rule.years години
 run Изпълни
+script.fields Изпълнение на скрипта
 script.parallel {active} изпълнява се...
 script.running Изпълнява се…
 seconds.24 {h}:{min}:{sec}

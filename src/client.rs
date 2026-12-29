@@ -384,6 +384,10 @@ impl Socket {
             }
             Feed::ReleaseNotes { entity } => json!({"type": "update/release_notes", "entity_id": entity}),
             Feed::BackupSettings => json!({"type": "hassio/update/config/info"}),
+            Feed::Entry { entity } => json!({"type": "config/entity_registry/get_entries", "entity_ids": [entity]}),
+            Feed::Scripts => json!({"type": "get_services"}),
+            Feed::Candidates { .. } => json!({"type": "get_states"}),
+            Feed::Places => json!({"type": "config/area_registry/list"}),
             Feed::Logbook { entities, hours, .. } => {
                 self.ask_for_people().await?;
                 let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
@@ -769,8 +773,9 @@ async fn session(
                         return Err(anyhow!("cannot subscribe to entities: {}", error_text(&error)).into());
                     }
                     // These are answered once.
-                    (Some(Pending::Feed(feed @ (Feed::ReleaseNotes { .. } | Feed::BackupSettings))), result) if feeds.contains_key(&id) => {
-                        emit(Event::Feed(feed, result.unwrap_or(Value::Null)));
+                    (Some(Pending::Feed(feed)), result) if answered_once(&feed) && feeds.contains_key(&id) => {
+                        let result = needed_part(&feed, result.unwrap_or(Value::Null));
+                        emit(Event::Feed(feed, result));
                     }
                     (Some(Pending::Feed(feed)), Err(error)) => {
                         // Only if this is not left over from an earlier dashboard.
@@ -1006,6 +1011,25 @@ fn people(list: &Value) -> Vec<(String, String)> {
 
 fn error_text(error: &Value) -> String {
     error["message"].as_str().unwrap_or("unknown error").to_string()
+}
+
+/// Whether a feed is a question instead of a subscription.
+fn answered_once(feed: &Feed) -> bool {
+    matches!(feed, Feed::ReleaseNotes { .. } | Feed::BackupSettings | Feed::Entry { .. } | Feed::Scripts | Feed::Candidates { .. } | Feed::Places)
+}
+
+/// Some answers are about the whole system, so the rest is dropped at once.
+fn needed_part(feed: &Feed, mut answer: Value) -> Value {
+    match feed {
+        Feed::Scripts => answer["script"].take(),
+        Feed::Candidates { domains } if !domains.is_empty() => {
+            if let Some(states) = answer.as_array_mut() {
+                states.retain(|s| s["entity_id"].as_str().is_some_and(|id| domains.iter().any(|d| d == domain(id))));
+            }
+            answer
+        }
+        _ => answer,
+    }
 }
 
 /// Entities whose features need more than their state.

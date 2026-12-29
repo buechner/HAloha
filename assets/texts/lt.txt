@@ -275,6 +275,8 @@ event.update_which Kuriuos įvykius norite atnaujinti?
 events_failed Nepavyko gauti kalendorių įvykių
 exact.12 {ii}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Sritis
+field.entity Pasirinkite subjektą
 first_weekday mon
 half_days false
 high aukštas
@@ -408,6 +410,7 @@ rule.weeks savaitės
 rule.year metai
 rule.years metai
 run Paleisti
+script.fields Vykdyti scenarijų
 script.idle Tuščia eiga
 script.parallel {active} veikia…
 script.queued {queued} eilėje

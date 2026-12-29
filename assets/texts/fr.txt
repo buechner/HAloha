@@ -237,6 +237,8 @@ event.update_which Quels événements voulez-vous modifier ?
 events_failed Impossible de récupérer les événements pour les calendriers
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Pièce
+field.entity Sélectionner une entité
 first_weekday mon
 half_days false
 high haute
@@ -367,6 +369,7 @@ rule.weeks semaines
 rule.year année
 rule.years années
 run Exécuter
+script.fields Exécuter le script
 script.idle Inactif
 script.parallel {active} en cours d'exécution…
 script.queued {queued} en file d'attente

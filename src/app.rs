@@ -15,6 +15,7 @@ use crate::config::{Display, Theme as ThemeChoice};
 use crate::logbook::{self, Entry};
 use crate::background::{self, Background};
 use crate::pictures::{Pixels, Place, Request};
+use crate::script_fields;
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::todo_card::{self, Task};
 use crate::todo_edit::{Editor, Step};
@@ -84,6 +85,8 @@ pub struct App {
     wanted: Vec<Request>,
     /// What Home Assistant has been asked for beside the feeds of the dashboard.
     feeds: Vec<Feed>,
+    /// Changes to the fields of a script.
+    own: Rc<RefCell<Vec<Command>>>,
     /// The event whose details are open, with its colour.
     occasion: Option<OpenOccasion>,
     /// The open window to change an event of a calendar.
@@ -164,9 +167,17 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     window.set_details_items(ModelRc::from(detail_items.clone()));
     let detail_above = Rc::new(VecModel::default());
     window.set_details_above(ModelRc::from(detail_above.clone()));
+    // Commands for the fields of a script stay here.
+    let own: Rc<RefCell<Vec<Command>>> = Rc::default();
+    let kept = own.clone();
+    let send: Rc<dyn Fn(Command)> = Rc::new(move |command| match script_fields::catch(command) {
+        Ok(command) => kept.borrow_mut().push(command),
+        Err(command) => send(command),
+    });
     let app = Rc::new(RefCell::new(App {
         window: window.as_weak(),
-        send: Rc::new(send),
+        send,
+        own,
         store: Store::new(&display.language),
         dark,
         hide_header: display.hide_header,
@@ -282,6 +293,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         if let Some(timer) = store.entities.get(id.as_str()) {
             store.typed.set_duration(timer, &text);
         }
+    } else if script_fields::typed(&mut app.store, &id, &text) {
     } else if let Some(part) = Part::read(&text) {
         app.set_time(&id, part);
     });
@@ -1125,7 +1137,13 @@ impl App {
     pub fn refresh(&mut self) {
         let Some(window) = self.window.upgrade() else { return };
         let now = now();
+        for command in std::mem::take(&mut *self.own.borrow_mut()) {
+            script_fields::apply(&mut self.store, &command);
+            // Nobody has to confirm these.
+            self.unconfirmed.retain(|id, _| !script_fields::is_field(id));
+        }
         self.check_unconfirmed(now);
+        script_fields::prepare(&mut self.store, self.details.as_deref());
         let width = window.get_view_width();
         let scale = window.window().scale_factor();
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));

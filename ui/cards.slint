@@ -419,8 +419,8 @@ component ChoiceField inherits Rectangle {
     callback open();
     clip: true; opacity: item.disabled ? 0.5 : 1;
     border-top-left-radius: 4px; border-top-right-radius: 4px; background: touch.pressed ? Theme.divider : Theme.field;
-    Text { x: 16px; y: 9px; width: parent.width - 64px; height: 16px; vertical-alignment: center; overflow: elide; text: item.primary; font-size: 10.5px; color: Theme.secondary; }
-    Text { x: 16px; y: 25px; width: parent.width - 64px; height: 22px; vertical-alignment: center; overflow: elide; text: item.value; color: Theme.text; }
+    Text { x: 16px; y: item.value == "" ? 0px : 9px; width: parent.width - 64px; height: item.value == "" ? parent.height : 16px; vertical-alignment: center; overflow: elide; text: item.primary; font-size: item.value == "" ? 14px : 10.5px; color: Theme.secondary; }
+    Text { x: 16px; y: item.primary == "" ? 0px : 25px; width: parent.width - 64px; height: item.primary == "" ? parent.height : 22px; vertical-alignment: center; overflow: elide; text: item.value; color: Theme.text; }
     Icon { x: parent.width - 36px; glyph: "\u{F035D}"; size: 24px; color: Theme.secondary; }
     FieldLine { y: parent.height - self.height; }
     touch := TouchArea { enabled: !item.disabled; clicked => { root.open(); } }
@@ -471,7 +471,7 @@ component InputField inherits Rectangle {
         width: root.width - 16px - root.end - (number && !input.has-focus ? 15px : 0px);
         input := TextInput {
             x: root.shift; width: max(box.width, self.preferred-width + 2px); height: 100%; vertical-alignment: center;
-            horizontal-alignment: number ? right : left;
+            horizontal-alignment: number && !item.vertical ? right : left;
             font-size: item.toggle == 1 ? 8px : 14px; color: Theme.text; single-line: true; read-only: item.disabled; enabled: !item.disabled;
             input-type: item.toggle == 1 ? InputType.password : InputType.text;
             init => { self.text = known; last = known; }

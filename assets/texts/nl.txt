@@ -242,6 +242,8 @@ event.update_which Welke gebeurtenissen wil je bijwerken?
 events_failed Kon de gebeurtenissen voor de agenda’s niet ophalen
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Ruimte
+field.entity Selecteer een entiteit
 first_weekday mon
 half_days false
 high hoog
@@ -367,6 +369,7 @@ rule.weeks weken
 rule.year jaar
 rule.years jaren
 run Voer uit
+script.fields Voer script uit
 script.idle Inactief
 script.parallel {active} in uitvoering...
 script.queued {queued} in wachtrij

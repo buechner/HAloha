@@ -282,6 +282,7 @@ event.start Cychwyn:
 event.update Diweddaru digwyddiad
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Ardal
 first_weekday mon
 half_days false
 high uchel
@@ -346,6 +347,7 @@ range.year {d:1} {B1:1} – {d:2} {B1:2} {y:2}
 remote.activity Gweithgaredd cyfredol
 rule.in yn
 run rhedeg
+script.fields Rhedeg sgript
 script.running Yn rhedeg…
 seconds.24 {h}:{min}:{sec}
 settings.automation Awtomeiddiadau

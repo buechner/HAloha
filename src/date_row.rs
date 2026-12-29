@@ -177,16 +177,21 @@ impl Builder<'_> {
             }, Actions { press: Some(press), ..silent() });
         }
         if let Some(at) = row.time {
-            let typed = time_of(entity).map(|time| TypedTime::new(store, time)).unwrap_or_default();
             let place = place(at);
-            self.push(Kind::Time, Rect { y: place.y + row.drop, ..place }, |item| {
-                item.key = entity.id.as_str().into();
-                item.value = typed.hour.as_str().into();
-                item.secondary = typed.minute.as_str().into();
-                item.button = typed.half(store).into();
-                item.disabled = gone;
-            }, Actions { press: Some(Press::Time(entity.id.clone())), ..silent() });
+            self.time_field(entity, gone, Rect { y: place.y + row.drop, ..place });
         }
+    }
+
+    pub(crate) fn time_field(&mut self, entity: &Entity, gone: bool, place: Rect) {
+        let store = self.context.store;
+        let typed = time_of(entity).map(|time| TypedTime::new(store, time)).unwrap_or_default();
+        self.push(Kind::Time, place, |item| {
+            item.key = entity.id.as_str().into();
+            item.value = typed.hour.as_str().into();
+            item.secondary = typed.minute.as_str().into();
+            item.button = typed.half(store).into();
+            item.disabled = gone;
+        }, Actions { press: Some(Press::Time(entity.id.clone())), ..silent() });
     }
 }
 

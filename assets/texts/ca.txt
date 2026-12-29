@@ -241,6 +241,8 @@ event.update_which Quins esdeveniments vols actualitzar?
 events_failed No s'han pogut obtenir els esdeveniments dels calendaris
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Àrea
+field.entity Selecciona una entitat
 first_weekday mon
 half_days false
 high alt
@@ -375,6 +377,7 @@ rule.weeks setmanes
 rule.year any
 rule.years anys
 run Executa
+script.fields Executa l'script
 script.idle Inactiu
 script.parallel {active} en execució…
 script.queued {queued} en cua

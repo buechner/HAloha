@@ -274,6 +274,8 @@ event.update_which Koje događaje želite da ažurirate?
 events_failed Nije moguće preuzeti događaje za kalendare
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.area Prostorija
+field.entity Izaberi entitet
 first_weekday mon
 half_days false
 high visok
@@ -407,6 +409,7 @@ rule.weeks nedelje
 rule.year godina
 rule.years godine
 run Pokrenite
+script.fields Pokreni skriptu
 script.idle Mirovanje
 script.parallel Izvršava se {active} …
 script.queued {queued} stavljen u red čekanja
