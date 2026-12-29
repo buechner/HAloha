@@ -203,7 +203,7 @@ Assistant 2026.12. On Debian and Ubuntu, building needs `cmake`, `clang`, `pkg-c
 
 For a release, raise the version in `Cargo.toml`, describe it in `CHANGELOG.md` and push a tag such as
 `v0.1.0`. GitHub then runs the tests, builds the package and creates a draft of the release, with
-the text from the changelog. Versions that start with 0 are marked as pre-releases.
+the text from the changelog.
 
 ## License 📜
 

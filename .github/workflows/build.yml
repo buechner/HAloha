@@ -51,7 +51,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          options=(--verify-tag --draft --title "HAloha ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md")
-          # Versions before 1.0 are for trying out.
-          if [[ $GITHUB_REF_NAME == v0.* ]]; then options+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" "${options[@]}" build/*.tar.gz build/*.sha256
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "HAloha ${GITHUB_REF_NAME#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md" build/*.tar.gz build/*.sha256
