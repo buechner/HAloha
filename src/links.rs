@@ -2,6 +2,7 @@
 //!
 //! Only shortcut and alert cards need them, so they are only requested for those.
 
+use crate::locale::Locale;
 use serde_json::Value;
 use std::collections::{BTreeSet, HashMap};
 
@@ -42,49 +43,30 @@ fn target(path: &str) -> Target<'_> {
         ("config", Some("areas"), Some("area"), Some(id)) => Target::Area(id),
         ("config", Some("devices"), Some("device"), Some(id)) => Target::Device(id),
         ("app", Some(slug), ..) => Target::App(slug),
-        ("config", Some(page), ..) if settings(page, false).is_some() => Target::Settings(page),
+        ("config", Some(page), ..) if settings(page, "en").is_some() => Target::Settings(page),
         (_, Some(view), ..) if view.starts_with("areas-") => Target::Area(&view["areas-".len()..]),
         (panel, view, ..) => Target::Panel(panel, view),
     }
 }
 
 /// Name and icon of a page of the settings.
-fn settings(page: &str, german: bool) -> Option<(&'static str, &'static str)> {
-    let (en, de, icon) = match page {
-        "automation" => ("Automations", "Automationen", "mdi:robot"),
-        "scene" => ("Scenes", "Szenen", "mdi:palette"),
-        "script" => ("Scripts", "Skripte", "mdi:script-text"),
-        "tools" => ("Tools", "Werkzeuge", "mdi:hammer"),
-        "integrations" => ("Integrations", "Integrationen", "mdi:puzzle"),
-        "devices" => ("Devices", "Geräte", "mdi:devices"),
-        "entities" => ("Entities", "Entitäten", "mdi:shape"),
+fn settings(page: &str, language: &str) -> Option<(&'static str, &'static str)> {
+    let icon = match page {
+        "automation" => "mdi:robot",
+        "scene" => "mdi:palette",
+        "script" => "mdi:script-text",
+        "tools" => "mdi:hammer",
+        "integrations" => "mdi:puzzle",
+        "devices" => "mdi:devices",
+        "entities" => "mdi:shape",
         _ => return None,
     };
-    Some((if german { de } else { en }, icon))
+    Some((Locale::new(language).text(&format!("settings.{page}"))?, icon))
 }
 
 /// Home Assistant names its own pages by a key.
-fn panel_title(title: &str, german: bool) -> &str {
-    let (en, de) = match title {
-        "energy" => ("Energy", "Energie"),
-        "calendar" => ("Calendar", "Kalender"),
-        "config" => ("Settings", "Einstellungen"),
-        "states" | "home" => ("Overview", "Übersicht"),
-        "map" => ("Map", "Landkarte"),
-        "logbook" => ("Activity", "Aktivität"),
-        "history" => ("History", "Verlauf"),
-        "todo" => ("To-do lists", "To-do-Listen"),
-        "media_browser" => ("Media", "Medien"),
-        "profile" => ("Profile", "Profil"),
-        "light" => ("Lights", "Beleuchtung"),
-        "security" => ("Security", "Sicherheit"),
-        "climate" => ("Climate", "Raumklima"),
-        "maintenance" => ("Maintenance", "Wartung"),
-        "demo" => ("Demo", "Demo"),
-        "apps" => ("Apps", "Apps"),
-        own => (own, own),
-    };
-    if german { de } else { en }
+fn panel_title<'t>(title: &'t str, language: &str) -> &'t str {
+    Locale::new(language).text(&format!("panel.{title}")).unwrap_or(title)
 }
 
 fn panel_icon(panel: &str) -> &'static str {
@@ -154,11 +136,10 @@ impl Wanted {
 
     /// Links that are known without asking.
     pub fn fixed(&self, language: &str) -> Links {
-        let german = language.starts_with("de");
         let known = |path: &String| {
             let link = match target(path) {
                 Target::App(slug) => link(slug, "mdi:puzzle"),
-                Target::Settings(page) => settings(page, german).map(|(name, icon)| link(name, icon))?,
+                Target::Settings(page) => settings(page, language).map(|(name, icon)| link(name, icon))?,
                 _ => return None,
             };
             Some((path.clone(), link))
@@ -203,7 +184,7 @@ impl Wanted {
                 "profile" if panel.is_object() => Some("profile"),
                 _ => panel["title"].as_str().filter(|t| !t.is_empty()),
             };
-            let label = title.map_or(name, |t| panel_title(t, language.starts_with("de")));
+            let label = title.map_or(name, |t| panel_title(t, language));
             let icon = panel["icon"].as_str().filter(|i| !i.is_empty());
             let default = if is_dashboard { "mdi:view-dashboard" } else if panel.is_object() { panel_icon(name) } else { "mdi:link" };
             links.insert(path.clone(), link(label, icon.unwrap_or(default)));

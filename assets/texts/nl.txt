@@ -1,0 +1,466 @@
+activate Activeer
+ago.day.-1 gisteren
+ago.day.-2 eergisteren
+ago.day.0 vandaag
+ago.day.1 morgen
+ago.day.2 overmorgen
+ago.day.next.o over {n} dag
+ago.day.next.x over {n} dagen
+ago.day.past.o {n} dag geleden
+ago.day.past.x {n} dagen geleden
+ago.hour.0 binnen een uur
+ago.hour.next.o over {n} uur
+ago.hour.next.x over {n} uur
+ago.hour.past.o {n} uur geleden
+ago.hour.past.x {n} uur geleden
+ago.minute.0 binnen een minuut
+ago.minute.next.o over {n} minuut
+ago.minute.next.x over {n} minuten
+ago.minute.past.o {n} minuut geleden
+ago.minute.past.x {n} minuten geleden
+ago.month.-1 vorige maand
+ago.month.0 deze maand
+ago.month.1 volgende maand
+ago.month.next.o over {n} maand
+ago.month.next.x over {n} maanden
+ago.month.past.o {n} maand geleden
+ago.month.past.x {n} maanden geleden
+ago.second.0 nu
+ago.second.next.o over {n} seconde
+ago.second.next.x over {n} seconden
+ago.second.past.o {n} seconde geleden
+ago.second.past.x {n} seconden geleden
+ago.week.-1 vorige week
+ago.week.0 deze week
+ago.week.1 volgende week
+ago.week.next.o over {n} week
+ago.week.next.x over {n} weken
+ago.week.past.o {n} week geleden
+ago.week.past.x {n} weken geleden
+ago.year.-1 vorig jaar
+ago.year.0 dit jaar
+ago.year.1 volgend jaar
+ago.year.next.o over {n} jaar
+ago.year.next.x over {n} jaar
+ago.year.past.o {n} jaar geleden
+ago.year.past.x {n} jaar geleden
+ago_short.day.-1 gisteren
+ago_short.day.-2 eergisteren
+ago_short.day.0 vandaag
+ago_short.day.1 morgen
+ago_short.day.2 overmorgen
+ago_short.day.next.o over {n} dag
+ago_short.day.next.x over {n} dgn
+ago_short.day.past.o {n} dag geleden
+ago_short.day.past.x {n} dgn geleden
+ago_short.hour.0 binnen een uur
+ago_short.hour.next.o over {n} uur
+ago_short.hour.next.x over {n} uur
+ago_short.hour.past.o {n} uur geleden
+ago_short.hour.past.x {n} uur geleden
+ago_short.minute.0 binnen een minuut
+ago_short.minute.next.o over {n} min.
+ago_short.minute.next.x over {n} min.
+ago_short.minute.past.o {n} min. geleden
+ago_short.minute.past.x {n} min. geleden
+ago_short.month.-1 vorige maand
+ago_short.month.0 deze maand
+ago_short.month.1 volgende maand
+ago_short.month.next.o over {n} maand
+ago_short.month.next.x over {n} maanden
+ago_short.month.past.o {n} maand geleden
+ago_short.month.past.x {n} maanden geleden
+ago_short.second.0 nu
+ago_short.second.next.o over {n} sec.
+ago_short.second.next.x over {n} sec.
+ago_short.second.past.o {n} sec. geleden
+ago_short.second.past.x {n} sec. geleden
+ago_short.week.-1 vorige week
+ago_short.week.0 deze week
+ago_short.week.1 volgende week
+ago_short.week.next.o over {n} week
+ago_short.week.next.x over {n} weken
+ago_short.week.past.o {n} week geleden
+ago_short.week.past.x {n} weken geleden
+ago_short.year.-1 vorig jaar
+ago_short.year.0 dit jaar
+ago_short.year.1 volgend jaar
+ago_short.year.next.o over {n} jaar
+ago_short.year.next.x over {n} jaar
+ago_short.year.past.o {n} jaar geleden
+ago_short.year.past.x {n} jaar geleden
+all_day Hele dag
+am a.m.
+area_not_found Ruimte niet gevonden.
+arm Inschakelen
+arm_away Schakel in op afwezig
+arm_custom_bypass Aangepaste overbrugging
+arm_home Schakel in op thuis
+arm_night Schakel in op nacht
+arm_vacation Schakel in op vakantie
+attribute.assumed_state Veronderstelde status
+attribute.attribution Bronvermelding
+attribute.device_class Apparaatklasse
+attribute.entity_picture Entiteitsafbeelding
+attribute.friendly_name Beschrijvende naam
+attribute.icon Icoon
+attribute.supported_features Ondersteunde functies
+attribute.unit_of_measurement Meeteenheid
+automation.trigger Acties uitvoeren
+badge.armed Ingeschakeld
+badge.arming Inschakelen
+badge.disarmed Uitgeschakeld
+badge.home Thuis
+badge.not_home Afwezig
+badge.pending Afwachten
+badge.triggered Actief
+badge.unavailable Niet besch
+badge.unknown Onbek.
+both.long {date} om {time}
+both.short {date}, {time}
+calendar.failed Kon de afspraken voor deze agenda niet laden
+calendar.more +{count} extra
+calendar.none Geen evenementen in de komende 7 dagen
+calendar.upcoming Aankomende evenementen
+cancel Annuleren
+cancel_all Alles annuleren
+choose_dashboard Kies een dashboard
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+counter.decrement Verlagen
+counter.increment Verhogen
+counter.reset Opnieuw instellen
+current_humidity {name} huidige luchtvochtigheid
+current_temperature {name} huidige temperatuur
+currently Momenteel
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M} {y}
+date.numeric {d}-{m}-{y}
+date.short {d} {B}
+date.weekday {W} {d} {M}
+date.weekday_short {E} {d} {B}
+day Dag
+delete Verwijderen
+disarm Schakel uit
+distribution.classes Alle entiteiten moeten dezelfde apparaatklasse hebben. Aangetroffen:
+distribution.domains Alle entiteiten moeten uit hetzelfde domein komen. Aangetroffen:
+distribution.empty Voeg entiteiten toe om in de verdelingsgrafiek te tonen.
+distribution.no_data Geen gegevens om te tonen. Alle entiteiten zijn verborgen of hebben een waarde van nul.
+door_confirm Echt openen?
+door_done Klaar
+door_open Open deur
+duration Duur
+empty_value (lege waarde)
+energy.all_exported Totaal geëxporteerde energie: {value} kWh
+energy.all_imported Totaal geïmporteerde energie: {value} kWh
+energy.balance Netenergiebalans
+energy.battery Batterij
+energy.battery_total Totaal batterij
+energy.carbon Koolstofarme energie verbruikt
+energy.carbon_info Deze kaart geeft aan hoeveel van de elektriciteit die je huis verbruikt, is opgewekt met behulp van niet-fossiele brandstoffen zoals zon, wind en kernenergie. Hoe hoger, hoe beter!
+energy.carbon_unknown Verbruikte koolstofarme energie kon niet worden berekend
+energy.charged {name} opgeladen
+energy.combine Bronnen combineren
+energy.consumed Verbruik van {name}
+energy.cost Kosten
+energy.discharged {name} ontladen
+energy.energy Energie
+energy.exported Geëxporteerd naar {name}
+energy.forecast Voorspelling {name}
+energy.gas_total Totaal gas
+energy.go_to_dashboard Ga naar het energiedashboard
+energy.grid Net
+energy.grid_total Totaal net
+energy.imported Geïmporteerd van {name}
+energy.last_12_months Afgelopen 12 maanden
+energy.last_30 Afgelopen 30 dagen
+energy.last_365 Afgelopen 365 dagen
+energy.last_7 Afgelopen 7 dagen
+energy.loading Bezig met laden…
+energy.low_carbon Koolstofarm
+energy.net_exported Netto geëxporteerde energie: {value} kWh
+energy.net_from_grid Netto van het net geïmporteerde energie
+energy.net_imported Netto geïmporteerde energie: {value} kWh
+energy.net_to_grid Netto aan het net teruggeleverde energie
+energy.neutral_info Deze kaart toont je energieverbruik van het net.
+energy.next Volgende
+energy.no_data Er zijn geen gegevens om weer te geven. Na het configureren van je energiedashboard kan het tot 2 uur duren voordat nieuwe gegevens zichtbaar zijn.
+energy.no_data_period Er zijn geen gegevens voor deze periode.
+energy.no_solar Je hebt geen zonne-energie geproduceerd
+energy.now Nu
+energy.other Overig
+energy.other_devices.o {count} ander apparaat
+energy.other_devices.x {count} andere apparaten
+energy.over_reported Te hoog gerapporteerd verbruik
+energy.power_used Verbruik
+energy.previous Vorige
+energy.production Productie {name}
+energy.select Selecteer
+energy.solar Zonne-energie
+energy.solar_total Totaal zon
+energy.solar_used Zelf verbruikte zonne-energie
+energy.solar_used_info Deze kaart geeft aan hoeveel van de geproduceerde zonne-energie door je huis is gebruikt in plaats van teruggeleverd aan het net.
+energy.solar_used_unknown Zelf verbruikte zonne-energie kon niet worden berekend
+energy.source Bron
+energy.sufficiency Zelfvoorziening
+energy.sufficiency_info Deze kaart geeft aan hoeveel van de elektriciteit die je huis verbruikt afkomstig was van lokale bronnen (zoals zonnepanelen of batterijen).
+energy.sufficiency_unknown Zelfvoorziening kon niet worden berekend
+energy.sum Totaal
+energy.this_month Deze maand
+energy.this_quarter Dit kwartaal
+energy.this_week Deze week
+energy.this_year Dit jaar
+energy.total_costs Totale kosten
+energy.total_produced Totaal geproduceerd {num}
+energy.total_used Totaal {num}
+energy.untracked niet bijgehouden
+energy.untracked_use Niet bijgehouden verbruik
+energy.usage Energie
+energy.water_total Totaal water
+energy.yesterday Gisteren
+error Fout
+event.add Voeg gebeurtenis toe
+event.adjusted De eindtijd van de gebeurtenis werd aangepast om een negatieve duur te voorkomen
+event.all_day Hele dag
+event.calendar Agenda
+event.confirm Bijwerken
+event.delete Verwijder gebeurtenis
+event.delete_one Wil je deze gebeurtenis verwijderen?
+event.delete_which Welke gebeurtenissen wil je verwijderen?
+event.duration De duur van de gebeurtenis is niet geldig. Controleer begin- en einddatum.
+event.edit Wijzig gebeurtenis
+event.end Einde:
+event.future Deze en alle toekomstige gebeurtenissen
+event.location Locatie
+event.save Gebeurtenis opslaan
+event.start Begin:
+event.this Alleen deze gebeurtenis
+event.title Samenvatting
+event.update Werk gebeurtenis bij
+event.update_which Welke gebeurtenissen wil je bijwerken?
+events_failed Kon de gebeurtenissen voor de agenda’s niet ophalen
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high hoog
+hour.12 {i} {a}
+hour.24 {hh}
+installing Installeren
+last_triggered Laatst uitgevoerd
+legend.less Minder
+legend.more Meer
+loading_history Statusgeschiedenis laden…
+loading_statistics Statistieken laden…
+lock Vergrendel
+log.activated Geactiveerd
+log.by Door {name}
+log.by_automation Door automatisering: {name}
+log.by_script Door script: {name}
+log.by_state Door statuswijziging: {name}
+log.command_sent Commando verstuurd
+log.detected Gedetecteerd
+log.devices_gone.o Een apparaat dat door deze kaart wordt gebruikt, bestaat niet meer.
+log.devices_gone.x {count} apparaten die door deze kaart worden gebruikt, bestaan niet meer.
+log.empty Geen activiteit gevonden.
+log.event_detected Gebeurtenis gedetecteerd
+log.manual_event Handmatige gebeurtenis ontvangen
+log.no_cause Voor deze activiteit is geen reden vastgelegd.
+log.pressed Ingedrukt
+log.ran Uitgevoerd
+log.responded Beantwoord
+log.scanned Gescand
+log.scheduled Gepland
+log.sent Verstuurd
+log.spoke Gesproken
+log.starting Home Assistant wordt gestart
+log.stopping Home Assistant wordt gestopt
+log.transcribed Getranscribeerd
+log.triggered Getriggerd
+log.updated Bijgewerkt
+low laag
+mini.12 {E} {d}, {i}:{min} {a}
+mini.24 {E} {d}, {hh}:{min}
+more.aggregate 5-minuten-aggregatie
+more.attributes Attributen
+more.entity Entiteit
+more.history Geschiedenis
+more.last_changed Laatst gewijzigd
+more.last_updated Laatst bijgewerkt
+more.logbook Activiteit
+more.state Status
+names.B jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec
+names.E ma|di|wo|do|vr|za|zo
+names.M januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december
+names.W maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag
+never Nooit
+night Nacht
+no_events Geen evenementen om te laten zien
+no_forecast Gegevens weersverwachting niet beschikbaar
+no_history Geen statusgeschiedenis gevonden.
+no_statistics Geen statistieken gevonden.
+none Geen
+not_found Entiteit niet gevonden
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Openen
+overview Overzicht
+panel.calendar Agenda
+panel.climate Klimaat
+panel.config Instellingen
+panel.energy Energie
+panel.history Geschiedenis
+panel.home Overzicht
+panel.light Lampen
+panel.logbook Activiteit
+panel.maintenance Onderhoud
+panel.map Kaart
+panel.profile Profiel
+panel.security Beveiliging
+panel.states Overzicht
+panel.todo Takenlijsten
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm p.m.
+preparing Voorbereiden
+press Indrukken
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity Huidige activiteit
+repeat Herhaling
+repeat.after Na
+repeat.count Eindigt na
+repeat.daily Dagelijks
+repeat.days dagen
+repeat.end Einde
+repeat.interval Herhalingsinterval
+repeat.last Eindigt op
+repeat.monthly Maandelijks
+repeat.months maanden
+repeat.never Nooit
+repeat.none Geen herhaling
+repeat.on Maandelijks herhalen
+repeat.times keer
+repeat.until Op
+repeat.weekly Wekelijks
+repeat.weeks weken
+repeat.yearly Jaarlijks
+rule.and en
+rule.day dag
+rule.days dagen
+rule.every elke
+rule.for voor
+rule.last laatste
+rule.month maand
+rule.months maanden
+rule.on op
+rule.on_the op de
+rule.time keer
+rule.times keer
+rule.until tot
+rule.weekday weekdag
+rule.weekdays weekdagen
+rule.weeks weken
+rule.year jaar
+rule.years jaren
+run Voer uit
+script.idle Inactief
+script.parallel {active} in uitvoering...
+script.queued {queued} in wachtrij
+script.running In uitvoering...
+seconds.24 {h}:{min}:{sec}
+set_date Stel datum in
+settings.automation Automatiseringen
+settings.devices Apparaten
+settings.entities Entiteiten
+settings.integrations Integraties
+settings.scene Scènes
+settings.tools Hulpmiddelen
+sound_mode Geluidsmodus
+source Bron
+source_history Bron: Geschiedenis
+source_stats Bron: Langetermijnstatistieken
+statistic.change verandering
+statistic.mean gemiddeld
+statistic.state status
+statistic.sum som
+style.full {W} {d} {M} {y}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {dd}-{mm}-{y}
+sun.azimuth Azimut
+sun.elevation Hoogtehoek
+sun.rising Opkomst
+sun.setting Ondergang
+target Doel
+target_humidity {name} gewenste luchtvochtigheid
+target_temperature {name} doeltemperatuur
+target_temperature_mode {name} doeltemperatuur {mode}
+task.delete Verwijder item
+task.description Beschrijving
+task.due Deadline:
+task.edit Wijzig item
+task.name Taaknaam
+task.pick Selecteer datum
+task.question Wil je dit item verwijderen?
+task.required Niet alle verplichte velden zijn gevuld
+task.save Item opslaan
+tentative Voorlopig
+time.24 {h}:{min}
+timer.finish Voltooien
+timer.pause Pauze
+timer.set Stel in
+timer.start Starten
+today Vandaag
+todo.remove Verwijder voltooide items?
+todo.remove.o {count} item wordt definitief verwijderd van de takenlijst.
+todo.remove.x {count} items worden definitief verwijderd van de takenlijst.
+todo_add Item toevoegen
+todo_clear Verwijder voltooide items
+todo_done Voltooid
+todo_empty Er zijn geen taken die je nog moet doen!
+todo_no_status Geen status
+todo_open Actief
+todo_reorder Items herordenen
+todo_reorder_end Verlaat de modus voor opnieuw ordenen
+tomorrow Morgen
+unavailable Niet beschikbaar
+unit.day.o {n} dag
+unit.day.x {n} dagen
+unit.hour.o {n} uur
+unit.hour.x {n} uur
+unit.minute.o {n} minuut
+unit.minute.x {n} minuten
+unit.month.o {n} maand
+unit.month.x {n} maanden
+unit.second.o {n} seconde
+unit.second.x {n} seconden
+unit.week.o {n} week
+unit.week.x {n} weken
+unit.year.o {n} jaar
+unit.year.x {n} jaar
+unknown Onbekend
+unlock Ontgrendel
+update.announcement Release-aankondiging lezen
+update.automatic Automatische updates voor dit item zijn ingeschakeld; overslaan is daarom niet beschikbaar. Je kunt deze update nu installeren of wachten tot Home Assistant dit automatisch doet.
+update.backup Maak back-up
+update.clear Niet meer overslaan
+update.install Bijwerken
+update.keep_backup Bewaar een back-up van de laatste versie
+update.restore Om eenvoudig te herstellen naar versie {version}
+update.skip Overslaan
+wind.e O
+wind.ene ONO
+wind.ese OZO
+wind.ne NO
+wind.nne NNO
+wind.s Z
+wind.se ZO
+wind.sse ZZO
+wind.ssw ZZW
+wind.sw ZW
+wind.wsw WZW
+yesterday Gisteren

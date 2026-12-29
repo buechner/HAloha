@@ -3,7 +3,7 @@
 use crate::color::is_timestamp_domain;
 use crate::locale::{Locale, Order};
 use crate::store::{Entity, Store};
-use chrono::{DateTime, Datelike, Local, NaiveDate, NaiveDateTime, NaiveTime};
+use chrono::{DateTime, Datelike, Local, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
 use serde_json::Value;
 
 /// Lines of a name and a code point, sorted by name.
@@ -35,583 +35,19 @@ pub fn glyph(icon: &str) -> String {
         .unwrap_or_default()
 }
 
-pub fn is_german(store: &Store) -> bool {
-    store.locale.german()
+/// A text of this program or of the frontend of Home Assistant, which does not send its own.
+pub fn text(store: &Store, key: &'static str) -> &'static str {
+    store.locale.text(key).unwrap_or(key)
 }
 
-/// The few texts Home Assistant keeps in its frontend and does not send.
-pub fn text(store: &Store, key: &'static str) -> &'static str {
-    let de = is_german(store);
-    match key {
-        "unavailable" if de => "Nicht verfügbar",
-        "unavailable" => "Unavailable",
-        "unknown" if de => "Unbekannt",
-        "unknown" => "Unknown",
-        "error" if de => "Fehler",
-        "error" => "Error",
-        "not_found" if de => "Entität nicht gefunden",
-        "not_found" => "Entity not found",
-        "empty_value" if de => "(leerer Wert)",
-        "empty_value" => "(empty value)",
-        "area_not_found" if de => "Bereich nicht gefunden.",
-        "area_not_found" => "Area not found.",
-        "no_menu" if de => "Ein Seitenmenü gibt es hier nicht",
-        "no_menu" => "There is no side menu here",
-        "no_search" if de => "Eine Suche gibt es hier nicht",
-        "no_search" => "There is no search here",
-        "no_media_browser" if de => "Der Medienbrowser ist hier noch nicht verfügbar",
-        "no_media_browser" => "The media browser is not available here yet",
-        "todo_add" if de => "Eintrag hinzufügen",
-        "todo_add" => "Add item",
-        "todo_open" if de => "Aktiv",
-        "todo_open" => "Active",
-        "todo_done" if de => "Erledigt",
-        "todo_done" => "Completed",
-        "todo_no_status" if de => "Kein Status",
-        "todo_no_status" => "No status",
-        "todo_empty" if de => "Du hast keine Aufgaben!",
-        "todo_empty" => "You have no to-do items!",
-        "todo_clear" if de => "Erledigte Einträge entfernen",
-        "todo_clear" => "Remove completed items",
-        "todo_reorder" if de => "Einträge neu anordnen",
-        "todo_reorder" => "Reorder items",
-        "todo_reorder_end" if de => "Modus zum Neuanordnen beenden",
-        "todo_reorder_end" => "Exit reorder mode",
-        "no_forecast" if de => "Keine Vorhersagedaten verfügbar",
-        "no_forecast" => "No forecast data available",
-        "set_date" if de => "Datum einstellen",
-        "set_date" => "Set date",
-        "event.add" if de => "Termin hinzufügen",
-        "event.add" => "Add event",
-        "event.edit" if de => "Termin bearbeiten",
-        "event.edit" => "Edit event",
-        "event.save" if de => "Termin speichern",
-        "event.save" => "Save event",
-        "event.delete" if de => "Termin löschen",
-        "event.delete" => "Delete event",
-        "event.update" if de => "Termin aktualisieren",
-        "event.update" => "Update event",
-        "event.title" if de => "Titel",
-        "event.title" => "Summary",
-        "event.location" if de => "Ort",
-        "event.location" => "Location",
-        "event.calendar" if de => "Kalender",
-        "event.calendar" => "Calendar",
-        "event.all_day" if de => "Ganztägig",
-        "event.all_day" => "All day",
-        "event.start" if de => "Beginn:",
-        "event.start" => "Start:",
-        "event.end" if de => "Ende:",
-        "event.end" => "End:",
-        "event.adjusted" if de => "Das Terminende wurde angepasst, um eine negative Dauer zu vermeiden",
-        "event.adjusted" => "Event end was adjusted to prevent negative duration",
-        "event.duration" if de => "Die Dauer des Termins ist ungültig. Bitte überprüfe Beginn- und Enddatum.",
-        "event.duration" => "The duration of the event is not valid. Please check start and end date.",
-        "event.delete_one" if de => "Möchtest du diesen Termin löschen?",
-        "event.delete_one" => "Do you want to delete this event?",
-        "event.delete_which" if de => "Welche Termine möchtest du löschen?",
-        "event.delete_which" => "Which events do you want to delete?",
-        "event.update_which" if de => "Welche Termine möchtest du aktualisieren?",
-        "event.update_which" => "Which events do you want to update?",
-        "event.confirm" if de => "Aktualisieren",
-        "event.confirm" => "Update",
-        "event.this" if de => "Nur diesen Termin",
-        "event.this" => "Only this event",
-        "event.future" if de => "Diesen und alle zukünftigen Termine",
-        "event.future" => "This and all future events",
-        "repeat" if de => "Wiederholen",
-        "repeat" => "Repeat",
-        "repeat.none" if de => "Keine Wiederholung",
-        "repeat.none" => "No repeat",
-        "repeat.yearly" if de => "Jährlich",
-        "repeat.yearly" => "Yearly",
-        "repeat.monthly" if de => "Monatlich",
-        "repeat.monthly" => "Monthly",
-        "repeat.weekly" if de => "Wöchentlich",
-        "repeat.weekly" => "Weekly",
-        "repeat.daily" if de => "Täglich",
-        "repeat.daily" => "Daily",
-        "repeat.interval" if de => "Wiederholungsintervall",
-        "repeat.interval" => "Repeat interval",
-        "repeat.months" if de => "Monate",
-        "repeat.months" => "months",
-        "repeat.weeks" if de => "Wochen",
-        "repeat.weeks" => "weeks",
-        "repeat.days" if de => "Tage",
-        "repeat.days" => "days",
-        "repeat.on" if de => "Monatlich wiederholen",
-        "repeat.on" => "Repeat monthly",
-        "repeat.end" if de => "Ende",
-        "repeat.end" => "End",
-        "repeat.never" if de => "Nie",
-        "repeat.never" => "Never",
-        "repeat.after" if de => "Nach",
-        "repeat.after" => "After",
-        "repeat.until" if de => "Am",
-        "repeat.until" => "On",
-        "repeat.count" if de => "Ende nach",
-        "repeat.count" => "End after",
-        "repeat.times" if de => "Terminen",
-        "repeat.times" => "occurrences",
-        "repeat.last" if de => "Ende am",
-        "repeat.last" => "End on",
-        "delete" if de => "Löschen",
-        "delete" => "Delete",
-        "task.edit" if de => "Eintrag bearbeiten",
-        "task.edit" => "Edit item",
-        "task.name" if de => "Name der Aufgabe",
-        "task.name" => "Task name",
-        "task.description" if de => "Beschreibung",
-        "task.description" => "Description",
-        "task.markdown" if de => "Unterstützt Markdown",
-        "task.markdown" => "Supports Markdown",
-        "task.due" if de => "Fälligkeitsdatum:",
-        "task.due" => "Due date:",
-        "task.save" if de => "Eintrag speichern",
-        "task.save" => "Save item",
-        "task.delete" if de => "Eintrag löschen",
-        "task.delete" => "Delete item",
-        "task.question" if de => "Möchtest du diesen Eintrag löschen?",
-        "task.question" => "Do you want to delete this item?",
-        "task.required" if de => "Nicht alle Pflichtfelder sind ausgefüllt",
-        "task.required" => "Not all required fields are filled in",
-        "task.pick" if de => "Datum auswählen",
-        "task.pick" => "Select date",
-        "no_join" if de => "Player können hier noch nicht gruppiert werden",
-        "no_join" => "Players cannot be grouped here yet",
-        "overview" if de => "Übersicht",
-        "overview" => "Overview",
-        "choose_dashboard" if de => "Dashboard auswählen",
-        "choose_dashboard" => "Choose a dashboard",
-        "not_saved" if de => "Dieses Dashboard wird von Home Assistant automatisch erzeugt oder existiert nicht und kann hier nicht angezeigt werden.",
-        "not_saved" => "This dashboard is generated by Home Assistant or does not exist, so it cannot be shown here.",
-        "no_dashboards" if de => "Es gibt noch kein gespeichertes Dashboard. Lege in Home Assistant unter Einstellungen > Dashboards eines an und füge Karten hinzu. Es erscheint dann hier.",
-        "no_dashboards" => "There is no saved dashboard yet. Create one in Home Assistant under Settings > Dashboards and add cards. It will then appear here.",
-        "open_at_start" if de => "Immer damit starten: in der Konfiguration unter [display] setzen:",
-        "open_at_start" => "To always start with it, set this in the configuration under [display]:",
-        "not_a_number" if de => "Kein Zahlenwert",
-        "not_a_number" => "Not a number",
-        "target" if de => "Ziel",
-        "target" => "Target",
-        "day" if de => "Tag",
-        "day" => "Day",
-        "night" if de => "Nacht",
-        "night" => "Night",
-        "high" if de => "hoch",
-        "high" => "high",
-        "low" if de => "niedrig",
-        "low" => "low",
-        "current_temperature" if de => "{name} Ist-Temperatur",
-        "current_temperature" => "{name} current temperature",
-        "target_temperature" if de => "{name} Soll-Temperatur",
-        "target_temperature" => "{name} target temperature",
-        "target_temperature_mode" if de => "{name} Soll-Temperatur {mode}",
-        "target_temperature_mode" => "{name} target temperature {mode}",
-        "current_humidity" if de => "Ist-Luftfeuchtigkeit von {name}",
-        "current_humidity" => "{name} current humidity",
-        "target_humidity" if de => "Soll-Luftfeuchtigkeit von {name}",
-        "target_humidity" => "{name} target humidity",
-        "loading_history" if de => "Zustandsverlauf wird geladen …",
-        "loading_history" => "Loading state history…",
-        "source_history" if de => "Quelle: Verlauf",
-        "source_history" => "Source: History",
-        "source_stats" if de => "Quelle: Langzeitstatistik",
-        "source_stats" => "Source: Long term statistics",
-        "no_history" if de => "Kein Zustandsverlauf gefunden.",
-        "no_history" => "No state history found.",
-        "loading_statistics" if de => "Statistiken werden geladen …",
-        "loading_statistics" => "Loading statistics…",
-        "no_statistics" if de => "Keine Statistik gefunden.",
-        "no_statistics" => "No statistics found.",
-        "statistic.min" if de => "Minimum",
-        "statistic.min" => "min",
-        "statistic.max" if de => "Maximum",
-        "statistic.max" => "max",
-        "statistic.mean" if de => "Mittel",
-        "statistic.mean" => "mean",
-        "statistic.state" if de => "Zustand",
-        "statistic.state" => "state",
-        "statistic.sum" if de => "Summe",
-        "statistic.sum" => "sum",
-        "statistic.change" if de => "Änderung",
-        "statistic.change" => "change",
-        "image_failed" if de => "Bild kann nicht geladen werden",
-        "image_failed" => "The image cannot be loaded",
-        "badge.unknown" if de => "Unbek.",
-        "badge.unknown" => "Unk",
-        "badge.unavailable" if de => "N. v.",
-        "badge.unavailable" => "Unavai",
-        "badge.home" if de => "Zuhause",
-        "badge.home" => "Home",
-        "badge.not_home" if de => "Abwesend",
-        "badge.not_home" => "Away",
-        "badge.disarmed" if de => "Deaktiv.",
-        "badge.disarmed" => "Disarm",
-        "badge.armed" if de => "Aktiv",
-        "badge.armed" => "Armed",
-        "badge.pending" if de => "Anst.",
-        "badge.pending" => "Pend",
-        "badge.arming" if de => "Aktiv.",
-        "badge.arming" => "Arming",
-        "badge.disarming" if de => "Deaktiv.",
-        "badge.disarming" => "Disarm",
-        "badge.triggered" if de => "Ausgel.",
-        "badge.triggered" => "Trig",
-        "cancel" if de => "Abbrechen",
-        "cancel" => "Cancel",
-        "currently" if de => "Ist",
-        "currently" => "Currently",
-        "press" if de => "Drücken",
-        "press" => "Press",
-        "activate" if de => "Aktivieren",
-        "activate" => "Activate",
-        "run" if de => "Ausführen",
-        "run" => "Run",
-        "lock" if de => "Verriegeln",
-        "lock" => "Lock",
-        "unlock" if de => "Entriegeln",
-        "unlock" => "Unlock",
-        "installing" if de => "Wird installiert",
-        "installing" => "Installing",
-        "preparing" if de => "Wird vorbereitet",
-        "preparing" => "Preparing",
-        "effect" if de => "Effekt",
-        "effect" => "Effect",
-        "source" if de => "Quelle",
-        "source" => "Source",
-        "sound_mode" if de => "Sound-Modus",
-        "sound_mode" => "Sound mode",
-        "presets" if de => "Voreinstellungen",
-        "presets" => "Presets",
-        "second" if de => "Sekunde",
-        "seconds" if de => "Sekunden",
-        "door_open" if de => "Tür öffnen",
-        "door_open" => "Open door",
-        "door_confirm" if de => "Wirklich öffnen?",
-        "door_confirm" => "Really open?",
-        "door_done" if de => "Fertig",
-        "door_done" => "Done",
-        "open" if de => "Öffnen",
-        "open" => "Open",
-        "arm" if de => "Aktivieren",
-        "arm" => "Arm",
-        "disarm" if de => "Deaktivieren",
-        "disarm" => "Disarm",
-        "arm_home" if de => "Aktivieren (Zuhause)",
-        "arm_home" => "Arm home",
-        "arm_away" if de => "Aktivieren (Abwesend)",
-        "arm_away" => "Arm away",
-        "arm_night" if de => "Aktivieren (Nacht)",
-        "arm_night" => "Arm night",
-        "arm_vacation" if de => "Aktivieren (Urlaub)",
-        "arm_vacation" => "Arm vacation",
-        "arm_custom_bypass" if de => "Aktivieren (Mit Bypass)",
-        "arm_custom_bypass" => "Custom bypass",
-        "today" if de => "Heute",
-        "today" => "Today",
-        "all_day" if de => "Ganztägig",
-        "all_day" => "All-day",
-        "no_events" if de => "Keine Ereignisse anzuzeigen",
-        "no_events" => "No events to display",
-        "events_failed" if de => "Termine konnten nicht abgerufen werden",
-        "events_failed" => "Could not retrieve events for calendars",
-        "tentative" if de => "Vorläufig",
-        "tentative" => "Tentative",
-        "confirm" if de => "Möchtest du diese Aktion wirklich ausführen?",
-        "confirm" => "Are you sure you want to run this action?",
-        "energy.yesterday" if de => "Gestern",
-        "energy.yesterday" => "Yesterday",
-        "energy.this_week" if de => "Diese Woche",
-        "energy.this_week" => "This week",
-        "energy.this_month" if de => "Dieser Monat",
-        "energy.this_month" => "This month",
-        "energy.this_quarter" if de => "Dieses Quartal",
-        "energy.this_quarter" => "This quarter",
-        "energy.this_year" if de => "Dieses Jahr",
-        "energy.this_year" => "This year",
-        "energy.last_7" if de => "Letzte 7 Tage",
-        "energy.last_7" => "Last 7 days",
-        "energy.last_30" if de => "Letzte 30 Tage",
-        "energy.last_30" => "Last 30 days",
-        "energy.last_365" if de => "Letzte 365 Tage",
-        "energy.last_365" => "Last 365 days",
-        "energy.last_12_months" if de => "Letzte 12 Monate",
-        "energy.last_12_months" => "Last 12 months",
-        "energy.select" if de => "Auswählen",
-        "energy.select" => "Select",
-        "energy.now" if de => "Jetzt",
-        "energy.now" => "Now",
-        "energy.next" if de => "Vor",
-        "energy.next" => "Next",
-        "energy.previous" if de => "Zurück",
-        "energy.previous" => "Previous",
-        "energy.combine" if de => "Quellen zusammenführen",
-        "energy.combine" => "Combine sources",
-        "energy.loading" if de => "Wird geladen …",
-        "energy.loading" => "Loading…",
-        "energy.no_data" if de => "Es sind keine Daten zum Anzeigen vorhanden. Es kann bis zu 2 Stunden dauern, bis neue Daten eintreffen, nachdem du dein Energie-Dashboard konfiguriert hast.",
-        "energy.no_data" => "There is no data to show. It can take up to 2 hours for new data to arrive after you configure your energy dashboard.",
-        "energy.no_data_period" if de => "Für diesen Zeitraum liegen keine Daten vor.",
-        "energy.no_data_period" => "There is no data for this period.",
-        "energy.solar" if de => "PV",
-        "energy.solar" => "Solar",
-        "energy.battery" if de => "Batterie",
-        "energy.battery" => "Battery",
-        "energy.grid" if de => "Netz",
-        "energy.grid" => "Grid",
-        "energy.gas" => "Gas",
-        "energy.water" if de => "Wasser",
-        "energy.water" => "Water",
-        "energy.low_carbon" if de => "CO₂-neutral",
-        "energy.low_carbon" => "Low-carbon",
-        "energy.go_to_dashboard" if de => "Energie-Dashboard aufrufen",
-        "energy.go_to_dashboard" => "Go to the energy dashboard",
-        "energy.carbon" if de => "Verbrauch von CO₂-neutralem Strom",
-        "energy.carbon" => "Low-carbon electricity consumed",
-        "energy.carbon_unknown" if de => "Verbrauch von CO₂-neutralem Strom konnte nicht berechnet werden",
-        "energy.carbon_unknown" => "Consumed low-carbon electricity couldn't be calculated",
-        "energy.carbon_info" if de => "Diese Karte zeigt an, wie viel des von deinem Zuhause verbrauchten Stroms durch nicht-fossile Brennstoffe wie Sonne, Wind und Kernenergie erzeugt wurde. Je höher, desto besser!",
-        "energy.carbon_info" => "This card indicates how much of the electricity consumed by your home was generated using non-fossil fuels like solar, wind, and nuclear. The higher, the better!",
-        "energy.sufficiency" if de => "Autarkiegrad",
-        "energy.sufficiency" => "Self-sufficiency",
-        "energy.sufficiency_unknown" if de => "Der Autarkiegrad konnte nicht berechnet werden",
-        "energy.sufficiency_unknown" => "Self-sufficiency couldn't be calculated",
-        "energy.sufficiency_info" if de => "Diese Karte gibt an, wie viel des von deinem Zuhause verbrauchten Stroms aus eigenen Quellen stammt (wie PV-Modulen oder Batterien).",
-        "energy.sufficiency_info" => "This card indicates how much of the electricity consumed by your home came from on-site sources (such as solar panels or batteries).",
-        "energy.solar_used" if de => "PV-Eigenverbrauch",
-        "energy.solar_used" => "Self-consumed solar energy",
-        "energy.solar_used_unknown" if de => "PV-Eigenverbrauch konnte nicht berechnet werden",
-        "energy.solar_used_unknown" => "Self-consumed solar energy couldn't be calculated",
-        "energy.no_solar" if de => "Du hast keine Energie per PV erzeugt",
-        "energy.no_solar" => "You have not produced any solar energy",
-        "energy.solar_used_info" if de => "Diese Karte zeigt an, wie viel deiner PV-Erzeugung von deinem Zuhause genutzt wurde, anstatt sie ins Netz einzuspeisen.",
-        "energy.solar_used_info" => "This card indicates how much of the solar energy you produced was used by your home instead of being exported to the grid.",
-        "energy.net_from_grid" if de => "Netto vom Netz bezogen",
-        "energy.net_from_grid" => "Net imported from the grid",
-        "energy.net_to_grid" if de => "Netto ins Netz eingespeist",
-        "energy.net_to_grid" => "Net exported to the grid",
-        "energy.neutral_info" if de => "Diese Karte zeigt deine Netzenergienutzung an.",
-        "energy.neutral_info" => "This card indicates your grid energy usage.",
-        "energy.source" if de => "Quelle",
-        "energy.source" => "Source",
-        "energy.energy" if de => "Energie",
-        "energy.energy" => "Energy",
-        "energy.cost" if de => "Kosten",
-        "energy.cost" => "Cost",
-        "energy.solar_total" if de => "PV gesamt",
-        "energy.solar_total" => "Solar total",
-        "energy.battery_total" if de => "Batterie gesamt",
-        "energy.battery_total" => "Battery total",
-        "energy.grid_total" if de => "Netz gesamt",
-        "energy.grid_total" => "Grid total",
-        "energy.gas_total" if de => "Gas gesamt",
-        "energy.gas_total" => "Gas total",
-        "energy.water_total" if de => "Wasser gesamt",
-        "energy.water_total" => "Water total",
-        "energy.total_costs" if de => "Gesamtkosten",
-        "energy.total_costs" => "Total costs",
-        "energy.charged" if de => "{name}-Aufladung",
-        "energy.charged" => "{name} charged",
-        "energy.discharged" if de => "{name}-Entladung",
-        "energy.discharged" => "{name} discharged",
-        "energy.imported" if de => "{name}-Bezug",
-        "energy.imported" => "{name} imported",
-        "energy.exported" if de => "{name}-Einspeisung",
-        "energy.exported" => "{name} exported",
-        "energy.consumed" if de => "{name}-Verbrauch",
-        "energy.consumed" => "{name} consumed",
-        "energy.usage" if de => "Energie",
-        "energy.usage" => "Energy",
-        "energy.total_used" if de => "{num} gesamt",
-        "energy.total_used" => "Total {num}",
-        "energy.total_produced" if de => "{num} Gesamterzeugung",
-        "energy.total_produced" => "Total produced {num}",
-        "energy.production" if de => "Erzeugung {name}",
-        "energy.production" => "Production {name}",
-        "energy.forecast" if de => "Vorhersage {name}",
-        "energy.forecast" => "Forecast {name}",
-        "more.logbook" if de => "Aktivität",
-        "more.logbook" => "Activity",
-        "yesterday" if de => "Gestern",
-        "yesterday" => "Yesterday",
-        "log.empty" if de => "Keine Aktivität gefunden.",
-        "log.empty" => "No activity found.",
-        "log.device_gone" if de => "Ein von dieser Karte verwendetes Gerät existiert nicht mehr.",
-        "log.device_gone" => "A device used by this card no longer exists.",
-        "log.devices_gone" if de => "{count} von dieser Karte verwendete Geräte existieren nicht mehr.",
-        "log.devices_gone" => "{count} devices used by this card no longer exist.",
-        "log.no_target" if de => "Diese Karte hat keine Entitäten",
-        "log.no_target" => "This card has no entities",
-        "log.not_loaded" if de => "Die logbook-Integration ist nicht geladen",
-        "log.not_loaded" => "The logbook integration is not loaded",
-        "log.triggered" if de => "Ausgelöst",
-        "log.triggered" => "Triggered",
-        "log.ran" if de => "Ausgeführt",
-        "log.ran" => "Ran",
-        "log.event_detected" if de => "Ereignis erkannt",
-        "log.event_detected" => "Event detected",
-        "log.pressed" if de => "Gedrückt",
-        "log.pressed" => "Pressed",
-        "log.activated" if de => "Aktiviert",
-        "log.activated" => "Activated",
-        "log.scanned" if de => "Gescannt",
-        "log.scanned" => "Scanned",
-        "log.updated" if de => "Aktualisiert",
-        "log.updated" => "Updated",
-        "log.sent" if de => "Gesendet",
-        "log.sent" => "Sent",
-        "log.detected" if de => "Erkannt",
-        "log.detected" => "Detected",
-        "log.transcribed" if de => "Transkribiert",
-        "log.transcribed" => "Transcribed",
-        "log.spoke" if de => "Gesprochen",
-        "log.spoke" => "Spoke",
-        "log.responded" if de => "Geantwortet",
-        "log.responded" => "Responded",
-        "log.command_sent" if de => "Befehl gesendet",
-        "log.command_sent" => "Command sent",
-        "log.by" if de => "Durch {name}",
-        "log.by" => "By {name}",
-        "log.by_automation" if de => "Durch Automation: {name}",
-        "log.by_automation" => "By automation: {name}",
-        "log.by_script" if de => "Durch Skript: {name}",
-        "log.by_script" => "By script: {name}",
-        "log.by_state" if de => "Durch Zustandsänderung: {name}",
-        "log.by_state" => "By state change: {name}",
-        "log.via" if de => "Über {name}",
-        "log.via" => "Via {name}",
-        "log.scheduled" if de => "Geplant",
-        "log.scheduled" => "Scheduled",
-        "log.starting" if de => "Home Assistant wird gestartet",
-        "log.starting" => "Home Assistant starting",
-        "log.stopping" if de => "Home Assistant wird gestoppt",
-        "log.stopping" => "Home Assistant stopping",
-        "log.manual_event" if de => "Manuelles Ereignis empfangen",
-        "log.manual_event" => "Manual event received",
-        "log.no_cause" if de => "Für diese Aktivität wurde kein Grund festgehalten.",
-        "log.no_cause" => "No cause was recorded for this activity.",
-        "last_triggered" if de => "Zuletzt ausgelöst",
-        "last_triggered" => "Last triggered",
-        "never" if de => "Niemals",
-        "never" => "Never",
-        "automation.trigger" if de => "Aktionen ausführen",
-        "automation.trigger" => "Run actions",
-        "counter.increment" if de => "Erhöhen",
-        "counter.increment" => "Increment",
-        "counter.decrement" if de => "Verringern",
-        "counter.decrement" => "Decrement",
-        "counter.reset" if de => "Zurücksetzen",
-        "counter.reset" => "Reset",
-        "sun.rising" if de => "Aufgang",
-        "sun.rising" => "Rising",
-        "sun.setting" if de => "Untergang",
-        "sun.setting" => "Setting",
-        "sun.elevation" => "Elevation",
-        "sun.azimuth" if de => "Azimut",
-        "sun.azimuth" => "Azimuth",
-        "remote.activity" if de => "Aktuelle Aktivität",
-        "remote.activity" => "Current activity",
-        "calendar.upcoming" if de => "Anstehende Termine",
-        "calendar.upcoming" => "Upcoming events",
-        "calendar.none" if de => "Keine Termine in den nächsten 7 Tagen",
-        "calendar.none" => "No events in the next 7 days",
-        "calendar.failed" if de => "Die Termine für diesen Kalender konnten nicht geladen werden",
-        "calendar.failed" => "Could not load events for this calendar",
-        "tomorrow" if de => "Morgen",
-        "tomorrow" => "Tomorrow",
-        "cancel_all" if de => "Alle abbrechen",
-        "cancel_all" => "Cancel all",
-        "script.idle" if de => "Untätig",
-        "script.idle" => "Idle",
-        "script.running" if de => "Wird ausgeführt …",
-        "script.running" => "Running…",
-        "script.parallel" if de => "{active} werden ausgeführt …",
-        "script.parallel" => "{active} running…",
-        "script.queued" if de => "{queued} in der Warteschlange",
-        "script.queued" => "{queued} queued",
-        "timer.start" if de => "Starten",
-        "timer.start" => "Start",
-        "timer.set" if de => "Stellen",
-        "timer.set" => "Set",
-        "timer.pause" if de => "Pausieren",
-        "timer.pause" => "Pause",
-        "timer.finish" if de => "Beenden",
-        "timer.finish" => "Finish",
-        "update.announcement" if de => "Versionshinweise lesen",
-        "update.announcement" => "Read release announcement",
-        "update.backup" if de => "Backup erstellen",
-        "update.backup" => "Create backup",
-        "update.keep_backup" if de => "Backup der letzten Version behalten",
-        "update.keep_backup" => "Keep backup of the last version",
-        "update.restore" if de => "Zur einfachen Wiederherstellung von Version {version}",
-        "update.restore" => "For easily restoring to version {version}",
-        "update.install" if de => "Aktualisieren",
-        "update.install" => "Update",
-        "update.skip" if de => "Überspringen",
-        "update.skip" => "Skip",
-        "update.clear" if de => "Nicht überspringen",
-        "update.clear" => "Clear skipped",
-        "update.automatic" if de => "Für dieses Element wurden automatische Updates aktiviert; das Überspringen ist daher nicht möglich. Du kannst dieses Update entweder jetzt installieren oder warten, bis Home Assistant es automatisch durchführt.",
-        "update.automatic" => "Automatic updates for this item have been enabled; skipping it is, therefore, unavailable. You can either install this update now or wait for Home Assistant to do it automatically.",
-        "no_websites" if de => "Webseiten lassen sich hier nicht öffnen",
-        "no_websites" => "Websites cannot be opened here",
-        "more.history" if de => "Verlauf",
-        "more.history" => "History",
-        "none" if de => "Kein",
-        "none" => "None",
-        "more.details" => "Details",
-        "more.entity" if de => "Entität",
-        "more.entity" => "Entity",
-        "more.state" if de => "Zustand",
-        "more.state" => "State",
-        "more.last_changed" if de => "Letzte Änderung",
-        "more.last_changed" => "Last changed",
-        "more.last_updated" if de => "Letzte Aktualisierung",
-        "more.last_updated" => "Last updated",
-        "more.attributes" if de => "Attribute",
-        "more.attributes" => "Attributes",
-        "more.aggregate" if de => "5-Minuten-Aggregation",
-        "more.aggregate" => "5-minute aggregated",
-        "duration" if de => "Dauer",
-        "duration" => "Duration",
-        "energy.sum" if de => "Gesamt",
-        "energy.sum" => "Total",
-        "energy.balance" if de => "Netzenergiebilanz",
-        "energy.balance" => "Grid energy balance",
-        "energy.all_imported" if de => "Gesamtbezug: {value} kWh",
-        "energy.all_imported" => "Total energy imported: {value} kWh",
-        "energy.all_exported" if de => "Gesamteinspeisung: {value} kWh",
-        "energy.all_exported" => "Total energy exported: {value} kWh",
-        "energy.net_imported" if de => "Nettobezug: {value} kWh",
-        "energy.net_imported" => "Net energy imported: {value} kWh",
-        "energy.net_exported" if de => "Nettoeinspeisung: {value} kWh",
-        "energy.net_exported" => "Net energy exported: {value} kWh",
-        "energy.power_used" if de => "Verbrauch",
-        "energy.power_used" => "Consumption",
-        "energy.over_reported" if de => "Übererfasster Verbrauch",
-        "energy.over_reported" => "Over-reported consumption",
-        "energy.other_devices" if de => "{count} weitere Geräte",
-        "energy.other_devices" => "{count} other devices",
-        "energy.untracked_use" if de => "Nicht erfasster Verbrauch",
-        "energy.untracked_use" => "Untracked consumption",
-        "energy.other" if de => "Andere",
-        "energy.other" => "Other",
-        "energy.untracked" if de => "nicht erfasst",
-        "energy.untracked" => "untracked",
-        "legend.more" if de => "Mehr",
-        "legend.more" => "More",
-        "legend.less" if de => "Weniger",
-        "legend.less" => "Less",
-        "distribution.domains" if de => "Alle Entitäten müssen aus derselben Domain stammen. Gefunden:",
-        "distribution.domains" => "All entities must be from the same domain. Found:",
-        "distribution.classes" if de => "Alle Entitäten müssen derselben Geräteklasse angehören. Gefunden:",
-        "distribution.classes" => "All entities must have the same device class. Found:",
-        "distribution.no_data" if de => "Keine Daten zum Anzeigen. Alle Entitäten sind versteckt oder haben den Wert Null.",
-        "distribution.no_data" => "No data to display. All entities are hidden or have zero values.",
-        "distribution.empty" if de => "Füge Entitäten hinzu, die im Verteilungsdiagramm angezeigt werden sollen.",
-        "distribution.empty" => "Add entities to display in the distribution chart",
-        other => other,
-    }
+/// The text for a number of things, which is at `{count}`.
+pub fn counted(store: &Store, key: &str, count: usize) -> String {
+    store.locale.counted(key, count as u64).unwrap_or_default().replace("{count}", &count.to_string())
+}
+
+fn capitalized(text: &str) -> String {
+    let mut letters = text.chars();
+    letters.next().map(|first| first.to_uppercase().chain(letters).collect()).unwrap_or_default()
 }
 
 pub fn name(entity: &Entity, configured: &Value) -> String {
@@ -642,10 +78,10 @@ pub fn number(value: &str, precision: Option<usize>, locale: &Locale) -> String 
     let (group, decimal) = (locale.group, locale.decimal);
     let mut out = String::new();
     if parsed < 0.0 && plain.bytes().any(|b| (b'1'..=b'9').contains(&b)) {
-        out.push('-');
+        out.push_str(locale.minus);
     }
     for (index, digit) in whole.chars().enumerate() {
-        if index > 0 && (whole.len() - index).is_multiple_of(3) {
+        if index > 0 && whole.len() >= locale.group_from && (whole.len() - index).is_multiple_of(3) {
             out.push_str(group);
         }
         out.push(digit);
@@ -670,165 +106,174 @@ pub fn rounded(value: f64, min: usize, max: usize, locale: &Locale) -> String {
     number(text.trim_end_matches('.'), None, locale)
 }
 
-pub fn weekday(store: &Store, day: chrono::Weekday) -> String {
-    const DE: [&str; 7] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-    if is_german(store) { DE[day.num_days_from_monday() as usize].into() } else { day.to_string() }
+/// One of the names in a list such as "Mon|Tue|Wed".
+fn listed(store: &Store, list: &str, index: u32) -> &'static str {
+    let names = store.locale.text(&format!("names.{list}")).unwrap_or_default();
+    names.split('|').nth(index as usize).unwrap_or_default()
 }
 
-/// Time of day, with 12 or 24 hours.
+/// Fills a pattern such as `{d}. {M} {y}`. After a colon it says which of the two times it means.
+fn fill(store: &Store, pattern: &str, first: NaiveDateTime, second: NaiveDateTime) -> String {
+    use std::fmt::Write;
+    let mut out = String::new();
+    let mut rest = pattern;
+    while let Some((before, after)) = rest.split_once('{') {
+        let Some((token, after)) = after.split_once('}') else { break };
+        out.push_str(before);
+        rest = after;
+        let (token, at) = token.split_once(':').map_or((token, first), |(t, n)| (t, if n == "2" { second } else { first }));
+        let _ = match token {
+            "d" => write!(out, "{}", at.day()),
+            "dd" => write!(out, "{:02}", at.day()),
+            "m" => write!(out, "{}", at.month()),
+            "mm" => write!(out, "{:02}", at.month()),
+            "y" => write!(out, "{}", at.year()),
+            "yy" => write!(out, "{:02}", at.year() % 100),
+            "h" => write!(out, "{}", at.hour()),
+            "hh" => write!(out, "{:02}", at.hour()),
+            "i" => write!(out, "{}", at.hour12().1),
+            "ii" => write!(out, "{:02}", at.hour12().1),
+            "min" => write!(out, "{:02}", at.minute()),
+            "sec" => write!(out, "{:02}", at.second()),
+            "a" => out.write_str(half_of_day(store, at.time())),
+            name if name.starts_with(['W', 'E']) => out.write_str(listed(store, name, at.weekday().num_days_from_monday())),
+            name => out.write_str(listed(store, name, at.month0())),
+        };
+    }
+    out + rest
+}
+
+/// A date or time in one of the formats of the language.
+pub fn formatted(store: &Store, key: &str, at: NaiveDateTime) -> String {
+    fill(store, store.locale.text(key).unwrap_or_default(), at, at)
+}
+
+fn date(store: &Store, key: &str, day: NaiveDate) -> String {
+    formatted(store, key, day.and_time(NaiveTime::MIN))
+}
+
+fn clock_format(store: &Store, half: &str, full: &str, time: NaiveTime) -> String {
+    formatted(store, if store.locale.half_days { half } else { full }, NaiveDate::default().and_time(time))
+}
+
+/// A date and a time in one text.
+pub fn date_and_time(store: &Store, date: &str, time: &str) -> String {
+    text(store, "both.long").replace("{date}", date).replace("{time}", time)
+}
+
+/// "AM" or "PM", as the language calls it.
+pub fn half_of_day(store: &Store, time: NaiveTime) -> &'static str {
+    text(store, if time.hour() < 12 { "am" } else { "pm" })
+}
+
+pub fn weekday(store: &Store, day: chrono::Weekday) -> String {
+    listed(store, "E", day.num_days_from_monday()).into()
+}
+
+/// Time of day, with 12 or 24 hours. Only some languages leave out the zero in "08:05".
 pub fn time(store: &Store, at: &DateTime<Local>) -> String {
     time_of_day(store, at.time())
 }
 
 pub fn time_with_seconds(store: &Store, at: &DateTime<Local>) -> String {
-    let short = store.locale.german() || store.locale.british();
-    let format = match store.locale.half_days {
-        true => half_day(store, "%-I:%M:%S %p", "%-I:%M:%S %P"),
-        false if short => "%-H:%M:%S",
-        false => "%H:%M:%S",
-    };
-    at.format(format).to_string()
+    clock_format(store, "exact.12", "seconds.24", at.time())
 }
 
 fn time_of_day(store: &Store, time: NaiveTime) -> String {
-    // Only some languages leave out the zero in "08:05".
-    let short = store.locale.german() || store.locale.british();
-    if short && !store.locale.half_days { time.format("%-H:%M").to_string() } else { clock_time(store, time) }
+    clock_format(store, "clock.12", "time.24", time)
 }
 
 /// Time of day with hours of the same width, unless there are 12 of them.
 pub fn clock_time(store: &Store, time: NaiveTime) -> String {
-    time.format(if store.locale.half_days { half_day(store, "%-I:%M %p", "%-I:%M %P") } else { "%H:%M" }).to_string()
-}
-
-/// British English writes "am" and "pm" in small letters.
-fn half_day(store: &Store, large: &'static str, small: &'static str) -> &'static str {
-    if store.locale.british() { small } else { large }
+    clock_format(store, "clock.12", "clock.24", time)
 }
 
 /// Only the hour, such as "8 AM".
 pub fn hour(store: &Store, time: NaiveTime) -> String {
-    let format = match store.locale.half_days {
-        true => half_day(store, "%-I %p", "%-I %P"),
-        false if store.locale.german() => "%H Uhr",
-        false => "%H",
-    };
-    time.format(format).to_string()
+    clock_format(store, "hour.12", "hour.24", time)
 }
 
 /// The same with seconds.
 pub fn exact_time(store: &Store, at: &DateTime<Local>) -> String {
-    at.format(if store.locale.half_days { half_day(store, "%-I:%M:%S %p", "%-I:%M:%S %P") } else { "%H:%M:%S" }).to_string()
+    clock_format(store, "exact.12", "exact.24", at.time())
 }
 
 pub fn exact_date_time(store: &Store, at: &DateTime<Local>) -> String {
-    let at_time = if is_german(store) { "um" } else { "at" };
-    format!("{} {at_time} {}", long_date(store, at.date_naive()), exact_time(store, at))
+    date_and_time(store, &long_date(store, at.date_naive()), &exact_time(store, at))
 }
 
 pub fn short_date(store: &Store, at: &DateTime<Local>) -> String {
-    if is_german(store) {
-        format!("{}. {}", at.day(), SHORT_MONTHS_DE[at.month0() as usize])
-    } else {
-        at.format(if store.locale.british() { "%-d %b" } else { "%b %-d" }).to_string()
-    }
+    date(store, "date.short", at.date_naive())
 }
 
 /// Only of digits.
 pub fn numeric_date(store: &Store, day: NaiveDate) -> String {
     let locale = &store.locale;
+    let usual = text(store, "date.numeric");
+    let Some(order) = locale.order else { return date(store, "date.numeric", day) };
     // The profile only changes the order. How it is written stays that of the language.
-    let ([d, m], mark, usual) = match () {
-        () if locale.german() => (["%-d", "%-m"], ".", Order::Dmy),
-        () if locale.british() => (["%d", "%m"], "/", Order::Dmy),
-        () => (["%-d", "%-m"], "/", Order::Mdy),
+    let mut parts = [""; 3];
+    let mut literals = vec![];
+    let mut rest = usual;
+    while let Some((before, (token, after))) = rest.split_once('{').and_then(|(b, a)| Some((b, a.split_once('}')?))) {
+        literals.push(before);
+        parts["dmy".find(&token[..1]).unwrap_or(0)] = token;
+        rest = after;
+    }
+    let [d, m, y] = parts;
+    let mark = literals.into_iter().find(|l| !l.is_empty()).unwrap_or_default();
+    let tokens = match order {
+        Order::Dmy => [d, m, y],
+        Order::Mdy => [m, d, y],
+        Order::Ymd => [y, m, d],
     };
-    let parts = match locale.order.unwrap_or(usual) {
-        Order::Dmy => [d, m, "%Y"],
-        Order::Mdy => [m, d, "%Y"],
-        Order::Ymd => ["%Y", m, d],
-    };
-    day.format(&parts.join(mark)).to_string()
+    let last = if locale.language == "bg" && order == Order::Ymd { "" } else { rest };
+    let pattern = tokens.map(|t| format!("{{{t}}}")).join(mark) + last;
+    let at = day.and_time(NaiveTime::MIN);
+    fill(store, &pattern, at, at)
 }
 
 /// With a short month.
 pub fn medium_date(store: &Store, day: NaiveDate) -> String {
-    let month = short_month(store, day);
-    if is_german(store) {
-        format!("{}. {month} {}", day.day(), day.year())
-    } else if store.locale.british() {
-        format!("{} {month} {}", day.day(), day.year())
-    } else {
-        format!("{month} {}, {}", day.day(), day.year())
-    }
+    date(store, "date.medium", day)
 }
 
-const MONTHS_DE: [&str; 12] = [
-    "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember",
-];
-
-const SHORT_MONTHS_DE: [&str; 12] =
-    ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."];
-
 pub fn month_name(store: &Store, day: NaiveDate) -> String {
-    if is_german(store) { MONTHS_DE[day.month0() as usize].into() } else { day.format("%B").to_string() }
+    listed(store, "M", day.month0()).into()
 }
 
 pub fn short_month(store: &Store, day: NaiveDate) -> String {
-    if is_german(store) { SHORT_MONTHS_DE[day.month0() as usize].into() } else { day.format("%b").to_string() }
+    listed(store, "B", day.month0()).into()
 }
 
 pub fn long_date(store: &Store, day: NaiveDate) -> String {
-    if is_german(store) {
-        format!("{}. {} {}", day.day(), MONTHS_DE[day.month0() as usize], day.year())
-    } else {
-        day.format(if store.locale.british() { "%-d %B %Y" } else { "%B %-d, %Y" }).to_string()
-    }
+    date(store, "date.long", day)
 }
 
 pub fn long_weekday(store: &Store, day: NaiveDate) -> String {
-    const DE: [&str; 7] = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
-    if is_german(store) { DE[day.weekday().num_days_from_monday() as usize].into() } else { day.format("%A").to_string() }
+    listed(store, "W", day.weekday().num_days_from_monday()).into()
 }
 
 /// Such as "Saturday, December 27".
 pub fn weekday_and_day(store: &Store, day: NaiveDate) -> String {
-    let (weekday, month) = (long_weekday(store, day), month_name(store, day));
-    match (is_german(store), store.locale.british()) {
-        (true, _) => format!("{weekday}, {}. {month}", day.day()),
-        (_, true) => format!("{weekday}, {} {month}", day.day()),
-        _ => format!("{weekday}, {month} {}", day.day()),
-    }
+    date(store, "date.weekday", day)
+}
+
+/// Such as "Sat, Dec 27".
+pub fn short_weekday_and_day(store: &Store, day: NaiveDate) -> String {
+    date(store, "date.weekday_short", day)
 }
 
 /// Two dates that name the month and year only once if they are the same.
 pub fn date_range(store: &Store, first: NaiveDate, last: NaiveDate) -> String {
     let same_year = first.year() == last.year();
-    let same_month = same_year && first.month() == last.month();
-    if is_german(store) {
-        let month = |day: NaiveDate| SHORT_MONTHS_DE[day.month0() as usize];
-        let end = format!("{}. {} {}", last.day(), month(last), last.year());
-        match (same_month, same_year) {
-            (true, _) => format!("{}.–{end}", first.day()),
-            (_, true) => format!("{}. {} – {end}", first.day(), month(first)),
-            _ => format!("{}. {} {} – {end}", first.day(), month(first), first.year()),
-        }
-    } else if store.locale.british() {
-        let last = last.format("%-d %b %Y");
-        if same_month {
-            return format!("{}–{last}", first.day());
-        }
-        format!("{} – {last}", first.format(if same_year { "%-d %b" } else { "%-d %b %Y" }))
-    } else {
-        let start = first.format(if same_year { "%b %-d" } else { "%b %-d, %Y" });
-        format!("{start} – {}", last.format(if same_month { "%-d, %Y" } else { "%b %-d, %Y" }))
-    }
+    let key = if same_year && first.month() == last.month() { "range.month" } else if same_year { "range.year" } else { "range" };
+    fill(store, text(store, key), first.and_time(NaiveTime::MIN), last.and_time(NaiveTime::MIN))
 }
 
 /// The name of the month, also with the year.
 pub fn month(store: &Store, at: &DateTime<Local>, year: bool) -> String {
-    let name = if is_german(store) { MONTHS_DE[at.month0() as usize].to_string() } else { at.format("%B").to_string() };
-    if year { format!("{name} {}", at.year()) } else { name }
+    if year { date(store, "date.month", at.date_naive()) } else { month_name(store, at.date_naive()) }
 }
 
 pub fn with_unit(value: String, unit: &str, locale: &Locale) -> String {
@@ -846,8 +291,7 @@ fn date_time(store: &Store, state: &str) -> Option<String> {
 }
 
 fn long_date_time(store: &Store, at: NaiveDateTime) -> String {
-    let day = long_date(store, at.date());
-    format!("{day} {} {}", if is_german(store) { "um" } else { "at" }, clock_time(store, at.time()))
+    date_and_time(store, &long_date(store, at.date()), &clock_time(store, at.time()))
 }
 
 /// A day, a time of day or both of them, which are the same in every time zone.
@@ -1102,19 +546,30 @@ pub fn weekday_index(store: &Store, day: NaiveDate) -> u64 {
 
 /// Asks before tasks are removed from a list.
 pub fn remove_question(store: &Store, count: usize) -> String {
-    let one = count == 1;
-    if is_german(store) {
-        let what = if one { "Eintrag wird" } else { "Einträge werden" };
-        format!("Erledigte Einträge entfernen?\n\n{count} {what} dauerhaft von der To-do-Liste entfernt.")
-    } else {
-        let what = if one { "item" } else { "items" };
-        format!("Remove completed items?\n\n{count} {what} will be permanently removed from the to-do list.")
+    format!("{}\n\n{}", text(store, "todo.remove"), counted(store, "todo.remove", count))
+}
+
+/// How long ago something was, or in how long it is.
+fn relative(store: &Store, kind: &str, at: f64, now: f64) -> String {
+    let local = |seconds: f64| DateTime::from_timestamp(seconds as i64, 0).unwrap_or_default().with_timezone(&Local).date_naive();
+    // The distance has the same limits in both directions; only the words differ.
+    let future = at > now;
+    let (from, to) = if future { (now, at) } else { (at, now) };
+    distance_text(store, kind, future, distance(store, to - from, local(from), local(to)))
+}
+
+fn distance_text(store: &Store, kind: &str, future: bool, (count, unit): (i64, &str)) -> String {
+    // Such as "yesterday".
+    if let Some(text) = store.locale.own(&format!("{kind}.{unit}.{}", if future { count } else { -count })) {
+        return text.into();
     }
+    let way = if future { "next" } else { "past" };
+    let text = store.locale.counted(&format!("{kind}.{unit}.{way}"), count.unsigned_abs());
+    text.unwrap_or_default().replace("{n}", &count.to_string())
 }
 
 pub fn relative_time(store: &Store, at: f64, now: f64) -> String {
-    let local = |seconds: f64| DateTime::from_timestamp(seconds as i64, 0).unwrap_or_default().with_timezone(&Local).date_naive();
-    relative(store, (now - at).max(0.0), local(at), local(now))
+    capitalized(&relative(store, "ago", at.min(now), now))
 }
 
 /// A time in the way that `time_format` of a row asks for: "relative", "total", "date", "time" or "datetime".
@@ -1132,14 +587,9 @@ pub fn moment(store: &Store, text: &str, wanted: &Value, now: f64) -> Option<Str
         "total" => {
             let today = DateTime::from_timestamp(now as i64, 0)?.with_timezone(&Local).date_naive();
             let (from, to) = if seconds <= now { (at.date_naive(), today) } else { (today, at.date_naive()) };
-            let (count, en, de, de_many) = distance(store, (now - seconds).abs(), from, to);
-            match (is_german(store), count) {
-                (true, 1) => format!("1 {de}"),
-                // "5 Tage", but "vor 5 Tagen".
-                (true, _) if matches!(en, "day" | "month" | "year") => format!("{count} {}", de_many.trim_end_matches('n')),
-                (true, _) => format!("{count} {de_many}"),
-                (false, _) => format!("{count} {en}{}", if count == 1 { "" } else { "s" }),
-            }
+            let (count, unit) = distance(store, (now - seconds).abs(), from, to);
+            let text = store.locale.counted(&format!("unit.{unit}"), count.unsigned_abs());
+            text.unwrap_or_default().replace("{n}", &count.to_string())
         }
         _ => due_time(store, seconds, now),
     })
@@ -1147,45 +597,17 @@ pub fn moment(store: &Store, text: &str, wanted: &Value, now: f64) -> Option<Str
 
 /// The same for a time that can also be in the future, such as "In 3 days".
 pub fn due_time(store: &Store, at: f64, now: f64) -> String {
-    if at <= now {
-        return relative_time(store, at, now);
-    }
-    // The distance has the same limits in both directions; only the words differ.
-    let text = relative_time(store, now, at);
-    match text.as_str() {
-        "Jetzt" | "Now" => text,
-        "Gestern" => "Morgen".into(),
-        "Vorgestern" => "Übermorgen".into(),
-        "Yesterday" => "Tomorrow".into(),
-        _ => match (text.strip_prefix("Letzte"), text.strip_prefix("Last"), text.strip_prefix("Vor "), text.strip_suffix(" ago")) {
-            (Some(rest), ..) => format!("Nächste{rest}"),
-            (_, Some(rest), ..) => format!("Next{rest}"),
-            (_, _, Some(rest), _) | (.., Some(rest)) => format!("In {rest}"),
-            _ => text,
-        },
-    }
+    capitalized(&relative(store, "ago", at, now))
 }
 
 /// The same with abbreviations, for the middle of a text.
 pub fn short_relative_time(store: &Store, at: f64, now: f64) -> String {
-    const SHORT: [(&str, &str); 14] = [
-        ("Sekunden", "Sek."), ("Sekunde", "Sek."), ("Minuten", "Min."), ("Minute", "Min."), ("Stunden", "Std."), ("Stunde", "Std."),
-        ("seconds", "sec."), ("second", "sec."), ("minutes", "min."), ("minute", "min."), ("hours", "hr."), ("hour", "hr."),
-        ("weeks", "wk."), ("months", "mo."),
-    ];
-    const LAST: [(&str, &str); 4] = [("week", "wk."), ("month", "mo."), ("years", "yr."), ("year", "yr.")];
-    let long = relative_time(store, at, now);
-    let words = long.split(' ').enumerate().map(|(index, word)| match SHORT.iter().chain(&LAST).find(|(from, _)| *from == word) {
-        Some((_, short)) => short.to_string(),
-        None if index == 0 => word.to_lowercase(),
-        None => word.to_string(),
-    });
-    words.collect::<Vec<_>>().join(" ")
+    relative(store, "ago_short", at.min(now), now)
 }
 
 /// Same limits and rounding as the original: "4.6 minutes" are 5, and days,
 /// weeks and months follow the calendar.
-fn distance(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> (i64, &'static str, &'static str, &'static str) {
+fn distance(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> (i64, &'static str) {
     let (minutes, hours) = (seconds / 60.0, seconds / 3600.0);
     let days = (to - from).num_days();
     let week = |date: NaiveDate| {
@@ -1195,41 +617,19 @@ fn distance(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> (i64
     let years = i64::from(to.year() - from.year());
     let months = years * 12 + i64::from(to.month()) - i64::from(from.month());
     if seconds < 59.0 {
-        (seconds.round() as i64, "second", "Sekunde", "Sekunden")
+        (seconds.round() as i64, "second")
     } else if minutes < 59.0 {
-        (minutes.round() as i64, "minute", "Minute", "Minuten")
+        (minutes.round() as i64, "minute")
     } else if hours < 22.0 || days == 0 {
-        (hours.round() as i64, "hour", "Stunde", "Stunden")
+        (hours.round() as i64, "hour")
     } else if days < 5 || weeks == 0 {
-        (days, "day", "Tag", "Tagen")
+        (days, "day")
     } else if weeks < 4 || months == 0 {
-        (weeks, "week", "Woche", "Wochen")
+        (weeks, "week")
     } else if months < 11 || years == 0 {
-        (months, "month", "Monat", "Monaten")
+        (months, "month")
     } else {
-        (years, "year", "Jahr", "Jahren")
-    }
-}
-
-fn relative(store: &Store, seconds: f64, from: NaiveDate, to: NaiveDate) -> String {
-    let (count, en, de, de_many) = distance(store, seconds, from, to);
-    if is_german(store) {
-        match (count, en) {
-            (0, "second") => "Jetzt".into(),
-            (1, "day") => "Gestern".into(),
-            (2, "day") => "Vorgestern".into(),
-            (1, "week") => "Letzte Woche".into(),
-            (1, "month") => "Letzten Monat".into(),
-            (1, "year") => "Letztes Jahr".into(),
-            _ => format!("Vor {count} {}", if count == 1 { de } else { de_many }),
-        }
-    } else {
-        match (count, en) {
-            (0, "second") => "Now".into(),
-            (1, "day") => "Yesterday".into(),
-            (1, "week" | "month" | "year") => format!("Last {en}"),
-            _ => format!("{count} {en}{} ago", if count == 1 { "" } else { "s" }),
-        }
+        (years, "year")
     }
 }
 
@@ -1316,6 +716,46 @@ mod tests {
     use super::*;
 
     #[test]
+    fn many_languages_have_their_own_forms() {
+        let day = NaiveDate::from_ymd_opt(2026, 3, 9).unwrap();
+        let (morning, evening) = (NaiveTime::from_hms_opt(8, 5, 0).unwrap(), NaiveTime::from_hms_opt(20, 5, 0).unwrap());
+        let cases = [
+            ("pl", "9 marca 2026", "marzec", "9.03.2026", "poniedziałek, 9 marca", "08:05", "9–15 mar 2026", "5 dni temu"),
+            ("ru", "9 марта 2026 г.", "март", "09.03.2026", "понедельник, 9 марта", "08:05", "9–15 мар. 2026 г.", "5 дней назад"),
+            ("fr", "9 mars 2026", "mars", "09/03/2026", "lundi 9 mars", "08:05", "9–15 mars 2026", "Il y a 5 jours"),
+            ("el", "9 Μαρτίου 2026", "Μαρτίου", "9/3/2026", "Δευτέρα 9 Μαρτίου", "8:05 π.μ.", "9–15 Μαρ 2026", "Πριν από 5 ημέρες"),
+            ("hu", "2026. március 9.", "március", "2026. 03. 09.", "március 9., hétfő", "08:05", "2026. márc. 9–15.", "5 nappal ezelőtt"),
+        ];
+        for (language, long, month, numeric, weekday, clock, range, ago) in cases {
+            let store = Store::new(language);
+            let past = distance_text(&store, "ago", false, (5, "day"));
+            let shown = [
+                long_date(&store, day), month_name(&store, day), numeric_date(&store, day), weekday_and_day(&store, day),
+                clock_time(&store, morning), date_range(&store, day, day + chrono::Days::new(6)).replace('\u{2009}', " "), capitalized(&past),
+            ];
+            assert_eq!(shown, [long, month, numeric, weekday, clock, range, ago], "{language}");
+        }
+        let greek = Store::new("el");
+        assert_eq!((hour(&greek, evening), text(&greek, "cancel")), ("8 μ.μ.".into(), "Ακύρωση"));
+        // The order of the profile keeps the marks of the language.
+        let mut hungarian = Store::new("hu");
+        hungarian.locale.order = Some(Order::Dmy);
+        assert_eq!(numeric_date(&hungarian, day), "09. 03. 2026.");
+    }
+
+    #[test]
+    fn many_languages_write_numbers_their_way() {
+        let shown = |language: &str| number("-1234.5", None, &Locale::new(language));
+        assert_eq!(["en", "de", "es", "sv", "pl", "fr"].map(shown), ["-1,234.5", "-1.234,5", "-1234,5", "−1\u{a0}234,5", "-1234,5", "-1\u{202f}234,5"]);
+        assert_eq!(number("12345", None, &Locale::new("pl")), "12\u{a0}345");
+        let store = Store::new("pl");
+        assert_eq!([1, 2, 5].map(|n| counted(&store, "todo.remove", n).split_whitespace().nth(1).unwrap().to_string()), ["pozycja", "pozycje", "pozycji"]);
+        // Without a file, texts are in English and numbers are not.
+        let armenian = Store::new("hy");
+        assert_eq!((text(&armenian, "cancel"), armenian.locale.decimal), ("Cancel", ","));
+    }
+
+    #[test]
     fn rounds_halves_like_a_browser() {
         let locale = Store::new("en").locale;
         let cases = [("64.5", 0), ("65.5", 0), ("-64.5", 0), ("0.125", 2), ("0.375", 2), ("1.005", 2), ("2.5", 0), ("0.5", 0), ("-0.5", 0), ("1.45", 1), ("0.25", 1)];
@@ -1365,8 +805,8 @@ mod tests {
             (40.0 * 86400.0, day(2026, 11, 13), "Letzten Monat", "Last month"),
             (400.0 * 86400.0, day(2025, 11, 18), "Letztes Jahr", "Last year"),
         ] {
-            assert_eq!(relative(&de, seconds, from, today), german);
-            assert_eq!(relative(&en, seconds, from, today), english);
+            assert_eq!(capitalized(&distance_text(&de, "ago", false, distance(&de, seconds, from, today))), german);
+            assert_eq!(capitalized(&distance_text(&en, "ago", false, distance(&en, seconds, from, today))), english);
         }
         assert_eq!(relative_time(&de, 1000.0, 1009.0), "Vor 9 Sekunden");
     }

@@ -147,7 +147,7 @@ impl Builder<'_> {
         if let Some(field) = field {
             let actions = Actions { code: Some(key), ..passive() };
             self.push(Kind::Code, field, |item| {
-                item.primary = "Code".into();
+                item.primary = format::text(store, "code").into();
                 item.value = entered.into();
                 // The keypad is enough for digits.
                 item.fixed = numeric;

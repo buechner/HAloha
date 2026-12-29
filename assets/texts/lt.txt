@@ -1,0 +1,522 @@
+activate Suaktyvinti
+ago.day.-1 vakar
+ago.day.-2 užvakar
+ago.day.0 šiandien
+ago.day.1 rytoj
+ago.day.2 poryt
+ago.day.next.f po {n} dienų
+ago.day.next.o po {n} dienos
+ago.day.next.x po {n} dienų
+ago.day.past.f prieš {n} dienas
+ago.day.past.o prieš {n} dieną
+ago.day.past.x prieš {n} dienų
+ago.hour.0 šią valandą
+ago.hour.next.f po {n} valandų
+ago.hour.next.o po {n} valandos
+ago.hour.next.x po {n} valandų
+ago.hour.past.f prieš {n} valandas
+ago.hour.past.o prieš {n} valandą
+ago.hour.past.x prieš {n} valandų
+ago.minute.0 šią minutę
+ago.minute.next.f po {n} minučių
+ago.minute.next.o po {n} minutės
+ago.minute.next.x po {n} minučių
+ago.minute.past.f prieš {n} minutes
+ago.minute.past.o prieš {n} minutę
+ago.minute.past.x prieš {n} minučių
+ago.month.-1 praėjusį mėnesį
+ago.month.0 šį mėnesį
+ago.month.1 kitą mėnesį
+ago.month.next.f po {n} mėnesių
+ago.month.next.o po {n} mėnesio
+ago.month.next.x po {n} mėnesių
+ago.month.past.f prieš {n} mėnesius
+ago.month.past.o prieš {n} mėnesį
+ago.month.past.x prieš {n} mėnesių
+ago.second.0 dabar
+ago.second.next.f po {n} sekundžių
+ago.second.next.o po {n} sekundės
+ago.second.next.x po {n} sekundžių
+ago.second.past.f prieš {n} sekundes
+ago.second.past.o prieš {n} sekundę
+ago.second.past.x prieš {n} sekundžių
+ago.week.-1 praėjusią savaitę
+ago.week.0 šią savaitę
+ago.week.1 kitą savaitę
+ago.week.next.f po {n} savaičių
+ago.week.next.o po {n} savaitės
+ago.week.next.x po {n} savaičių
+ago.week.past.f prieš {n} savaites
+ago.week.past.o prieš {n} savaitę
+ago.week.past.x prieš {n} savaičių
+ago.year.-1 praėjusiais metais
+ago.year.0 šiais metais
+ago.year.1 kitais metais
+ago.year.next.f po {n} metų
+ago.year.next.o po {n} metų
+ago.year.next.x po {n} metų
+ago.year.past.f prieš {n} metus
+ago.year.past.o prieš {n} metus
+ago.year.past.x prieš {n} metų
+ago_short.day.-1 vakar
+ago_short.day.-2 užvakar
+ago_short.day.0 šiandien
+ago_short.day.1 rytoj
+ago_short.day.2 poryt
+ago_short.day.next.f po {n} d.
+ago_short.day.next.o po {n} d.
+ago_short.day.next.x po {n} d.
+ago_short.day.past.f prieš {n} d.
+ago_short.day.past.o prieš {n} d.
+ago_short.day.past.x prieš {n} d.
+ago_short.hour.0 šią valandą
+ago_short.hour.next.f po {n} val.
+ago_short.hour.next.o po {n} val.
+ago_short.hour.next.x po {n} val.
+ago_short.hour.past.f prieš {n} val.
+ago_short.hour.past.o prieš {n} val.
+ago_short.hour.past.x prieš {n} val.
+ago_short.minute.0 šią minutę
+ago_short.minute.next.f po {n} min.
+ago_short.minute.next.o po {n} min.
+ago_short.minute.next.x po {n} min.
+ago_short.minute.past.f prieš {n} min.
+ago_short.minute.past.o prieš {n} min.
+ago_short.minute.past.x prieš {n} min.
+ago_short.month.-1 praėjusį mėnesį
+ago_short.month.0 šį mėnesį
+ago_short.month.1 kitą mėnesį
+ago_short.month.next.f po {n} mėn.
+ago_short.month.next.o po {n} mėn.
+ago_short.month.next.x po {n} mėn.
+ago_short.month.past.f prieš {n} mėn.
+ago_short.month.past.o prieš {n} mėn.
+ago_short.month.past.x prieš {n} mėn.
+ago_short.second.0 dabar
+ago_short.second.next.f po {n} sek.
+ago_short.second.next.o po {n} sek.
+ago_short.second.next.x po {n} sek.
+ago_short.second.past.f prieš {n} sek.
+ago_short.second.past.o prieš {n} sek.
+ago_short.second.past.x prieš {n} sek.
+ago_short.week.-1 praėjusią savaitę
+ago_short.week.0 šią savaitę
+ago_short.week.1 kitą savaitę
+ago_short.week.next.f po {n} sav.
+ago_short.week.next.o po {n} sav.
+ago_short.week.next.x po {n} sav.
+ago_short.week.past.f prieš {n} sav.
+ago_short.week.past.o prieš {n} sav.
+ago_short.week.past.x prieš {n} sav.
+ago_short.year.-1 praėjusiais metais
+ago_short.year.0 šiais metais
+ago_short.year.1 kitais metais
+ago_short.year.next.f po {n} m.
+ago_short.year.next.o po {n} m.
+ago_short.year.next.x po {n} m.
+ago_short.year.past.f prieš {n} m.
+ago_short.year.past.o prieš {n} m.
+ago_short.year.past.x prieš {n} m.
+all_day Visą dieną
+am priešpiet
+area_not_found Sritis nerasta
+arm Įjungti
+arm_away Įjungti - išvykęs
+arm_custom_bypass Individualizuotas apėjimas
+arm_home Įjungti - liekant namie
+arm_night Įjungti - naktinis
+arm_vacation Įjungti - atostogos
+attribute.assumed_state Tariama būsena
+attribute.attribution Priskyrimas
+attribute.device_class Įrenginio klasė
+attribute.entity_picture Objekto paveikslėlis
+attribute.friendly_name Draugiškas vardas
+attribute.icon Piktograma
+attribute.supported_features Palaikomos funkcijos
+attribute.unit_of_measurement Matavimo vienetas
+automation.trigger Vykdyti veiksmus
+badge.armed Įj
+badge.arming Jungiama
+badge.disarmed Išj
+badge.home Namie
+badge.not_home Išvykęs
+badge.pending Laukiam
+badge.triggered Suveik
+badge.unavailable Nepas
+badge.unknown Nžn
+both.long {date} {time}
+both.short {date} {time}
+calendar.failed Nepavyko įkelti šio kalendoriaus įvykių
+calendar.more +{count} daugiau
+calendar.none Per ateinančias 7 dienas renginių nebus
+calendar.upcoming Būsimi renginiai
+cancel Atšaukti
+cancel_all Atšaukti viską
+choose_dashboard Pasirinkite prietaisų skydelį
+clock.12 {ii}:{min} {a}
+clock.24 {hh}:{min}
+code Kodas
+counter.decrement Sumažinimas
+counter.increment Padidėjimas
+counter.reset Atstatyti
+current_humidity {name} dabartinė oro drėgmė
+current_temperature {name} esama temperatūra
+currently Dabar
+date.long {y} m. {M1} {d} d.
+date.medium {y}-{mm}-{dd}
+date.month {y} m. {M}
+date.numeric {y}-{mm}-{dd}
+date.short {mm}-{dd}
+date.weekday {M1} {d} d., {W}
+date.weekday_short {mm}-{dd}, {E}
+day Diena
+delete Ištrinti
+disarm Išjungti
+distribution.classes Visi subjektai turi turėti tą pačią prietaiso klasę. Rasta:
+distribution.domains Visi subjektai turi būti iš to paties domeno. Rasta:
+distribution.empty Pridėti subjektų, kurie bus rodomi paskirstymo diagramoje
+distribution.no_data Nėra duomenų, kuriuos būtų galima rodyti. Visi subjektai yra paslėpti arba jų reikšmės nulinės.
+door_confirm Tikrai atidaryti?
+door_done Atlikta
+door_open Atidaryti duris
+duration Trukmė
+effect Efektas
+empty_value (tuščia reikšmė)
+energy.all_exported Bendra eksportuota energija: {value} kWh
+energy.all_imported Bendra importuota energija: {value} kWh
+energy.balance Tinklo energijos balansas
+energy.battery Akumuliatorių baterija
+energy.battery_total Akumuliatorių baterijos viso
+energy.carbon Sunaudota mažai anglies dioksido į aplinką išskirianti elektros energija
+energy.carbon_info Ši kortelė rodo, kiek jūsų namuose sunaudotos elektros energijos buvo pagaminta naudojant neiškastinį kurą, pvz., saulės, vėjo ir branduolinę energiją. Kuo aukščiau, tuo geriau!
+energy.carbon_unknown Sunaudotos mažai anglies dioksido į aplinką išskiriančios elektros energijos apskaičiuoti nepavyko
+energy.charged {name} įkrautas
+energy.combine Sujungti šaltinius
+energy.consumed {name} suvartotas
+energy.cost Išlaidos
+energy.discharged {name} iškrautas
+energy.energy Energija
+energy.exported {name} eksportuota
+energy.forecast Prognozė {name}
+energy.gas Dujos
+energy.gas_total Dujos iš viso
+energy.go_to_dashboard Eikite į energijos prietaisų skydelį
+energy.grid Tinklas
+energy.grid_total Viso iš tinklo
+energy.imported {name} importuota
+energy.last_12_months Paskutiniai 12 mėnesių
+energy.last_30 Paskutinės 30 dienų
+energy.last_365 Paskutinės 365 dienos
+energy.last_7 Paskutinės 7 dienos
+energy.loading Įkeliama…
+energy.low_carbon Mažai CO2
+energy.net_exported Grynoji eksportuota energija: {value} kWh
+energy.net_from_grid Iš tinklo importuotas grynasis kiekis
+energy.net_imported Grynoji importuota energija: {value} kWh
+energy.net_to_grid Grynasis eksportas į tinklą
+energy.neutral_info Šioje kortelėje nurodomas jūsų elektros tinklo suvartojimas.
+energy.next Toliau
+energy.no_data Nėra jokių duomenų. Sukonfigūravus energijos prietaisų skydelį, naujų duomenų gali tekti laukti iki 2 valandų.
+energy.no_data_period Šio laikotarpio duomenų nėra.
+energy.no_solar Jūs negaminote jokios saulės energijos
+energy.now Dabar
+energy.other Kita
+energy.other_devices.f {count} kiti įrenginiai
+energy.other_devices.o {count} kitas įrenginys
+energy.other_devices.x {count} kiti įrenginiai
+energy.over_reported Pernelyg didelis suvartojimas
+energy.power_used Vartojimas
+energy.previous Atgal
+energy.production Gamyba {name}
+energy.select Pasirinkti
+energy.solar Saulė
+energy.solar_total Iš viso saulės
+energy.solar_used Iš karto suvartojama saulės energija
+energy.solar_used_info Šioje kortelėje nurodoma, kiek jūsų pagamintos saulės energijos buvo sunaudota jūsų namuose, o ne eksportuota į tinklą.
+energy.solar_used_unknown Iš karto suvartojamos saulės energijos nebuvo galima apskaičiuoti
+energy.source Šaltinis
+energy.sufficiency Savarankiškumas
+energy.sufficiency_info Ši kortelė rodo, kiek jūsų namuose sunaudotos elektros energijos buvo pagaminta iš vietoje esančių šaltinių (pvz., saulės baterijų ar baterijų).
+energy.sufficiency_unknown Nepavyko apskaičiuoti savarankiškumo
+energy.sum Iš viso
+energy.this_month Šį mėnesį
+energy.this_quarter Šį ketvirtį
+energy.this_week Šią savaitę
+energy.this_year Šiais metais
+energy.total_costs Visos išlaidos
+energy.total_produced Pagaminta {num}
+energy.total_used Iš viso {num}
+energy.untracked nesekamas
+energy.untracked_use Neapskaitytas vartojimas
+energy.usage Energija
+energy.water Vanduo
+energy.water_total Vanduo iš viso
+energy.yesterday Vakar
+error Klaida
+event.add Pridėti įvykį
+event.adjusted Įvykio pabaiga buvo pakoreguota, kad būtų išvengta neigiamos trukmės
+event.all_day Visą dieną
+event.calendar Kalendorius
+event.confirm Atnaujinti
+event.delete Ištrinti įvykį
+event.delete_one Ar norite ištrinti šį įvykį?
+event.delete_which Kuriuos įvykius norite ištrinti?
+event.duration Įvykio trukmė netinkama. Patikrinkite pradžios ir pabaigos datą.
+event.edit Redaguoti įvykį
+event.end Pabaiga:
+event.future Šis ir visi būsimi įvykiai
+event.location Vieta
+event.save Išsaugoti įvykį
+event.start Pradžia:
+event.this Tik šis įvykis
+event.title Santrauka
+event.update Atnaujinti įvykį
+event.update_which Kuriuos įvykius norite atnaujinti?
+events_failed Nepavyko gauti kalendorių įvykių
+exact.12 {ii}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high aukštas
+hour.12 {ii} {a}
+hour.24 {hh}
+installing Įdiegiama
+last_triggered Paskutinį kartą suaktyvinta
+legend.less Mažiau
+legend.more Daugiau
+loading_history Įkeliama būsenos retrospektyva…
+loading_statistics Įkeliama statistika
+lock Užrakinti
+log.activated Aktyvuota
+log.by Pagal {name}
+log.by_automation Automatizuojant: {name}
+log.by_script Pagal scenarijų: {name}
+log.by_state Pagal būsenos pasikeitimą: {name}
+log.command_sent Komanda išsiųsta
+log.detected Aptikta
+log.devices_gone.f {count} Šios kortelės naudojami įrenginiai nebeegzistuoja.
+log.devices_gone.o Šios kortelės naudojamas įrenginys nebėra.
+log.devices_gone.x {count} Šios kortelės naudojami įrenginiai nebeegzistuoja.
+log.empty Nerasta jokios veiklos.
+log.event_detected Aptiktas įvykis
+log.manual_event Gautas rankinis įvykis
+log.no_cause Šios veiklos priežastis nebuvo užfiksuota.
+log.pressed Presuotas
+log.responded Atsakė
+log.scanned Nuskaityta
+log.scheduled Suplanuota
+log.sent Išsiųsta
+log.spoke Stipinas
+log.starting Pradedamas Home Assistant
+log.stopping Home Assistant sustoja
+log.transcribed Transkribuota
+log.triggered Suaktyvinta
+log.updated Atnaujinta
+log.via Per {name}
+low žemas
+mini.12 {d}, {E} {ii}:{min} {a}
+mini.24 {d}, {E} {hh}:{min}
+more.aggregate 5 minučių apibendrinta
+more.attributes Atributai
+more.details Išsami informacija
+more.entity Subjektas
+more.history Istorija
+more.last_changed Paskutinį kartą pakeista
+more.last_updated Paskutinį kartą atnaujinta
+more.logbook Veikla
+more.state Būsena
+names.B 01|02|03|04|05|06|07|08|09|10|11|12
+names.E pr|an|tr|kt|pn|št|sk
+names.M sausis|vasaris|kovas|balandis|gegužė|birželis|liepa|rugpjūtis|rugsėjis|spalis|lapkritis|gruodis
+names.M1 sausio|vasario|kovo|balandžio|gegužės|birželio|liepos|rugpjūčio|rugsėjo|spalio|lapkričio|gruodžio
+names.W pirmadienis|antradienis|trečiadienis|ketvirtadienis|penktadienis|šeštadienis|sekmadienis
+never Niekada
+night Naktis
+no_events Nėra įvykių rodyti
+no_forecast Prognozės duomenų nėra
+no_history Būsenos istorija nerasta.
+no_statistics Statistika nerasta
+none Nėra
+not_found Subjektas nerastas
+number.decimal ,
+number.from 4
+number.group  
+number.minus −
+open Atverti
+overview Apžvalga
+panel.apps Programėlės
+panel.calendar Kalendorius
+panel.climate Klimatas
+panel.config Nustatymai
+panel.energy Energija
+panel.history Istorija
+panel.home Apžvalga
+panel.light Šviesos
+panel.logbook Veikla
+panel.maintenance Priežiūra
+panel.map Žemėlapis
+panel.media_browser Medijos naršyklė
+panel.profile Profilis
+panel.security Apsauga
+panel.states Apžvalga
+panel.todo Užduočių sąrašai
+plural xoffffffffxxxxxxxxxxxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxxxxxxxxxxxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffff
+pm popiet
+preparing Ruošiama
+presets Išankstiniai nustatymai
+press Paspauskite
+range {y:1}-{mm:1}-{dd:1} – {y:2}-{mm:2}-{dd:2}
+range.month {y:1}-{mm:1}-{dd:1} – {y:2}-{mm:2}-{dd:2}
+range.year {y:1}-{mm:1}-{dd:1} – {y:2}-{mm:2}-{dd:2}
+remote.activity Dabartinė veikla
+repeat Kartoti
+repeat.after Po
+repeat.count Pabaigti po
+repeat.daily Kas dieną
+repeat.days dienos
+repeat.end Pabaiga
+repeat.interval Pakartotinis intervalas
+repeat.last Pabaigti
+repeat.monthly Kas mėnesį
+repeat.months mėnesiai
+repeat.never Niekada
+repeat.none Ne kartoti
+repeat.on Kartoti kas mėnesį
+repeat.times įvykiai
+repeat.until Įjungta
+repeat.weekly Kas savaitę
+repeat.weeks savaitės
+repeat.yearly Kasmet
+rule.and id
+rule.day diena
+rule.days dienos
+rule.every kiekvieną
+rule.for kuriam laikui
+rule.in į
+rule.last paskutinis
+rule.month mėnuo
+rule.months mėnesiai
+rule.on kuriuo metu
+rule.on_the kuriuo metu
+rule.time laikas
+rule.times laikai
+rule.until iki
+rule.week savaitė
+rule.weekday savaitės diena
+rule.weekdays savaitgaliais
+rule.weeks savaitės
+rule.year metai
+rule.years metai
+run Paleisti
+script.idle Tuščia eiga
+script.parallel {active} veikia…
+script.queued {queued} eilėje
+script.running Vyksta…
+seconds.24 {h}:{min}:{sec}
+set_date Nustatyti datą
+settings.automation Automatizacijos
+settings.devices Prietaisai
+settings.entities Subjektų registras
+settings.integrations Integracijos
+settings.scene Scenos
+settings.script Scenarijai
+settings.tools Įrankiai
+sound_mode Garso režimas
+source Šaltinis
+source_history Šaltinis: istorija
+source_stats Šaltinis: Ilgalaikė statistika
+statistic.change pakeisti
+statistic.max maks
+statistic.mean vidurkis
+statistic.state būsena
+statistic.sum suma
+style.full {y} m. {M1} {d} d., {W}
+style.long {y} m. {M1} {d} d.
+style.medium {y}-{mm}-{dd}
+style.short {y}-{mm}-{dd}
+sun.azimuth Azimutas
+sun.elevation Aukštis
+sun.rising Kyla
+sun.setting Nustatymas
+target Tikslas
+target_humidity {name} tikslinė oro drėgmė
+target_temperature {name} norima temperatūra
+target_temperature_mode {name} norima temperatūra {mode}
+task.delete Ištrinti elementą
+task.description Aprašymas
+task.due Terminas:
+task.edit Redaguoti elementą
+task.name Užduoties pavadinimas
+task.pick Pasirinkite datą
+task.question Ar norite ištrinti šį elementą?
+task.required Ne visi privalomi laukai yra užpildyti
+task.save Išsaugoti elementą
+tentative Preliminarus
+time.24 {h}:{min}
+timer.finish Baigti
+timer.pause Pauzė
+timer.set Nustatyti
+timer.start Paleisti
+today Šiandien
+todo.remove Pašalinti užbaigtus elementus?
+todo.remove.f {count} elementai bus visam laikui ištrinti iš darbų sąrašo.
+todo.remove.o {count} elementas bus visam laikui ištrinti iš darbų sąrašo.
+todo.remove.x {count} elementų bus visam laikui ištrinti iš darbų sąrašo.
+todo_add Pridėti elementą
+todo_clear Pašalinkite užbaigtus elementus
+todo_done Užbaigta
+todo_empty Neturite jokių darbų!
+todo_no_status Nėra būsenos
+todo_open Aktyvus
+todo_reorder Pertvarkyti elementus
+todo_reorder_end Išeikite iš pertvarkymo režimo
+tomorrow Rytoj
+unavailable Nepasiekiamas
+unit.day.f {n} dienos
+unit.day.o {n} diena
+unit.day.x {n} dienų
+unit.hour.f {n} valandos
+unit.hour.o {n} valanda
+unit.hour.x {n} valandų
+unit.minute.f {n} minutės
+unit.minute.o {n} minutė
+unit.minute.x {n} minučių
+unit.month.f {n} mėnesiai
+unit.month.o {n} mėnuo
+unit.month.x {n} mėnesių
+unit.second.f {n} sekundės
+unit.second.o {n} sekundė
+unit.second.x {n} sekundžių
+unit.week.f {n} savaitės
+unit.week.o {n} savaitė
+unit.week.x {n} savaičių
+unit.year.f {n} metai
+unit.year.o {n} metai
+unit.year.x {n} metų
+unknown Nežinoma
+unlock Atrakinti
+update.announcement Skaitykite pranešimą apie išleidimą
+update.automatic Įjungti automatiniai šio elemento naujinimai; todėl jo praleisti negalima. Galite įdiegti šį naujinimą dabar arba palaukti, kol Home Assistant tai padarys automatiškai.
+update.backup Sukurti atsarginę kopiją
+update.clear Išvalyti praleidimą
+update.install Atnaujinti
+update.keep_backup Išsaugokite paskutinės versijos atsarginę kopiją
+update.restore Kad būtų lengva atkurti versiją {version}
+update.skip Praleisti
+wind.e R
+wind.ene RŠR
+wind.ese RPR
+wind.n Š
+wind.ne ŠR
+wind.nne ŠŠR
+wind.nnw ŠŠV
+wind.nw ŠV
+wind.s P
+wind.se PR
+wind.sse PPR
+wind.ssw PPV
+wind.sw PV
+wind.w V
+wind.wnw VŠV
+wind.wsw VPV
+yesterday Vakar

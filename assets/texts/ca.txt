@@ -1,0 +1,473 @@
+activate Activa
+ago.day.-1 ahir
+ago.day.-2 abans-d’ahir
+ago.day.0 avui
+ago.day.1 demà
+ago.day.2 demà passat
+ago.day.next.o d’aquí a {n} dia
+ago.day.next.x d’aquí a {n} dies
+ago.day.past.o fa {n} dia
+ago.day.past.x fa {n} dies
+ago.hour.0 aquesta hora
+ago.hour.next.o d’aquí a {n} hora
+ago.hour.next.x d’aquí a {n} hores
+ago.hour.past.o fa {n} hora
+ago.hour.past.x fa {n} hores
+ago.minute.0 aquest minut
+ago.minute.next.o d’aquí a {n} minut
+ago.minute.next.x d’aquí a {n} minuts
+ago.minute.past.o fa {n} minut
+ago.minute.past.x fa {n} minuts
+ago.month.-1 el mes passat
+ago.month.0 aquest mes
+ago.month.1 el mes que ve
+ago.month.next.o d’aquí a {n} mes
+ago.month.next.x d’aquí a {n} mesos
+ago.month.past.o fa {n} mes
+ago.month.past.x fa {n} mesos
+ago.second.0 ara
+ago.second.next.o d’aquí a {n} segon
+ago.second.next.x d’aquí a {n} segons
+ago.second.past.o fa {n} segon
+ago.second.past.x fa {n} segons
+ago.week.-1 la setmana passada
+ago.week.0 aquesta setmana
+ago.week.1 la setmana que ve
+ago.week.next.o d’aquí a {n} setmana
+ago.week.next.x d’aquí a {n} setmanes
+ago.week.past.o fa {n} setmana
+ago.week.past.x fa {n} setmanes
+ago.year.-1 l’any passat
+ago.year.0 enguany
+ago.year.1 l’any que ve
+ago.year.next.o d’aquí a {n} any
+ago.year.next.x d’aquí a {n} anys
+ago.year.past.o fa {n} any
+ago.year.past.x fa {n} anys
+ago_short.day.-1 ahir
+ago_short.day.-2 abans-d’ahir
+ago_short.day.0 avui
+ago_short.day.1 demà
+ago_short.day.2 demà passat
+ago_short.day.next.o d’aquí a {n} dia
+ago_short.day.next.x d’aquí a {n} dies
+ago_short.day.past.o fa {n} dia
+ago_short.day.past.x fa {n} dies
+ago_short.hour.0 aquesta hora
+ago_short.hour.next.o d’aquí a {n} h
+ago_short.hour.next.x d’aquí a {n} h
+ago_short.hour.past.o fa {n} h
+ago_short.hour.past.x fa {n} h
+ago_short.minute.0 aquest minut
+ago_short.minute.next.o d’aquí a {n} min
+ago_short.minute.next.x d’aquí a {n} min
+ago_short.minute.past.o fa {n} min
+ago_short.minute.past.x fa {n} min
+ago_short.month.-1 el mes passat
+ago_short.month.0 aquest mes
+ago_short.month.1 el mes que ve
+ago_short.month.next.o d’aquí a {n} mes
+ago_short.month.next.x d’aquí a {n} mesos
+ago_short.month.past.o fa {n} mes
+ago_short.month.past.x fa {n} mesos
+ago_short.second.0 ara
+ago_short.second.next.o d’aquí a {n} s
+ago_short.second.next.x d’aquí a {n} s
+ago_short.second.past.o fa {n} s
+ago_short.second.past.x fa {n} s
+ago_short.week.-1 la setm. passada
+ago_short.week.0 aquesta setm.
+ago_short.week.1 la setm. que ve
+ago_short.week.next.o d’aquí a {n} setm.
+ago_short.week.next.x d’aquí a {n} setm.
+ago_short.week.past.o fa {n} setm.
+ago_short.week.past.x fa {n} setm.
+ago_short.year.-1 l’any passat
+ago_short.year.0 enguany
+ago_short.year.1 l’any que ve
+ago_short.year.next.o d’aquí a {n} any
+ago_short.year.next.x d’aquí a {n} anys
+ago_short.year.past.o fa {n} any
+ago_short.year.past.x fa {n} anys
+all_day Tot el dia
+am a. m.
+area_not_found No s'ha trobat l'àrea.
+arm Activa
+arm_away Activa, a fora
+arm_custom_bypass Bypass personalitzat
+arm_home Activa, a casa
+arm_night Activa, nit
+arm_vacation Activa, mode vacances
+attribute.assumed_state Estat assumit
+attribute.attribution Atribució
+attribute.device_class Classe de dispositiu
+attribute.entity_picture Imatge d'entitat
+attribute.friendly_name Sobrenom
+attribute.icon Icona
+attribute.supported_features Funcions compatibles
+attribute.unit_of_measurement Unitat de mesura
+automation.trigger Executa accions
+badge.armed Activ.
+badge.arming Activ.
+badge.disarmed Desact.
+badge.home A casa
+badge.not_home Fora
+badge.pending Pend.
+badge.triggered Dispara.
+badge.unavailable No disp.
+badge.unknown Descon.
+both.long {date}, a les {time}
+both.short {date}, {time}
+calendar.failed No s'han pogut carregar els esdeveniments d'aquest calendari
+calendar.more +{count} més
+calendar.none Cap esdeveniment en els pròxims 7 dies
+calendar.upcoming Pròxims esdeveniments
+cancel Cancel·la
+cancel_all Cancel·la'ls tots
+choose_dashboard Tria un panell
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Codi
+counter.decrement Disminueix
+counter.increment Incrementa
+counter.reset Restableix
+current_humidity Humitat actual: {name}
+current_temperature Temperatura actual de {name}
+currently Actual
+date.long {d} {M1} del {y}
+date.medium {d} {B1} del {y}
+date.month {M} del {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B1}
+date.weekday {W}, {d} {M1}
+date.weekday_short {E}, {d} {B1}
+day Dia
+delete Elimina
+disarm Desactiva
+distribution.classes Totes les entitats han de tenir la mateixa classe de dispositiu. Trobades:
+distribution.domains Totes les entitats han de ser del mateix domini. Trobats:
+distribution.empty Afegeix entitats a mostrar al gràfic de distribució
+distribution.no_data No hi ha dades a mostrar. Totes les entitats estan ocultes o tenen valors zero.
+door_confirm Segur que vols obrir?
+door_done Fet
+door_open Obre porta
+duration Durada
+effect Efecte
+empty_value (valor buit)
+energy.all_exported Energia total exportada: {value} kWh
+energy.all_imported Energia total importada: {value} kWh
+energy.balance Balanç d'energia de xarxa
+energy.battery Bateria
+energy.battery_total Total de bateria
+energy.carbon Electricitat consumida baixa en carboni
+energy.carbon_info Aquesta targeta indica quina quantitat d'electricitat consumida a casa s'ha generat utilitzant combustibles no fòssils com per exemple solar, eòlica i nuclear. Com més alt, millor!
+energy.carbon_unknown No s'ha pogut calcular l'electricitat consumida amb baixes emissions de carboni
+energy.charged {name} carregat
+energy.combine Combina fonts
+energy.consumed Consumida {name}
+energy.discharged {name} descarregat
+energy.energy Energia
+energy.exported {name} exportat
+energy.forecast Previsió {name}
+energy.gas_total Total de gas
+energy.go_to_dashboard Ves al panell d'energia
+energy.grid Xarxa
+energy.grid_total Total de la xarxa
+energy.imported {name} importat
+energy.last_12_months Últims 12 mesos
+energy.last_30 Últims 30 dies
+energy.last_365 Últims 356 dies
+energy.last_7 Últims 7 dies
+energy.loading Carregant…
+energy.low_carbon Baix en carboni
+energy.net_exported Energia neta exportada: {value} kWh
+energy.net_from_grid Consum net importat de la xarxa
+energy.net_imported Energia neta importada: {value} kWh
+energy.net_to_grid Producció neta exportada a la xarxa
+energy.neutral_info Aquesta targeta indica el consum d'energia de la xarxa.
+energy.next Següent
+energy.no_data No hi ha dades per mostrar. Les noves dades poden tardar fins a dues hores a aparèixer després de configurar un panell d'energia.
+energy.no_data_period No hi ha dades per a aquest període.
+energy.no_solar No has produït energia solar
+energy.now Ara
+energy.other Altres
+energy.other_devices.o {count} altre dispositiu
+energy.other_devices.x {count} altres dispositius
+energy.over_reported Consum sobre-reportat
+energy.power_used Consum
+energy.previous Anterior
+energy.production Producció {name}
+energy.select Selecciona
+energy.solar_total Total solar
+energy.solar_used Energia solar autoconsumida
+energy.solar_used_info Aquesta targeta indica quina quantitat de l'energia solar produïda s'ha utilitzat a casa en lloc de ser exportada a la xarxa.
+energy.solar_used_unknown No s'ha pogut calcular l'energia solar autoconsumida
+energy.source Font
+energy.sufficiency Autosuficiència
+energy.sufficiency_info Aquesta targeta indica com és d'autosuficient la teva llar, és a dir, quanta electricitat ha consumit de fonts in situ (com ara plaques fotovoltaiques o bateries).
+energy.sufficiency_unknown No s'ha pogut calcular l'autosuficiència
+energy.this_month Aquest mes
+energy.this_quarter Aquest trimestre
+energy.this_week Aquesta setmana
+energy.this_year Aquest any
+energy.total_costs Costos totals
+energy.total_produced Total produït: {num}
+energy.total_used Total: {num}
+energy.untracked sense seguiment
+energy.untracked_use Consum sense seguiment
+energy.usage Energia
+energy.water Aigua
+energy.water_total Total d'aigua
+energy.yesterday Ahir
+event.add Afegeix esdeveniment
+event.adjusted El final de l'esdeveniment s'ha ajustat per evitar una durada negativa
+event.all_day Tot el dia
+event.calendar Calendari
+event.confirm Actualitza
+event.delete Elimina esdeveniment
+event.delete_one Vols eliminar aquest esdeveniment?
+event.delete_which Quins esdeveniments vols eliminar?
+event.duration La durada de l'esdeveniment és invàlida. Comprova la data d'inici i de finalització.
+event.edit Edita esdeveniment
+event.end Final:
+event.future Aquest i tots els esdeveniments futurs
+event.location Ubicació
+event.save Desa esdeveniment
+event.start Inici:
+event.this Només aquest esdeveniment
+event.title Resum
+event.update Actualitza l'esdeveniment
+event.update_which Quins esdeveniments vols actualitzar?
+events_failed No s'han pogut obtenir els esdeveniments dels calendaris
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high alt
+hour.12 {i} {a}
+hour.24 {hh}
+installing Instal·lant
+last_triggered Última execució
+legend.less Menys
+legend.more Més
+loading_history Carregant historial d'estats…
+loading_statistics Carregant estadístiques…
+lock Bloqueja
+log.activated Activat
+log.by Per {name}
+log.by_automation Per l'automatització: {name}
+log.by_script Per l'script: {name}
+log.by_state Per canvi d'estat: {name}
+log.command_sent Comanda enviada
+log.detected Detectat
+log.devices_gone.o Un dispositiu utilitzat per aquesta targeta ja no existeix.
+log.devices_gone.x {count} dispositius utilitzats per aquesta targeta ja no existeixen.
+log.empty No s'ha trobat cap activitat.
+log.event_detected Esdeveniment detectat
+log.manual_event Esdeveniment manual rebut
+log.no_cause No s'ha registrat la causa d'aquesta activitat.
+log.pressed Premut
+log.ran Executat
+log.responded Respost
+log.scanned Escanejat
+log.scheduled Programació
+log.sent Enviat
+log.spoke Parlat
+log.starting Home Assistant iniciant-se
+log.stopping Home Assistant aturant-se
+log.transcribed Transcrit
+log.triggered Disparat
+log.updated Actualitzat
+low baix
+mini.12 {E} {d} {i}:{min} {a}
+mini.24 {E} {d} {hh}:{min}
+more.aggregate 5 minuts agregats
+more.attributes Atributs
+more.details Detalls
+more.entity Entitat
+more.history Historial
+more.last_changed Últim canvi
+more.last_updated Última actualització
+more.logbook Activitat
+more.state Estat
+names.B gen.|febr.|març|abr.|maig|juny|jul.|ag.|set.|oct.|nov.|des.
+names.B1 de gen.|de febr.|de març|d’abr.|de maig|de juny|de jul.|d’ag.|de set.|d’oct.|de nov.|de des.
+names.E dl.|dt.|dc.|dj.|dv.|ds.|dg.
+names.M gener|febrer|març|abril|maig|juny|juliol|agost|setembre|octubre|novembre|desembre
+names.M1 de gener|de febrer|de març|d’abril|de maig|de juny|de juliol|d’agost|de setembre|d’octubre|de novembre|de desembre
+names.W dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge
+never Mai
+night Nit
+no_events No hi ha esdeveniments per mostrar
+no_forecast No hi ha dades de previsió disponibles
+no_history No s'ha trobat cap historial d'estats.
+no_statistics No s'han trobat estadístiques.
+none Cap
+not_found Entitat no trobada
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Obre
+overview Visió general
+panel.apps Aplicacions
+panel.calendar Calendari
+panel.climate Climatització
+panel.config Configuració
+panel.demo Demostració
+panel.energy Energia
+panel.history Historial
+panel.home Visió general
+panel.light Llums
+panel.logbook Activitat
+panel.maintenance Manteniment
+panel.map Mapa
+panel.media_browser Multimèdia
+panel.profile Perfil
+panel.security Seguretat
+panel.states Visió general
+panel.todo Llistes de tasques
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm p. m.
+preparing Preparant
+presets Preconfiguracions
+press Prem
+range {d:1} {B1:1} {y:1} – {d:2} {B1:2} {y:2}
+range.month {d:1}–{d:2} {B1:2} {y:2}
+range.year {d:1} {B1:1} – {d:2} {B1:2} {y:2}
+remote.activity Activitat actual
+repeat Repeteix
+repeat.after Després de
+repeat.count Finalització després de
+repeat.daily Diàriament
+repeat.days dies
+repeat.end Finalització
+repeat.interval Interval de repetició
+repeat.last Finalització el dia
+repeat.monthly Mensualment
+repeat.months mesos
+repeat.never Mai
+repeat.none Sense repetició
+repeat.on Repeteix mensualment
+repeat.times ocurrències
+repeat.until El dia
+repeat.weekly Setmanalment
+repeat.weeks setmanes
+repeat.yearly Anualment
+rule.and i
+rule.day dia
+rule.days dies
+rule.every cada
+rule.for durant
+rule.in a
+rule.last darrer
+rule.month mes
+rule.months mesos
+rule.on el
+rule.on_the el
+rule.time vegada
+rule.times vegades
+rule.until fins
+rule.week setmana
+rule.weekday laborable
+rule.weekdays laborables
+rule.weeks setmanes
+rule.year any
+rule.years anys
+run Executa
+script.idle Inactiu
+script.parallel {active} en execució…
+script.queued {queued} en cua
+script.running Executant-se…
+seconds.24 {h}:{min}:{sec}
+set_date Configura data
+settings.automation Automatitzacions
+settings.devices Dispositius
+settings.entities Entitats
+settings.integrations Integracions
+settings.scene Escenes
+settings.script Programes (scripts)
+settings.tools Eines
+sound_mode Mode de so
+source Entrada
+source_history Font: historial
+source_stats Font: estadístiques de llarga durada
+statistic.change canvi
+statistic.max màx.
+statistic.mean mitjana
+statistic.min mín.
+statistic.state estat
+statistic.sum suma
+style.full {W}, {d} {M1} del {y}
+style.long {d} {M1} del {y}
+style.medium {d} {B1} {y}
+style.short {d}/{m}/{yy}
+sun.azimuth Azimut
+sun.elevation Elevació
+sun.rising Sortida de sol
+sun.setting Posta de sol
+target Objectiu
+target_humidity Temperatura desitjada de {name}
+target_temperature Temperatura desitjada de {name}
+target_temperature_mode Temperatura desitjada de {name} {mode}
+task.delete Elimina element
+task.description Descripció
+task.due Data de venciment:
+task.edit Edita element
+task.name Nom de la tasca
+task.pick Selecciona data
+task.question Vols eliminar aquest element?
+task.required No s'han omplert tots els camps obligatoris
+task.save Desa element
+tentative Provisional
+time.24 {h}:{min}
+timer.finish Finalitza
+timer.pause Pausa
+timer.set Configura
+timer.start Inicia
+today Avui
+todo.remove Vols eliminar els elements seleccionats?
+todo.remove.o {count} element s'eliminarà permanentment de la llista de tasques.
+todo.remove.x {count} elements s'eliminaran permanentment de la llista de tasques.
+todo_add Afegeix element
+todo_clear Elimina elements seleccionats
+todo_done Completat
+todo_empty No tens elements a la llista de tasques!
+todo_no_status Sense estat
+todo_open Actius
+todo_reorder Reordena elements
+todo_reorder_end Surt del mode reordenació
+tomorrow Demà
+unavailable No disponible
+unit.day.o {n} dia
+unit.day.x {n} dies
+unit.hour.o {n} hora
+unit.hour.x {n} hores
+unit.minute.o {n} minut
+unit.minute.x {n} minuts
+unit.month.o {n} mes
+unit.month.x {n} mesos
+unit.second.o {n} segon
+unit.second.x {n} segons
+unit.week.o {n} setmana
+unit.week.x {n} setmanes
+unit.year.o {n} any
+unit.year.x {n} anys
+unknown Desconegut
+unlock Desbloqueja
+update.announcement Llegeix les notes de la versió
+update.automatic S'han activat les actualitzacions automàtiques d'aquest element, per tant, no es pot ometre. Pots instal·lar aquesta actualització ara o esperar que Home Assistant ho faci automàticament.
+update.backup Crea còpia de seguretat
+update.clear Esborra els omesos
+update.install Actualitza
+update.keep_backup Conserva una còpia de seguretat de l'última versió
+update.restore Per restaurar fàcilment a la versió {version}
+update.skip Omet
+wind.nnw NNO
+wind.nw NO
+wind.ssw SSO
+wind.sw SO
+wind.w O
+wind.wnw ONO
+wind.wsw OSO
+yesterday Ahir

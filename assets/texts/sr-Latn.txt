@@ -1,0 +1,521 @@
+activate Aktivirajte
+ago.day.-1 juče
+ago.day.-2 prekjuče
+ago.day.0 danas
+ago.day.1 sutra
+ago.day.2 prekosutra
+ago.day.next.f za {n} dana
+ago.day.next.o za {n} dan
+ago.day.next.x za {n} dana
+ago.day.past.f pre {n} dana
+ago.day.past.o pre {n} dana
+ago.day.past.x pre {n} dana
+ago.hour.0 ovog sata
+ago.hour.next.f za {n} sata
+ago.hour.next.o za {n} sat
+ago.hour.next.x za {n} sati
+ago.hour.past.f pre {n} sata
+ago.hour.past.o pre {n} sata
+ago.hour.past.x pre {n} sati
+ago.minute.0 ovog minuta
+ago.minute.next.f za {n} minuta
+ago.minute.next.o za {n} minut
+ago.minute.next.x za {n} minuta
+ago.minute.past.f pre {n} minuta
+ago.minute.past.o pre {n} minuta
+ago.minute.past.x pre {n} minuta
+ago.month.-1 prošlog meseca
+ago.month.0 ovog meseca
+ago.month.1 sledećeg meseca
+ago.month.next.f za {n} meseca
+ago.month.next.o za {n} mesec
+ago.month.next.x za {n} meseci
+ago.month.past.f pre {n} meseca
+ago.month.past.o pre {n} meseca
+ago.month.past.x pre {n} meseci
+ago.second.0 sada
+ago.second.next.f za {n} sekunde
+ago.second.next.o za {n} sekundu
+ago.second.next.x za {n} sekundi
+ago.second.past.f pre {n} sekunde
+ago.second.past.o pre {n} sekunde
+ago.second.past.x pre {n} sekundi
+ago.week.-1 prošle nedelje
+ago.week.0 ove nedelje
+ago.week.1 sledeće nedelje
+ago.week.next.f za {n} nedelje
+ago.week.next.o za {n} nedelju
+ago.week.next.x za {n} nedelja
+ago.week.past.f pre {n} nedelje
+ago.week.past.o pre {n} nedelje
+ago.week.past.x pre {n} nedelja
+ago.year.-1 prošle godine
+ago.year.0 ove godine
+ago.year.1 sledeće godine
+ago.year.next.f za {n} godine
+ago.year.next.o za {n} godinu
+ago.year.next.x za {n} godina
+ago.year.past.f pre {n} godine
+ago.year.past.o pre {n} godine
+ago.year.past.x pre {n} godina
+ago_short.day.-1 juče
+ago_short.day.-2 prekjuče
+ago_short.day.0 danas
+ago_short.day.1 sutra
+ago_short.day.2 prekosutra
+ago_short.day.next.f za {n} d.
+ago_short.day.next.o za {n} d.
+ago_short.day.next.x za {n} d.
+ago_short.day.past.f pre {n} d.
+ago_short.day.past.o pre {n} d.
+ago_short.day.past.x pre {n} d.
+ago_short.hour.0 ovog sata
+ago_short.hour.next.f za {n} č.
+ago_short.hour.next.o za {n} č.
+ago_short.hour.next.x za {n} č.
+ago_short.hour.past.f pre {n} č.
+ago_short.hour.past.o pre {n} č.
+ago_short.hour.past.x pre {n} č.
+ago_short.minute.0 ovog minuta
+ago_short.minute.next.f za {n} min.
+ago_short.minute.next.o za {n} min.
+ago_short.minute.next.x za {n} min.
+ago_short.minute.past.f pre {n} min.
+ago_short.minute.past.o pre {n} min.
+ago_short.minute.past.x pre {n} min.
+ago_short.month.-1 prošlog mes.
+ago_short.month.0 ovog mes.
+ago_short.month.1 sledećeg mes.
+ago_short.month.next.f za {n} mes.
+ago_short.month.next.o za {n} mes.
+ago_short.month.next.x za {n} mes.
+ago_short.month.past.f pre {n} mes.
+ago_short.month.past.o pre {n} mes.
+ago_short.month.past.x pre {n} mes.
+ago_short.second.0 sada
+ago_short.second.next.f za {n} sek.
+ago_short.second.next.o za {n} sek.
+ago_short.second.next.x za {n} sek.
+ago_short.second.past.f pre {n} sek.
+ago_short.second.past.o pre {n} sek.
+ago_short.second.past.x pre {n} sek.
+ago_short.week.-1 prošle ned.
+ago_short.week.0 ove ned.
+ago_short.week.1 sledeće ned.
+ago_short.week.next.f za {n} ned.
+ago_short.week.next.o za {n} ned.
+ago_short.week.next.x za {n} ned.
+ago_short.week.past.f pre {n} ned.
+ago_short.week.past.o pre {n} ned.
+ago_short.week.past.x pre {n} ned.
+ago_short.year.-1 prošle god.
+ago_short.year.0 ove god.
+ago_short.year.1 sledeće god.
+ago_short.year.next.f za {n} god.
+ago_short.year.next.o za {n} god.
+ago_short.year.next.x za {n} god.
+ago_short.year.past.f pre {n} god.
+ago_short.year.past.o pre {n} god.
+ago_short.year.past.x pre {n} god.
+all_day Cеo dan
+am AM
+area_not_found Prostorija nije pronađena.
+arm Aktiviran
+arm_away Režim van kuće
+arm_custom_bypass Prilagođeni režim
+arm_home Kućni režim
+arm_night Noćni režim
+arm_vacation Režim odmora
+attribute.assumed_state Pretpostavljeno stanje
+attribute.attribution Zasluge
+attribute.device_class Klasa uređaja
+attribute.entity_picture Slika entiteta
+attribute.friendly_name Prepoznatljiv naziv
+attribute.icon Ikona
+attribute.supported_features Podržane funkcije
+attribute.unit_of_measurement Jedinica mere
+automation.trigger Pokreni akcije
+badge.armed Aktiviran
+badge.arming Aktiviranje
+badge.disarmed Deaktivirano
+badge.home Kuća
+badge.not_home Odsustvo
+badge.pending Na čekanju
+badge.triggered Okid.
+badge.unavailable Nedost.
+badge.unknown Nep.
+both.long {date} {time}
+both.short {date} {time}
+calendar.failed Nije moguće učitati događaje za ovaj kalendar
+calendar.more + još {count}
+calendar.none Nema događaja u narednih 7 dana
+calendar.upcoming Predstojeći događaji
+cancel Otkaži
+cancel_all Otkaži sve
+choose_dashboard Premeštanje prikaza na kontrolnu tablu
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Kod
+counter.decrement Smanji
+counter.increment Povećaj
+counter.reset Resetuj
+current_humidity {name} trenutna vlažnost
+current_temperature {name} trenutna temperatura
+currently Trenutno
+date.long {d}. {M} {y}.
+date.medium {d}. {B} {y}.
+date.month {M} {y}.
+date.numeric {d}. {m}. {y}.
+date.short {d}. {B}
+date.weekday {W}, {d}. {M}
+date.weekday_short {E} {d}. {B}
+day Dan
+delete Obriši
+disarm Deaktiviraj
+distribution.classes Svi entiteti moraju imati istu klasu uređaja. Pronađeno:
+distribution.domains Svi entiteti moraju biti iz istog domena. Pronađeno:
+distribution.empty Dodaj entitete za prikaz u grafikonu distribucije
+distribution.no_data Nema podataka za prikaz. Svi entiteti su skriveni ili imaju nultu vrednost.
+door_confirm Potvrda otvaranja?
+door_done Gotovo
+door_open Otvori vrata
+duration Trajanje
+effect Efekat
+empty_value (prazna vrednost)
+energy.all_exported Ukupno isporučena energija: {value} kWh
+energy.all_imported Ukupno preuzeta energija: {value} kWh
+energy.balance Balans energije mreže
+energy.battery Baterija
+energy.battery_total Ukupna baterija
+energy.carbon Potrošena niskougljenična električna energija
+energy.carbon_info Ova kartica prikazuje koliki je udeo električne energije potrošene u vašem domu proizveden iz fosilno neutralnih izvora, kao što su solarna energija, vetar i nuklearna energija. Što je procenat veći, to bolje!
+energy.carbon_unknown Potrošena niskougljenična električna energija nije mogla biti izračunata
+energy.charged {name} – napunjeno
+energy.combine Kombinuj izvore
+energy.consumed {name} – potrošeno
+energy.cost Trošak
+energy.discharged {name} ispražnjeno
+energy.energy Potrošnja
+energy.exported {name} – izvezeno
+energy.forecast Prognoza {name}
+energy.gas_total Ukupna potrošnja gasa
+energy.go_to_dashboard Idi na energetsku kontrolnu tablu
+energy.grid Mreža
+energy.grid_total Mreža ukupno
+energy.imported {name} – uvezeno
+energy.last_12_months Poslednjih 12 meseci
+energy.last_30 Poslednjih 30 dana
+energy.last_365 Poslednjih 365 dana
+energy.last_7 Poslednjih 7 dana
+energy.loading Učitavanje…
+energy.low_carbon Niskougljenični
+energy.net_exported Neto isporučena energija: {value} kWh
+energy.net_from_grid Neto uvezeno iz mreže
+energy.net_imported Neto preuzeta energija: {value} kWh
+energy.net_to_grid Neto izvezeno u mrežu
+energy.neutral_info Ova kartica prikazuje vašu potrošnju energije iz mreže.
+energy.next Sledeći
+energy.no_data Nema podataka za prikazivanje. Novim podacima može biti potrebno do 2 sata da budu dostupni nakon konfiguracije kontrolne table za energiju.
+energy.no_data_period Nema podataka za ovaj period.
+energy.no_solar Uopšte niste proizveli solarnu energiju
+energy.now Trenutno
+energy.other Ostalo
+energy.other_devices.f {count} druga uređaja
+energy.other_devices.o {count} drugi uređaj
+energy.other_devices.x {count} drugih uređaja
+energy.over_reported Prevelika prijavljena potrošnja
+energy.power_used Potrošnja
+energy.previous Prethodni
+energy.production Proizvodnja {name}
+energy.select Izaberi
+energy.solar Solarna energija
+energy.solar_total Ukupna solarna proizvodnja
+energy.solar_used Samopotrošena solarna energija
+energy.solar_used_info Ova kartica prikazuje koliki je udeo proizvedene solarne energije potrošen u vašem domu, umesto da bude isporučen u mrežu.
+energy.solar_used_unknown Ne može se izračunati samopotrošena solarna energija
+energy.source Izvor
+energy.sufficiency Samoodrživost
+energy.sufficiency_info Ova kartica prikazuje koliki je udeo električne energije potrošene u vašem domu došao iz lokalnih izvora (kao što su solarni paneli ili baterije).
+energy.sufficiency_unknown Nije bilo moguće izračunati samodovoljnost
+energy.sum Ukupno
+energy.this_month Tekući mesec
+energy.this_quarter Ovog tromesečja
+energy.this_week Ova nedelja
+energy.this_year Ove godine
+energy.total_costs Ukupni troškovi
+energy.total_produced Ukupno proizvedeno: {num}
+energy.total_used Ukupno {num}
+energy.untracked nepraćeno
+energy.untracked_use Nepraćena potrošnja
+energy.usage Potrošnja
+energy.water Voda
+energy.water_total Ukupna potrošnja vode
+energy.yesterday Juče
+error Greška
+event.add Dodaj događaj
+event.adjusted Kraj događaja je pomeren kako bi se izbeglo negativno trajanje
+event.all_day Celodnevni događaj
+event.calendar Kalendar
+event.confirm Ažuriraj
+event.delete Obriši događaj
+event.delete_one Da li želite da obrišete ovaj događaj?
+event.delete_which Koje događaje želite da obrišete?
+event.duration Trajanje događaja nije ispravno. Molim proveri datum početka i kraja.
+event.edit Uredi događaj
+event.end Završetak:
+event.future Ovaj i sve buduće događaje
+event.location Lokacija
+event.save Sačuvaj događaj
+event.start Početak:
+event.this Samo ovaj događaj
+event.title Naziv
+event.update Ažuriraj događaj
+event.update_which Koje događaje želite da ažurirate?
+events_failed Nije moguće preuzeti događaje za kalendare
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high visok
+hour.12 {i} {a}
+hour.24 {hh}
+installing Instaliranje
+last_triggered Zadnje pokretanje
+legend.less Manje
+legend.more Više
+loading_history Učitavanje istorije stanja...
+loading_statistics Učitavanje statistike...
+lock Zaključaj
+log.activated Aktivirao
+log.by Od strane {name}
+log.by_automation Automatizacijom: {name}
+log.by_script Skriptom: {name}
+log.by_state Promenom stanja: {name}
+log.command_sent Poslao komandu
+log.detected Detektovao
+log.devices_gone.f {count} uređaja koje ova kartica koristi više ne postoje.
+log.devices_gone.o Uređaj koji ova kartica koristi više ne postoji.
+log.devices_gone.x {count} uređaja koje ova kartica koristi više ne postoje.
+log.empty Nema zabeleženih aktivnosti.
+log.event_detected Detektovan događaj
+log.manual_event Sistemski događaj primljen
+log.no_cause Nepoznat uzrok aktivnosti.
+log.pressed Pritisnuto
+log.ran Izvršeno
+log.responded Odgovorio
+log.scanned Skenirao
+log.scheduled Zakazano
+log.sent Poslao
+log.spoke Izgovorio
+log.starting Home Assistant se pokreće
+log.stopping Home Assistant se gasi
+log.transcribed Transkribovao
+log.triggered Pokrenuto
+log.updated Ažurirao
+log.via Putem {name}
+low nizak
+mini.12 {E} {d}. {i}:{min} {a}
+mini.24 {E} {d}. {hh}:{min}
+more.aggregate Zbirno za 5 minuta
+more.attributes Atributi
+more.details Detalji
+more.entity Entitet
+more.history Istorija
+more.last_changed Poslednja promena
+more.last_updated Poslednje ažuriranje
+more.logbook Aktivnosti
+more.state Stanje
+names.B jan|feb|mar|apr|maj|jun|jul|avg|sep|okt|nov|dec
+names.E pon|uto|sre|čet|pet|sub|ned
+names.M januar|februar|mart|april|maj|jun|jul|avgust|septembar|oktobar|novembar|decembar
+names.W ponedeljak|utorak|sreda|četvrtak|petak|subota|nedelja
+never Nikad
+night Noć
+no_events Nеma događaja za prikaz
+no_forecast Podaci o prognozi nisu dostupni
+no_history Nije pronađena istorija stanja.
+no_statistics Statistika nije pronađena.
+none Nema
+not_found Entitet nije pronađen
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Otvoreno
+overview Pregled
+panel.apps Aplikacije
+panel.calendar Kalendar
+panel.climate Klimatizacija
+panel.config Podešavanja
+panel.energy Energija
+panel.history Istorija
+panel.home Pregled
+panel.light Rasveta
+panel.logbook Aktivnosti
+panel.maintenance Održavanje
+panel.map Mapa
+panel.media_browser Mediji
+panel.profile Profil
+panel.security Bezbednost
+panel.states Pregled
+panel.todo Lista obaveza
+plural xofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxx
+pm PM
+preparing Pripremanje
+presets Vrednosti tajmera
+press Pritisni
+range {dd:1}. {B:1} {y:1}. – {dd:2}. {B:2} {y:2}.
+range.month {dd:1}.–{dd:2}. {B:2} {y:2}.
+range.year {dd:1}. {B:1} – {dd:2}. {B:2} {y:2}.
+remote.activity Trenutna aktivnost
+repeat Učestalost ponavljanja
+repeat.after Posle broja ponavljanja
+repeat.count Broj ponavljanja
+repeat.daily Dnevno ponavljanje
+repeat.days dan
+repeat.end Ograničenje ponavljanja
+repeat.interval Interval ponavljanja
+repeat.last Prestanak ponavljanja
+repeat.monthly Mesečno ponavljanje
+repeat.months mesec
+repeat.never Bez ograničenja
+repeat.none Bez ponavljanja
+repeat.on Mesečno ponavljanje
+repeat.times ciklusa
+repeat.until Određeni datum
+repeat.weekly Nedeljno ponavljanje
+repeat.weeks nedelja
+repeat.yearly Godišnje ponavljanje
+rule.and i
+rule.day dan
+rule.days dana
+rule.every svaki
+rule.for za
+rule.in u
+rule.last poslednji
+rule.month mesec
+rule.months meseci
+rule.on na
+rule.on_the na
+rule.time vreme
+rule.times puta
+rule.until do
+rule.week nedelja
+rule.weekday radni dan
+rule.weekdays dani u nedelji
+rule.weeks nedelje
+rule.year godina
+rule.years godine
+run Pokrenite
+script.idle Mirovanje
+script.parallel Izvršava se {active} …
+script.queued {queued} stavljen u red čekanja
+script.running Izvršava se…
+seconds.24 {h}:{min}:{sec}
+set_date Postavi datum
+settings.automation Automatizacije
+settings.devices Uređaji
+settings.entities Entiteti
+settings.integrations Integracije
+settings.scene Scene
+settings.script Skripte
+settings.tools Alati
+sound_mode Režim zvuka
+source Izvor
+source_history Izvor: Istorija
+source_stats Izvor: Dugoročna statistika
+statistic.change promena
+statistic.max maks
+statistic.mean srednja
+statistic.state stanje
+statistic.sum zbir
+style.full {W}, {d}. {M} {y}.
+style.long {d}. {M} {y}.
+style.medium {d}. {m}. {y}.
+style.short {d}. {m}. {y}.
+sun.azimuth Azimut
+sun.elevation Ugaona visina
+sun.rising Izlazak
+sun.setting Zalazak
+target Podešena temperatura
+target_humidity {name} ciljna vlažnost
+target_temperature {name} ciljna temperatura
+target_temperature_mode {name} ciljna temperatura {mode}
+task.delete Obriši stavku
+task.description Opis
+task.due Rok:
+task.edit Uredi stavku
+task.name Naziv stavke
+task.pick Izaberi datum
+task.question Da li želite da obrišete ovu stavku?
+task.required Nisu sva obavezna polja popunjena
+task.save Sačuvaj stavku
+tentative Okvirno
+time.24 {h}:{min}
+timer.finish Gotovo
+timer.pause Pauziraj
+timer.set Pokreni
+timer.start Pokreni
+today Danas
+todo.remove Obrisati završene stavke?
+todo.remove.f {count} stavke biće trajno obrisane sa liste.
+todo.remove.o {count} stavka biće trajno obrisane sa liste.
+todo.remove.x {count} stavki biće trajno obrisane sa liste.
+todo_add Dodaj stavku
+todo_clear Obriši završene stavke
+todo_done Završeno
+todo_empty Nemate stavki na listi!
+todo_no_status Nema statusa
+todo_open U toku
+todo_reorder Promeni redosled stavki
+todo_reorder_end Izađi iz režima preraspoređivanja
+tomorrow Sutra
+unavailable Nedostupno
+unit.day.f {n} dana
+unit.day.o {n} dan
+unit.day.x {n} dana
+unit.hour.f {n} sata
+unit.hour.o {n} sat
+unit.hour.x {n} sati
+unit.minute.f {n} minuta
+unit.minute.o {n} minut
+unit.minute.x {n} minuta
+unit.month.f {n} meseca
+unit.month.o {n} mesec
+unit.month.x {n} meseci
+unit.second.f {n} sekunde
+unit.second.o {n} sekunda
+unit.second.x {n} sekundi
+unit.week.f {n} nedelje
+unit.week.o {n} nedelja
+unit.week.x {n} nedelja
+unit.year.f {n} godine
+unit.year.o {n} godina
+unit.year.x {n} godina
+unknown Nepoznato
+unlock Otključaj
+update.announcement Pročitajte detalje o izdanju
+update.automatic Automatska ažuriranja za ovu stavku su omogućena; preskakanje nije dostupno. Možete instalirati ovo ažuriranje odmah ili sačekati da Home Assistant to uradi automatski.
+update.backup Kreiraj rezervnu kopiju
+update.clear Poništi preskočeno
+update.install Ažuriraj
+update.keep_backup Zadrži rezervnu kopiju poslednje verzije
+update.restore Omogućava brzi povratak na verziju {version} u slučaju neuspešne instalacije.
+update.skip Preskoči
+wind.e I
+wind.ene ISI
+wind.ese IJI
+wind.n S
+wind.ne SI
+wind.nne SSI
+wind.nnw SSZ
+wind.nw SZ
+wind.s J
+wind.se JI
+wind.sse JJI
+wind.ssw JJZ
+wind.sw JZ
+wind.w Z
+wind.wnw ZSZ
+wind.wsw ZJZ
+yesterday Juče

@@ -117,10 +117,11 @@ fn wind(store: &Store, entity: &Entity) -> String {
         Some(Value::String(text)) => text.clone(),
         Some(degrees) => {
             const NAMES: [&str; 16] = [
-                "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW",
+                "wind.n", "wind.nne", "wind.ne", "wind.ene", "wind.e", "wind.ese", "wind.se", "wind.sse", "wind.s", "wind.ssw",
+                "wind.sw", "wind.wsw", "wind.w", "wind.wnw", "wind.nw", "wind.nnw",
             ];
             let name = NAMES[(((degrees.as_f64().unwrap_or(0.0) + 11.25) / 22.5) as usize) % 16];
-            if format::is_german(store) { name.replace('E', "O") } else { name.to_string() }
+            format::text(store, name).to_string()
         }
         None => return speed,
     };

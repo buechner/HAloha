@@ -1,0 +1,565 @@
+activate Gníomhachtaigh
+ago.day.-1 inné
+ago.day.-2 arú inné
+ago.day.0 inniu
+ago.day.1 amárach
+ago.day.2 arú amárach
+ago.day.next.f i gceann {n} lá
+ago.day.next.m i gceann {n} lá
+ago.day.next.o i gceann {n} lá
+ago.day.next.t i gceann {n} lá
+ago.day.next.x i gceann {n} lá
+ago.day.past.f {n} lá ó shin
+ago.day.past.m {n} lá ó shin
+ago.day.past.o {n} lá ó shin
+ago.day.past.t {n} lá ó shin
+ago.day.past.x {n} lá ó shin
+ago.hour.0 an uair seo
+ago.hour.next.f i gceann {n} uair an chloig
+ago.hour.next.m i gceann {n} n-uair an chloig
+ago.hour.next.o i gceann {n} uair an chloig
+ago.hour.next.t i gceann {n} uair an chloig
+ago.hour.next.x i gceann {n} uair an chloig
+ago.hour.past.f {n} uair an chloig ó shin
+ago.hour.past.m {n} n-uair an chloig ó shin
+ago.hour.past.o {n} uair an chloig ó shin
+ago.hour.past.t {n} uair an chloig ó shin
+ago.hour.past.x {n} uair an chloig ó shin
+ago.minute.0 an nóiméad seo
+ago.minute.next.f i gceann {n} nóiméad
+ago.minute.next.m i gceann {n} nóiméad
+ago.minute.next.o i gceann {n} nóiméad
+ago.minute.next.t i gceann {n} nóiméad
+ago.minute.next.x i gceann {n} nóiméad
+ago.minute.past.f {n} nóiméad ó shin
+ago.minute.past.m {n} nóiméad ó shin
+ago.minute.past.o {n} nóiméad ó shin
+ago.minute.past.t {n} nóiméad ó shin
+ago.minute.past.x {n} nóiméad ó shin
+ago.month.-1 an mhí seo caite
+ago.month.0 an mhí seo
+ago.month.1 an mhí seo chugainn
+ago.month.next.f i gceann {n} mhí
+ago.month.next.m i gceann {n} mí
+ago.month.next.o i gceann {n} mhí
+ago.month.next.t i gceann {n} mhí
+ago.month.next.x i gceann {n} mí
+ago.month.past.f {n} mhí ó shin
+ago.month.past.m {n} mí ó shin
+ago.month.past.o {n} mhí ó shin
+ago.month.past.t {n} mhí ó shin
+ago.month.past.x {n} mí ó shin
+ago.second.0 anois
+ago.second.next.f i gceann {n} shoicind
+ago.second.next.m i gceann {n} soicind
+ago.second.next.o i gceann {n} soicind
+ago.second.next.t i gceann {n} shoicind
+ago.second.next.x i gceann {n} soicind
+ago.second.past.f {n} shoicind ó shin
+ago.second.past.m {n} soicind ó shin
+ago.second.past.o {n} soicind ó shin
+ago.second.past.t {n} shoicind ó shin
+ago.second.past.x {n} soicind ó shin
+ago.week.-1 an tseachtain seo caite
+ago.week.0 an tseachtain seo
+ago.week.1 an tseachtain seo chugainn
+ago.week.next.f i gceann {n} seachtaine
+ago.week.next.m i gceann {n} seachtaine
+ago.week.next.o i gceann {n} seachtaine
+ago.week.next.t i gceann {n} sheachtain
+ago.week.next.x i gceann {n} seachtain
+ago.week.past.f {n} seachtaine ó shin
+ago.week.past.m {n} seachtaine ó shin
+ago.week.past.o {n} seachtain ó shin
+ago.week.past.t {n} sheachtain ó shin
+ago.week.past.x {n} seachtain ó shin
+ago.year.-1 anuraidh
+ago.year.0 i mbliana
+ago.year.1 an bhliain seo chugainn
+ago.year.next.f i gceann {n} bliana
+ago.year.next.m i gceann {n} mbliana
+ago.year.next.o i gceann {n} bliana
+ago.year.next.t i gceann {n} bhliain
+ago.year.next.x i gceann {n} bliain
+ago.year.past.f {n} bliana ó shin
+ago.year.past.m {n} mbliana ó shin
+ago.year.past.o {n} bhliain ó shin
+ago.year.past.t {n} bhliain ó shin
+ago.year.past.x {n} bliain ó shin
+ago_short.day.-1 inné
+ago_short.day.-2 arú inné
+ago_short.day.0 inniu
+ago_short.day.1 amárach
+ago_short.day.2 arú amárach
+ago_short.day.next.f i gceann {n} lá
+ago_short.day.next.m i gceann {n} lá
+ago_short.day.next.o i gceann {n} lá
+ago_short.day.next.t i gceann {n} lá
+ago_short.day.next.x i gceann {n} lá
+ago_short.day.past.f {n} lá ó shin
+ago_short.day.past.m {n} lá ó shin
+ago_short.day.past.o {n} lá ó shin
+ago_short.day.past.t {n} lá ó shin
+ago_short.day.past.x {n} lá ó shin
+ago_short.hour.0 an uair seo
+ago_short.hour.next.f i gceann {n} huaire
+ago_short.hour.next.m i gceann {n} n-uaire
+ago_short.hour.next.o i gceann {n} uair
+ago_short.hour.next.t i gceann {n} uair
+ago_short.hour.next.x i gceann {n} uair
+ago_short.hour.past.f {n} huaire ó shin
+ago_short.hour.past.m {n} n-uaire ó shin
+ago_short.hour.past.o {n} uair ó shin
+ago_short.hour.past.t {n} uair ó shin
+ago_short.hour.past.x {n} uair ó shin
+ago_short.minute.0 an nóiméad seo
+ago_short.minute.next.f i gceann {n} nóim.
+ago_short.minute.next.m i gceann {n} nóim.
+ago_short.minute.next.o i gceann {n} nóim.
+ago_short.minute.next.t i gceann {n} nóim.
+ago_short.minute.next.x i gceann {n} nóim.
+ago_short.minute.past.f {n} nóim. ó shin
+ago_short.minute.past.m {n} nóim. ó shin
+ago_short.minute.past.o {n} nóim. ó shin
+ago_short.minute.past.t {n} nóim. ó shin
+ago_short.minute.past.x {n} nóim. ó shin
+ago_short.month.-1 an mhí seo caite
+ago_short.month.0 an mhí seo
+ago_short.month.1 an mhí seo chugainn
+ago_short.month.next.f i gceann {n} mhí
+ago_short.month.next.m i gceann {n} mí
+ago_short.month.next.o i gceann {n} míosa
+ago_short.month.next.t i gceann {n} mhí
+ago_short.month.next.x i gceann {n} mí
+ago_short.month.past.f {n} mhí ó shin
+ago_short.month.past.m {n} mí ó shin
+ago_short.month.past.o {n} mhí ó shin
+ago_short.month.past.t {n} mhí ó shin
+ago_short.month.past.x {n} mí ó shin
+ago_short.second.0 anois
+ago_short.second.next.f i gceann {n} shoic.
+ago_short.second.next.m i gceann {n} soic.
+ago_short.second.next.o i gceann {n} soic.
+ago_short.second.next.t i gceann {n} shoic.
+ago_short.second.next.x i gceann {n} soic.
+ago_short.second.past.f {n} shoic. ó shin
+ago_short.second.past.m {n} soic. ó shin
+ago_short.second.past.o {n} soic. ó shin
+ago_short.second.past.t {n} shoic. ó shin
+ago_short.second.past.x {n} soic. ó shin
+ago_short.week.-1 an tscht. seo caite
+ago_short.week.0 an tscht. seo
+ago_short.week.1 an tscht. seo chugainn
+ago_short.week.next.f i gceann {n} shcht.
+ago_short.week.next.m i gceann {n} scht.
+ago_short.week.next.o i gceann {n} scht.
+ago_short.week.next.t i gceann {n} shcht.
+ago_short.week.next.x i gceann {n} scht.
+ago_short.week.past.f {n} shcht. ó shin
+ago_short.week.past.m {n} scht. ó shin
+ago_short.week.past.o {n} scht. ó shin
+ago_short.week.past.t {n} shcht. ó shin
+ago_short.week.past.x {n} scht. ó shin
+ago_short.year.-1 anuraidh
+ago_short.year.0 i mbl.
+ago_short.year.1 an bhl. seo chugainn
+ago_short.year.next.f i gceann {n} bl.
+ago_short.year.next.m i gceann {n} mbl.
+ago_short.year.next.o i gceann {n} bl.
+ago_short.year.next.t i gceann {n} bhl.
+ago_short.year.next.x i gceann {n} bl.
+ago_short.year.past.f {n} bl. ó shin
+ago_short.year.past.m {n} mbl. ó shin
+ago_short.year.past.o {n} bhl. ó shin
+ago_short.year.past.t {n} bhl. ó shin
+ago_short.year.past.x {n} bl. ó shin
+am r.n.
+area_not_found Achar gan aimsiú.
+arm Lámh
+arm_away Lámh ar shiúl
+arm_custom_bypass Seachbhóthar saincheaptha
+arm_home Lámh abhaile
+arm_night Oíche lámh
+arm_vacation Gníomhachtaigh laethanta saoire
+attribute.assumed_state Staid toimhdithe
+attribute.attribution Creidiúint
+attribute.device_class Aicme feiste
+attribute.entity_picture Íomhá an eintitis
+attribute.friendly_name Ainm soléite
+attribute.icon Deilbhín
+attribute.supported_features Gnéithe tacaithe
+attribute.unit_of_measurement Aonad tomhais
+automation.trigger Gníomhartha a rith
+badge.armed Armtha
+badge.arming Armáil
+badge.disarmed Dí-armáil
+badge.home Baile
+badge.not_home Amach
+badge.pending Feith.
+badge.triggered Truic
+badge.unavailable Neamhfh.
+badge.unknown Anaithnid
+both.long {date} ag {time}
+both.short {date}, {time}
+calendar.failed Níorbh fhéidir imeachtaí a luchtú don fhéilire seo
+calendar.none Gan imeachtaí ar bith sna 7 lá amach romhainn
+calendar.upcoming Imeachtaí atá le teacht
+cancel Cealaigh
+cancel_all Cealaigh go léir
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Cód
+current_humidity {name} taise reatha
+current_temperature {name} teocht reatha
+currently Faoi láthair
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M} {y}
+date.numeric {dd}/{mm}/{y}
+date.short {d} {B}
+date.weekday {W} {d} {M}
+date.weekday_short {E} {d} {B}
+day Lá
+delete Scrios
+disarm Dí-armáil
+distribution.classes Ní mór don rang gléas céanna a bheith ag gach eintiteas. Aimsíodh:
+distribution.domains Ní mór do gach eintiteas a bheith ón bhfearann céanna. Aimsíodh:
+distribution.empty Cuir eintitis leis le taispeáint sa chairt dáilte
+distribution.no_data Gan aon sonraí le taispeáint. Tá na heintitis uile i bhfolach nó níl aon luachanna acu.
+door_confirm Oscailte i ndáiríre?
+door_done Déanta
+door_open Oscail an doras
+duration Fad
+effect Éifeacht
+empty_value (luach folamh)
+energy.all_exported Iomlán fuinnimh a onnmhairíodh: {value} kWh
+energy.all_imported Iomlán fuinnimh allmhairithe: {value} kWh
+energy.balance Cothromaíocht fuinnimh eangaí
+energy.battery Ceallraí
+energy.battery_total Iomlán ceallraí
+energy.charged cúisithe ag {name}
+energy.combine Comhcheangail foinsí
+energy.cost Costas
+energy.discharged {name} scaoilte
+energy.exported easpórtáladh {name}
+energy.forecast Réamhaisnéis {name}
+energy.gas Gás
+energy.gas_total Iomlán gáis
+energy.go_to_dashboard Téigh go dtí an painéal fuinnimh
+energy.grid Greille
+energy.grid_total Iomlán greille
+energy.imported allmhairíodh {name}
+energy.last_30 30 lá seo caite
+energy.last_365 365 lá anuas
+energy.last_7 7 lá seo caite
+energy.loading Á lódáil…
+energy.low_carbon Ísealcharbóin
+energy.net_exported Glanfhuinneamh a onnmhairítear: {value} kWh
+energy.net_imported Glanfhuinneamh allmhairithe: {value} kWh
+energy.next Ar aghaidh
+energy.no_data Níl aon sonraí le taispeáint. Féadfaidh sé suas le 2 uair an chloig a ghlacadh chun sonraí nua a fháil tar éis duit do dheais fuinnimh a chumrú.
+energy.no_data_period Níl aon sonraí ann don tréimhse seo.
+energy.no_solar Níor tháirg tú aon fhuinneamh gréine
+energy.now Anois
+energy.other Eile
+energy.other_devices.f {count} gléas eile
+energy.other_devices.m {count} gléas eile
+energy.other_devices.o {count} gléas eile
+energy.other_devices.t {count} gléas eile
+energy.other_devices.x {count} gléas eile
+energy.over_reported Tomhaltas ró-thuairiscithe
+energy.previous Roimhe Seo
+energy.production Táirgeadh {name}
+energy.select Roghnaigh
+energy.solar Gréine
+energy.solar_total Iomlán gréine
+energy.solar_used Fuinneamh gréine féin-ídithe
+energy.solar_used_unknown Níorbh fhéidir fuinneamh gréine féin-ídithe a ríomh
+energy.source Foinse
+energy.sufficiency Féin-leordhóthanacht
+energy.sufficiency_unknown Níorbh fhéidir féin-leordhóthanacht a ríomh
+energy.this_month An mhí seo
+energy.this_quarter An ráithe seo
+energy.this_week An tseachtain seo
+energy.this_year I mbliana
+energy.total_costs Costais iomlána
+energy.total_produced Iomlán táirgthe {num}
+energy.total_used Total {num}
+energy.untracked gan rianú
+energy.untracked_use Tomhaltas neamhrianaithe
+energy.water Uisce
+energy.water_total Iomlán uisce
+energy.yesterday Inné
+error Earráid
+event.add Cuir imeacht leis
+event.adjusted Coigeartaíodh deireadh an imeachta chun fad diúltach a chosc
+event.all_day An lá ar fad
+event.calendar Féilire
+event.confirm Nuashonrú
+event.delete Scrios imeacht
+event.delete_one Ar mhaith leat an imeacht seo a scriosadh?
+event.duration Níl fad an imeachta bailí. Seiceáil an dáta tosaigh agus an dáta deiridh.
+event.edit Cuir imeacht in eagar
+event.end Deireadh:
+event.future An t-imeacht seo agus gach imeacht amach anseo
+event.location Suíomh
+event.save Sábháil imeacht
+event.start Tosaigh:
+event.this An ócáid seo amháin
+event.title Achoimre
+event.update Imeacht nuashonraithe
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high ard
+hour.12 {i} {a}
+hour.24 {hh}
+installing Suiteáil
+last_triggered Spreagadh seo caite
+legend.less Níos lú
+legend.more Níos mó
+loading_history Stair an stáit á lódáil…
+loading_statistics Staitisticí á lódáil…
+lock Glasáil
+log.activated Gníomhachtaithe
+log.by Le {name}
+log.by_automation Trí uathoibriú: {name}
+log.by_script De réir scripte: {name}
+log.by_state De réir athrú stáit: {name}
+log.command_sent Ordú seolta
+log.detected Braiteadh
+log.devices_gone.f Níl {count} gléas a úsáideann an cárta seo ann a thuilleadh.
+log.devices_gone.m Níl {count} gléas a úsáideann an cárta seo ann a thuilleadh.
+log.devices_gone.o Níl gléas a úsáideann an cárta seo ann a thuilleadh.
+log.devices_gone.t Níl {count} gléas a úsáideann an cárta seo ann a thuilleadh.
+log.devices_gone.x Níl {count} gléas a úsáideann an cárta seo ann a thuilleadh.
+log.manual_event Imeacht láimhe
+log.no_cause Níor taifeadadh aon chúis leis an ngníomhaíocht seo.
+log.pressed Brúite
+log.ran Rith
+log.responded D’fhreagair
+log.scanned Scanta
+log.scheduled Sceidealaithe
+log.sent Seolta
+log.spoke Labhair
+log.starting Home Assistant ag tosú
+log.stopping Home Assistant ag stopadh
+log.transcribed Tras-scríofa
+log.triggered Spreagtha
+log.updated Nuashonraithe
+log.via Trí {name}
+low íseal
+mini.12 {E} {d}, {i}:{min} {a}
+mini.24 {E} {d}, {hh}:{min}
+more.aggregate Comhiomlán 5 nóiméad
+more.attributes Tréithe
+more.details Sonraí
+more.entity Eintiteas
+more.history Stair
+more.last_changed Athraíodh an uair dheireanach
+more.last_updated Nuashonraithe is déanaí
+more.state Stát
+names.B Ean|Feabh|Márta|Aib|Beal|Meith|Iúil|Lún|MFómh|DFómh|Samh|Noll
+names.E Luan|Máirt|Céad|Déar|Aoine|Sath|Domh
+names.M Eanáir|Feabhra|Márta|Aibreán|Bealtaine|Meitheamh|Iúil|Lúnasa|Meán Fómhair|Deireadh Fómhair|Samhain|Nollaig
+names.W Dé Luain|Dé Máirt|Dé Céadaoin|Déardaoin|Dé hAoine|Dé Sathairn|Dé Domhnaigh
+never Riamh
+night Oíche
+no_forecast Níl aon sonraí réamhaisnéise ar fáil
+no_history Níor aimsíodh aon stair stáit.
+no_statistics Níor aimsíodh aon staitisticí.
+none Dada
+not_found Níor aimsíodh aonán
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+open Oscail
+overview Forbhreathnú
+panel.apps Aipeanna
+panel.calendar Féilire
+panel.climate Aeráid
+panel.config Socruithe
+panel.demo Taispeántas
+panel.energy Fuinneamh
+panel.history Stair
+panel.home Forbhreathnú
+panel.light Soilse
+panel.maintenance Cothabháil
+panel.map Léarscáil
+panel.media_browser Meáin
+panel.profile Próifíl
+panel.security Slándáil
+panel.states Forbhreathnú
+panel.todo Liostaí le déanamh
+plural xotffffmmmmxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm i.n.
+preparing Ag ullmhú
+presets Réamhshocruithe
+press Brúigh
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1} – {d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity Gníomhaíocht reatha
+repeat Déan arís
+repeat.after Tar éis
+repeat.count Deireadh tar éis
+repeat.daily Laethúil
+repeat.days laethanta
+repeat.end Deireadh
+repeat.interval Eatramh athdhéanta
+repeat.last Deireadh ar
+repeat.monthly Míosúil
+repeat.months mhí
+repeat.never Riamh
+repeat.none Gan athrá
+repeat.on Déan go míosúil
+repeat.until Ar
+repeat.weekly Seachtainiúil
+repeat.weeks seachtainí
+repeat.yearly Bliantúil
+rule.and agus
+rule.day lá
+rule.days laethanta
+rule.every gach
+rule.for le haghaidh
+rule.in isteach
+rule.last seo caite
+rule.month mí
+rule.months mhí
+rule.on ar
+rule.on_the ar an
+rule.time am
+rule.times amanna
+rule.until go dtí
+rule.week seachtain
+rule.weekday lae an seachtain
+rule.weekdays laethanta na seachtaine
+rule.weeks seachtainí
+rule.year bliain
+rule.years blianta
+run Rith
+script.idle Díomhaoin
+script.queued {queued} scuaine
+script.running Ag rith…
+seconds.24 {h}:{min}:{sec}
+set_date Socraigh dáta
+settings.automation Uathoibrithe
+settings.devices Gléasanna
+settings.entities Aonáin
+settings.integrations Comhtháthaithe
+settings.scene Radhairc
+settings.script Scripteanna
+settings.tools Uirlisí
+sound_mode Modh fuaime
+source Foinse
+source_history Foinse: Stair
+source_stats Foinse: Staitisticí fadtéarmacha
+statistic.change athrú
+statistic.max uas
+statistic.min íosta
+statistic.state stáit
+statistic.sum suim
+style.full {W} {d} {M} {y}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {d}/{m}/{yy}
+sun.elevation Airde
+sun.rising Éirí Amach
+sun.setting Socrú
+target Sprioc
+target_humidity taise sprice {name}
+target_temperature {name} teocht sprice
+target_temperature_mode {name} sprioc-teocht {mode}
+task.delete Scrios mír
+task.description Cur síos
+task.due Dáta dlite:
+task.edit Cuir mír in eagar
+task.name Ainm an taisc
+task.pick Roghnaigh dáta
+task.question Ar mhaith leat an mhír seo a scriosadh?
+task.required Níl gach réimse riachtanach líonta isteach
+task.save Sábháil mír
+tentative Trialach
+time.24 {h}:{min}
+timer.set Socraigh
+today Inniu
+todo.remove An bhfuil fonn ort na míreanna críochnaithe a bhaint?
+todo.remove.f Bainfear go buan {count} míreanna ón liosta tascanna.
+todo.remove.m Bainfear go buan {count} míreanna ón liosta tascanna.
+todo.remove.o Bainfear go buan {count} mír ón liosta tascanna.
+todo.remove.t Bainfear go buan {count} míreanna ón liosta tascanna.
+todo.remove.x Bainfear go buan {count} míreanna ón liosta tascanna.
+todo_add Cuir mír leis
+todo_clear Bain na míreanna críochnaithe
+todo_done Críochnaithe
+todo_empty Níl aon rud le déanamh agat!
+todo_no_status Gan stádas
+todo_open Gníomhach
+todo_reorder Míreanna a athordú
+todo_reorder_end Scoir mód athordaithe
+tomorrow Amárach
+unavailable Níl fáil air
+unit.day.f {n} lá
+unit.day.m {n} lá
+unit.day.o {n} lá
+unit.day.t {n} lá
+unit.day.x {n} lá
+unit.hour.f {n} u
+unit.hour.m {n} u
+unit.hour.o {n} u
+unit.hour.t {n} u
+unit.hour.x {n} u
+unit.minute.f {n} nóim
+unit.minute.m {n} nóim
+unit.minute.o {n} nóim
+unit.minute.t {n} nóim
+unit.minute.x {n} nóim
+unit.month.f {n} mhí
+unit.month.m {n} mí
+unit.month.o {n} mhí
+unit.month.t {n} mhí
+unit.month.x {n} mí
+unit.second.f {n} shoic
+unit.second.m {n} soic
+unit.second.o {n} soic
+unit.second.t {n} shoic
+unit.second.x {n} soic
+unit.week.f {n} scht
+unit.week.m {n} scht
+unit.week.o {n} scht
+unit.week.t {n} scht
+unit.week.x {n} scht
+unit.year.f {n} bl
+unit.year.m {n} mbl
+unit.year.o {n} bhliain
+unit.year.t {n} bhl
+unit.year.x {n} bl
+unknown Anaithnid
+unlock Díghlasáil
+update.announcement Léigh fógra eisithe
+update.automatic Cumasaíodh nuashonruithe uathoibríocha don mhír seo; níl fáil air, mar sin, gan bacadh leis. Is féidir leat an nuashonrú seo a shuiteáil anois nó fanacht go ndéanfaidh Cúntóir Baile é go huathoibríoch.
+update.backup Cruthaigh cúltaca
+update.clear Glan sciobtha
+update.install Nuashonrú
+update.keep_backup Coinnigh cúltaca den leagan deireanach
+update.restore Chun athchóiriú go héasca chuig leagan {version}
+update.skip Scipeáil
+wind.e O
+wind.ene OTO
+wind.ese ODO
+wind.n T
+wind.ne TO
+wind.nne TTO
+wind.nnw TTI
+wind.nw TI
+wind.s D
+wind.se DO
+wind.sse DDO
+wind.ssw DDI
+wind.sw DI
+wind.w I
+wind.wnw ITI
+wind.wsw IDI
+yesterday Inné

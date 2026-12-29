@@ -1,0 +1,463 @@
+activate Ενεργοποίηση
+ago.day.-1 χθες
+ago.day.-2 προχθές
+ago.day.0 σήμερα
+ago.day.1 αύριο
+ago.day.2 μεθαύριο
+ago.day.next.o σε {n} ημέρα
+ago.day.next.x σε {n} ημέρες
+ago.day.past.o πριν από {n} ημέρα
+ago.day.past.x πριν από {n} ημέρες
+ago.hour.0 τρέχουσα ώρα
+ago.hour.next.o σε {n} ώρα
+ago.hour.next.x σε {n} ώρες
+ago.hour.past.o πριν από {n} ώρα
+ago.hour.past.x πριν από {n} ώρες
+ago.minute.0 τρέχον λεπτό
+ago.minute.next.o σε {n} λεπτό
+ago.minute.next.x σε {n} λεπτά
+ago.minute.past.o πριν από {n} λεπτό
+ago.minute.past.x πριν από {n} λεπτά
+ago.month.-1 προηγούμενος μήνας
+ago.month.0 τρέχων μήνας
+ago.month.1 επόμενος μήνας
+ago.month.next.o σε {n} μήνα
+ago.month.next.x σε {n} μήνες
+ago.month.past.o πριν από {n} μήνα
+ago.month.past.x πριν από {n} μήνες
+ago.second.0 τώρα
+ago.second.next.o σε {n} δευτερόλεπτο
+ago.second.next.x σε {n} δευτερόλεπτα
+ago.second.past.o πριν από {n} δευτερόλεπτο
+ago.second.past.x πριν από {n} δευτερόλεπτα
+ago.week.-1 προηγούμενη εβδομάδα
+ago.week.0 τρέχουσα εβδομάδα
+ago.week.1 επόμενη εβδομάδα
+ago.week.next.o σε {n} εβδομάδα
+ago.week.next.x σε {n} εβδομάδες
+ago.week.past.o πριν από {n} εβδομάδα
+ago.week.past.x πριν από {n} εβδομάδες
+ago.year.-1 πέρσι
+ago.year.0 φέτος
+ago.year.1 επόμενο έτος
+ago.year.next.o σε {n} έτος
+ago.year.next.x σε {n} έτη
+ago.year.past.o πριν από {n} έτος
+ago.year.past.x πριν από {n} έτη
+ago_short.day.-1 χθες
+ago_short.day.-2 προχθές
+ago_short.day.0 σήμερα
+ago_short.day.1 αύριο
+ago_short.day.2 μεθαύριο
+ago_short.day.next.o σε {n} ημ.
+ago_short.day.next.x σε {n} ημ.
+ago_short.day.past.o πριν από {n} ημ.
+ago_short.day.past.x πριν από {n} ημ.
+ago_short.hour.0 τρέχουσα ώρα
+ago_short.hour.next.o σε {n} ώ.
+ago_short.hour.next.x σε {n} ώ.
+ago_short.hour.past.o πριν από {n} ώ.
+ago_short.hour.past.x πριν από {n} ώ.
+ago_short.minute.0 τρέχον λεπτό
+ago_short.minute.next.o σε {n} λεπ.
+ago_short.minute.next.x σε {n} λεπ.
+ago_short.minute.past.o πριν από {n} λεπ.
+ago_short.minute.past.x πριν από {n} λεπ.
+ago_short.month.-1 προηγ. μήνας
+ago_short.month.0 τρέχων μήνας
+ago_short.month.1 επόμ. μήνας
+ago_short.month.next.o σε {n} μήνα
+ago_short.month.next.x σε {n} μήνες
+ago_short.month.past.o πριν από {n} μήνα
+ago_short.month.past.x πριν από {n} μήνες
+ago_short.second.0 τώρα
+ago_short.second.next.o σε {n} δευτ.
+ago_short.second.next.x σε {n} δευτ.
+ago_short.second.past.o πριν από {n} δευτ.
+ago_short.second.past.x πριν από {n} δευτ.
+ago_short.week.-1 προηγ. εβδομάδα
+ago_short.week.0 τρέχ. εβδομάδα
+ago_short.week.1 επόμ. εβδομάδα
+ago_short.week.next.o σε {n} εβδ.
+ago_short.week.next.x σε {n} εβδ.
+ago_short.week.past.o πριν από {n} εβδ.
+ago_short.week.past.x πριν από {n} εβδ.
+ago_short.year.-1 πέρσι
+ago_short.year.0 φέτος
+ago_short.year.1 επόμενο έτος
+ago_short.year.next.o σε {n} έτος
+ago_short.year.next.x σε {n} έτη
+ago_short.year.past.o πριν από {n} έτος
+ago_short.year.past.x πριν από {n} έτη
+all_day Ολοήμερο
+am π.μ.
+area_not_found Η περιοχή δεν βρέθηκε.
+arm Οπλισμός
+arm_away Οπλισμός ως Εκτός σπιτιού
+arm_custom_bypass Προσαρμοσμένη παράκαμψη
+arm_home Οπλισμός εντός
+arm_night Οπλισμός νυκτός
+arm_vacation Οπλισμός διακοπών
+automation.trigger Εκτέλεση ενεργειών
+badge.armed Οπλισμένος
+badge.arming Όπλιση
+badge.disarmed Αφόπλιση
+badge.home Εντός σπιτιού
+badge.not_home Εκτός σπιτιού
+badge.pending Εκκρεμής
+badge.triggered Πυροδ
+badge.unavailable Μη Διαθ
+badge.unknown Άγνωστο
+both.long {date} στις {time}
+both.short {date}, {time}
+calendar.more +{count} περισσότερα
+cancel Ακύρωση
+cancel_all Ακύρωση όλων
+choose_dashboard Επιλέξτε ένα ταμπλό
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Κωδικός
+counter.decrement Μείωση
+counter.increment Αύξηση
+counter.reset Επαναφορά
+current_humidity Τρέχουσα υγρασία {name}
+current_temperature Τρέχουσα θερμοκρασία του {name}
+currently Αυτή τη στιγμή
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M1} {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B}
+date.weekday {W} {d} {M}
+date.weekday_short {E} {d} {B}
+day Ημέρα
+delete Διαγραφή
+disarm Αφοπλισμός
+distribution.classes Ολες οι οντότητες πρέπει να έχουν την ίδια κατηγορία συσκευής. Βρέθηκε:
+distribution.domains Ολες οι οντότητες πρέπει να ανήκουν στον ίδιο τομέα. Βρέθηκε:
+distribution.empty Προσθήκη οντοτήτων για εμφάνιση στο διάγραμμα κατανομής
+distribution.no_data Δεν υπάρχουν δεδομένα προς εμφάνιση. Ολες οι οντότητες είναι κρυμμένες ή έχουν μηδενικές τιμές.
+door_confirm Σίγουρα να ανοίξει;
+door_done Εγινε
+door_open Άνοιγμα πόρτας
+duration Διάρκεια
+effect Εφέ
+empty_value (κενή τιμή)
+energy.all_exported Συνολική εξαγόμενη ενέργεια: {value} kWh
+energy.all_imported Συνολική εισαγόμενη ενέργεια: {value} kWh
+energy.balance Ενεργειακό ισοζύγιο δικτύου
+energy.battery Μπαταρία
+energy.battery_total Σύνολο μπαταρίας
+energy.carbon Κατανάλωση ηλεκτρικής ενέργειας με χαμηλές εκπομπές άνθρακα
+energy.carbon_info Αυτή η κάρτα υποδεικνύει πόση από την ενέργεια που καταναλώθηκε από το σπίτι σας παράχθηκε με χρήση μη ορυκτών καυσίμων όπως ηλιακή, αιολική και πυρηνική ενέργεια. Οσο πιο ψηλά, τόσο το καλύτερο!
+energy.carbon_unknown Δεν ήταν δυνατός ο υπολογισμός της κατανάλωσης ενέργειας με χαμηλές εκπομπές άνθρακα
+energy.charged {name} φόρτισε
+energy.cost Κόστος
+energy.discharged {name} αποφόρτισε
+energy.energy Ενέργεια
+energy.exported {name} εξάχθηκε
+energy.forecast Πρόβλεψη {name}
+energy.gas Αέριο
+energy.gas_total Σύνολο φυσικού αερίου
+energy.go_to_dashboard Μετάβαση στο ταμπλό ενέργειας
+energy.grid Δίκτυο
+energy.grid_total Σύνολο Δικτύου
+energy.imported {name} εισήχθη
+energy.last_12_months Τελευταίοι 12 μήνες
+energy.last_30 Τελευταίες 30 ημέρες
+energy.last_365 Τελευταίες 365 ημέρες
+energy.last_7 Τελευταίες 7 μέρες
+energy.loading Φόρτωση…
+energy.low_carbon Χαμηλές εκπομπές άνθρακα
+energy.net_exported Καθαρή εξαγόμενη ενέργεια: {value} kWh
+energy.net_from_grid Καθαρή εισαγωγή από το δίκτυο
+energy.net_imported Καθαρή εισαγόμενη ενέργεια: {value} kWh
+energy.net_to_grid Καθαρή εξαγωγή στο δίκτυο
+energy.neutral_info Αυτή η κάρτα υποδεικνύει την κατανάλωση ενέργειας από το δίκτυο.
+energy.next Επόμενο
+energy.no_data Δεν υπάρχουν δεδομένα για εμφάνιση. Μπορεί να χρειαστούν έως και 2 ώρες για να εμφανιστούν νέα δεδομένα αφού διαμορφώσετε το ταμπλό ενέργειας.
+energy.no_data_period Δεν υπάρχουν δεδομένα για αυτή την περίοδο.
+energy.no_solar Δεν έχετε παράγει ηλιακή ενέργεια
+energy.now Τώρα
+energy.other Αλλο
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.over_reported Πλασματική αναφορά κατανάλωσης
+energy.power_used Κατανάλωση
+energy.previous Προηγούμενο
+energy.production Παραγωγή {name}
+energy.select Επιλογή
+energy.solar Ηλιακή
+energy.solar_total Σύνολο ηλιακής ενέργειας
+energy.solar_used Αυτοκατανάλωση ηλιακής ενέργειας
+energy.solar_used_info Αυτή η κάρτα δείχνει πόση από την ηλιακή ενέργεια που παραγάγατε χρησιμοποιήθηκε από το σπίτι σας αντί να εξαχθεί στο δίκτυο.
+energy.solar_used_unknown Η αυτοκατανάλωση ηλιακής ενέργειας δεν μπορούσε να υπολογιστεί
+energy.source Πηγή
+energy.sufficiency Αυτάρκεια
+energy.sufficiency_info Αυτή η κάρτα δείχνει πόση από την ενέργεια που καταναλώνει το σπίτι σας προέρχεται από επιτόπιες πηγές (όπως ηλιακούς συλλέκτες ή μπαταρίες).
+energy.sufficiency_unknown Δεν ήταν δυνατός ο υπολογισμός της αυτάρκειας
+energy.sum Σύνολο
+energy.this_month Αυτό τον μήνα
+energy.this_quarter Αυτό το τρίμηνο
+energy.this_week Αυτή την εβδομάδα
+energy.this_year Φέτος
+energy.total_costs Συνολικά κόστη
+energy.total_produced Συνολική παραγωγή {num}
+energy.total_used Σύνολο {num}
+energy.untracked χωρίς παρακολούθηση
+energy.untracked_use Μη καταγεγραμμένη κατανάλωση
+energy.usage Ενέργεια
+energy.water Νερό
+energy.water_total Σύνολο νερού
+energy.yesterday Εχθές
+error Σφάλμα
+event.add Προσθήκη συμβάντος
+event.adjusted Το τέλος του συμβάντος προσαρμόστηκε για να αποτραπεί η αρνητική διάρκεια
+event.all_day Ολη Μέρα
+event.calendar Ημερολόγιο
+event.confirm Ενημέρωση
+event.delete Διαγραφή συμβάντος
+event.delete_one Θέλετε να διαγράψετε αυτό το συμβάν;
+event.delete_which Ποια συμβάντα θέλετε να διαγράψετε;
+event.duration Η διάρκεια του συμβάντος δεν είναι έγκυρη. Παρακαλώ ελέγξτε την ημερομηνία έναρξης και λήξης.
+event.edit Επεξεργασία συμβάντος
+event.end Τέλος:
+event.future Αυτό και όλα τα μελλοντικά συμβάντα
+event.location Τοποθεσία
+event.save Αποθήκευση συμβάντος
+event.start Εναρξη:
+event.this Μόνο αυτό το συμβάν
+event.title Σύνοψη
+event.update Ενημέρωση συμβάντος
+event.update_which Ποια συμβάντα θέλετε να ενημερώσετε;
+events_failed Δεν ήταν δυνατή η ανάκτηση συμβάντων για ημερολόγια
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days true
+high υψηλός
+hour.12 {i} {a}
+hour.24 {hh}
+installing Εκτελείται εγκατάσταση
+last_triggered Τελευταία πυροδότηση
+legend.less Λιγότερα
+legend.more Περισσότερα
+loading_history Φόρτωση ιστορικού κατάστασης …
+loading_statistics Φόρτωση στατιστικών …
+lock Κλείδωμα
+log.activated Ενεργοποιημένο
+log.by Από {name}
+log.by_automation Από αυτοματισμό: {name}
+log.by_script Από σενάριο: {name}
+log.by_state Ανά αλλαγή κατάστασης: {name}
+log.command_sent Η εντολή στάλθηκε
+log.detected Εντοπίστηκε
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+log.empty Δεν βρέθηκε δραστηριότητα.
+log.manual_event Ελήφθη χειροκίνητο συμβάν
+log.pressed Πατημένο
+log.ran Εκτελέστηκε
+log.scanned Σαρώθηκε
+log.scheduled Προγραμματισμένο
+log.sent Απεσταλμένα
+log.starting Το Home Assistant ξεκινά
+log.stopping Το Home Assistant σταματά
+log.triggered Πυροδοτήθηκε
+log.updated Ενημερώθηκε
+log.via Μέσω {name}
+low χαμηλός
+mini.12 {E} {d}, {i}:{min} {a}
+mini.24 {E} {d}, {hh}:{min}
+more.aggregate 5 λεπτά συγκεντρωτικά
+more.attributes Χαρακτηριστικά
+more.details Λεπτομέρειες
+more.history Ιστορικό
+more.last_changed Τελευταία αλλαγή
+more.last_updated Τελευταία ενημέρωση
+more.logbook Δραστηριότητα
+names.B Ιαν|Φεβ|Μαρ|Απρ|Μαΐ|Ιουν|Ιουλ|Αυγ|Σεπ|Οκτ|Νοε|Δεκ
+names.E Δευ|Τρί|Τετ|Πέμ|Παρ|Σάβ|Κυρ
+names.M Ιανουαρίου|Φεβρουαρίου|Μαρτίου|Απριλίου|Μαΐου|Ιουνίου|Ιουλίου|Αυγούστου|Σεπτεμβρίου|Οκτωβρίου|Νοεμβρίου|Δεκεμβρίου
+names.M1 Ιανουάριος|Φεβρουάριος|Μάρτιος|Απρίλιος|Μάιος|Ιούνιος|Ιούλιος|Αύγουστος|Σεπτέμβριος|Οκτώβριος|Νοέμβριος|Δεκέμβριος
+names.W Δευτέρα|Τρίτη|Τετάρτη|Πέμπτη|Παρασκευή|Σάββατο|Κυριακή
+never Ποτέ
+night Νύχτα
+no_events Δεν υπάρχουν γεγονότα προς εμφάνιση
+no_forecast Δεν υπάρχουν διαθέσιμα δεδομένα πρόγνωσης
+no_history Δεν έχει βρεθεί ιστορικό κατάστασης.
+no_statistics Δεν βρέθηκαν στατιστικά στοιχεία.
+none Κανένα
+not_found Η οντότητα δεν βρέθηκε
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Άνοιγμα
+overview Επισκόπηση
+panel.apps Εφαρμογές
+panel.calendar Ημερολόγιο
+panel.climate Κλίμα
+panel.config Ρυθμίσεις
+panel.demo Επίδειξη
+panel.energy Ενέργεια
+panel.history Ιστορικό
+panel.home Επισκόπηση
+panel.light Φώτα
+panel.logbook Δραστηριότητα
+panel.maintenance Συντήρηση
+panel.map Χάρτης
+panel.media_browser Πολυμέσα
+panel.profile Προφίλ
+panel.security Ασφάλεια
+panel.states Επισκόπηση
+panel.todo Λίστες εκκρεμοτήτων
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm μ.μ.
+press Πατήστε
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity Τρέχουσα δραστηριότητα
+repeat Επανάληψη
+repeat.after Μετά
+repeat.count Τέλος Μετά
+repeat.daily Ημερήσια
+repeat.days ημέρες
+repeat.end Τέλος
+repeat.interval Διάστημα επανάληψης
+repeat.last Τέλος στο
+repeat.monthly Μηνιαία
+repeat.months μήνες
+repeat.never Ποτέ
+repeat.none Χωρίς επανάληψη
+repeat.on Επανάληψη μηνιαίως
+repeat.times εμφανίσεις
+repeat.until Στο
+repeat.weekly Εβδομαδιαία
+repeat.weeks εβδομάδες
+repeat.yearly Ετήσια
+rule.and και
+rule.day ημέρα
+rule.days ημέρες
+rule.every κάθε
+rule.for για
+rule.in στο
+rule.last τελευταίο
+rule.month μήνας
+rule.months μήνες
+rule.on στο
+rule.on_the στο
+rule.time φορά
+rule.times φορές
+rule.until μέχρι
+rule.week εβδομάδα
+rule.weekday καθημερινή
+rule.weekdays ημέρες εβδομάδας
+rule.weeks εβδομάδες
+rule.year έτος
+rule.years έτη
+run Εκτέλεση
+script.idle Σε αδράνεια
+script.parallel {active} εκτελείται…
+script.queued {queued} σε ουρά
+script.running Εκτελείται...
+seconds.24 {hh}:{min}:{sec}
+set_date Ορισμός ημερομηνίας
+settings.automation Αυτοματισμοί
+settings.devices Συσκευές
+settings.entities Οντότητες
+settings.integrations Ενσωματώσεις
+settings.scene Σκηνές
+settings.script Σενάρια
+settings.tools Εργαλεία
+sound_mode Λειτουργία ήχου
+source Πηγή
+source_history Πηγή: Ιστορικό
+source_stats Πηγή: Μακροπρόθεσμα στατιστικά στοιχεία
+statistic.change αλλαγή
+statistic.max μέγιστο
+statistic.mean μέσος όρος
+statistic.min ελάχιστο
+statistic.state κατάσταση
+statistic.sum άθροισμα
+style.full {W} {d} {M} {y}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {d}/{m}/{yy}
+sun.azimuth Αζιμούθιο
+sun.elevation Υψόμετρο
+sun.rising Ανατολή
+sun.setting Δύση
+target Στόχος
+target_humidity {name} στόχος υγρασίας
+target_temperature {name} στόχος θερμοκρασίας
+target_temperature_mode {name} στόχος θερμοκρασίας {mode}
+task.delete Διαγραφή στοιχείου
+task.description Περιγραφή
+task.due Ημερομηνία λήξης:
+task.edit Επεξεργασία στοιχείου
+task.name Ονομα εργασίας
+task.pick Επιλογή ημερομηνίας
+task.question Θέλετε να διαγράψετε αυτό το στοιχείο;
+task.required Δεν έχουν συμπληρωθεί όλα τα απαιτούμενα πεδία
+task.save Αποθήκευση στοιχείου
+time.24 {hh}:{min}
+timer.finish Ολοκλήρωση
+timer.pause Παύση
+timer.set Ορισμός
+timer.start Εκκίνηση
+today Σήμερα
+todo.remove Αφαίρεση ολοκληρωμένων στοιχείων;
+todo.remove.o {count} εκκρεμότητα θα αφαιρεθεί οριστικά από τη λίστα.
+todo.remove.x {count} εκκρεμότητες θα αφαιρεθούν οριστικά από τη λίστα.
+todo_add Προσθήκη στοιχείου
+todo_clear Αφαίρεση ολοκληρωμένων στοιχείων
+todo_empty Δεν υπάρχουν στοιχεία στις λίστες εκκρεμοτήτων!
+todo_no_status Χωρίς κατάσταση
+todo_open Σε εκκρεμότητα
+todo_reorder Αναδιάταξη στοιχείων
+todo_reorder_end Εξοδος από τη λειτουργία αναδιάταξης
+tomorrow Αύριο
+unavailable Μη διαθέσιμο
+unit.day.o {n} ημέρα
+unit.day.x {n} ημέρες
+unit.hour.o {n} ώρα
+unit.hour.x {n} ώρες
+unit.minute.o {n} λεπτό
+unit.minute.x {n} λεπτά
+unit.month.o {n} μήνας
+unit.month.x {n} μήνες
+unit.second.o {n} δευτερόλεπτο
+unit.second.x {n} δευτερόλεπτα
+unit.week.o {n} εβδομάδα
+unit.week.x {n} εβδομάδες
+unit.year.o {n} έτος
+unit.year.x {n} έτη
+unknown Άγνωστη
+unlock Ξεκλείδωμα
+update.announcement Διαβάστε την ανακοίνωση κυκλοφορίας
+update.automatic Οι αυτόματες ενημερώσεις για αυτό το στοιχείο έχουν ενεργοποιηθεί -επομένως, η παράλειψή τους δεν είναι διαθέσιμη. Μπορείτε είτε να εγκαταστήσετε αυτή την ενημέρωση τώρα είτε να περιμένετε να την κάνει αυτόματα το Home Assistant.
+update.backup Δημιουργία αντιγράφου ασφαλείας
+update.clear Εκκαθάριση παραλειπόμενων
+update.install Ενημέρωση
+update.keep_backup Διατήρηση αντιγράφου ασφαλείας της τελευταίας έκδοσης
+update.restore Για εύκολη επαναφορά στην έκδοση {version}
+update.skip Παράλειψη
+wind.e Α
+wind.ene ΑΒΑ
+wind.ese ΑΝΑ
+wind.n Β
+wind.ne ΒΑ
+wind.nne ΒΒΑ
+wind.nnw ΒΒΔ
+wind.nw ΒΔ
+wind.s Ν
+wind.se ΝΑ
+wind.sse ΝΝΑ
+wind.ssw ΝΝΔ
+wind.sw ΝΔ
+wind.w Δ
+wind.wnw ΔΒΔ
+wind.wsw ΔΝΔ
+yesterday Χθες

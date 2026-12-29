@@ -21,7 +21,7 @@ use crate::todo_edit::{Editor, Step};
 use crate::day_picker::{DayPicker, Pick};
 use crate::features::{self, Press, day_of, set_day};
 use crate::occasion_edit::{self, Question};
-use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, OccasionButton, PickerButton, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, links};
+use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, OccasionButton, PickerButton, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, keyboard, links};
 use chrono::{NaiveDate, Timelike};
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
@@ -144,7 +144,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     window.set_show_header(!display.hide_header);
     let typing = Typing::get(window);
     typing.set_enabled(display.keyboard);
-    typing.set_german(display.language.starts_with("de"));
+    keyboard::set(&typing, &display.language);
     // Without the app, because a key can change it through the field.
     let weak = window.as_weak();
     window.on_key(move |text| {

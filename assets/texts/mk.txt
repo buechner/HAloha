@@ -1,0 +1,469 @@
+activate Активирај
+ago.day.-1 вчера
+ago.day.-2 завчера
+ago.day.0 денес
+ago.day.1 утре
+ago.day.2 задутре
+ago.day.next.o за {n} ден
+ago.day.next.x за {n} дена
+ago.day.past.o пред {n} ден
+ago.day.past.x пред {n} дена
+ago.hour.0 овој час
+ago.hour.next.o за {n} час
+ago.hour.next.x за {n} часа
+ago.hour.past.o пред {n} час
+ago.hour.past.x пред {n} часа
+ago.minute.0 оваа минута
+ago.minute.next.o за {n} минута
+ago.minute.next.x за {n} минути
+ago.minute.past.o пред {n} минута
+ago.minute.past.x пред {n} минути
+ago.month.-1 минатиот месец
+ago.month.0 овој месец
+ago.month.1 следниот месец
+ago.month.next.o за {n} месец
+ago.month.next.x за {n} месеци
+ago.month.past.o пред {n} месец
+ago.month.past.x пред {n} месеци
+ago.second.0 сега
+ago.second.next.o за {n} секунда
+ago.second.next.x за {n} секунди
+ago.second.past.o пред {n} секунда
+ago.second.past.x пред {n} секунди
+ago.week.-1 минатата седмица
+ago.week.0 оваа седмица
+ago.week.1 следната седмица
+ago.week.next.o за {n} седмица
+ago.week.next.x за {n} седмици
+ago.week.past.o пред {n} седмица
+ago.week.past.x пред {n} седмици
+ago.year.-1 лани
+ago.year.0 оваа година
+ago.year.1 догодина
+ago.year.next.o за {n} година
+ago.year.next.x за {n} години
+ago.year.past.o пред {n} година
+ago.year.past.x пред {n} години
+ago_short.day.-1 вчера
+ago_short.day.-2 завчера
+ago_short.day.0 денес
+ago_short.day.1 утре
+ago_short.day.2 задутре
+ago_short.day.next.o за {n} ден
+ago_short.day.next.x за {n} дена
+ago_short.day.past.o пред {n} ден
+ago_short.day.past.x пред {n} дена
+ago_short.hour.0 овој час
+ago_short.hour.next.o за {n} час
+ago_short.hour.next.x за {n} часа
+ago_short.hour.past.o пред {n} час
+ago_short.hour.past.x пред {n} часа
+ago_short.minute.0 оваа минута
+ago_short.minute.next.o за {n} мин.
+ago_short.minute.next.x за {n} мин.
+ago_short.minute.past.o пред {n} мин.
+ago_short.minute.past.x пред {n} мин.
+ago_short.month.-1 минатиот месец
+ago_short.month.0 овој месец
+ago_short.month.1 следниот месец
+ago_short.month.next.o за {n} месец
+ago_short.month.next.x за {n} месеци
+ago_short.month.past.o пред {n} месец
+ago_short.month.past.x пред {n} месеци
+ago_short.second.0 сега
+ago_short.second.next.o за {n} сек.
+ago_short.second.next.x за {n} сек.
+ago_short.second.past.o пред {n} сек.
+ago_short.second.past.x пред {n} сек.
+ago_short.week.-1 минатата седмица
+ago_short.week.0 оваа седмица
+ago_short.week.1 следната седмица
+ago_short.week.next.o за {n} седмица
+ago_short.week.next.x за {n} седмици
+ago_short.week.past.o пред {n} седмица
+ago_short.week.past.x пред {n} седмици
+ago_short.year.-1 минатата год.
+ago_short.year.0 оваа год.
+ago_short.year.1 следната год.
+ago_short.year.next.o за {n} год.
+ago_short.year.next.x за {n} год.
+ago_short.year.past.o пред {n} год.
+ago_short.year.past.x пред {n} год.
+all_day Цел ден
+am претпл.
+area_not_found Областа не е пронајдена.
+arm Активирај
+arm_away Вклучи режим „Надвор од дома“
+arm_custom_bypass Прилагодлив бајпас
+arm_home Вклучи режим „Дома“
+arm_night Вклучи ноќен режим
+arm_vacation Вклучи режим „На одмор“
+attribute.assumed_state Претпоставена состојба
+attribute.attribution Атрибуција
+attribute.device_class Класа на уред
+attribute.entity_picture Слика на ентитетот
+attribute.icon Икона
+attribute.supported_features Поддржани функции
+attribute.unit_of_measurement Мерна единица
+automation.trigger Изврши акции
+badge.armed Вклучен
+badge.arming вклучување
+badge.disarmed Исклучен
+badge.home Дома
+badge.not_home Надвор од Дома
+badge.pending Чекање
+badge.triggered активиран
+badge.unavailable Недост
+badge.unknown Непоз
+both.long {date}, во {time}
+both.short {date}, во {time}
+calendar.failed Не може да се вчитаат настани за овој календар
+calendar.more +повеќе {count}
+calendar.none Нема настани во следните 7 дена
+calendar.upcoming Претстојни настани
+cancel Откажи
+cancel_all Откажете ги сите
+choose_dashboard Изберете контролна табла
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Код
+counter.decrement Намалување
+counter.increment Зголемување
+counter.reset Ресетирај
+current_humidity {name} моментална влажност
+current_temperature {name} моментална температура
+currently Моментално
+date.long {d} {M} {y} г.
+date.medium {d} {B} {y} г.
+date.month {M} {y} г.
+date.numeric {d}.{m}.{y} г.
+date.short {d} {B}
+date.weekday {W}, {d} {M}
+date.weekday_short {E}, {d} {B}
+day Ден
+delete Избриши
+disarm исклучи
+distribution.classes Сите ентитети мора да имаат иста класа на уреди. Пронајдено:
+distribution.domains Сите ентитети мора да бидат од ист домен. Пронајдени се:
+distribution.empty Додајте ентитети за прикажување во графиконот за распределба
+distribution.no_data Нема податоци за прикажување. Сите ентитети се скриени или имаат нулти вредности.
+door_confirm Сигурно да се отвори?
+door_done Готово
+door_open Отвори врата
+duration Времетраење
+effect Ефект
+empty_value (празна вредност)
+energy.all_exported Вкупно извезена енергија: {value} kWh
+energy.all_imported Вкупно увезена енергија: {value} kWh
+energy.balance Енергетски биланс на мрежата
+energy.battery Батерија
+energy.battery_total Вкупно батерија
+energy.carbon Потрошена електрична енергија со ниска емисија на јаглерод
+energy.carbon_info Оваа картичка покажува колку од електричната енергија потрошена од вашиот дом е генерирана со користење на нефосилни горива како што се сончева, ветерна и нуклеарна енергија. Колку е повисока, толку подобро!
+energy.carbon_unknown Потрошената електрична енергија со ниски емисии на јаглерод не може да се пресмета
+energy.charged {name} наполнето
+energy.combine Комбинирај извори
+energy.consumed {name} консумирано
+energy.cost Трошок
+energy.discharged {name} испразнет
+energy.energy Енергија
+energy.exported {name} извезено
+energy.forecast Прогноза {name}
+energy.gas Гас
+energy.gas_total Вкупно гас
+energy.go_to_dashboard Одете на контролната табла за енергија
+energy.grid Мрежа
+energy.grid_total Вкупно од мрежата
+energy.imported {name} увезено
+energy.last_12_months Последните 12 месеци
+energy.last_30 Последните 30 дена
+energy.last_365 Последните 365 дена
+energy.last_7 Последните 7 дена
+energy.loading Се вчитува…
+energy.low_carbon Ниски емисии на јаглерод
+energy.net_exported Нето извезена енергија: {value} kWh
+energy.net_from_grid Нето увезено од мрежата
+energy.net_imported Нето увезена енергија: {value} kWh
+energy.net_to_grid Нето извезено во мрежата
+energy.neutral_info Оваа картичка ја покажува вашата потрошувачка на енергија од мрежата.
+energy.next Следен
+energy.no_data Нема податоци за прикажување. Може да потрае и до 2 часа откако ќе ја конфигурирате контролната табла за енергија за да пристигнат нови податоци.
+energy.no_data_period Нема податоци за овој период.
+energy.no_solar Не сте произвеле никаква сончева енергија
+energy.now Сега
+energy.other Друго
+energy.other_devices.o {count} друг уред
+energy.other_devices.x {count} други уреди
+energy.over_reported Прекумерно пријавена потрошувачка
+energy.power_used Потрошувачка
+energy.previous Претходен
+energy.production Производство {name}
+energy.select Изберете
+energy.solar Соларна
+energy.solar_total Вкупно од соларна енергија
+energy.solar_used Самопотрошена сончева енергија
+energy.solar_used_info Оваа картичка покажува колку од сончевата енергија што сте ја произвеле била искористена од вашиот дом, наместо да се извезува во мрежата.
+energy.solar_used_unknown Самопотрошената сончева енергија не можеше да се пресмета
+energy.source Извор
+energy.sufficiency Самоодржливост
+energy.sufficiency_info Оваа картичка покажува колку од електричната енергија потрошена од вашиот дом доаѓа од извори на самото место (како што се соларни панели или батерии).
+energy.sufficiency_unknown Самоодржливоста не може да се пресмета
+energy.sum Вкупно
+energy.this_month Овој месец
+energy.this_quarter Овој квартал
+energy.this_week Оваа недела
+energy.this_year Оваа година
+energy.total_costs Вкупни трошоци
+energy.total_produced Вкупно произведени {num}
+energy.total_used Вкупно {num}
+energy.untracked неследено
+energy.untracked_use Неследена потрошувачка
+energy.usage Енергија
+energy.water Вода
+energy.water_total Вкупно вода
+energy.yesterday Вчера
+error Грешка
+event.add Додадете настан
+event.adjusted Крајот на настанот беше прилагоден за да се спречи негативното времетраење
+event.all_day Цел ден
+event.calendar Календар
+event.confirm Ажурирање
+event.delete Избриши настан
+event.delete_one Дали сакате да го избришете овој настан?
+event.delete_which Кои настани сакате да ги избришете?
+event.duration Времетраењето на настанот не е валидно. Проверете го датумот на почеток и крај.
+event.edit Уреди настан
+event.end Крај:
+event.future Ова и сите идни настани
+event.location Локација
+event.save Зачувај настан
+event.start Старт:
+event.this Само овој настан
+event.title Резиме
+event.update Ажурирајте го настанот
+event.update_which Кои настани сакате да ги ажурирате?
+events_failed Не може да се преземат настани за календарите
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high високо
+hour.12 {i} {a}
+hour.24 {hh}
+installing Инсталирање
+last_triggered Последно активирано
+legend.less Помалку
+legend.more Повеќе
+loading_history Вчитување на историја на состојба...
+loading_statistics Се вчитува статистиката…
+lock Заклучи
+log.activated Активирано
+log.by Од {name}
+log.by_automation Од автоматизација: {name}
+log.by_script Од скрипта: {name}
+log.by_state Од промена на состојба: {name}
+log.command_sent Испратена е команда
+log.detected Детектирано
+log.devices_gone.o Уредот што го користи оваа картичка повеќе не постои.
+log.devices_gone.x Уредите што ги користи оваа картичка повеќе не постојат.
+log.empty Не се пронајдени настани во дневникот.
+log.event_detected Откриен е настан
+log.manual_event Примен рачен настан
+log.no_cause Не е евидентирана причина за оваа активност.
+log.pressed Притиснато
+log.ran Ран
+log.responded Одговорено
+log.scanned Скенирано
+log.scheduled Закажано
+log.sent Испратено
+log.spoke Збореше
+log.starting Home Assistant стартува
+log.stopping Home Assistant запира
+log.transcribed Транскрибирано
+log.triggered Активирано
+log.updated Ажурирано
+log.via Преку {name}
+low ниско
+mini.12 {E}, {d}, {i}:{min} {a}
+mini.24 {E}, {d}, {hh}:{min}
+more.aggregate Агрегирани на 5 минути
+more.attributes Атрибути
+more.details Детали
+more.entity Ентитет
+more.history Историја
+more.last_changed Последно изменето
+more.last_updated Последно ажурирано
+more.logbook Дневник
+more.state Состојба
+names.B јан.|фев.|мар.|апр.|мај|јун.|јул.|авг.|сеп.|окт.|ное.|дек.
+names.E пон.|вто.|сре.|чет.|пет.|саб.|нед.
+names.M јануари|февруари|март|април|мај|јуни|јули|август|септември|октомври|ноември|декември
+names.W понеделник|вторник|среда|четврток|петок|сабота|недела
+never Никогаш
+night Ноќ
+no_events Нема настани за прикажување
+no_forecast Нема достапни податоци за прогноза
+no_history Не е пронајдена историја на состојба
+no_statistics Не е пронајдена статистика.
+none Ништо
+not_found Ентитетот не е пронајден
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Отворете
+overview Преглед
+panel.apps Апликации
+panel.calendar Календар
+panel.climate Клима
+panel.config Поставки
+panel.demo Демо
+panel.energy Енергија
+panel.history Историја
+panel.home Преглед
+panel.light Светла
+panel.logbook Дневник
+panel.maintenance Одржување
+panel.map Мапа
+panel.media_browser Медиуми
+panel.profile Профил
+panel.security Безбедност
+panel.states Преглед
+panel.todo Листи на задачи
+plural xoxxxxxxxxxxxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxxxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxx
+pm попл.
+preparing Подготовка
+presets Претходно поставени поставки
+press Притиснете
+range {d:1} {B:1} {y:1} г. – {d:2} {B:2} {y:2} г.
+range.month {d:1} – {d:2} {B:2} {y:2} г.
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2} г.
+remote.activity Тековна активност
+repeat Повторете
+repeat.after По
+repeat.count Крај по
+repeat.daily Дневно
+repeat.days денови
+repeat.end Крај
+repeat.interval Интервал на повторување
+repeat.last Крај на
+repeat.monthly Месечно
+repeat.months месеци
+repeat.never Никогаш
+repeat.none Без повторување
+repeat.on Повторувајте месечно
+repeat.times појавувања
+repeat.until На
+repeat.weekly Неделно
+repeat.weeks недели
+repeat.yearly Годишно
+rule.and и
+rule.day ден
+rule.days денови
+rule.every секој
+rule.for за
+rule.in во
+rule.last последен
+rule.month месец
+rule.months месеци
+rule.on на
+rule.on_the на
+rule.time пат
+rule.times пати
+rule.until до
+rule.week недела
+rule.weekday ден од неделата
+rule.weekdays денови од неделата
+rule.weeks недели
+rule.year година
+rule.years години
+run Изврши
+script.idle Во мирување
+script.parallel {active} работи…
+script.queued {queued} во редица
+script.running Се извршува…
+seconds.24 {h}:{min}:{sec}
+set_date Постави датум
+settings.automation Автоматизации
+settings.devices Уреди
+settings.entities Ентитети
+settings.integrations Интеграции
+settings.scene Сцени
+settings.script Скрипти
+settings.tools Алатки
+sound_mode Режим на звук
+source Извор
+source_history Извор: Историја
+source_stats Извор: Долгорочна статистика
+statistic.change промена
+statistic.max макс
+statistic.mean просек
+statistic.min мин
+statistic.state состојба
+statistic.sum сума
+style.full {W}, {d} {M} {y} г.
+style.long {d} {M} {y} г.
+style.medium {d} {B} {y} г.
+style.short {d}.{m}.{y} г.
+sun.azimuth Азимут
+sun.elevation Висина
+sun.rising Изгревање
+sun.setting Зајдување
+target Цел
+target_humidity {name} посакувана влажност
+target_temperature {name} целна температура
+target_temperature_mode {name} целна температура {mode}
+task.delete Избриши ставка
+task.description Опис
+task.due Рок на достасување:
+task.edit Уреди ставка
+task.name Име на задачата
+task.pick Изберете датум
+task.question Дали сакате да ја избришете оваа ставка?
+task.required Не се пополнети сите потребни полиња
+task.save Зачувај ставка
+tentative Привремено
+time.24 {h}:{min}
+timer.finish Заврши
+timer.pause Пауза
+timer.set Постави
+timer.start Почеток
+today Денес
+todo.remove Да се отстранат завршените ставки?
+todo.remove.o {count} ставка ќе бидат трајно отстранети од листата на задачи.
+todo.remove.x {count} ставки ќе бидат трајно отстранети од листата на задачи.
+todo_add Додадете ставка
+todo_clear Отстранете ги завршените ставки
+todo_done Завршено
+todo_empty Немате работи што треба да ги направите!
+todo_no_status Нема статус
+todo_open Активен
+todo_reorder Преуредување на елементите
+todo_reorder_end Излезете од режимот на преопределување
+tomorrow Утре
+unavailable Недостапно
+unit.day.o {n} ден
+unit.day.x {n} дена
+unit.hour.o {n} час
+unit.hour.x {n} часа
+unit.minute.o {n} минута
+unit.minute.x {n} минути
+unit.month.o {n} месец
+unit.month.x {n} месеци
+unit.second.o {n} секунда
+unit.second.x {n} секунди
+unit.week.o {n} седмица
+unit.week.x {n} седмици
+unit.year.o {n} година
+unit.year.x {n} години
+unknown Непознато
+unlock Отклучи
+update.announcement Прочитајте го соопштението за ажурирањето
+update.automatic Автоматски ажурирања за оваа точка се овозможени; Поради тоа, прескокнувањето е недостапно. Можете или да го инсталирате ова ажурирање сега или да чекате Home Assistant да го направи тоа автоматски.
+update.backup Направете резервна копија
+update.clear Избриши прескокнати
+update.install Ажурирање
+update.keep_backup Чувајте резервна копија од последната верзија
+update.restore За лесно враќање на верзијата {version}
+update.skip Прескокнете
+yesterday Вчера

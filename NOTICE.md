@@ -5,7 +5,8 @@ HAloha is not affiliated with Home Assistant or the Open Home Foundation.
 - **Home Assistant frontend and core**, Apache License 2.0
   (`LICENSE-APACHE-home-assistant.md`). Sizes, colours, default actions and state
   rules in `src/` and `ui/` were ported from TypeScript and CSS to Rust and
-  Slint. `assets/ha/` contains an image, icon and translation data from release 2026.12.3.
+  Slint. `assets/ha/` contains an image, icon and translation data from release 2026.12.3,
+  and `assets/texts/` has texts from the translations of the frontend 20261125.7.
 - **Apache ECharts** 6.1.0 (https://echarts.apache.org), Apache License 2.0, the
   same text as in `LICENSE-APACHE-home-assistant.md`. Copyright 2017-2026 The
   Apache Software Foundation. `src/time_axis.rs`, `src/history.rs` and
@@ -30,13 +31,16 @@ HAloha is not affiliated with Home Assistant or the Open Home Foundation.
   its sizes, colours and defaults.
 - **FullCalendar** 7.1.5 (https://fullcalendar.io), MIT License
   (`LICENSE-MIT-fullcalendar.md`). `src/calendar_layout.rs` ports how it places events
-  in the days of a month.
+  in the days of a month, and `assets/texts/` has three texts of each of its languages.
+- **Unicode CLDR** 48 (https://cldr.unicode.org), Unicode License V3 (`LICENSE-UNICODE.txt`).
+  `assets/texts/` has its names of months and days, formats of dates and numbers, and plurals.
 - **rrule.js** 2.8.1 (https://github.com/jkbrzt/rrule), BSD 3-Clause License
   (`LICENSE-BSD-rrule.md`). `src/calendar.rs` ports how it describes repeating events.
 - **Material Design Icons** 7.4.47 by Pictogrammers
   (`assets/fonts/LICENSE-MaterialDesignIcons.txt`).
 - **Roboto**, Apache License 2.0 (`assets/fonts/LICENSE-Roboto.txt`). Light, bold,
-  italic and bold italic are reduced to Latin, Greek and Cyrillic characters.
+  italic and bold italic are reduced to Latin, Greek and Cyrillic characters, and the
+  Vietnamese ones were added again.
 - **Roboto Mono**, SIL Open Font License 1.1
   (`assets/fonts/LICENSE-RobotoMono.txt`), reduced in the same way.
 - **Slint**, used under GPL-3.0-only. `vendor/i-slint-backend-linuxkms` is a

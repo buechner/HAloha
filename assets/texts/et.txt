@@ -1,0 +1,465 @@
+activate Aktiveeri
+ago.day.-1 eile
+ago.day.-2 üleeile
+ago.day.0 täna
+ago.day.1 homme
+ago.day.2 ülehomme
+ago.day.next.o {n} päeva pärast
+ago.day.next.x {n} päeva pärast
+ago.day.past.o {n} päeva eest
+ago.day.past.x {n} päeva eest
+ago.hour.0 praegusel tunnil
+ago.hour.next.o {n} tunni pärast
+ago.hour.next.x {n} tunni pärast
+ago.hour.past.o {n} tunni eest
+ago.hour.past.x {n} tunni eest
+ago.minute.0 praegusel minutil
+ago.minute.next.o {n} minuti pärast
+ago.minute.next.x {n} minuti pärast
+ago.minute.past.o {n} minuti eest
+ago.minute.past.x {n} minuti eest
+ago.month.-1 eelmine kuu
+ago.month.0 käesolev kuu
+ago.month.1 järgmine kuu
+ago.month.next.o {n} kuu pärast
+ago.month.next.x {n} kuu pärast
+ago.month.past.o {n} kuu eest
+ago.month.past.x {n} kuu eest
+ago.second.0 nüüd
+ago.second.next.o {n} sekundi pärast
+ago.second.next.x {n} sekundi pärast
+ago.second.past.o {n} sekundi eest
+ago.second.past.x {n} sekundi eest
+ago.week.-1 eelmine nädal
+ago.week.0 käesolev nädal
+ago.week.1 järgmine nädal
+ago.week.next.o {n} nädala pärast
+ago.week.next.x {n} nädala pärast
+ago.week.past.o {n} nädala eest
+ago.week.past.x {n} nädala eest
+ago.year.-1 eelmine aasta
+ago.year.0 käesolev aasta
+ago.year.1 järgmine aasta
+ago.year.next.o {n} aasta pärast
+ago.year.next.x {n} aasta pärast
+ago.year.past.o {n} aasta eest
+ago.year.past.x {n} aasta eest
+ago_short.day.-1 eile
+ago_short.day.-2 üleeile
+ago_short.day.0 täna
+ago_short.day.1 homme
+ago_short.day.2 ülehomme
+ago_short.day.next.o {n} p pärast
+ago_short.day.next.x {n} p pärast
+ago_short.day.past.o {n} p eest
+ago_short.day.past.x {n} p eest
+ago_short.hour.0 praegusel tunnil
+ago_short.hour.next.o {n} t pärast
+ago_short.hour.next.x {n} t pärast
+ago_short.hour.past.o {n} t eest
+ago_short.hour.past.x {n} t eest
+ago_short.minute.0 praegusel minutil
+ago_short.minute.next.o {n} min pärast
+ago_short.minute.next.x {n} min pärast
+ago_short.minute.past.o {n} min eest
+ago_short.minute.past.x {n} min eest
+ago_short.month.-1 eelm. kuu
+ago_short.month.0 see kuu
+ago_short.month.1 järgm. kuu
+ago_short.month.next.o {n} kuu pärast
+ago_short.month.next.x {n} kuu pärast
+ago_short.month.past.o {n} kuu eest
+ago_short.month.past.x {n} kuu eest
+ago_short.second.0 nüüd
+ago_short.second.next.o {n} sek pärast
+ago_short.second.next.x {n} sek pärast
+ago_short.second.past.o {n} sek eest
+ago_short.second.past.x {n} sek eest
+ago_short.week.-1 eelm. näd
+ago_short.week.0 see näd
+ago_short.week.1 järgm. näd
+ago_short.week.next.o {n} näd pärast
+ago_short.week.next.x {n} näd pärast
+ago_short.week.past.o {n} näd eest
+ago_short.week.past.x {n} näd eest
+ago_short.year.-1 eelmine a
+ago_short.year.0 käesolev a
+ago_short.year.1 järgmine a
+ago_short.year.next.o {n} a pärast
+ago_short.year.next.x {n} a pärast
+ago_short.year.past.o {n} a eest
+ago_short.year.past.x {n} a eest
+all_day Kogu päev
+am AM
+area_not_found Ala ei leitud.
+arm Valvesta
+arm_away Valvesta eemal
+arm_custom_bypass Eranditega
+arm_home Valvesta kodus
+arm_night Valvesta öine
+arm_vacation Valvesta puhkuse režiimis
+attribute.assumed_state Eeldatav olek
+attribute.attribution Omadused
+attribute.device_class Seadmeklass
+attribute.entity_picture Olemi pilt
+attribute.friendly_name Sõbralik nimi
+attribute.icon Pisipilt
+attribute.supported_features Toetatud funktsioonid
+attribute.unit_of_measurement Mõõtühik
+automation.trigger Käivita toimingud
+badge.armed Valves
+badge.arming Valvestab
+badge.disarmed Maas
+badge.home Kodus
+badge.not_home Eemal
+badge.pending Ootel
+badge.triggered Häire
+badge.unavailable Kadunud
+badge.unknown ?
+both.long {date}, kell {time}
+both.short {date}, {time}
+calendar.more + veel {count}
+calendar.none Järgmise 7 päeva jooksul sündmusi ei toimu
+calendar.upcoming Tulevased sündmused
+cancel Loobu
+cancel_all Tühista kõik
+choose_dashboard Vali kuvaleht
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Kood
+counter.decrement Vähenda
+counter.increment Suurenda
+counter.reset Lähtesta
+current_humidity {name} praegune õhuniiskus
+current_temperature {name} praegune temperatuur
+currently Hetkel
+date.long {d}. {M} {y}
+date.medium {d}. {B} {y}
+date.month {M} {y}
+date.numeric {d}.{m}.{y}
+date.short {d}. {B}
+date.weekday {W}, {d}. {M}
+date.weekday_short {E}, {d}. {B}
+day Päev
+delete Kustuta
+disarm Valvest maha
+distribution.classes Kõigil olemitel peab olema sama seadmeklass. Leitud:
+distribution.domains Kõik olemid peavad olema samast domeenist. Leitud:
+distribution.empty Jaotuse kaardil kuvatavate olemite lisamine
+distribution.no_data Kuvatavaid andmeid pole. Kõik olemid on peidetud või nende väärtused on nullid.
+door_confirm Kas tõesti avada?
+door_done Tehtud
+door_open Ava uks
+duration Kestus
+effect Efekt
+empty_value (tühi väärtus)
+energy.all_exported Eksporditud energia kokku: {value} kWh
+energy.all_imported Imporditud energia kokku: {value} kWh
+energy.balance Võrgu energiabilanss
+energy.battery Aku
+energy.battery_total Akud kokku
+energy.carbon Vähese süsinikdioksiidiheitega energia tarbimine
+energy.carbon_info See kaart näitab, kui palju kodu tarbitavast energiast toodeti taastuvate kütuste, näiteks päikese-, tuule- ja tuumaenergia abil. Mida kõrgem, seda parem!
+energy.carbon_unknown Tarbitud vähese süsinikdioksiidiheitega elektrienergiat ei saanud arvutada
+energy.charged {name} laetud
+energy.combine Allikate ühendamine
+energy.consumed {name} tarbitud
+energy.cost Hind
+energy.discharged {name} tühjaks lastud
+energy.energy Energia
+energy.exported {name} eksporditud
+energy.forecast Prognoos {name}
+energy.gas Pellet
+energy.gas_total Pelleti kulu kokku
+energy.go_to_dashboard Mine energia vaatesse
+energy.grid Võrk
+energy.grid_total Võrk kokku
+energy.imported {name} imporditud
+energy.last_12_months Viimased 12 kuud
+energy.last_30 Viimased 30 päeva
+energy.last_365 Viimased 365 päeva
+energy.last_7 Viimased 7 päeva
+energy.loading Laadimine …
+energy.low_carbon Mittefossiilne
+energy.net_exported Eksporditud netoenergia: {value} kWh
+energy.net_from_grid Võrgust tarbitud kokku
+energy.net_imported Imporditud netoenergia: {value} kWh
+energy.net_to_grid Võrku tagastatud kokku
+energy.neutral_info See kaart kujutab kodu energiatarbimist võrgust.
+energy.next Järgmine
+energy.no_data Kuvatavaid andmeid pole. Uute andmete saabumiseks pärast energiavaate seadistamist võib kuluda kuni 2 tundi.
+energy.no_data_period Selle perioodi kohta pole andmeid.
+energy.no_solar Päikeseenergiat pole toodetud
+energy.now Hetkel
+energy.other Muu
+energy.other_devices.o {count} muu seade
+energy.other_devices.x {count} muud seadet
+energy.over_reported Tarbimise ülehindamine
+energy.power_used Tarbimine
+energy.previous Eelmine
+energy.production Tootmine {name}
+energy.select Vali
+energy.solar Päikeseenergia
+energy.solar_total Päikeseenergia kokku
+energy.solar_used Ise tarbitud päikeseenergia
+energy.solar_used_info See kaart näitab, kui palju toodetud päikeseenergiast kasutas sinu kodu ära, selle asemel et see võrku eksportida.
+energy.solar_used_unknown Ise tarbitud päikeseenergiat ei saanud arvutada
+energy.source Allikas
+energy.sufficiency Enesevarustus
+energy.sufficiency_info See kaart näitab, kui suur osa kodu tarbitud energiast pärines kohapealsetest allikatest (nt päikesepaneelid või akud).
+energy.sufficiency_unknown Enesevarustuse näidu arvutamine nurjus
+energy.sum Kokku
+energy.this_month Sel kuul
+energy.this_quarter Selles kvartalis
+energy.this_week See nädal
+energy.this_year Sellel aastal
+energy.total_costs Kogukulud
+energy.total_produced Kokku toodetud {num}
+energy.total_used Kokku {num}
+energy.untracked jälgimata
+energy.untracked_use Jälgimata tarbimine
+energy.usage Energia
+energy.water Tarbevesi
+energy.water_total Tarbevesi kokku
+energy.yesterday Eile
+error Viga
+event.add Lisa sündmus
+event.adjusted Sündmuse lõppu kohandati negatiivse kestuse vältimiseks
+event.all_day Terve päev
+event.calendar Kalender
+event.confirm Uuenda
+event.delete Kustuta sündmus
+event.delete_one Kas soovid selle sündmuse kustutada?
+event.delete_which Millised sündmused soovid kustutada?
+event.duration Ürituse kestus ei kehti. Kontrolli algus- ja lõpukuupäeva.
+event.edit Muuda sündmust
+event.end Lõpp:
+event.future See ja kõik tulevased sündmused
+event.location Asukoht
+event.save Salvesta sündmus
+event.start Algus:
+event.this Ainult see sündmus
+event.title Kokkuvõte
+event.update Uuenda sündmust
+event.update_which Milliseid sündmusi soovid uuendada?
+events_failed Kalendrite sündmusi ei õnnestunud kätte saada
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high kiire
+hour.12 {i} {a}
+hour.24 {hh}
+installing Paigaldan
+last_triggered Viimati käivitatud
+legend.less Vähem
+legend.more Rohkem
+loading_history Laadin ajalugu…
+loading_statistics Statistika laadimine …
+lock Lukusta
+log.activated Aktiveeritud
+log.by {name} järgi
+log.by_automation Automatiseerimise abil: {name}
+log.by_script Skripti järgi: {name}
+log.by_state Oleku muutumise järgi: {name}
+log.command_sent Käsk saadetud
+log.detected Tuvastatud
+log.devices_gone.o Selle kaardi poolt kasutatavat seadet enam ei eksisteeri.
+log.devices_gone.x {count} Selle kaardi poolt kasutatavaid seadmeid enam ei eksisteeri.
+log.empty Tegevusi ei leitud.
+log.event_detected Sündmus tuvastatud
+log.manual_event Saadi käsitsi vallandatav sündmus
+log.no_cause Selle tegevuse kohta pole registreeritud põhjust.
+log.pressed Vajutatud
+log.ran Töötas
+log.responded Vastas
+log.scanned Skaneeritud
+log.scheduled Ajastatud
+log.sent Saadetud
+log.spoke Kõneles
+log.starting Home Assistant käivitub
+log.stopping Home Assistant seiskub
+log.transcribed Transkribeeritud
+log.triggered Käivitatud
+log.updated Uuendatud
+log.via {name} kaudu
+low aeglane
+mini.12 {E}, {d}, {i}:{min} {a}
+mini.24 {E}, {d}, {hh}:{min}
+more.aggregate 5-minutiline koondtulemus
+more.attributes Atribuudid
+more.details Üksikasjad
+more.entity Olem
+more.history Ajalugu
+more.last_changed Viimati muudetud
+more.last_updated Viimati uuendatud
+more.logbook Tegevused
+more.state Olek
+names.B jaan|veebr|märts|apr|mai|juuni|juuli|aug|sept|okt|nov|dets
+names.E E|T|K|N|R|L|P
+names.M jaanuar|veebruar|märts|aprill|mai|juuni|juuli|august|september|oktoober|november|detsember
+names.W esmaspäev|teisipäev|kolmapäev|neljapäev|reede|laupäev|pühapäev
+never Iial
+night Öö
+no_events Kuvamiseks puuduvad sündmused
+no_forecast Prognoosiandmed puuduvad
+no_history Oleku ajalugu ei leitud
+no_statistics Statistikakirjeid ei leitud.
+none Puudub
+not_found Olemit ei leitud
+number.decimal ,
+number.from 5
+number.group  
+number.minus −
+open Avatud
+overview Ülevaade
+panel.apps Rakendused
+panel.calendar Kalender
+panel.climate Kliimaseadmed
+panel.config Seaded
+panel.energy Energia
+panel.history Ajalugu
+panel.home Ülevaade
+panel.light Valgustid
+panel.logbook Tegevused
+panel.maintenance Hooldusrežiim
+panel.map Kaart
+panel.media_browser Meediamängija
+panel.profile Profiil
+panel.security Turvalisus
+panel.states Ülevaade
+panel.todo Ülesannete loendid
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+presets Eelseaded
+press Vajuta nuppu
+range {d:1}. {B:1} {y:1} – {d:2}. {B:2} {y:2}
+range.month {d:1}.–{d:2}. {B:2} {y:2}
+range.year {d:1}. {B:1} – {d:2}. {B:2} {y:2}
+remote.activity Praegune tegevus
+repeat Korda
+repeat.after Pärast
+repeat.count Lõpeta pärast
+repeat.daily Päevas
+repeat.days päeva
+repeat.end Lõpeta
+repeat.interval Kordusintervall
+repeat.last Lõpeta ajal
+repeat.monthly Kuus
+repeat.months kuud
+repeat.never Mitte kunagi
+repeat.none Ära korda
+repeat.on Korda kord kuus
+repeat.times esinemist
+repeat.until Ajal
+repeat.weekly Nädalas
+repeat.weeks nädalat
+repeat.yearly Aastas
+rule.and ja
+rule.day päev
+rule.days päeva
+rule.every iga
+rule.for alates
+rule.in kohas
+rule.last viimane
+rule.month kuu
+rule.months kuud
+rule.on ajal
+rule.on_the ajal
+rule.time kord
+rule.times korda
+rule.until kuni
+rule.week nädal
+rule.weekday nädalapäev
+rule.weekdays nädalapäeva
+rule.weeks nädalat
+rule.year aasta
+rule.years aastat
+run Käivita
+script.idle Ootel
+script.parallel {active} töötab...
+script.queued {queued} on järjekorras
+script.running Töötab...
+seconds.24 {h}:{min}:{sec}
+set_date Määra kuupäev
+settings.automation Automatiseeringud
+settings.devices Seadmed
+settings.entities Olemite register
+settings.integrations Sidumised
+settings.scene Stseenid
+settings.script Skriptid
+settings.tools Tööriistad
+sound_mode Heli režiim
+source Allikas
+source_history Allikas: Ajalugu
+source_stats Allikas: Pikaajaline statistika
+statistic.change muutus
+statistic.mean keskmine
+statistic.state olek
+statistic.sum summa
+style.full {W}, {d}. {M} {y}
+style.long {d}. {M} {y}
+style.medium {d}. {B} {y}
+style.short {dd}.{mm}.{yy}
+sun.azimuth Asimuut
+sun.elevation Tõus
+sun.rising Tõuseb
+sun.setting Loojub
+target Eesmärk
+target_humidity {name} soovitud niiskusemäär
+target_temperature {name} soovitud temperatuur
+target_temperature_mode {name} soovitud temperatuur {mode}
+task.delete Kustuta kirje
+task.description Kirjeldus
+task.due Tähtaja kuupäev:
+task.edit Muuda kirjet
+task.name Ülesande nimi
+task.pick Vali kuupäev
+task.question Kas kustutada see kirje?
+task.required Kõik nõutavad väljad ei ole täidetud
+task.save Salvesta kirje
+tentative Esialgne
+time.24 {h}:{min}
+timer.finish Lõpeta
+timer.pause Paus
+timer.set Määra
+timer.start Käivita
+today Täna
+todo.remove Kas kustutada lõpetatud kirjed?
+todo.remove.o {count} kirje kustutatakse lõplikult ülesannete loendist.
+todo.remove.x {count} kirjet kustutatakse lõplikult ülesannete loendist.
+todo_add Lisa kirje
+todo_clear Kustuta lõpetatud kirjed
+todo_done Lõpetatud
+todo_empty Loendis puuduvad kirjed!
+todo_no_status Olek puudub
+todo_open Aktiivne
+todo_reorder Kirjete ümberjärjestamine
+todo_reorder_end Ümberjärjestamise režiimist väljumine
+tomorrow Homme
+unavailable Kadunud
+unit.day.o {n} ööpäev
+unit.day.x {n} ööpäeva
+unit.hour.o {n} tund
+unit.hour.x {n} tundi
+unit.minute.o {n} minut
+unit.minute.x {n} minutit
+unit.month.o {n} kuu
+unit.month.x {n} kuud
+unit.second.o {n} sekund
+unit.second.x {n} sekundit
+unit.week.o {n} nädal
+unit.week.x {n} nädalat
+unit.year.o {n} aasta
+unit.year.x {n} aastat
+unknown Teadmata
+unlock Ava
+update.announcement Loe väljalaske teavet
+update.automatic Selle üksuse automaatsed värskendused on lubatud, seetõttu pole värskenduse vahelejätmine võimalik. Võid värskenduse kohe paigaldada või oodata kuni Home Assistant seda automaatselt teeb.
+update.backup Loo varukoopia
+update.clear Eira
+update.install Uuenda
+update.keep_backup Säilita viimase versiooni varukoopia
+update.restore Versiooni {version} hõlpsaks taastamiseks
+update.skip Jäta vahele
+yesterday Eile

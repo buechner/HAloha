@@ -1,0 +1,526 @@
+activate Активировать
+ago.day.-1 вчера
+ago.day.-2 позавчера
+ago.day.0 сегодня
+ago.day.1 завтра
+ago.day.2 послезавтра
+ago.day.next.f через {n} дня
+ago.day.next.m через {n} дней
+ago.day.next.o через {n} день
+ago.day.past.f {n} дня назад
+ago.day.past.m {n} дней назад
+ago.day.past.o {n} день назад
+ago.hour.0 в этот час
+ago.hour.next.f через {n} часа
+ago.hour.next.m через {n} часов
+ago.hour.next.o через {n} час
+ago.hour.past.f {n} часа назад
+ago.hour.past.m {n} часов назад
+ago.hour.past.o {n} час назад
+ago.minute.0 в эту минуту
+ago.minute.next.f через {n} минуты
+ago.minute.next.m через {n} минут
+ago.minute.next.o через {n} минуту
+ago.minute.past.f {n} минуты назад
+ago.minute.past.m {n} минут назад
+ago.minute.past.o {n} минуту назад
+ago.month.-1 в прошлом месяце
+ago.month.0 в этом месяце
+ago.month.1 в следующем месяце
+ago.month.next.f через {n} месяца
+ago.month.next.m через {n} месяцев
+ago.month.next.o через {n} месяц
+ago.month.past.f {n} месяца назад
+ago.month.past.m {n} месяцев назад
+ago.month.past.o {n} месяц назад
+ago.second.0 сейчас
+ago.second.next.f через {n} секунды
+ago.second.next.m через {n} секунд
+ago.second.next.o через {n} секунду
+ago.second.past.f {n} секунды назад
+ago.second.past.m {n} секунд назад
+ago.second.past.o {n} секунду назад
+ago.week.-1 на прошлой неделе
+ago.week.0 на этой неделе
+ago.week.1 на следующей неделе
+ago.week.next.f через {n} недели
+ago.week.next.m через {n} недель
+ago.week.next.o через {n} неделю
+ago.week.past.f {n} недели назад
+ago.week.past.m {n} недель назад
+ago.week.past.o {n} неделю назад
+ago.year.-1 в прошлом году
+ago.year.0 в этом году
+ago.year.1 в следующем году
+ago.year.next.f через {n} года
+ago.year.next.m через {n} лет
+ago.year.next.o через {n} год
+ago.year.past.f {n} года назад
+ago.year.past.m {n} лет назад
+ago.year.past.o {n} год назад
+ago_short.day.-1 вчера
+ago_short.day.-2 позавчера
+ago_short.day.0 сегодня
+ago_short.day.1 завтра
+ago_short.day.2 послезавтра
+ago_short.day.next.f через {n} дн.
+ago_short.day.next.m через {n} дн.
+ago_short.day.next.o через {n} дн.
+ago_short.day.past.f {n} дн. назад
+ago_short.day.past.m {n} дн. назад
+ago_short.day.past.o {n} дн. назад
+ago_short.hour.0 в этот час
+ago_short.hour.next.f через {n} ч
+ago_short.hour.next.m через {n} ч
+ago_short.hour.next.o через {n} ч
+ago_short.hour.past.f {n} ч назад
+ago_short.hour.past.m {n} ч назад
+ago_short.hour.past.o {n} ч назад
+ago_short.minute.0 в эту минуту
+ago_short.minute.next.f через {n} мин.
+ago_short.minute.next.m через {n} мин.
+ago_short.minute.next.o через {n} мин.
+ago_short.minute.past.f {n} мин. назад
+ago_short.minute.past.m {n} мин. назад
+ago_short.minute.past.o {n} мин. назад
+ago_short.month.-1 в прошлом мес.
+ago_short.month.0 в этом мес.
+ago_short.month.1 в следующем мес.
+ago_short.month.next.f через {n} мес.
+ago_short.month.next.m через {n} мес.
+ago_short.month.next.o через {n} мес.
+ago_short.month.past.f {n} мес. назад
+ago_short.month.past.m {n} мес. назад
+ago_short.month.past.o {n} мес. назад
+ago_short.second.0 сейчас
+ago_short.second.next.f через {n} сек.
+ago_short.second.next.m через {n} сек.
+ago_short.second.next.o через {n} сек.
+ago_short.second.past.f {n} сек. назад
+ago_short.second.past.m {n} сек. назад
+ago_short.second.past.o {n} сек. назад
+ago_short.week.-1 на прошлой нед.
+ago_short.week.0 на этой нед.
+ago_short.week.1 на следующей нед.
+ago_short.week.next.f через {n} нед.
+ago_short.week.next.m через {n} нед.
+ago_short.week.next.o через {n} нед.
+ago_short.week.past.f {n} нед. назад
+ago_short.week.past.m {n} нед. назад
+ago_short.week.past.o {n} нед. назад
+ago_short.year.-1 в прошлом г.
+ago_short.year.0 в этом г.
+ago_short.year.1 в след. г.
+ago_short.year.next.f через {n} г.
+ago_short.year.next.m через {n} л.
+ago_short.year.next.o через {n} г.
+ago_short.year.past.f {n} г. назад
+ago_short.year.past.m {n} л. назад
+ago_short.year.past.o {n} г. назад
+all_day Весь день
+am AM
+area_not_found Пространство не найдено.
+arm Охрана
+arm_away Охрана (не дома)
+arm_custom_bypass Охрана с исключениями
+arm_home Охрана (дома)
+arm_night Охрана (ночь)
+arm_vacation Охрана (отпуск)
+attribute.assumed_state Предполагаемое состояние
+attribute.attribution Авторство
+attribute.device_class Класс устройства
+attribute.entity_picture Изображение объекта
+attribute.friendly_name Название
+attribute.icon Иконка
+attribute.supported_features Поддерживаемые функции
+attribute.unit_of_measurement Единица измерения
+automation.trigger Запустить действия
+badge.armed Охрана
+badge.arming Постановка на охрану
+badge.disarmed Без охраны
+badge.home Дома
+badge.not_home Не дома
+badge.pending Ожидание
+badge.triggered Тревога
+badge.unavailable Недоступно
+badge.unknown Неизвестно
+both.long {date} в {time}
+both.short {date}, {time}
+calendar.failed Не удалось загрузить события для этого календаря
+calendar.more + ещё {count}
+calendar.none В ближайшие 7 дней никаких событий не запланировано
+calendar.upcoming Предстоящие события
+cancel Отменить
+cancel_all Отменить все
+choose_dashboard Выберите панель
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Код
+counter.decrement Уменьшить
+counter.increment Увеличить
+counter.reset Сбросить
+current_humidity {name}: текущая влажность
+current_temperature {name} текущая температура
+currently Сейчас
+date.long {d} {M1} {y} г.
+date.medium {d} {B1} {y} г.
+date.month {M} {y} г.
+date.numeric {dd}.{mm}.{y}
+date.short {d} {B1}
+date.weekday {W}, {d} {M1}
+date.weekday_short {E}, {d} {B1}
+day День
+delete Удалить
+disarm Снять с охраны
+distribution.classes Все объекты должны иметь один и тот же класс устройства. Найдено:
+distribution.domains Все объекты должны принадлежать к одному домену. Найдено:
+distribution.empty Добавьте объекты для отображения на графике распределения.
+distribution.no_data Нет данных для отображения. Все объекты скрыты или имеют нулевые значения.
+door_confirm Вы уверены?
+door_done Готово
+door_open Открыть дверь
+duration Продолжительность
+effect Эффект
+empty_value (значение не указано)
+energy.all_exported Всего экспортировано энергии: {value} кВт·ч
+energy.all_imported Всего импортировано энергии: {value} кВт·ч
+energy.balance Баланс энергии в сети
+energy.battery Батарея
+energy.battery_total Аккумуляторная батарея
+energy.carbon Потребление электроэнергии из низкоуглеродных источников
+energy.carbon_info Эта карточка показывает, какая часть потребляемой вашим домом энергии была произведена с использованием неископаемого топлива, такого как солнечная энергия, ветер и ядерная энергия. Чем выше это число, тем лучше!
+energy.carbon_unknown Невозможно рассчитать потребление электроэнергии, полученной из низкоуглеродных источников
+energy.charged Заряжено {name}
+energy.combine Объединить источники
+energy.consumed Потреблено {name}
+energy.cost Расходы
+energy.discharged Разряжено {name}
+energy.energy Энергия
+energy.exported Экспортировано {name}
+energy.forecast Прогноз {name}
+energy.gas Газ
+energy.gas_total Газ
+energy.go_to_dashboard Перейти на панель управления энергопотреблением
+energy.grid Сеть
+energy.grid_total Электросеть
+energy.imported Импортировано {name}
+energy.last_12_months Последние 12 месяцев
+energy.last_30 Последние 30 дней
+energy.last_365 Последние 365 дней
+energy.last_7 Последние 7 дней
+energy.loading Загрузка…
+energy.low_carbon Зелёная
+energy.net_exported Чистый экспорт энергии: {value} кВт·ч
+energy.net_from_grid Чистый импорт из сети
+energy.net_imported Чистый импорт энергии: {value} кВт·ч
+energy.net_to_grid Чистый экспорт в сеть
+energy.neutral_info Отображает баланс переданной и полученной электроэнергии.
+energy.next Следующий
+energy.no_data Нет данных. Новые данные поступят в течение 2 часов после настройки панели управления энергопотреблением.
+energy.no_data_period Нет данных за этот период.
+energy.no_solar Отсутствует генерация электроэнергии солнечными панелями
+energy.now Текущий период
+energy.other Другое
+energy.other_devices.f ещё {count} устройства
+energy.other_devices.m ещё {count} устройств
+energy.other_devices.o ещё {count} устройство
+energy.over_reported Завышенное потребление
+energy.power_used Потребление
+energy.previous Предыдущий
+energy.production Генерация {name}
+energy.select Выбрать
+energy.solar Солнечная
+energy.solar_total Солнечная батарея
+energy.solar_used Потребление энергии от солнечных панелей
+energy.solar_used_info Эта карточка показывает, какая часть произведенной вашими солнечными панелями электроэнергии была использована вашим домом.
+energy.solar_used_unknown Невозможно рассчитать потребление энергии, произведенной вашими солнечными панелями
+energy.source Источник
+energy.sufficiency Самообеспечение
+energy.sufficiency_info Эта карточка показывает, какая часть потребляемой энергии поступает из ваших собственных источников,например, от солнечных панелей или аккумуляторов.
+energy.sufficiency_unknown Не удалось рассчитать самообеспечение
+energy.sum Всего
+energy.this_month Этот месяц
+energy.this_quarter Этот квартал
+energy.this_week Эта неделя
+energy.this_year Этот год
+energy.total_costs Итого
+energy.total_produced Всего произведено {num}
+energy.total_used Всего {num}
+energy.untracked не отслеживается
+energy.untracked_use Неотслеживаемое потребление
+energy.usage Энергия
+energy.water Вода
+energy.water_total Вода
+energy.yesterday Вчера
+error Ошибка
+event.add Добавить событие
+event.adjusted Окончание события было скорректировано для предотвращения отрицательной продолжительности
+event.all_day Весь день
+event.calendar Календарь
+event.confirm Обновить
+event.delete Удалить событие
+event.delete_one Вы хотите удалить это событие?
+event.delete_which Какие события вы хотите удалить?
+event.duration Неверная продолжительность события. Проверьте даты начала и окончания.
+event.edit Редактировать событие
+event.end Окончание:
+event.future Это и все будущие события
+event.location Местоположение
+event.save Сохранить событие
+event.start Начало:
+event.this Только это событие
+event.title Краткое содержание
+event.update Обновить событие
+event.update_which Какие события вы хотите обновить?
+events_failed Не удалось получить события для календарей:
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high высокий
+hour.12 {i} {a}
+hour.24 {hh}
+installing Установка
+last_triggered Последний запуск
+legend.less Меньше
+legend.more Больше
+loading_history Загрузка истории…
+loading_statistics Загрузка статистики…
+lock Заблокировать
+log.activated Активировано
+log.by Пользователем {name}
+log.by_automation Автоматизацией: {name}
+log.by_script Скриптом: {name}
+log.by_state Изменением состояния: {name}
+log.command_sent Команда отправлена
+log.detected Обнаружено
+log.devices_gone.f {count} устройства, используемые этой карточкой, больше не существуют.
+log.devices_gone.m {count} устройства, используемые этой карточкой, больше не существуют.
+log.devices_gone.o Устройство, используемое этой карточкой, больше не существует.
+log.empty Активность не обнаружена.
+log.event_detected Обнаружено событие
+log.manual_event Получено созданное вручную событие
+log.no_cause Причина этой активности не была зафиксирована.
+log.pressed Нажато
+log.ran Запущено
+log.responded Отвечено
+log.scanned Считано
+log.scheduled По расписанию
+log.sent Отправлено
+log.spoke Произнесено
+log.starting Home Assistant запускается
+log.stopping Home Assistant останавливается
+log.transcribed Расшифровано
+log.triggered Триггер активирован
+log.updated Обновлено
+log.via С помощью: {name}
+low низкий
+mini.12 {E}, {d}, {i}:{min} {a}
+mini.24 {E}, {d}, {hh}:{min}
+more.aggregate Агрегировано по 5 минут
+more.attributes Атрибуты
+more.details Свойства
+more.entity Объект
+more.history История
+more.last_changed Последнее изменение
+more.last_updated Последнее обновление
+more.logbook Активность
+more.state Состояние
+names.B янв.|февр.|март|апр.|май|июнь|июль|авг.|сент.|окт.|нояб.|дек.
+names.B1 янв.|февр.|мар.|апр.|мая|июн.|июл.|авг.|сент.|окт.|нояб.|дек.
+names.E пн|вт|ср|чт|пт|сб|вс
+names.M январь|февраль|март|апрель|май|июнь|июль|август|сентябрь|октябрь|ноябрь|декабрь
+names.M1 января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря
+names.W понедельник|вторник|среда|четверг|пятница|суббота|воскресенье
+never Никогда
+night Ночь
+no_events Нет событий для отображения
+no_forecast Данные прогноза недоступны
+no_history История не найдена.
+no_statistics Статистика не найдена.
+none Не выбрано
+not_found Объект не найден
+number.decimal ,
+number.from 4
+number.group  
+number.minus -
+open Открыть
+overview Обзор
+panel.apps Приложения
+panel.calendar Календарь
+panel.climate Климат
+panel.config Настройки
+panel.demo Демо
+panel.energy Энергия
+panel.history История
+panel.home Обзор
+panel.light Освещение
+panel.logbook Активность
+panel.maintenance Обслуживание
+panel.map Карта
+panel.media_browser Мультимедиа
+panel.profile Профиль
+panel.security Безопасность
+panel.states Обзор
+panel.todo Списки дел
+plural mofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmm
+pm PM
+preparing Подготовка
+presets Предустановки
+press Нажать
+range {d:1} {B1:1} {y:1} г. – {d:2} {B1:2} {y:2} г.
+range.month {d:1}–{d:2} {B1:2} {y:2} г.
+range.year {d:1} {B1:1} – {d:2} {B1:2} {y:2} г.
+remote.activity Текущая активность
+repeat Повторять
+repeat.after Указать количество повторений
+repeat.count Заканчивается после
+repeat.daily Каждый день
+repeat.days д.
+repeat.end Когда заканчивается
+repeat.interval Интервал повторения
+repeat.last Заканчивается
+repeat.monthly Каждый месяц
+repeat.months мес.
+repeat.never Никогда
+repeat.none Не повторять
+repeat.on Повторять ежемесячно
+repeat.times раз(а)
+repeat.until Указать дату
+repeat.weekly Каждую неделю
+repeat.weeks нед.
+repeat.yearly Каждый год
+rule.and и
+rule.day день
+rule.days д.
+rule.every каждый
+rule.for для
+rule.in в
+rule.last последний
+rule.month месяц
+rule.months мес.
+rule.on на
+rule.on_the на
+rule.time время
+rule.times раз
+rule.until до
+rule.week неделя
+rule.weekday будний день
+rule.weekdays д.
+rule.weeks нед.
+rule.year год
+rule.years г.
+run Запустить
+script.idle Бездействие
+script.parallel {active} выполняется…
+script.queued {queued} в очереди
+script.running Выполняется...
+seconds.24 {h}:{min}:{sec}
+set_date Задать дату
+settings.automation Автоматизации
+settings.devices Устройства
+settings.entities Объекты
+settings.integrations Интеграции
+settings.scene Сцены
+settings.script Скрипты
+settings.tools Инструментарий
+sound_mode Режим звука
+source Источник
+source_history Источник: История
+source_stats Источник: Долгосрочная статистика
+statistic.change изменение
+statistic.max максимум
+statistic.mean среднее
+statistic.min минимум
+statistic.state состояние
+statistic.sum сумма
+style.full {W}, {d} {M1} {y} г.
+style.long {d} {M1} {y} г.
+style.medium {d} {B1} {y} г.
+style.short {dd}.{mm}.{y}
+sun.azimuth Азимут
+sun.elevation Высота над горизонтом
+sun.rising Восход
+sun.setting Заход
+target Целевое значение
+target_humidity Целевая влажность {name}
+target_temperature {name} целевая температура
+target_temperature_mode {name} целевая температура в режиме {mode}
+task.delete Удалить элемент
+task.description Описание
+task.due Срок выполнения:
+task.edit Редактирование элемента
+task.name Название задачи
+task.pick Выберите дату
+task.question Вы хотите удалить этот элемент?
+task.required Не все обязательные поля заполнены
+task.save Сохранить элемент
+tentative Предварительный
+time.24 {h}:{min}
+timer.finish Готово
+timer.pause Пауза
+timer.set Установить
+timer.start Запуск
+today Сегодня
+todo.remove Удалить завершенные элементы?
+todo.remove.f {count} элемента будут окончательно удалены из списка дел.
+todo.remove.m {count} элементов будут окончательно удалены из списка дел.
+todo.remove.o {count} элемент будет окончательно удалён из списка дел.
+todo_add Добавить элемент
+todo_clear Удалить завершенные элементы
+todo_done Завершено
+todo_empty У вас нет никаких дел!
+todo_no_status Нет статуса
+todo_open Активно
+todo_reorder Изменение порядка элементов
+todo_reorder_end Выйти из режима изменения порядка
+tomorrow Завтра
+unavailable Недоступно
+unit.day.f {n} дня
+unit.day.m {n} дней
+unit.day.o {n} день
+unit.hour.f {n} часа
+unit.hour.m {n} часов
+unit.hour.o {n} час
+unit.minute.f {n} минуты
+unit.minute.m {n} минут
+unit.minute.o {n} минута
+unit.month.f {n} месяца
+unit.month.m {n} месяцев
+unit.month.o {n} месяц
+unit.second.f {n} секунды
+unit.second.m {n} секунд
+unit.second.o {n} секунда
+unit.week.f {n} недели
+unit.week.m {n} недель
+unit.week.o {n} неделя
+unit.year.f {n} года
+unit.year.m {n} лет
+unit.year.o {n} год
+unknown Неизвестно
+unlock Разблокировать
+update.announcement Список изменений
+update.automatic Включены автоматические обновления для этого элемента, поэтому пропустить его невозможно. Вы можете установить это обновление прямо сейчас или подождать, пока Home Assistant сделает это автоматически.
+update.backup Создать резервную копию
+update.clear Очистить пропущенное
+update.install Обновить
+update.keep_backup Создать резервную копию
+update.restore Для простого восстановления до версии {version}
+update.skip Пропустить
+wind.e В
+wind.ene ВСВ
+wind.ese ВЮВ
+wind.n С
+wind.ne СВ
+wind.nne ССВ
+wind.nnw ССЗ
+wind.nw СЗ
+wind.s Ю
+wind.se ЮВ
+wind.sse ЮЮВ
+wind.ssw ЮЮЗ
+wind.sw ЮЗ
+wind.w З
+wind.wnw ЗСЗ
+wind.wsw ЗЮЗ
+yesterday Вчера

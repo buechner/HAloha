@@ -1,0 +1,439 @@
+activate Aktifkan
+ago.day.-1 kemarin
+ago.day.-2 kemarin dulu
+ago.day.0 hari ini
+ago.day.1 besok
+ago.day.2 lusa
+ago.day.next.x dalam {n} hari
+ago.day.past.x {n} hari yang lalu
+ago.hour.0 jam ini
+ago.hour.next.x dalam {n} jam
+ago.hour.past.x {n} jam yang lalu
+ago.minute.0 menit ini
+ago.minute.next.x dalam {n} menit
+ago.minute.past.x {n} menit yang lalu
+ago.month.-1 bulan lalu
+ago.month.0 bulan ini
+ago.month.1 bulan depan
+ago.month.next.x dalam {n} bulan
+ago.month.past.x {n} bulan yang lalu
+ago.second.0 sekarang
+ago.second.next.x dalam {n} detik
+ago.second.past.x {n} detik yang lalu
+ago.week.-1 minggu lalu
+ago.week.0 minggu ini
+ago.week.1 minggu depan
+ago.week.next.x dalam {n} minggu
+ago.week.past.x {n} minggu yang lalu
+ago.year.-1 tahun lalu
+ago.year.0 tahun ini
+ago.year.1 tahun depan
+ago.year.next.x dalam {n} tahun
+ago.year.past.x {n} tahun yang lalu
+ago_short.day.-1 kemarin
+ago_short.day.-2 selumbari
+ago_short.day.0 hari ini
+ago_short.day.1 besok
+ago_short.day.2 lusa
+ago_short.day.next.x dalam {n} h
+ago_short.day.past.x {n} h lalu
+ago_short.hour.0 jam ini
+ago_short.hour.next.x dalam {n} jam
+ago_short.hour.past.x {n} jam lalu
+ago_short.minute.0 mnt ini
+ago_short.minute.next.x dlm {n} mnt
+ago_short.minute.past.x {n} mnt lalu
+ago_short.month.-1 bln lalu
+ago_short.month.0 bln ini
+ago_short.month.1 bln berikutnya
+ago_short.month.next.x dlm {n} bln
+ago_short.month.past.x {n} bln lalu
+ago_short.second.0 sekarang
+ago_short.second.next.x dlm {n} dtk
+ago_short.second.past.x {n} dtk lalu
+ago_short.week.-1 mgg lalu
+ago_short.week.0 mgg ini
+ago_short.week.1 mgg depan
+ago_short.week.next.x dlm {n} mgg
+ago_short.week.past.x {n} mgg lalu
+ago_short.year.-1 thn lalu
+ago_short.year.0 thn ini
+ago_short.year.1 thn depan
+ago_short.year.next.x dlm {n} thn
+ago_short.year.past.x {n} thn lalu
+all_day Sehari penuh
+am AM
+area_not_found Area tidak ditemukan.
+arm Aktifkan
+arm_away Aktifkan utk keluar
+arm_custom_bypass Diaktifkan khusus
+arm_home Aktifkan utk di rumah
+arm_night Aktifkan utk malam
+arm_vacation Aktifkan utk liburan
+attribute.assumed_state Status yang diasumsikan
+attribute.attribution Atribusi
+attribute.device_class Kelas perangkat
+attribute.entity_picture Gambar entitas
+attribute.friendly_name Nama alias
+attribute.icon Ikon
+attribute.supported_features Fitur yang didukung
+attribute.unit_of_measurement Satuan pengukuran
+automation.trigger Jalankan aksi
+badge.armed Diaktifkan
+badge.arming Mengaktifkan
+badge.disarmed Nonaktif
+badge.home Rumah
+badge.not_home Keluar
+badge.pending Tunda
+badge.triggered Picu
+badge.unavailable Tak Tersedia
+badge.unknown Tak Diketahui
+both.long {date} pukul {time}
+both.short {date}, {time}
+calendar.failed Tidak dapat memuat acara untuk kalender ini
+calendar.more +{count} lebih
+calendar.none Tidak ada acara dalam 7 hari ke depan
+calendar.upcoming Acara yang akan datang
+cancel Batalkan
+cancel_all Batalkan semua
+choose_dashboard Pilih dasbor
+clock.12 {i}.{min} {a}
+clock.24 {hh}.{min}
+code Kode
+counter.decrement Turunkan
+counter.increment Naikkan
+counter.reset Setel Ulang
+current_humidity {name} kelembaban saat ini
+current_temperature Suhu {name} saat ini
+currently Saat ini
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M} {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B}
+date.weekday {W}, {d} {M}
+date.weekday_short {E}, {d} {B}
+day Siang
+delete Hapus
+disarm Nonaktifkan
+distribution.classes Semua entitas harus memiliki kelas perangkat yang sama. Ditemukan:
+distribution.domains Semua entitas harus berasal dari domain yang sama. Ditemukan:
+distribution.empty Tambahkan entitas untuk ditampilkan di bagan distribusi
+distribution.no_data Tidak ada data yang ditampilkan. Semua entitas disembunyikan atau memiliki nilai nol.
+door_confirm Yakin ingin membuka?
+door_done Selesai
+door_open Buka pintu
+duration Durasi
+effect Efek
+empty_value (nilainya kosong)
+energy.all_exported Total energi yang diekspor: {value} kWh
+energy.all_imported Total energi yang diimpor: {value} kWh
+energy.balance Keseimbangan energi jaringan
+energy.battery Baterai
+energy.battery_total Total baterai
+energy.carbon Listrik karbon rendah yang dikonsumsi
+energy.carbon_info Kartu ini menunjukkan berapa banyak daya listrik yang dikonsumsi oleh rumah Anda yang dihasilkan menggunakan bahan bakar non-fosil seperti surya, angin, dan nuklir. Semakin tinggi, semakin baik!
+energy.carbon_unknown Listrik karbon rendah yang dikonsumsi tidak dapat dihitung
+energy.charged {name} dicas
+energy.combine Gabungkan sumber
+energy.consumed {name} yang dikonsumsi
+energy.cost Biaya
+energy.discharged {name} berhenti dicas
+energy.energy Energi
+energy.exported {name} diekspor
+energy.forecast Prakiraan {name}
+energy.gas_total Total gas
+energy.go_to_dashboard Buka dasbor energi
+energy.grid Jaringan
+energy.grid_total Total jaringan
+energy.imported {name} diimpor
+energy.last_12_months 12 bulan terakhir
+energy.last_30 30 hari terakhir
+energy.last_365 365 hari terakhir
+energy.last_7 7 hari terakhir
+energy.loading Memuat…
+energy.low_carbon Karbon rendah
+energy.net_exported Energi bersih yang diekspor: {value} kWh
+energy.net_from_grid Bersih yang diimpor dari jaringan
+energy.net_imported Energi bersih yang diimpor: {value} kWh
+energy.net_to_grid Ekspor bersih ke jaringan
+energy.neutral_info Kartu ini menunjukkan penggunaan energi jaringan Anda.
+energy.next Berikutnya
+energy.no_data Tidak ada data untuk ditampilkan. Diperlukan waktu hingga 2 jam agar data baru tiba setelah Anda mengonfigurasi dasbor energi.
+energy.no_data_period Tidak ada data untuk periode ini.
+energy.no_solar Anda belum menghasilkan energi surya
+energy.now Sekarang
+energy.other Lainnya
+energy.other_devices.x {count} perangkat lainnya
+energy.over_reported Konsumsi yang dilaporkan secara berlebihan
+energy.power_used Konsumsi
+energy.previous Sebelumnya
+energy.production Produksi {name}
+energy.select Pilih
+energy.solar Surya
+energy.solar_total Total surya
+energy.solar_used Energi surya yang dikonsumsi sendiri
+energy.solar_used_info Kartu ini menunjukkan berapa banyak energi surya yang Anda hasilkan digunakan oleh rumah Anda alih-alih diekspor ke jaringan listrik.
+energy.solar_used_unknown Energi matahari yang dikonsumsi sendiri tidak dapat dihitung
+energy.source Sumber
+energy.sufficiency Swasembada
+energy.sufficiency_info Kartu ini menunjukkan berapa banyak daya listrik yang dikonsumsi rumah Anda, yang berasal dari sumber di tempat (seperti panel surya atau baterai).
+energy.sufficiency_unknown Nilai swasembada tidak dapat dihitung
+energy.this_month Bulan ini
+energy.this_quarter Kuartal ini
+energy.this_week Minggu ini
+energy.this_year Tahun ini
+energy.total_costs Biaya total
+energy.total_produced Total diproduksi {num}
+energy.total_used Total {num}
+energy.untracked tidak terlacak
+energy.untracked_use Konsumsi yang tidak terlacak
+energy.usage Energi
+energy.water Air
+energy.water_total Total air
+energy.yesterday Kemarin
+error Kesalahan
+event.add Tambahkan acara
+event.adjusted Akhir acara disesuaikan untuk mencegah durasi negatif
+event.all_day Sepanjang hari
+event.calendar Kalender
+event.confirm Perbarui
+event.delete Hapus acara
+event.delete_one Ingin menghapus acara ini?
+event.delete_which Peristiwa mana yang ingin dihapus?
+event.duration Durasi acara tidak valid. Periksa tanggal mulai dan berakhir.
+event.edit Edit acara
+event.end Akhir:
+event.future Acara ini dan semua acara mendatang
+event.location Lokasi
+event.save Simpan acara
+event.start Mulai:
+event.this Hanya acara ini
+event.title Ringkasan
+event.update Perbarui acara
+event.update_which Peristiwa mana yang ingin diperbarui?
+events_failed Tidak dapat mengambil acara untuk kalender
+exact.12 {i}.{min}.{sec} {a}
+exact.24 {hh}.{min}.{sec}
+first_weekday sun
+half_days false
+high tinggi
+hour.12 {i} {a}
+hour.24 {hh}
+installing Menginstal
+last_triggered Terakhir terpicu
+legend.less Lebih sedikit
+legend.more Lebih banyak
+loading_history Memuat riwayat status…
+loading_statistics Memuat statistik…
+lock Kunci
+log.activated Diaktifkan
+log.by Berdasarkan {name}
+log.by_automation Berdasarkan otomasi: {name}
+log.by_script Berdasarkan skrip: {name}
+log.by_state Berdasarkan perubahan status: {name}
+log.command_sent Perintah terkirim
+log.detected Terdeteksi
+log.devices_gone.x {count} perangkat yang digunakan oleh kartu ini sudah tidak ada lagi.
+log.empty Tidak ada akitivitas yang ditemukan.
+log.event_detected Peristiwa terdeteksi
+log.manual_event Kejadian manual diterima
+log.no_cause Tidak ada penyebab yang tercatat untuk aktivitas ini.
+log.pressed Ditekan
+log.ran Berjalan
+log.responded Ditanggapi
+log.scanned Dipindai
+log.scheduled Dijadwalkan
+log.sent Dikirim
+log.spoke Diutarakan
+log.starting Home Assistant sedang memulai
+log.stopping Home Assistant sedang berhenti
+log.transcribed Ditranskripsikan
+log.triggered Terpicu
+log.updated Diperbarui
+log.via Melalui {name}
+low rendah
+mini.12 {E}, {d}, {i}.{min} {a}
+mini.24 {E}, {d}, {hh}.{min}
+more.aggregate Agregat 5 menit
+more.attributes Atribut
+more.details Detail
+more.entity Entitas
+more.history Riwayat
+more.last_changed Terakhir diubah
+more.last_updated Terakhir diperbarui
+more.logbook Aktivitas
+more.state Status
+names.B Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des
+names.E Sen|Sel|Rab|Kam|Jum|Sab|Min
+names.M Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember
+names.W Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu
+never Tak pernah
+night Malam
+no_events Tidak ada acara untuk ditampilkan
+no_forecast Tidak ada data prakiraan yang tersedia.
+no_history Tidak ada riwayat status ditemukan.
+no_statistics Tidak ada statistik yang ditemukan.
+none Tidak Ada
+not_found Entitas tidak ditemukan
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Buka
+overview Ikhtisar
+panel.apps Aplikasi
+panel.calendar Kalender
+panel.climate Iklim
+panel.config Pengaturan
+panel.energy Energi
+panel.history Riwayat
+panel.home Ikhtisar
+panel.light Lampu
+panel.logbook Aktivitas
+panel.maintenance Pemeliharaan
+panel.map Peta
+panel.profile Profil
+panel.security Keamanan
+panel.states Ikhtisar
+panel.todo Daftar tugas
+plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+preparing Persiapan
+presets Prasetel
+press Tekan
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity Aktivitas saat ini
+repeat Berulang
+repeat.after Setelah
+repeat.count Berakhir setelah
+repeat.daily Harian
+repeat.days hari
+repeat.end Akhir
+repeat.interval Interval perulangan
+repeat.last Berakhir pada
+repeat.monthly Bulanan
+repeat.months bulan
+repeat.never Tak pernah
+repeat.none Tidak ada pengulangan
+repeat.on Ulangi bulanan
+repeat.times kejadian
+repeat.until Nyala
+repeat.weekly Mingguan
+repeat.weeks minggu
+repeat.yearly Tahunan
+rule.and dan
+rule.day hari
+rule.days hari
+rule.every setiap
+rule.for selama
+rule.in dalam
+rule.last terakhir
+rule.month bulan
+rule.months bulan
+rule.on pada
+rule.on_the pada
+rule.time waktu
+rule.times waktu
+rule.until hingga
+rule.week minggu
+rule.weekday hari kerja
+rule.weekdays hari kerja
+rule.weeks minggu
+rule.year tahun
+rule.years tahun
+run Jalankan
+script.idle Diam
+script.parallel {active} sedang berjalan…
+script.queued {queued} Diantrekan
+script.running Berjalan…
+seconds.24 {h}.{min}.{sec}
+set_date Tetapkan tanggal
+settings.automation Otomasi
+settings.devices Perangkat
+settings.entities Entitas
+settings.integrations Integrasi
+settings.scene Skenario
+settings.script Skrip
+settings.tools Alat
+sound_mode Mode suara
+source Sumber
+source_history Sumber: Riwayat
+source_stats Sumber: Statistik jangka panjang
+statistic.change ubah
+statistic.max maks
+statistic.mean rata-rata
+statistic.state status
+statistic.sum jumlah
+style.full {W}, {dd} {M} {y}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {dd}/{mm}/{yy}
+sun.elevation Ketinggian
+sun.rising Terbit
+sun.setting Terbenam
+target_humidity Target kelembaban {name}
+target_temperature Target suhu {name}
+target_temperature_mode Target suhu {name} {mode}
+task.delete Hapus item
+task.description Deskripsi
+task.due Tenggat waktu:
+task.name Nama tugas
+task.pick Pilih tanggal
+task.question Ingin menghapus item ini?
+task.required Ada bidang wajib yang belum diisi
+task.save Simpan item
+tentative Sementara
+time.24 {h}.{min}
+timer.finish Selesai
+timer.pause Jeda
+timer.set Setel
+timer.start Mulai
+today Hari ini
+todo.remove Hapus item yang dicentang?
+todo.remove.x {count} item akan dihapus secara permanen dari daftar tugas.
+todo_add Tambah item
+todo_clear Hapus item yang dicentang
+todo_done Selesai
+todo_empty Anda tidak punya item daftar tugas!
+todo_no_status Tidak ada status
+todo_open Aktif
+todo_reorder Susun ulang item
+todo_reorder_end Keluar dari mode susun ulang
+tomorrow Besok
+unavailable Tidak tersedia
+unit.day.x {n} hari
+unit.hour.x {n} jam
+unit.minute.x {n} menit
+unit.month.x {n} bulan
+unit.second.x {n} detik
+unit.week.x {n} minggu
+unit.year.x {n} tahun
+unknown Tidak diketahui
+unlock Buka
+update.announcement Baca pengumuman rilis
+update.automatic Pembaruan otomatis untuk item ini telah diaktifkan sehingga tidak tersedia untuk dilewati. Anda dapat menginstal pembaruan ini sekarang atau menunggu Home Assistant melakukannya secara otomatis.
+update.backup Buat cadangan
+update.clear Bersihkan yang dilewati
+update.install Perbarui
+update.keep_backup Cadangkan versi terakhir
+update.restore Untuk memulihkan dengan mudah ke versi {version}
+update.skip Lewatkan
+wind.e T
+wind.ene TTL
+wind.ese TTg
+wind.n U
+wind.ne TL
+wind.nne UTL
+wind.nnw UBL
+wind.nw BL
+wind.se Tg
+wind.sse STg
+wind.ssw SBD
+wind.sw BD
+wind.w B
+wind.wnw BBL
+wind.wsw BBD
+yesterday Kemarin

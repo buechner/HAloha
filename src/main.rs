@@ -20,6 +20,7 @@ const HELP: &str = "Usage: haloha (--config <file> | --demo) [options]
   --tap <x>,<y>          tap here before the screenshot; may be repeated
   --drag <x>,<y>,<x>,<y> drag before the screenshot, after all taps
   --light                use the light theme
+  --language <code>      use this language, such as fr or pt-BR
   --keyboard             open a keyboard on the screen for text fields";
 
 #[derive(Default)]
@@ -31,6 +32,7 @@ struct Args {
     taps: Vec<(f32, f32)>,
     drag: Option<[f32; 4]>,
     light: bool,
+    language: Option<String>,
     keyboard: bool,
 }
 
@@ -45,6 +47,7 @@ fn parse_args() -> Result<Args> {
             "--view" => args.view = Some(value()?),
             "--screenshot" => args.screenshot = Some(value()?.into()),
             "--light" => args.light = true,
+            "--language" => args.language = Some(value()?),
             "--keyboard" => args.keyboard = true,
             "--tap" => {
                 let text = value()?;
@@ -110,6 +113,9 @@ fn main() -> Result<()> {
         display.view = args.view.clone();
     }
     display.keyboard |= args.keyboard;
+    if let Some(language) = &args.language {
+        display.language = language.clone();
+    }
     if args.light {
         display.theme = haloha::config::Theme::Light;
     }

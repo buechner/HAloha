@@ -53,10 +53,10 @@ pub fn time(store: &Store, card: &Value, at: NaiveDateTime) -> (String, String, 
         Some("24") => false,
         _ => store.locale.half_days,
     };
-    let (afternoon, hour) = at.hour12();
+    let hour = at.hour12().1;
     let two = |n: u32| format!("{n:02}");
     if short {
-        (hour.to_string(), two(at.minute()), two(at.second()), Some(if afternoon { "PM" } else { "AM" }))
+        (hour.to_string(), two(at.minute()), two(at.second()), Some(format::half_of_day(store, at.time())))
     } else {
         (two(at.hour()), two(at.minute()), two(at.second()), None)
     }
@@ -115,7 +115,7 @@ pub fn date(store: &Store, card: &Value, at: NaiveDateTime) -> String {
             "weekday-long" => format::long_weekday(store, day),
             "day-numeric" => day.day().to_string(),
             "day-2-digit" => format!("{:02}", day.day()),
-            "month-short" => short_month(store, at, true),
+            "month-short" => format::short_month(store, day),
             "month-long" => format::month_name(store, day),
             "month-numeric" => day.month().to_string(),
             "month-2-digit" => format!("{:02}", day.month()),
@@ -127,44 +127,19 @@ pub fn date(store: &Store, card: &Value, at: NaiveDateTime) -> String {
     out
 }
 
-/// The name of a month alone has three letters in German.
-fn short_month(store: &Store, at: NaiveDateTime, alone: bool) -> String {
-    match format::is_german(store) {
-        true => format::month_name(store, at.date()).chars().take(3).collect(),
-        false if store.locale.british() && at.month() == 9 => "Sept".into(),
-        false => at.format(if alone { "%b" } else { "%h" }).to_string(),
-    }
-}
-
 fn styled(store: &Store, preset: &str, at: NaiveDateTime) -> String {
-    let day = at.date();
-    let british = store.locale.british();
-    let long = match format::is_german(store) {
-        false if british => format!("{} {} {}", day.day(), format::month_name(store, day), day.year()),
-        _ => format::long_date(store, day),
-    };
     match preset {
-        "iso" => day.format("%Y-%m-%d").to_string(),
-        "long" => long,
-        "full" => format!("{}, {long}", format::long_weekday(store, day)),
-        "medium" if format::is_german(store) => day.format("%d.%m.%Y").to_string(),
-        "medium" if british => format!("{} {} {}", day.day(), short_month(store, at, false), day.year()),
-        "medium" => day.format("%b %-d, %Y").to_string(),
-        _ if format::is_german(store) => day.format("%d.%m.%y").to_string(),
-        _ if british => day.format("%d/%m/%Y").to_string(),
-        _ => day.format("%-m/%-d/%y").to_string(),
+        "iso" => at.format("%Y-%m-%d").to_string(),
+        "long" => format::formatted(store, "style.long", at),
+        "full" => format::formatted(store, "style.full", at),
+        "medium" => format::formatted(store, "style.medium", at),
+        _ => format::formatted(store, "style.short", at),
     }
 }
 
 /// What the date card shows without a format.
 pub fn default_date(store: &Store, at: NaiveDateTime) -> String {
-    let (day, month) = (at.day(), format::month_name(store, at.date()));
-    let weekday = format::long_weekday(store, at.date());
-    match format::is_german(store) {
-        true => format!("{weekday}, {day}. {month}"),
-        false if store.locale.british() => format!("{weekday} {day} {month}"),
-        false => format!("{weekday}, {month} {day}"),
-    }
+    format::weekday_and_day(store, at.date())
 }
 
 #[cfg(test)]

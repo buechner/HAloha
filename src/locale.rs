@@ -3,6 +3,7 @@
 //! Without settings in the profile of the user, all of it follows the language. The rules
 //! follow the Home Assistant frontend (Apache-2.0), see NOTICE.md.
 
+use crate::texts;
 use chrono::{NaiveDate, Weekday};
 use serde_json::Value;
 
@@ -22,7 +23,12 @@ pub struct Locale {
     /// Between groups of three digits, and before the decimals.
     pub group: &'static str,
     pub decimal: &'static str,
+    /// How many digits a number has at least to be grouped.
+    pub group_from: usize,
+    pub minus: &'static str,
     pub first_weekday: Weekday,
+    /// The file with its texts, or the English one.
+    texts: &'static str,
     /// Only if it differs from that of the language.
     pub order: Option<Order>,
 }
@@ -58,7 +64,19 @@ impl Locale {
             _ if is(&["af", "bg", "cs", "et", "fi", "hu", "lt", "lv", "nb", "pl", "ru", "sk", "sv", "uk"]) => ("\u{a0}", ","),
             _ => (",", "."),
         };
-        Self { language: language.into(), half_days, group, decimal, first_weekday, order: None }
+        let mut out = Self {
+            language: language.into(), half_days, group, decimal, group_from: 4, minus: "-", first_weekday, order: None,
+            texts: texts::of(language).unwrap_or(texts::english()),
+        };
+        // The lists above are for languages without a file.
+        if texts::of(language).is_some() {
+            let find = |key| texts::find(out.texts, key).unwrap_or_default();
+            (out.half_days, out.group, out.decimal, out.minus) =
+                (find("half_days") == "true", find("number.group"), find("number.decimal"), find("number.minus"));
+            out.group_from = find("number.from").parse().unwrap_or(4);
+            out.first_weekday = find("first_weekday").parse().unwrap_or(Weekday::Mon);
+        }
+        out
     }
 
     /// With the settings of a profile in Home Assistant. Its language does not count, because this
@@ -70,6 +88,9 @@ impl Locale {
             "12" => out.half_days = true,
             "24" => out.half_days = false,
             _ => {}
+        }
+        if ["comma_decimal", "decimal_comma", "quote_decimal", "space_comma", "none"].contains(&setting("number_format")) {
+            (out.group_from, out.minus) = (4, "-");
         }
         match setting("number_format") {
             "comma_decimal" => (out.group, out.decimal) = (",", "."),
@@ -92,13 +113,19 @@ impl Locale {
         out
     }
 
-    pub fn german(&self) -> bool {
-        self.language.starts_with("de")
+    /// A text or format. What has no translation is in English.
+    pub fn text(&self, key: &str) -> Option<&'static str> {
+        self.own(key).or_else(|| texts::find(texts::english(), key))
     }
 
-    /// British English writes the day before the month.
-    pub fn british(&self) -> bool {
-        self.language == "en-GB"
+    /// The same without the English one.
+    pub fn own(&self, key: &str) -> Option<&'static str> {
+        texts::find(self.texts, key)
+    }
+
+    /// The text for a number of things.
+    pub fn counted(&self, key: &str, count: u64) -> Option<&'static str> {
+        texts::counted(self.texts, key, count).or_else(|| texts::counted(texts::english(), key, count))
     }
 
     /// Days since the start of the week.
@@ -144,7 +171,7 @@ mod tests {
         assert_eq!((own.half_days, own.group, own.decimal), (true, "", "."));
         assert_eq!((own.order, own.first_weekday, own.week_start().as_str()), (Some(Order::Ymd), Weekday::Wed, "wed"));
         // Only the language of this program counts.
-        assert!(own.german());
+        assert_eq!(own.text("cancel"), Some("Abbrechen"));
         // Back to the language, or a user who never changed anything.
         for profile in [json!({"time_format": "language", "number_format": "system", "first_weekday": "language"}), Value::Null] {
             assert_eq!(own.with_profile(&profile), german);

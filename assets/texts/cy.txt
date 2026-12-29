@@ -1,0 +1,452 @@
+activate Actifadu
+ago.day.-1 ddoe
+ago.day.-2 echdoe
+ago.day.0 heddiw
+ago.day.1 yfory
+ago.day.2 drennydd
+ago.day.next.f ymhen {n} diwrnod
+ago.day.next.m ymhen {n} diwrnod
+ago.day.next.o ymhen diwrnod
+ago.day.next.t ymhen deuddydd
+ago.day.next.x ymhen {n} diwrnod
+ago.day.next.z ymhen {n} diwrnod
+ago.day.past.f {n} diwrnod yn ôl
+ago.day.past.m {n} diwrnod yn ôl
+ago.day.past.o {n} diwrnod yn ôl
+ago.day.past.t {n} ddiwrnod yn ôl
+ago.day.past.x {n} diwrnod yn ôl
+ago.day.past.z {n} diwrnod yn ôl
+ago.hour.0 yr awr hon
+ago.hour.1 ymhen awr
+ago.hour.next.f ymhen {n} awr
+ago.hour.next.m ymhen {n} awr
+ago.hour.next.o ymhen awr
+ago.hour.next.t ymhen {n} awr
+ago.hour.next.x ymhen {n} awr
+ago.hour.next.z ymhen {n} awr
+ago.hour.past.f {n} awr yn ôl
+ago.hour.past.m {n} awr yn ôl
+ago.hour.past.o {n} awr yn ôl
+ago.hour.past.t {n} awr yn ôl
+ago.hour.past.x {n} awr yn ôl
+ago.hour.past.z {n} awr yn ôl
+ago.minute.0 y funud hon
+ago.minute.next.f ymhen {n} munud
+ago.minute.next.m ymhen {n} munud
+ago.minute.next.o ymhen {n} munud
+ago.minute.next.t ymhen {n} munud
+ago.minute.next.x ymhen {n} munud
+ago.minute.next.z ymhen {n} munud
+ago.minute.past.f {n} munud yn ôl
+ago.minute.past.m {n} munud yn ôl
+ago.minute.past.o {n} munud yn ôl
+ago.minute.past.t {n} munud yn ôl
+ago.minute.past.x {n} munud yn ôl
+ago.minute.past.z {n} munud yn ôl
+ago.month.-1 mis diwethaf
+ago.month.0 y mis hwn
+ago.month.1 mis nesaf
+ago.month.2 ymhen deufis
+ago.month.next.f ymhen {n} mis
+ago.month.next.m ymhen {n} mis
+ago.month.next.o ymhen mis
+ago.month.next.t ymhen deufis
+ago.month.next.x ymhen {n} mis
+ago.month.next.z ymhen {n} mis
+ago.month.past.f {n} mis yn ôl
+ago.month.past.m {n} mis yn ôl
+ago.month.past.o {n} mis yn ôl
+ago.month.past.t {n} fis yn ôl
+ago.month.past.x {n} mis yn ôl
+ago.month.past.z {n} mis yn ôl
+ago.second.0 nawr
+ago.second.next.f ymhen {n} eiliad
+ago.second.next.m ymhen {n} eiliad
+ago.second.next.o ymhen {n} eiliad
+ago.second.next.t ymhen {n} eiliad
+ago.second.next.x ymhen {n} eiliad
+ago.second.next.z ymhen {n} eiliad
+ago.second.past.f {n} eiliad yn ôl
+ago.second.past.m {n} eiliad yn ôl
+ago.second.past.o {n} eiliad yn ôl
+ago.second.past.t {n} eiliad yn ôl
+ago.second.past.x {n} eiliad yn ôl
+ago.second.past.z {n} eiliad yn ôl
+ago.week.-1 wythnos ddiwethaf
+ago.week.0 yr wythnos hon
+ago.week.1 wythnos nesaf
+ago.week.2 ymhen pythefnos
+ago.week.next.f ymhen {n} wythnos
+ago.week.next.m ymhen {n} wythnos
+ago.week.next.o ymhen wythnos
+ago.week.next.t ymhen pythefnos
+ago.week.next.x ymhen {n} wythnos
+ago.week.next.z ymhen {n} wythnos
+ago.week.past.f {n} wythnos yn ôl
+ago.week.past.m {n} wythnos yn ôl
+ago.week.past.o {n} wythnos yn ôl
+ago.week.past.t {n} wythnos yn ôl
+ago.week.past.x {n} wythnos yn ôl
+ago.week.past.z {n} wythnos yn ôl
+ago.year.-1 llynedd
+ago.year.0 eleni
+ago.year.1 blwyddyn nesaf
+ago.year.next.f ymhen {n} blynedd
+ago.year.next.m ymhen {n} blynedd
+ago.year.next.o ymhen blwyddyn
+ago.year.next.t ymhen {n} flynedd
+ago.year.next.x ymhen {n} mlynedd
+ago.year.next.z ymhen {n} o flynyddoedd
+ago.year.past.f {n} o flynyddoedd yn ôl
+ago.year.past.m {n} o flynyddoedd yn ôl
+ago.year.past.o blwyddyn yn ôl
+ago.year.past.t {n} flynedd yn ôl
+ago.year.past.x {n} o flynyddoedd yn ôl
+ago.year.past.z {n} o flynyddoedd yn ôl
+ago_short.day.-1 ddoe
+ago_short.day.-2 echdoe
+ago_short.day.0 heddiw
+ago_short.day.1 yfory
+ago_short.day.2 drennydd
+ago_short.day.next.f ymhen {n} diwrnod
+ago_short.day.next.m ymhen {n} diwrnod
+ago_short.day.next.o ymhen diwrnod
+ago_short.day.next.t ymhen deuddydd
+ago_short.day.next.x ymhen {n} diwrnod
+ago_short.day.next.z ymhen {n} diwrnod
+ago_short.day.past.f {n} diwrnod yn ôl
+ago_short.day.past.m {n} diwrnod yn ôl
+ago_short.day.past.o {n} diwrnod yn ôl
+ago_short.day.past.t {n} ddiwrnod yn ôl
+ago_short.day.past.x {n} diwrnod yn ôl
+ago_short.day.past.z {n} diwrnod yn ôl
+ago_short.hour.-1 awr yn ôl
+ago_short.hour.0 yr awr hon
+ago_short.hour.1 ymhen awr
+ago_short.hour.next.f ymhen {n} awr
+ago_short.hour.next.m ymhen {n} awr
+ago_short.hour.next.o ymhen awr
+ago_short.hour.next.t ymhen {n} awr
+ago_short.hour.next.x ymhen {n} awr
+ago_short.hour.next.z ymhen {n} awr
+ago_short.hour.past.f {n} awr yn ôl
+ago_short.hour.past.m {n} awr yn ôl
+ago_short.hour.past.o awr yn ôl
+ago_short.hour.past.t {n} awr yn ôl
+ago_short.hour.past.x {n} awr yn ôl
+ago_short.hour.past.z {n} awr yn ôl
+ago_short.minute.0 y funud hon
+ago_short.minute.next.f ymhen {n} munud
+ago_short.minute.next.m ymhen {n} munud
+ago_short.minute.next.o ymhen {n} mun.
+ago_short.minute.next.t ymhen {n} fun.
+ago_short.minute.next.x ymhen {n} mun.
+ago_short.minute.next.z ymhen {n} munud
+ago_short.minute.past.f {n} munud yn ôl
+ago_short.minute.past.m {n} munud yn ôl
+ago_short.minute.past.o {n} mun. yn ôl
+ago_short.minute.past.t {n} funud yn ôl
+ago_short.minute.past.x {n} mun. yn ôl
+ago_short.minute.past.z {n} munud yn ôl
+ago_short.month.-1 mis diwethaf
+ago_short.month.-2 deufis yn ôl
+ago_short.month.0 y mis hwn
+ago_short.month.1 mis nesaf
+ago_short.month.2 ymhen deufis
+ago_short.month.next.f ymhen {n} mis
+ago_short.month.next.m ymhen {n} mis
+ago_short.month.next.o ymhen mis
+ago_short.month.next.t ymhen deufis
+ago_short.month.next.x ymhen {n} mis
+ago_short.month.next.z ymhen {n} mis
+ago_short.month.past.f {n} mis yn ôl
+ago_short.month.past.m {n} mis yn ôl
+ago_short.month.past.o {n} mis yn ôl
+ago_short.month.past.t deufis yn ôl
+ago_short.month.past.x {n} mis yn ôl
+ago_short.month.past.z {n} mis yn ôl
+ago_short.second.0 nawr
+ago_short.second.next.f ymhen {n} eiliad
+ago_short.second.next.m ymhen {n} eiliad
+ago_short.second.next.o ymhen {n} eil.
+ago_short.second.next.t ymhen {n} eiliad
+ago_short.second.next.x ymhen {n} eil.
+ago_short.second.next.z ymhen {n} eiliad
+ago_short.second.past.f {n} eiliad yn ôl
+ago_short.second.past.m {n} eiliad yn ôl
+ago_short.second.past.o {n} eil. yn ôl
+ago_short.second.past.t {n} eiliad yn ôl
+ago_short.second.past.x {n} eil. yn ôl
+ago_short.second.past.z {n} eiliad yn ôl
+ago_short.week.-1 ws. ddiwethaf
+ago_short.week.-2 pythefnos yn ôl
+ago_short.week.0 yr ws. hon
+ago_short.week.1 ws. nesaf
+ago_short.week.2 ymhen pythefnos
+ago_short.week.next.f ymhen {n} wythnos
+ago_short.week.next.m ymhen {n} wythnos
+ago_short.week.next.o ymhen ws.
+ago_short.week.next.t ymhen pythefnos
+ago_short.week.next.x ymhen {n} ws.
+ago_short.week.next.z ymhen {n} wythnos
+ago_short.week.past.f {n} wythnos yn ôl
+ago_short.week.past.m {n} wythnos yn ôl
+ago_short.week.past.o {n} ws. yn ôl
+ago_short.week.past.t pythefnos yn ôl
+ago_short.week.past.x {n} ws yn ôl.
+ago_short.week.past.z {n} wythnos yn ôl
+ago_short.year.-1 llynedd
+ago_short.year.0 eleni
+ago_short.year.1 blwyddyn nesaf
+ago_short.year.next.f ymhen {n} blynedd
+ago_short.year.next.m ymhen {n} blynedd
+ago_short.year.next.o ymhen blwyddyn
+ago_short.year.next.t ymhen {n} flynedd
+ago_short.year.next.x ymhen {n} o flynyddoedd
+ago_short.year.next.z ymhen {n} o flynyddoedd
+ago_short.year.past.f {n} o flynyddoedd yn ôl
+ago_short.year.past.m {n} o flynyddoedd yn ôl
+ago_short.year.past.o {n} bl. yn ôl
+ago_short.year.past.t {n} flynedd yn ôl
+ago_short.year.past.x {n} o flynyddoedd yn ôl
+ago_short.year.past.z {n} o flynyddoedd yn ôl
+all_day Trwy'r dydd
+am AM
+arm_away Arfogi i ffwrdd
+arm_custom_bypass Osgoi cyfaddas
+arm_home Arfogi'r cartref
+arm_night Arfogi nos
+arm_vacation Cychwyn gwyliau
+automation.trigger Rhedeg gweithredoedd
+badge.armed Arfogi
+badge.arming Yn arfogi
+badge.disarmed Dadarfogi
+badge.home Cartref
+badge.pending Disgwyl
+badge.triggered Sbarduno
+badge.unavailable Dimarg
+badge.unknown Anh
+both.long {date} am {time}
+both.short {date}, {time}
+calendar.more +{count} Mwy
+cancel Canslo
+choose_dashboard Dewiswch fwrdd dangos
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Cod
+counter.decrement Gostyngiad
+counter.increment Cynnydd
+current_humidity Lleithder cyfredol {name}
+current_temperature Tymheredd cyfredol {name}
+currently Ar hyn o bryd
+date.long {d} {M} {y}
+date.medium {d} {B1} {y}
+date.month {M} {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B1}
+date.weekday {W}, {d} {M}
+date.weekday_short {E1}, {d} {B1}
+day Dydd
+delete Dileu
+disarm Dadarfogi
+distribution.classes All entities must have the same device class. Found:
+distribution.domains All entities must be from the same domain. Found:
+distribution.empty Ychwanegu endidau i'w dangos yn y siart dosbarthu
+effect Effaith
+energy.forecast Rhagolwg {name}
+energy.gas Nwy
+energy.go_to_dashboard Ewch i'r bwrdd dangos ynni
+energy.loading Gwag
+energy.next Nesaf
+energy.no_data Does dim data i'w ddangos. Gall gymryd hyd at 2 awr i ddata newydd gyrraedd ar ôl i chi ffurfweddu eich bwrdd dangos  ynni.
+energy.no_data_period Gwag
+energy.other_devices.f {count} other devices
+energy.other_devices.m {count} other devices
+energy.other_devices.o {count} other device
+energy.other_devices.t {count} other devices
+energy.other_devices.x {count} other devices
+energy.other_devices.z {count} other devices
+energy.select Dewis
+energy.total_produced Total produced {num}
+energy.total_used Total {num}
+energy.water Dŵr
+energy.water_total Cyfanswm dŵr
+error Gwall
+event.add Ychwanegu digwyddiad
+event.confirm Diweddariad
+event.delete Dileu digwyddiad
+event.edit Golygu digwyddiad
+event.end End:
+event.location Lleoliad
+event.start Cychwyn:
+event.update Diweddaru digwyddiad
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high uchel
+hour.12 {i} {a}
+hour.24 {hh}
+last_triggered Sbardunwyd ddiwethaf
+legend.less Llai
+legend.more Mwy
+loading_history Yn llwytho hanes y cyflwr…
+lock Cloi
+log.devices_gone.f {count} devices used by this card no longer exist.
+log.devices_gone.m {count} devices used by this card no longer exist.
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.t {count} devices used by this card no longer exist.
+log.devices_gone.x {count} devices used by this card no longer exist.
+log.devices_gone.z {count} devices used by this card no longer exist.
+log.empty Heb ganfod gweithgaredd
+log.stopping Home Assistant yn stopio
+low isel
+mini.12 {d}, {E1}, {i}:{min} {a}
+mini.24 {d}, {E1}, {hh}:{min}
+more.details Manylion
+more.history Hanes
+more.last_changed Newidiwyd ddiwethaf
+more.last_updated Diweddarwyd diwethaf
+more.logbook Gweithgaredd
+names.B Ion|Chw|Maw|Ebr|Mai|Meh|Gor|Awst|Medi|Hyd|Tach|Rhag
+names.B1 Ion|Chwef|Maw|Ebr|Mai|Meh|Gorff|Awst|Medi|Hyd|Tach|Rhag
+names.E Llun|Maw|Mer|Iau|Gwe|Sad|Sul
+names.E1 Llun|Maw|Mer|Iau|Gwen|Sad|Sul
+names.M Ionawr|Chwefror|Mawrth|Ebrill|Mai|Mehefin|Gorffennaf|Awst|Medi|Hydref|Tachwedd|Rhagfyr
+names.W Dydd Llun|Dydd Mawrth|Dydd Mercher|Dydd Iau|Dydd Gwener|Dydd Sadwrn|Dydd Sul
+never Byth
+night Nos
+no_events Dim digwyddiadau
+no_history Heb ganfod hanes cyflwr
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+overview Trosolwg
+panel.apps Apiau
+panel.calendar Calendr
+panel.climate Hinsawdd
+panel.config Gosodiadau
+panel.energy Ynni
+panel.history Hanes
+panel.home Trosolwg
+panel.light Goleuadau
+panel.logbook Gweithgaredd
+panel.maintenance Cynnal a Chadw
+panel.media_browser Cyfryngau
+panel.profile Proffil
+panel.security Diogelwch
+panel.states Trosolwg
+panel.todo Tasgau
+plural zotfxxmxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+range {d:1} {B1:1}, {y:1} – {d:2} {B1:2} {y:2}
+range.month {d:1}–{d:2} {B1:2} {y:2}
+range.year {d:1} {B1:1} – {d:2} {B1:2} {y:2}
+remote.activity Gweithgaredd cyfredol
+rule.in yn
+run rhedeg
+script.running Yn rhedeg…
+seconds.24 {h}:{min}:{sec}
+settings.automation Awtomeiddiadau
+settings.devices Dyfeisiau
+settings.entities Endidau
+settings.integrations Integreiddiadau
+settings.scene Golygfeydd
+settings.script Sgriptiau
+sound_mode Modd sain
+source Ffynhonnell
+style.full {W}, {d} {M} {y}
+style.long {d} {M} {y}
+style.medium {d} {B1} {y}
+style.short {dd}/{mm}/{yy}
+sun.elevation Uchder
+sun.rising Codi
+sun.setting Machlud
+target_humidity Targed lleithder {name}
+target_temperature Tymheredd targed {name}
+target_temperature_mode Tymheredd targed {name} {mode}
+task.delete Dileu eitem
+task.due Due date:
+task.edit Golygu eitem
+time.24 {h}:{min}
+timer.finish Gorffen
+timer.pause Oedi
+timer.start Cychwyn
+todo.remove Remove completed items?
+todo.remove.f {count} items will be permanently removed from the to-do list.
+todo.remove.m {count} items will be permanently removed from the to-do list.
+todo.remove.o {count} item will be permanently removed from the to-do list.
+todo.remove.t {count} items will be permanently removed from the to-do list.
+todo.remove.x {count} items will be permanently removed from the to-do list.
+todo.remove.z {count} items will be permanently removed from the to-do list.
+todo_add Ychwanegu eitem
+todo_empty Does gennych chi ddim eitemau i'w gwneud!
+unavailable Dim ar gael
+unit.day.f {n} diwrnod
+unit.day.m {n} diwrnod
+unit.day.o {n} diwrnod
+unit.day.t {n} ddiwrnod
+unit.day.x {n} diwrnod
+unit.day.z {n} diwrnod
+unit.hour.f {n} awr
+unit.hour.m {n} awr
+unit.hour.o {n} awr
+unit.hour.t {n} awr
+unit.hour.x {n} awr
+unit.hour.z {n} awr
+unit.minute.f {n} munud
+unit.minute.m {n} munud
+unit.minute.o {n} munud
+unit.minute.t {n} funud
+unit.minute.x {n} munud
+unit.minute.z {n} munud
+unit.month.f {n} mis
+unit.month.m {n} mis
+unit.month.o {n} mis
+unit.month.t {n} fis
+unit.month.x {n} mis
+unit.month.z {n} mis
+unit.second.f {n} eiliad
+unit.second.m {n} eiliad
+unit.second.o {n} eiliad
+unit.second.t {n} eiliad
+unit.second.x {n} eiliad
+unit.second.z {n} eiliad
+unit.week.f {n} wythnos
+unit.week.m {n} wythnos
+unit.week.o {n} wythnos
+unit.week.t {n} wythnos
+unit.week.x {n} wythnos
+unit.week.z {n} wythnos
+unit.year.f {n} blynedd
+unit.year.m {n} blynedd
+unit.year.o {n} flwyddyn
+unit.year.t {n} flynedd
+unit.year.x {n} mlynedd
+unit.year.z {n} mlynedd
+unknown Anhysbys
+unlock Datgloi
+update.announcement Darllenwch y cyhoeddiad rhyddhau
+update.backup Creu copi wrth gefn
+update.clear Clirio wedi'i hepgor
+update.install Diweddariad
+update.keep_backup Cadwch gopi wrth gefn o'r fersiwn ddiwethaf
+update.restore Ar gyfer adfer i fersiwn {version} yn hawdd
+update.skip Hepgor
+wind.e D
+wind.ene DGDd
+wind.ese DDDd
+wind.n G
+wind.ne GDd
+wind.nne GGDd
+wind.nnw GGO
+wind.nw GO
+wind.s D
+wind.se DDd
+wind.sse DDDd
+wind.ssw DDO
+wind.sw DO
+wind.w G
+wind.wnw GGO
+wind.wsw GDO

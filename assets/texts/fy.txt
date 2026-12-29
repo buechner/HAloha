@@ -1,0 +1,450 @@
+activate Aktivearje
+ago.day.-1 gisteren
+ago.day.-2 eergisteren
+ago.day.0 vandaag
+ago.day.1 morgen
+ago.day.2 Oermorgen
+ago.day.next.o Oer {n} dei
+ago.day.next.x Oer {n} deien
+ago.day.past.o {n} dei lyn
+ago.day.past.x {n} deien lyn
+ago.hour.0 this hour
+ago.hour.next.o Oer {n} oere
+ago.hour.next.x Oer {n} oere
+ago.hour.past.o {n} oere lyn
+ago.hour.past.x {n} oere lyn
+ago.minute.0 this minute
+ago.minute.next.o Oer {n} minút
+ago.minute.next.x Oer {n} minuten
+ago.minute.past.o {n} minút lyn
+ago.minute.past.x {n} minuten lyn
+ago.month.-1 foarige moanne
+ago.month.0 dizze moanne
+ago.month.1 folgjende moanne
+ago.month.next.o Oer {n} moanne
+ago.month.next.x Oer {n} moannen
+ago.month.past.o {n} moanne lyn
+ago.month.past.x {n} moannen lyn
+ago.second.0 nu
+ago.second.next.o Oer {n} sekonde
+ago.second.next.x Oer {n} sekonden
+ago.second.past.o {n} sekonde lyn
+ago.second.past.x {n} sekonden lyn
+ago.week.-1 foarige wike
+ago.week.0 dizze wike
+ago.week.1 folgjende wike
+ago.week.next.o Oer {n} wike
+ago.week.next.x Oer {n} wiken
+ago.week.past.o {n} wike lyn
+ago.week.past.x {n} wiken lyn
+ago.year.-1 foarich jier
+ago.year.0 dit jier
+ago.year.1 folgjend jier
+ago.year.next.o Oer {n} jier
+ago.year.next.x Oer {n} jier
+ago.year.past.o {n} jier lyn
+ago.year.past.x {n} jier lyn
+ago_short.day.-1 gisteren
+ago_short.day.-2 eergisteren
+ago_short.day.0 vandaag
+ago_short.day.1 morgen
+ago_short.day.2 Oermorgen
+ago_short.day.next.o Oer {n} dei
+ago_short.day.next.x Oer {n} deien
+ago_short.day.past.o {n} dei lyn
+ago_short.day.past.x {n} deien lyn
+ago_short.hour.0 this hour
+ago_short.hour.next.o Oer {n} oere
+ago_short.hour.next.x Oer {n} oere
+ago_short.hour.past.o {n} oere lyn
+ago_short.hour.past.x {n} oere lyn
+ago_short.minute.0 this minute
+ago_short.minute.next.o Oer {n} minút
+ago_short.minute.next.x Oer {n} minuten
+ago_short.minute.past.o {n} minút lyn
+ago_short.minute.past.x {n} minuten lyn
+ago_short.month.-1 foarige moanne
+ago_short.month.0 dizze moanne
+ago_short.month.1 folgjende moanne
+ago_short.month.next.o Oer {n} moanne
+ago_short.month.next.x Oer {n} moannen
+ago_short.month.past.o {n} moanne lyn
+ago_short.month.past.x {n} moannen lyn
+ago_short.second.0 nu
+ago_short.second.next.o Oer {n} sekonde
+ago_short.second.next.x Oer {n} sekonden
+ago_short.second.past.o {n} sekonde lyn
+ago_short.second.past.x {n} sekonden lyn
+ago_short.week.-1 foarige wike
+ago_short.week.0 dizze wike
+ago_short.week.1 folgjende wike
+ago_short.week.next.o Oer {n} wike
+ago_short.week.next.x Oer {n} wiken
+ago_short.week.past.o {n} wike lyn
+ago_short.week.past.x {n} wiken lyn
+ago_short.year.-1 foarich jier
+ago_short.year.0 dit jier
+ago_short.year.1 folgjend jier
+ago_short.year.next.o Oer {n} jier
+ago_short.year.next.x Oer {n} jier
+ago_short.year.past.o {n} jier lyn
+ago_short.year.past.x {n} jier lyn
+am AM
+area_not_found Romte net fûn
+arm Ynskeakelje
+arm_away Ynskeakele foar ôfreis
+arm_custom_bypass Ynskeakelje mei oerbrêging
+arm_home Ynskeakele thús
+arm_night Foar nachts ynskeakelje
+arm_vacation Ynskeakelje fakânsje
+attribute.attribution Boarnefermelding
+attribute.icon Piktogram
+attribute.supported_features Stipe funksjes
+attribute.unit_of_measurement Mjitienheid
+automation.trigger Utfiere
+badge.armed Aktyf
+badge.arming Ynskeakelje
+badge.disarmed Ut
+badge.home Thús
+badge.not_home Ofwêzich
+badge.pending Wacht
+badge.triggered Giet ôf
+badge.unavailable Net beskik
+badge.unknown Unbek.
+both.long {date} om {time}
+both.short {date} {time}
+cancel Annulearje
+cancel_all Alle annulearje
+choose_dashboard Kies in dashboerd
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Koade
+counter.decrement Ferleegje
+counter.increment Ferheegje
+counter.reset Opnij ynstelle
+current_humidity {name} aktuele fochtichheid
+current_temperature {name} aktuele temperatuer
+currently Op dit stuit
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M} {y}
+date.numeric {d}-{m}-{y}
+date.short {d} {B}
+date.weekday {W} {d} {M}
+date.weekday_short {E} {d} {B}
+day Dei
+delete Fuortsmite
+disarm Utskeakelje
+distribution.classes Alle entiteiten moatte deselde apparaatklasse hawwe. Fûn:
+distribution.domains Alle entiteiten moatte út itselde domein komme. Fûn:
+distribution.empty Entiteiten tafoegje om yn de distribúsjegrafyk te toanen.
+distribution.no_data Gjin gegevens om te toanen. Alle entiteiten binne ferstoppe of hawwe in wearde fan nul.
+door_confirm Echt iepenje?
+door_done Dien
+door_open Doar iepenje
+duration Doer
+effect Effekt
+empty_value (lege wearde)
+energy.all_exported Totaal eksportearre enerzjy: {value} kWh
+energy.all_imported Totaal ymportearre enerzjy: {value} kWh
+energy.balance Netenerzjybalâns
+energy.battery Batterij
+energy.battery_total Totaal batterij
+energy.carbon Koalstofearme enerzjy brûkt
+energy.carbon_info Dizze kaart jout oan hoefolle fan de enerzjy dy’t dyn hûs ferbrûkt hat, is opwekt mei net-fossile brânstoffen lykas sinne, wyn en kearnenerzjy. Hoe heger, hoe better!
+energy.carbon_unknown Brûkte koalstofearme enerzjy koe net berekkene wurde
+energy.charged {name} opladen
+energy.combine Boarnen kombinearje
+energy.cost Kosten
+energy.discharged {name} ûntladen
+energy.energy Enerzjy
+energy.exported Eksportearre nei {name}
+energy.forecast Ferwachting {name}
+energy.gas_total Totaal gas
+energy.go_to_dashboard Gean nei it enerzjydashboard
+energy.grid Net
+energy.grid_total Totaal net
+energy.imported Ymportearre fan {name}
+energy.last_12_months Lêste 12 moanne
+energy.last_30 Lêste 30 dagen
+energy.last_365 Lêste 365 dagen
+energy.last_7 Lêste 7 dagen
+energy.loading Lade…
+energy.low_carbon Koalstofearm
+energy.net_exported Nei net eksportearre enerzjy: {value} kWh
+energy.net_from_grid Netto ymportearre fan it net
+energy.net_imported Fan net ymportearre enerzjy: {value} kWh
+energy.net_to_grid Netto oan it net weromlevere enerzjy
+energy.neutral_info Dizze kaart toant dyn netto-enerzjyferbrûk.
+energy.next Folgjende
+energy.no_data Der binne gjin gegevens om te toanen. Nei konfiguraasje fan dyn enerzjydashboerd, kin it oant 2 oeren duorje eardat nije gegevens sichtber binne.
+energy.no_data_period Der binne gjin gegevens foar dizze perioade.
+energy.no_solar Do hast gjin sinne-enerzjy produsearre
+energy.now No
+energy.other Oare
+energy.other_devices.o {count} oar apparaat
+energy.other_devices.x {count} oare apparaten
+energy.over_reported Oer-rapportearre konsumpsje
+energy.power_used Ferbrûk
+energy.previous Foarige
+energy.production Produksje {name}
+energy.select Selektearje
+energy.solar Sinne-enerzjy
+energy.solar_total Totaal sinne-enerzjy
+energy.solar_used Sels ferbrûkte sinne-enerzjy
+energy.solar_used_info Dizze kaart jout oan hoefolle fan de produsearre sinne-enerzjy troch dyn hûs brûkt is yn stee fan weromlevere oan it net.
+energy.solar_used_unknown Sels ferbrûkte sinne-enerzjy koe net berekkene wurde
+energy.source Boarne
+energy.sufficiency Selsfoarsjenning
+energy.sufficiency_info Dizze kaart jout oan hoefolle fan de elektrisiteit oft dyn hûs ferbrûkt wie fan lokale boarnen (lykas sinnepanielen of batterijen).
+energy.sufficiency_unknown Selsfoarsjenning koe net berekkene wurde
+energy.sum Totaal
+energy.this_month Dizze moanne
+energy.this_quarter Dit fearnsjier
+energy.this_week Dizze wike
+energy.this_year Dit jier
+energy.total_costs Totale kosten
+energy.total_produced Totaal produsearre {num}
+energy.total_used Totaal {num}
+energy.untracked net trasearre
+energy.untracked_use Net opnommen ferbrûk
+energy.usage Enerzjy
+energy.water Wetter
+energy.water_total Totaal wetter
+energy.yesterday Juster
+error Flater
+event.add Evenemint tafoegje
+event.adjusted De eintiid fan it evenemint waard oanpast om in negative doer foar te kommen
+event.all_day Hiele dei
+event.calendar Kalinder
+event.confirm Bywurkje
+event.delete Evenemint fuortsmite
+event.delete_one Wolsto dit evenemint fuortsmite?
+event.delete_which Hokker eveneminten wolsto bywurkje
+event.duration De doer fan it evenemint is net jildich. Kontrolearje start- en eindatum.
+event.edit Evenemint bewurkje
+event.end Ein:
+event.future Dit en alle takomstige barrens
+event.location Lokaasje
+event.save Evenemint bewarje
+event.start Begjin:
+event.this Allinnich dit barren
+event.title Gearfetting
+event.update Evenemint bywurkje
+event.update_which Hokker eveneminten wolsto bywurkje?
+events_failed Koe de barrens foar de aginda’s net ophelje:
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high heech
+hour.12 {i} {a}
+hour.24 {hh}
+installing Ynstallearje
+last_triggered Lêst útfierd
+legend.less Minder
+legend.more Mear
+loading_history Statusskiednis lade…
+loading_statistics Statistiken laden…
+lock Beskoattelje
+log.activated Aktivearre
+log.by Troch{name}
+log.by_automation Troch automatisearring: {name}
+log.by_script Troch script: {name}
+log.by_state Troch statuswiziging: {name}
+log.command_sent Kommando ferstjoerd
+log.detected Detektearre
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+log.empty Gjin aktiviteit fûn.
+log.event_detected Barren detektearre
+log.manual_event Hânmjittich barren ûntfongen
+log.no_cause Foar dizze aktiviteit is gjin reden fêstlein.
+log.pressed Yndrukt
+log.ran Utfierd
+log.responded Beäntwurde
+log.scanned Scand
+log.scheduled Pland
+log.sent Ferstjoerd
+log.spoke Sprutsen
+log.starting Home Assistant wurdt start
+log.stopping Home Assistant wurdt stopt
+log.transcribed Undertitele
+log.triggered Triggere
+log.updated Bywurke
+log.via Fia {name}
+low leech
+mini.12 {d}, {E} {i}:{min} {a}
+mini.24 {d}, {E} {hh}:{min}
+more.aggregate 5-minuten-aggregaasje
+more.attributes Attributen
+more.entity Entiteit
+more.history Skiednis
+more.last_changed Lêst wizige
+more.last_updated Lêst bywurke
+more.logbook Aktiviteit
+more.state Status
+names.B Jan|Feb|Mrt|Apr|Mai|Jun|Jul|Aug|Sep|Okt|Nov|Des
+names.E mo|ti|wo|to|fr|so|si
+names.M Jannewaris|Febrewaris|Maart|April|Maaie|Juny|July|Augustus|Septimber|Oktober|Novimber|Desimber
+names.W moandei|tiisdei|woansdei|tongersdei|freed|sneon|snein
+never Nea
+night Nacht
+no_forecast Gegevens waarfoarútsjoch net beskikber
+no_history Gjin skiednis fûn
+no_statistics Gjin statistiken fûn
+none Gjin
+not_found Entiteit net fûn
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Iepen
+overview Oersjoch
+panel.calendar Kalinder
+panel.climate Klimaat
+panel.config Konfiguraasje
+panel.energy Enerzjy
+panel.history Skiednis
+panel.home Oersjoch
+panel.light Ljochten
+panel.logbook Aktiviteit
+panel.maintenance Underhâld
+panel.map Kaart
+panel.profile Profyl
+panel.security Befeiliging
+panel.states Oersjoch
+panel.todo Takelisten
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+preparing Tariede
+presets Foarynstellingen
+press Klik
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity Aktuele aktiviteit
+repeat Werhelling
+repeat.after Nei
+repeat.count Einiget nei
+repeat.daily Deistich
+repeat.days dagen
+repeat.end Ein
+repeat.interval Ynterfal werhelje
+repeat.last Einiget op
+repeat.monthly Moanliks
+repeat.months moannen
+repeat.never Nea
+repeat.none Gjin werhelling
+repeat.on Moanliks werhelje
+repeat.times kear
+repeat.until Op
+repeat.weekly Wykliks
+repeat.weeks wiken
+repeat.yearly Jierliks
+rule.and en
+rule.day dei
+rule.days dagen
+rule.every elk
+rule.for foar
+rule.in yn
+rule.last lêste
+rule.month moanne
+rule.months moannen
+rule.on op
+rule.on_the op de
+rule.time tiid
+rule.times tiden
+rule.until oant
+rule.week wike
+rule.weekday wykdei
+rule.weekdays wykdagen
+rule.weeks wiken
+rule.year jier
+rule.years jierren
+run Utfiere
+script.idle Ynaktyf
+script.parallel {active} yn útfiering...
+script.queued {queued} yn wachtrige
+script.running Yn útfiering...
+seconds.24 {h}:{min}:{sec}
+set_date Datum ynstelle
+settings.automation Automatisearringen
+settings.devices Apparaten
+settings.entities Entiteiten
+settings.integrations Yntegraasjes
+settings.scene Sênes
+settings.tools Ark
+sound_mode Lûdsmodus
+source Boarne
+source_history Boarne: Skiednis
+source_stats Boarne: Langetermynstatistiken
+statistic.change wizigje
+statistic.max maks
+statistic.mean gemiddeld
+statistic.state status
+statistic.sum som
+style.full {W} {d} {M} {y}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {dd}-{mm}-{yy}
+sun.azimuth Azimut
+sun.elevation Hichte
+sun.rising Opkomst
+sun.setting Ynstelling
+target Doel
+target_humidity {name}-doelfochtigens
+target_temperature {name} doeltemperatuer
+target_temperature_mode {name} doeltemperatuer {mode}
+task.delete Item fuortsmite
+task.description Beskriuwing
+task.due Ferrindatum:
+task.edit Item bewurkje
+task.name Taaknamme
+task.pick Datum selektearje
+task.question Wolsto dit item fuortsmite?
+task.required Net alle ferplichte fjilden binne ynfolle
+task.save Item bewarje
+time.24 {h}:{min}
+timer.finish Foltôgje
+timer.pause Pauze
+timer.set Ynstelle
+timer.start Starte
+today Hjoed
+todo.remove Foltôge items fuortsmite?
+todo.remove.o {count} item wurdt definityf fan de takelist fuortsmiten.
+todo.remove.x {count} items wurde definityf fan de takelist fuortsmiten.
+todo_add Item tafoegje
+todo_clear Foltôge items fuortsmite
+todo_empty Do hast gjin items yn dyn takeklist.
+todo_no_status Gjin status
+todo_open Aktyf
+todo_reorder Items opnij oarderje
+todo_reorder_end Ferlit de modus foar opnij oarderje
+tomorrow Moarn
+unavailable Net beskikber
+unit.day.o {n} dei
+unit.day.x {n} deien
+unit.hour.o {n} oere
+unit.hour.x {n} oere
+unit.minute.o {n} minút
+unit.minute.x {n} minuten
+unit.month.o {n} moanne
+unit.month.x {n} moanneen
+unit.second.o {n} sekonde
+unit.second.x {n} sekonden
+unit.week.o {n} wike
+unit.week.x {n} wiken
+unit.year.o {n} jier
+unit.year.x {n} jier
+unknown Unbekend
+unlock Untskoattelje
+update.announcement Release-oankundiging lêze
+update.automatic Automatyske updates foar dit item binne ynskeakele; oerslaan is dêrom net beskikber. Kinst dizze update no ynstallearje of wachtsje oant Home Assistant dit automatysk docht.
+update.backup Reservekopy meitsje
+update.clear Oersleine wiskje
+update.install Bywurkje
+update.keep_backup Bewarje in reservekopy fan de lêste ferzje
+update.restore Foar it ienfâldich werstellen nei ferzje {version}
+update.skip Oerslaan
+yesterday Juster

@@ -51,8 +51,7 @@ fn shown<'s>(store: &'s Store, card: &Value, target: &Value) -> Option<Shown<'s>
 fn warning(store: &Store, shown: Option<&Shown>, width: f32) -> Vec<String> {
     match shown.map_or(0, |s| s.target.missing) {
         0 => vec![],
-        1 => lines(format::text(store, "log.device_gone"), width - 90.0),
-        count => lines(&format::text(store, "log.devices_gone").replace("{count}", &count.to_string()), width - 90.0),
+        count => lines(&format::counted(store, "log.devices_gone", count), width - 90.0),
     }
 }
 

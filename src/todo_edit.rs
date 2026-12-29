@@ -214,12 +214,10 @@ impl Editor {
         let times = supports(entity, DUE_TIME);
         let half = if times { draft.time.half(store) } else { "" };
         let completed = self.completed.and_then(local).map(|at| {
-            let mut date = format::short_date(store, &at);
-            if at.year() != crate::calendar::today(now).year() {
-                let gap = if format::is_german(store) { " " } else { ", " };
-                date = format!("{date}{gap}{}", at.year());
-            }
-            format!("{} {date}, {}", format::text(store, "todo_done"), format::time(store, &at))
+            let this_year = at.year() == crate::calendar::today(now).year();
+            let date = if this_year { format::short_date(store, &at) } else { format::medium_date(store, at.date_naive()) };
+            let both = format::text(store, "both.short").replace("{date}", &date).replace("{time}", &format::time(store, &at));
+            format!("{} {both}", format::text(store, "todo_done"))
         });
         TaskForm {
             title: text(if new { "todo_add" } else { "task.edit" }),

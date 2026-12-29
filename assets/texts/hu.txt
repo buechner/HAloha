@@ -1,0 +1,484 @@
+activate Aktiválás
+ago.day.-1 tegnap
+ago.day.-2 tegnapelőtt
+ago.day.0 ma
+ago.day.1 holnap
+ago.day.2 holnapután
+ago.day.next.o {n} nap múlva
+ago.day.next.x {n} nap múlva
+ago.day.past.o {n} nappal ezelőtt
+ago.day.past.x {n} nappal ezelőtt
+ago.hour.0 ebben az órában
+ago.hour.next.o {n} óra múlva
+ago.hour.next.x {n} óra múlva
+ago.hour.past.o {n} órával ezelőtt
+ago.hour.past.x {n} órával ezelőtt
+ago.minute.0 ebben a percben
+ago.minute.next.o {n} perc múlva
+ago.minute.next.x {n} perc múlva
+ago.minute.past.o {n} perccel ezelőtt
+ago.minute.past.x {n} perccel ezelőtt
+ago.month.-1 előző hónap
+ago.month.0 ez a hónap
+ago.month.1 következő hónap
+ago.month.next.o {n} hónap múlva
+ago.month.next.x {n} hónap múlva
+ago.month.past.o {n} hónappal ezelőtt
+ago.month.past.x {n} hónappal ezelőtt
+ago.second.0 most
+ago.second.next.o {n} másodperc múlva
+ago.second.next.x {n} másodperc múlva
+ago.second.past.o {n} másodperccel ezelőtt
+ago.second.past.x {n} másodperccel ezelőtt
+ago.week.-1 előző hét
+ago.week.0 ez a hét
+ago.week.1 következő hét
+ago.week.next.o {n} hét múlva
+ago.week.next.x {n} hét múlva
+ago.week.past.o {n} héttel ezelőtt
+ago.week.past.x {n} héttel ezelőtt
+ago.year.-1 előző év
+ago.year.0 ez az év
+ago.year.1 következő év
+ago.year.next.o {n} év múlva
+ago.year.next.x {n} év múlva
+ago.year.past.o {n} évvel ezelőtt
+ago.year.past.x {n} évvel ezelőtt
+ago_short.day.-1 tegnap
+ago_short.day.-2 tegnapelőtt
+ago_short.day.0 ma
+ago_short.day.1 holnap
+ago_short.day.2 holnapután
+ago_short.day.next.o {n} nap múlva
+ago_short.day.next.x {n} nap múlva
+ago_short.day.past.o {n} napja
+ago_short.day.past.x {n} napja
+ago_short.hour.0 ebben az órában
+ago_short.hour.next.o {n} óra múlva
+ago_short.hour.next.x {n} óra múlva
+ago_short.hour.past.o {n} órával ezelőtt
+ago_short.hour.past.x {n} órával ezelőtt
+ago_short.minute.0 ebben a percben
+ago_short.minute.next.o {n} perc múlva
+ago_short.minute.next.x {n} perc múlva
+ago_short.minute.past.o {n} perccel ezelőtt
+ago_short.minute.past.x {n} perccel ezelőtt
+ago_short.month.-1 előző hónap
+ago_short.month.0 ez a hónap
+ago_short.month.1 következő hónap
+ago_short.month.next.o {n} hónap múlva
+ago_short.month.next.x {n} hónap múlva
+ago_short.month.past.o {n} hónappal ezelőtt
+ago_short.month.past.x {n} hónappal ezelőtt
+ago_short.second.0 most
+ago_short.second.next.o {n} másodperc múlva
+ago_short.second.next.x {n} másodperc múlva
+ago_short.second.past.o {n} másodperccel ezelőtt
+ago_short.second.past.x {n} másodperccel ezelőtt
+ago_short.week.-1 előző hét
+ago_short.week.0 ez a hét
+ago_short.week.1 következő hét
+ago_short.week.next.o {n} hét múlva
+ago_short.week.next.x {n} hét múlva
+ago_short.week.past.o {n} héttel ezelőtt
+ago_short.week.past.x {n} héttel ezelőtt
+ago_short.year.-1 előző év
+ago_short.year.0 ez az év
+ago_short.year.1 következő év
+ago_short.year.next.o {n} év múlva
+ago_short.year.next.x {n} év múlva
+ago_short.year.past.o {n} évvel ezelőtt
+ago_short.year.past.x {n} évvel ezelőtt
+all_day Egész nap
+am de.
+area_not_found Terület nem található.
+arm Élesít
+arm_away Élesít távol
+arm_custom_bypass Élesít áthidalással
+arm_home Élesít (otthon)
+arm_night Élesít (éjszakai)
+arm_vacation Élesít (vakáció)
+attribute.assumed_state Feltételezett állapot
+attribute.attribution Forrásmegjelölés
+attribute.device_class Eszközosztály
+attribute.entity_picture Entitás képe
+attribute.friendly_name Megjelenített név
+attribute.icon Ikon
+attribute.supported_features Támogatott funkciók
+attribute.unit_of_measurement Mértékegység
+automation.trigger Műveletek futtatása
+badge.armed Élesítve
+badge.arming Élesítés
+badge.disarmed Hatást.
+badge.home Otthon
+badge.not_home Távol
+badge.pending Függő
+badge.triggered Riaszt
+badge.unavailable N/A
+badge.unknown Ism
+both.long {date} {time}
+both.short {date} {time}
+calendar.failed Nem sikerült betölteni a naptár eseményeit
+calendar.more +{count} további
+calendar.none Nincs esemény a következő 7 napban
+calendar.upcoming Közelgő események
+cancel Mégse
+cancel_all Összes törlése
+choose_dashboard Válasszon egy irányítópultot
+clock.12 {a} {i}:{min}
+clock.24 {hh}:{min}
+code Kód
+counter.decrement Csökkentés
+counter.increment Növelés
+counter.reset Visszaállítás
+current_humidity {name} jelenlegi páratartalom
+current_temperature {name} aktuális hőmérséklet
+currently Jelenleg
+date.long {y}. {M} {d}.
+date.medium {y}. {B} {d}.
+date.month {y}. {M}
+date.numeric {y}. {mm}. {dd}.
+date.short {B} {d}.
+date.weekday {M} {d}., {W}
+date.weekday_short {B} {d}., {E}
+day nappal
+delete Törlés
+disarm Hatástalanít
+distribution.classes Minden entitásnak azonos eszközosztállyal kell rendelkeznie. Talált:
+distribution.domains Minden entitásnak azonos tartományból kell származnia. Talált:
+distribution.empty Entitások hozzáadása a megoszlásdiagram megjelenítéséhez
+distribution.no_data Nincs megjeleníthető adat. Minden entitás rejtett vagy az értékük nulla.
+door_confirm Valóban kinyitja?
+door_done Kész
+door_open Ajtónyitás
+duration Időtartam
+effect Hatás
+empty_value (üres érték)
+energy.all_exported Összesen betáplált energia: {value} kWh
+energy.all_imported Összesen vételezett energia: {value} kWh
+energy.balance Hálózati energiamérleg
+energy.battery Akkumulátor
+energy.battery_total Akkumulátor összesen
+energy.carbon Kis szén-dioxid-kibocsátású villamosenergia-fogyasztás
+energy.carbon_info Ez a kártya azt jelzi, hogy az otthonában elfogyasztott villamos energia mekkora részét állították elő nem fosszilis tüzelőanyagok felhasználásával, például nap-, szél- vagy nukleáris energia révén. Minél magasabb, annál jobb!
+energy.carbon_unknown A kis szén-dioxid-kibocsátású villamosenergia-fogyasztás nem számítható ki.
+energy.charged {name} töltve
+energy.combine Források összevonása
+energy.consumed {name} fogyasztása
+energy.cost Költség
+energy.discharged {name} kisütve
+energy.energy Energia
+energy.exported {name} exportált
+energy.forecast {name} előrejelzés
+energy.gas Gáz
+energy.gas_total Gáz összesen
+energy.go_to_dashboard Tovább az energia irányítópultra
+energy.grid Hálózat
+energy.grid_total Hálózat egyenleg
+energy.imported {name} importált
+energy.last_12_months Elmúlt 12 hónap
+energy.last_30 Elmúlt 30 nap
+energy.last_365 Utolsó 365 nap
+energy.last_7 Elmúlt 7 nap
+energy.loading Betöltés…
+energy.low_carbon Megújulók
+energy.net_exported Nettó betáplált energia: {value} kWh
+energy.net_from_grid Nettó hálózatból vételezés
+energy.net_imported Nettó vételezett energia: {value} kWh
+energy.net_to_grid Nettó hálózatba visszatáplálás
+energy.neutral_info Ez a kártya a hálózati energiahasználatot jelzi.
+energy.next Következő
+energy.no_data Nincs megjeleníthető adat. Akár 2 órát is igénybe vehet, amíg az új adatok megjelennek az energia irányítópulton.
+energy.no_data_period Erre az időszakra vonatkozóan nincs adat.
+energy.no_solar Ön nem termelt napenergiát
+energy.now Most
+energy.other Egyéb
+energy.other_devices.o {count} másik eszköz
+energy.other_devices.x {count} másik eszköz
+energy.over_reported Túljelentett fogyasztás
+energy.power_used Fogyasztás
+energy.previous Előző
+energy.production {name} termelés
+energy.select Kiválasztás
+energy.solar Nap
+energy.solar_total Napból termelt energia összesen
+energy.solar_used Saját termelésből helyben elfogyaszttott napenergia
+energy.solar_used_info Ez a kártya azt jelzi, hogy a megtermelt napenergia mekkora részét használta fel otthona ahelyett, hogy a hálózatba visszatáplálta volna.
+energy.solar_used_unknown A saját fogyasztású napenergiát nem lehetett kiszámítani
+energy.source Forrás
+energy.sufficiency Önellátás
+energy.sufficiency_info Ez a kártya azt jelzi, hogy az otthonában elfogyasztott villamos energia mekkora része származott helyi forrásokból (például napelemekből vagy akkumulátorokból).
+energy.sufficiency_unknown Az önellátás mértékét nem lehet kiszámítani
+energy.sum Összesen
+energy.this_month Ebben a hónapban
+energy.this_quarter Ebben a negyedévben
+energy.this_week Ezen a héten
+energy.this_year Idén
+energy.total_costs Összköltség
+energy.total_produced Összesen termelt {num}
+energy.total_used Összesen {num}
+energy.untracked nem követett
+energy.untracked_use Nem követett fogyasztás
+energy.usage Energia
+energy.water Víz
+energy.water_total Víz összesen
+energy.yesterday Tegnap
+error Hiba
+event.add Esemény hozzáadása
+event.adjusted Esemény végének időpontja korrigálva negatív időtartam elkerülése érdekében
+event.all_day Egész nap
+event.calendar Naptár
+event.confirm Frissítés
+event.delete Esemény törlése
+event.delete_one Biztos benne, hogy törölni szeretné ezt az eseményt?
+event.delete_which Mely eseményeket szeretné törölni?
+event.duration Az esemény időtartama érvénytelen. Kérjük, ellenőrizze a kezdő- és a befejezési dátumot.
+event.edit Esemény szerkesztése
+event.end Vége:
+event.future Ez és az összes jövőbeli esemény
+event.location Helyszín
+event.save Esemény mentése
+event.start Kezdete:
+event.this Csak ez az esemény
+event.title Összegzés
+event.update Esemény frissítése
+event.update_which Mely eseményeket szeretné frissíteni?
+events_failed Nem sikerült lekérni a naptárak eseményeit
+exact.12 {a} {i}:{min}:{sec}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high magas
+hour.12 {a} {i}
+hour.24 {hh}
+installing Telepítés
+last_triggered Utoljára aktiválva
+legend.less Kevesebb
+legend.more Továbbiak
+loading_history Állapotelőzmények betöltése…
+loading_statistics Statisztika betöltése…
+lock Bezár
+log.activated Aktiválva
+log.by A(z) {name} által
+log.by_automation Automatizmus által: {name}
+log.by_script Szkript által: {name}
+log.by_state Állapotváltozás által: {name}
+log.command_sent Parancs elküldve
+log.detected Észlelve
+log.devices_gone.o Az ebben a kártyában használt egyik eszköz már nem létezik.
+log.devices_gone.x Az ebben a kártyában használt {count} eszköz már nem létezik.
+log.empty Nem található tevékenység.
+log.event_detected Esemény észlelve
+log.manual_event Kézi esemény érkezett
+log.no_cause Ehhez a tevékenységhez nem rögzítettek okot.
+log.pressed Megnyomva
+log.ran Lefutott
+log.responded Válaszolt
+log.scanned Beolvasva
+log.scheduled Ütemezve
+log.sent Elküldve
+log.spoke Megszólalt
+log.starting Home Assistant indítása
+log.stopping Home Assistant leállítása
+log.transcribed Átírva
+log.triggered Aktiválva
+log.updated Frissítve
+log.via {name} útján
+low alacsony
+mini.12 {d}., {E} {a} {i}:{min}
+mini.24 {d}., {E} {hh}:{min}
+more.aggregate 5 perces összesített
+more.attributes Attribútumok
+more.details Részletek
+more.entity Entitás
+more.history Előzmények
+more.last_changed Utoljára módosítva
+more.last_updated Utoljára frissítve
+more.logbook Tevékenység
+more.state Állapot
+names.B jan.|febr.|márc.|ápr.|máj.|jún.|júl.|aug.|szept.|okt.|nov.|dec.
+names.E H|K|Sze|Cs|P|Szo|V
+names.M január|február|március|április|május|június|július|augusztus|szeptember|október|november|december
+names.W hétfő|kedd|szerda|csütörtök|péntek|szombat|vasárnap
+never Soha
+night éjszaka
+no_events Nincs megjeleníthető esemény
+no_forecast Nem áll rendelkezésre előrejelzési adat.
+no_history Nem található állapotelőzmény.
+no_statistics Nem található statisztika.
+none Nincs
+not_found Entitás nem található
+number.decimal ,
+number.from 5
+number.group  
+number.minus -
+open Megnyit
+overview Áttekintés
+panel.apps Alkalmazások
+panel.calendar Naptár
+panel.climate Klíma
+panel.config Beállítások
+panel.demo Demó
+panel.energy Energia
+panel.history Előzmények
+panel.home Áttekintés
+panel.light Világítás
+panel.logbook Napló
+panel.maintenance Karbantartás
+panel.map Térkép
+panel.media_browser Média
+panel.profile Profil
+panel.security Biztonság
+panel.states Áttekintés
+panel.todo Teendők listája
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm du.
+preparing Előkészítés
+presets Előbeállítások
+press Mehet
+range {y:1}. {B:1} {d:1}. – {y:2}. {B:2} {d:2}.
+range.month {y:1}. {B:1} {d:1}–{d:2}.
+range.year {y:1}. {B:1} {d:1}. – {B:2} {d:2}.
+remote.activity Jelenlegi tevékenység
+repeat Ismétlődés
+repeat.after Alkalom
+repeat.count Adott alkalom után
+repeat.daily naponta
+repeat.days nap
+repeat.end Befejezés
+repeat.interval Ismétlődés gyakorisága
+repeat.last Adott napon
+repeat.monthly havonta
+repeat.months hónap
+repeat.never Soha
+repeat.none nincs ismétlődés
+repeat.on Ismétlés havonta
+repeat.times alkalom
+repeat.until Dátum
+repeat.weekly hetente
+repeat.weeks hét
+repeat.yearly évente
+rule.and és
+rule.day nap
+rule.days napok
+rule.every minden
+rule.for -ig
+rule.in -ban
+rule.last utolsó
+rule.month hónap
+rule.months hónapok
+rule.on ekkor
+rule.on_the ekkor
+rule.time idő
+rule.times alkalommal
+rule.until amíg
+rule.week hét
+rule.weekday hétköznap
+rule.weekdays hétköznapok
+rule.weeks hetek
+rule.year év
+rule.years évek
+run Mehet
+script.idle Tétlen
+script.parallel {active} fut…
+script.queued {queued} várólistára került
+script.running Futás…
+seconds.24 {h}:{min}:{sec}
+set_date Dátum beállítása
+settings.automation Automatizmusok
+settings.devices Eszközök
+settings.entities Entitások
+settings.integrations Integrációk
+settings.scene Jelenetek
+settings.script Szkriptek
+settings.tools Eszközök
+sound_mode Hangzás
+source Forrás
+source_history Forrás: Előzmények
+source_stats Forrás: Hosszú távú statisztikák
+statistic.change változás
+statistic.mean átlag
+statistic.state állapot
+statistic.sum összeg
+style.full {y}. {M} {d}., {W}
+style.long {y}. {M} {d}.
+style.medium {y}. {B} {d}.
+style.short {y}. {mm}. {dd}.
+sun.azimuth Azimut
+sun.elevation Magasság
+sun.rising Napkelte
+sun.setting Napnyugta
+target Cél
+target_humidity {name} kívánt páratartalom
+target_temperature {name} kívánt hőmérséklet
+target_temperature_mode {name} kívánt hőmérséklet {mode}
+task.delete Tétel törlése
+task.description Leírás
+task.due Határidő:
+task.edit Tétel szerkesztése
+task.name Feladat neve
+task.pick Dátum kiválasztása
+task.question Törölni szeretné ezt a tételt?
+task.required Nincs minden kötelező mező kitöltve
+task.save Tétel mentése
+tentative Előzetes
+time.24 {h}:{min}
+timer.finish Befejezés
+timer.pause Szünet
+timer.set Beállítás
+timer.start Indítás
+today Ma
+todo.remove Törli az elkészült tételeket?
+todo.remove.o {count} tétel véglegesen törlésre kerül a teendők listájáról.
+todo.remove.x {count} tétel véglegesen törlésre kerül a teendők listájáról.
+todo_add Tétel hozzáadása
+todo_clear Elkészült tételek törlése
+todo_done Kész
+todo_empty Nincs teendője!
+todo_no_status Nincs állapot
+todo_open Aktív
+todo_reorder Tételek átrendezése
+todo_reorder_end Kilépés az átrendezési módból
+tomorrow Holnap
+unavailable Nem elérhető
+unit.day.o {n} nap
+unit.day.x {n} nap
+unit.hour.o {n} óra
+unit.hour.x {n} óra
+unit.minute.o {n} perc
+unit.minute.x {n} perc
+unit.month.o {n} hónap
+unit.month.x {n} hónap
+unit.second.o {n} másodperc
+unit.second.x {n} másodperc
+unit.week.o {n} hét
+unit.week.x {n} hét
+unit.year.o {n} év
+unit.year.x {n} év
+unknown Ismeretlen
+unlock Kinyit
+update.announcement Tekintse meg a kiadási megjegyzéseket
+update.automatic Az automatikus frissítések ennél az elemnél engedélyezve lettek, ezért a kihagyás nem lehetséges. Telepítheti a frissítést most vagy megvárhatja, hogy a Home Assistant automatikusan elvégezze.
+update.backup Biztonsági mentés létrehozása
+update.clear Kihagyás törlése
+update.install Frissítés
+update.keep_backup Az előző verzió biztonsági mentésének megőrzése
+update.restore A(z) {version} verzióra való egyszerű visszaállításhoz
+update.skip Kihagyás
+wind.e K
+wind.ene K-ÉK
+wind.ese K-DK
+wind.n É
+wind.ne ÉK
+wind.nne É-ÉK
+wind.nnw É-ÉNy
+wind.nw ÉNy
+wind.s D
+wind.se DK
+wind.sse D-DK
+wind.ssw D-DNy
+wind.sw DNy
+wind.w Ny
+wind.wnw Ny-ÉNy
+wind.wsw Ny-DNy
+yesterday Tegnap

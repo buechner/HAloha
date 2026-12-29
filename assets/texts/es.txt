@@ -1,0 +1,471 @@
+activate Activar
+ago.day.-1 ayer
+ago.day.-2 anteayer
+ago.day.0 hoy
+ago.day.1 mañana
+ago.day.2 pasado mañana
+ago.day.next.o dentro de {n} día
+ago.day.next.x dentro de {n} días
+ago.day.past.o hace {n} día
+ago.day.past.x hace {n} días
+ago.hour.0 esta hora
+ago.hour.next.o dentro de {n} hora
+ago.hour.next.x dentro de {n} horas
+ago.hour.past.o hace {n} hora
+ago.hour.past.x hace {n} horas
+ago.minute.0 este minuto
+ago.minute.next.o dentro de {n} minuto
+ago.minute.next.x dentro de {n} minutos
+ago.minute.past.o hace {n} minuto
+ago.minute.past.x hace {n} minutos
+ago.month.-1 el mes pasado
+ago.month.0 este mes
+ago.month.1 el próximo mes
+ago.month.next.o dentro de {n} mes
+ago.month.next.x dentro de {n} meses
+ago.month.past.o hace {n} mes
+ago.month.past.x hace {n} meses
+ago.second.0 ahora
+ago.second.next.o dentro de {n} segundo
+ago.second.next.x dentro de {n} segundos
+ago.second.past.o hace {n} segundo
+ago.second.past.x hace {n} segundos
+ago.week.-1 la semana pasada
+ago.week.0 esta semana
+ago.week.1 la próxima semana
+ago.week.next.o dentro de {n} semana
+ago.week.next.x dentro de {n} semanas
+ago.week.past.o hace {n} semana
+ago.week.past.x hace {n} semanas
+ago.year.-1 el año pasado
+ago.year.0 este año
+ago.year.1 el próximo año
+ago.year.next.o dentro de {n} año
+ago.year.next.x dentro de {n} años
+ago.year.past.o hace {n} año
+ago.year.past.x hace {n} años
+ago_short.day.-1 ayer
+ago_short.day.-2 anteayer
+ago_short.day.0 hoy
+ago_short.day.1 mañana
+ago_short.day.2 pasado mañana
+ago_short.day.next.o dentro de {n} d
+ago_short.day.next.x dentro de {n} d
+ago_short.day.past.o hace {n} d
+ago_short.day.past.x hace {n} d
+ago_short.hour.0 esta hora
+ago_short.hour.next.o dentro de {n} h
+ago_short.hour.next.x dentro de {n} h
+ago_short.hour.past.o hace {n} h
+ago_short.hour.past.x hace {n} h
+ago_short.minute.0 este minuto
+ago_short.minute.next.o dentro de {n} min
+ago_short.minute.next.x dentro de {n} min
+ago_short.minute.past.o hace {n} min
+ago_short.minute.past.x hace {n} min
+ago_short.month.-1 el mes pasado
+ago_short.month.0 este mes
+ago_short.month.1 el próximo mes
+ago_short.month.next.o dentro de {n} m
+ago_short.month.next.x dentro de {n} m
+ago_short.month.past.o hace {n} m
+ago_short.month.past.x hace {n} m
+ago_short.second.0 ahora
+ago_short.second.next.o dentro de {n} s
+ago_short.second.next.x dentro de {n} s
+ago_short.second.past.o hace {n} s
+ago_short.second.past.x hace {n} s
+ago_short.week.-1 sem. ant.
+ago_short.week.0 esta sem.
+ago_short.week.1 próx. sem.
+ago_short.week.next.o dentro de {n} sem.
+ago_short.week.next.x dentro de {n} sem.
+ago_short.week.past.o hace {n} sem.
+ago_short.week.past.x hace {n} sem.
+ago_short.year.-1 el año pasado
+ago_short.year.0 este año
+ago_short.year.1 el próximo año
+ago_short.year.next.o dentro de {n} a
+ago_short.year.next.x dentro de {n} a
+ago_short.year.past.o hace {n} a
+ago_short.year.past.x hace {n} a
+all_day Todo el día
+am a. m.
+area_not_found Área no encontrada.
+arm Armar
+arm_away Armar ausente
+arm_custom_bypass Bypass personalizada
+arm_home Armar en casa
+arm_night Armar noche
+arm_vacation Armar por vacaciones
+attribute.assumed_state Estado supuesto
+attribute.attribution Atribución
+attribute.device_class Clase de dispositivo
+attribute.entity_picture Imagen de la entidad
+attribute.friendly_name Nombre descriptivo
+attribute.icon Icono
+attribute.supported_features Funciones compatibles
+attribute.unit_of_measurement Unidad de medida
+automation.trigger Ejecutar acciones
+badge.armed Armada
+badge.arming Armando
+badge.disarmed Desarmar
+badge.home En casa
+badge.not_home Ausente
+badge.pending Pendiente
+badge.triggered Activada
+badge.unavailable No disponible
+badge.unknown Desconocido
+both.long {date} a las {time}
+both.short {date}, {time}
+calendar.failed No se pudieron cargar los eventos de este calendario
+calendar.more +{count} más
+calendar.none No hay eventos en los próximos 7 días
+calendar.upcoming Próximos eventos
+cancel Cancelar
+cancel_all Cancelar todo
+choose_dashboard Elige un panel de control
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Código
+counter.decrement Decrementar
+counter.increment Incrementar
+counter.reset Reiniciar
+current_humidity Humedad actual de {name}
+current_temperature {name} temperatura actual
+currently Actualmente
+date.long {d} de {M} de {y}
+date.medium {d} {B} {y}
+date.month {M} de {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B}
+date.weekday {W}, {d} de {M}
+date.weekday_short {E}, {d} {B}
+day Día
+delete Eliminar
+disarm Desarmar
+distribution.classes Todas las entidades deben tener la misma clase de dispositivo. Encontrado:
+distribution.domains Todas las entidades deben pertenecer al mismo dominio. Encontrado:
+distribution.empty Añadir entidades para mostrarlas en el gráfico de distribución
+distribution.no_data No hay datos para mostrar. Todas las entidades están ocultas o tienen valores cero.
+door_confirm ¿Realmente abrirla?
+door_done Hecho
+door_open Abrir puerta
+duration Duración
+effect Efecto
+empty_value (valor vacío)
+energy.all_exported Energía total exportada: {value} kWh
+energy.all_imported Energía total importada: {value} kWh
+energy.balance Balance energético de la red
+energy.battery Batería
+energy.battery_total Total de la batería
+energy.carbon Electricidad baja en carbono consumida
+energy.carbon_info Esta tarjeta indica qué proporción de la electricidad que consume tu hogar se generó con combustibles no fósiles, como la energía solar, eólica y nuclear. ¡Cuanto más alta, mejor!
+energy.carbon_unknown No se pudo calcular la electricidad baja en carbono consumida
+energy.charged {name} cargado
+energy.combine Combinar fuentes
+energy.consumed {name} consumido
+energy.cost Coste
+energy.discharged {name} descargado
+energy.energy Energía
+energy.exported {name} exportado
+energy.forecast Previsión {name}
+energy.gas_total Total de gas
+energy.go_to_dashboard Ir al panel de energía
+energy.grid Red
+energy.grid_total Total de la red
+energy.imported {name} importado
+energy.last_12_months Últimos 12 meses
+energy.last_30 Últimos 30 días
+energy.last_365 Últimos 365 días
+energy.last_7 Últimos 7 días
+energy.loading Cargando…
+energy.low_carbon Bajo en carbono
+energy.net_exported Energía neta exportada: {value} kWh
+energy.net_from_grid Importación neta de la red
+energy.net_imported Energía neta importada: {value} kWh
+energy.net_to_grid Exportación neta a la red
+energy.neutral_info Esta tarjeta indica tu consumo de energía de la red eléctrica.
+energy.next Siguiente
+energy.no_data No hay datos para mostrar. Pueden pasar hasta 2 horas para que lleguen nuevos datos después de configurar tu panel de energía.
+energy.no_data_period No hay datos para este período.
+energy.no_solar No has producido energía solar alguna.
+energy.now Ahora
+energy.other Otro
+energy.other_devices.o otro dispositivo
+energy.other_devices.x otros {count} dispositivos
+energy.over_reported Consumo sobreestimado
+energy.power_used Consumo
+energy.previous Anterior
+energy.production Producción {name}
+energy.select Seleccionar
+energy.solar_total Total solar
+energy.solar_used Energía solar autoconsumida
+energy.solar_used_info Esta tarjeta indica qué cantidad de la energía solar que produjiste fue utilizada por tu hogar en lugar de ser exportada a la red eléctrica.
+energy.solar_used_unknown No se pudo calcular la energía solar autoconsumida
+energy.source Fuente
+energy.sufficiency Autosuficiencia
+energy.sufficiency_info Esta tarjeta indica qué proporción de la electricidad consumida por tu hogar proviene de fuentes locales (como paneles solares o baterías).
+energy.sufficiency_unknown No se pudo calcular la autosuficiencia
+energy.this_month Este mes
+energy.this_quarter Este trimestre
+energy.this_week Esta semana
+energy.this_year Este año
+energy.total_costs Costes totales
+energy.total_produced Total producido {num}
+energy.total_used Total {num}
+energy.untracked sin seguimiento
+energy.untracked_use Consumo sin seguimiento
+energy.usage Energía
+energy.water Agua
+energy.water_total Agua total
+energy.yesterday Ayer
+event.add Añadir evento
+event.adjusted El final del evento se ajustó para evitar una duración negativa
+event.all_day Todo el día
+event.calendar Calendario
+event.confirm Actualizar
+event.delete Eliminar evento
+event.delete_one ¿Quieres eliminar este evento?
+event.delete_which ¿Qué eventos quieres eliminar?
+event.duration La duración del evento no es válida. Por favor, comprueba la fecha de inicio y finalización.
+event.edit Editar evento
+event.end Fin:
+event.future Este y todos los eventos futuros
+event.location Ubicación
+event.save Guardar evento
+event.start Inicio:
+event.this Solo este evento
+event.title Resumen
+event.update Actualizar evento
+event.update_which ¿Qué eventos quieres actualizar?
+events_failed No se pudieron recuperar eventos para los calendarios
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high máximo
+hour.12 {i} {a}
+hour.24 {hh}
+installing Instalando
+last_triggered Última vez disparado
+legend.less Menos
+legend.more Más
+loading_history Cargando historial de estado…
+loading_statistics Cargando estadísticas…
+lock Bloquear
+log.activated Activado
+log.by Por {name}
+log.by_automation Por automatización: {name}
+log.by_script Por script: {name}
+log.by_state Por cambio de estado: {name}
+log.command_sent Orden enviada
+log.detected Detectado
+log.devices_gone.o Un dispositivo usado por esta tarjeta ya no existe.
+log.devices_gone.x {count} dispositivos usados por esta tarjeta ya no existen.
+log.empty No se encontró actividad.
+log.event_detected Evento detectado
+log.manual_event Recibido evento manual
+log.no_cause No se registró ningún motivo para esta actividad.
+log.pressed Pulsado
+log.ran Ejecutado
+log.responded Respondió
+log.scanned Escaneado
+log.scheduled Programado
+log.sent Enviado
+log.spoke Habló
+log.starting Inicio de Home Assistant
+log.stopping Detención de Home Assistant
+log.transcribed Transcrito
+log.triggered Disparado
+log.updated Actualizado
+log.via A través de {name}
+low mínimo
+mini.12 {E} {d}, {i}:{min} {a}
+mini.24 {E} {d}, {hh}:{min}
+more.aggregate Agregado de 5 minutos
+more.attributes Atributos
+more.details Detalles
+more.entity Entidad
+more.history Historial
+more.last_changed Último cambio
+more.last_updated Última actualización
+more.logbook Actividad
+more.state Estado
+names.B ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic
+names.E lun|mar|mié|jue|vie|sáb|dom
+names.M enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre
+names.W lunes|martes|miércoles|jueves|viernes|sábado|domingo
+never Nunca
+night Noche
+no_events No hay eventos para mostrar
+no_forecast No hay datos de pronóstico disponibles
+no_history No se encontró historial de estado.
+no_statistics No se encontraron estadísticas.
+none Ninguno
+not_found Entidad no encontrada
+number.decimal ,
+number.from 5
+number.group .
+number.minus -
+open Abierto
+overview Vista general
+panel.apps Aplicaciones
+panel.calendar Calendario
+panel.climate Climatización
+panel.config Configuración
+panel.energy Energía
+panel.history Historial
+panel.home Vista general
+panel.light Luces
+panel.logbook Actividad
+panel.maintenance Mantenimiento
+panel.map Mapa
+panel.media_browser Medios
+panel.profile Perfil
+panel.security Seguridad
+panel.states Vista general
+panel.todo Listas de tareas pendientes
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm p. m.
+preparing Preparando
+presets Ajustes preestablecidos
+press Pulsar
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity Actividad actual
+repeat Repetir
+repeat.after Después de
+repeat.count Termina después de
+repeat.daily Diariamente
+repeat.days días
+repeat.end Fin
+repeat.interval Intervalo de repetición
+repeat.last Termina el
+repeat.monthly Mensualmente
+repeat.months meses
+repeat.never Nunca
+repeat.none No se repite
+repeat.on Repetir mensualmente
+repeat.times ocurrencias
+repeat.until En
+repeat.weekly Semanalmente
+repeat.weeks semanas
+repeat.yearly Anualmente
+rule.and y
+rule.day día
+rule.days días
+rule.every cada
+rule.for durante
+rule.in en
+rule.last último
+rule.month mes
+rule.months meses
+rule.on en
+rule.on_the en el
+rule.time hora
+rule.times veces
+rule.until hasta
+rule.week semana
+rule.weekday día laborable
+rule.weekdays días laborables
+rule.weeks semanas
+rule.year año
+rule.years años
+run Ejecutar
+script.idle Inactivo
+script.parallel {active} en ejecución…
+script.queued {queued} en cola
+script.running En ejecución...
+seconds.24 {h}:{min}:{sec}
+set_date Establecer fecha
+settings.automation Automatizaciones
+settings.devices Dispositivos
+settings.entities Entidades
+settings.integrations Integraciones
+settings.scene Escenas
+settings.tools Herramientas
+sound_mode Modo de sonido
+source Fuente
+source_history Origen: Historia
+source_stats Origen: Estadísticas a largo plazo
+statistic.change cambio
+statistic.max máx
+statistic.mean media
+statistic.min mín
+statistic.state estado
+statistic.sum suma
+style.full {W}, {d} de {M} de {y}
+style.long {d} de {M} de {y}
+style.medium {d} {B} {y}
+style.short {d}/{m}/{yy}
+sun.azimuth Acimut
+sun.elevation Elevación
+sun.rising Salida del sol
+sun.setting Puesta de sol
+target Deseada
+target_humidity Humedad deseada en {name}
+target_temperature {name} temperatura deseada
+target_temperature_mode {name} temperatura deseada {mode}
+task.delete Eliminar elemento
+task.description Descripción
+task.due Fecha límite:
+task.edit Editar elemento
+task.name Nombre de la tarea
+task.pick Selecciona la fecha
+task.question ¿Quieres eliminar este elemento?
+task.required No se han completado todos los campos requeridos.
+task.save Guardar elemento
+tentative Provisional
+time.24 {h}:{min}
+timer.finish Terminar
+timer.pause Pausar
+timer.set Establecer
+timer.start Iniciar
+today Hoy
+todo.remove ¿Eliminar elementos completados?
+todo.remove.o {count} elemento se eliminará permanentemente de la lista de tareas pendientes.
+todo.remove.x {count} elementos se eliminarán permanentemente de la lista de tareas pendientes.
+todo_add Añadir elemento
+todo_clear Eliminar elementos completados
+todo_done Completado
+todo_empty ¡No tienes tareas pendientes!
+todo_no_status Sin estado
+todo_open Activo
+todo_reorder Reordenar elementos
+todo_reorder_end Salir del modo reordenación
+tomorrow Mañana
+unavailable No disponible
+unit.day.o {n} día
+unit.day.x {n} días
+unit.hour.o {n} hora
+unit.hour.x {n} horas
+unit.minute.o {n} minuto
+unit.minute.x {n} minutos
+unit.month.o {n} mes
+unit.month.x {n} meses
+unit.second.o {n} segundo
+unit.second.x {n} segundos
+unit.week.o {n} semana
+unit.week.x {n} semanas
+unit.year.o {n} año
+unit.year.x {n} años
+unknown Desconocido
+unlock Desbloquear
+update.announcement Lee el anuncio de lanzamiento
+update.automatic Se han habilitado las actualizaciones automáticas para este elemento; por lo tanto, no es posible omitirlas. Puedes instalar esta actualización ahora o esperar a que Home Assistant la realice automáticamente.
+update.backup Crear copia de seguridad
+update.clear Limpiar omitidos
+update.install Actualizar
+update.keep_backup Mantener una copia de seguridad de la última versión
+update.restore Para restaurar fácilmente a la versión {version}
+update.skip Omitir
+wind.nnw NNO
+wind.nw NO
+wind.ssw SSO
+wind.sw SO
+wind.w O
+wind.wnw ONO
+wind.wsw OSO
+yesterday Ayer

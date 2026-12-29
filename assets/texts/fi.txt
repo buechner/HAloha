@@ -1,0 +1,479 @@
+activate Aktivoi
+ago.day.-1 eilen
+ago.day.-2 toissa päivänä
+ago.day.0 tänään
+ago.day.1 huomenna
+ago.day.2 ylihuomenna
+ago.day.next.o {n} päivän päästä
+ago.day.next.x {n} päivän päästä
+ago.day.past.o {n} päivä sitten
+ago.day.past.x {n} päivää sitten
+ago.hour.0 tämän tunnin aikana
+ago.hour.next.o {n} tunnin päästä
+ago.hour.next.x {n} tunnin päästä
+ago.hour.past.o {n} tunti sitten
+ago.hour.past.x {n} tuntia sitten
+ago.minute.0 tämän minuutin aikana
+ago.minute.next.o {n} minuutin päästä
+ago.minute.next.x {n} minuutin päästä
+ago.minute.past.o {n} minuutti sitten
+ago.minute.past.x {n} minuuttia sitten
+ago.month.-1 viime kuussa
+ago.month.0 tässä kuussa
+ago.month.1 ensi kuussa
+ago.month.next.o {n} kuukauden päästä
+ago.month.next.x {n} kuukauden päästä
+ago.month.past.o {n} kuukausi sitten
+ago.month.past.x {n} kuukautta sitten
+ago.second.0 nyt
+ago.second.next.o {n} sekunnin päästä
+ago.second.next.x {n} sekunnin päästä
+ago.second.past.o {n} sekunti sitten
+ago.second.past.x {n} sekuntia sitten
+ago.week.-1 viime viikolla
+ago.week.0 tällä viikolla
+ago.week.1 ensi viikolla
+ago.week.next.o {n} viikon päästä
+ago.week.next.x {n} viikon päästä
+ago.week.past.o {n} viikko sitten
+ago.week.past.x {n} viikkoa sitten
+ago.year.-1 viime vuonna
+ago.year.0 tänä vuonna
+ago.year.1 ensi vuonna
+ago.year.next.o {n} vuoden päästä
+ago.year.next.x {n} vuoden päästä
+ago.year.past.o {n} vuosi sitten
+ago.year.past.x {n} vuotta sitten
+ago_short.day.-1 eilen
+ago_short.day.-2 toissap.
+ago_short.day.0 tänään
+ago_short.day.1 huom.
+ago_short.day.2 ylihuom.
+ago_short.day.next.o {n} pv päästä
+ago_short.day.next.x {n} pv päästä
+ago_short.day.past.o {n} pv sitten
+ago_short.day.past.x {n} pv sitten
+ago_short.hour.0 tunnin sisällä
+ago_short.hour.next.o {n} t päästä
+ago_short.hour.next.x {n} t päästä
+ago_short.hour.past.o {n} t sitten
+ago_short.hour.past.x {n} t sitten
+ago_short.minute.0 minuutin sisällä
+ago_short.minute.next.o {n} min päästä
+ago_short.minute.next.x {n} min päästä
+ago_short.minute.past.o {n} min sitten
+ago_short.minute.past.x {n} min sitten
+ago_short.month.-1 viime kk
+ago_short.month.0 tässä kk
+ago_short.month.1 ensi kk
+ago_short.month.next.o {n} kk päästä
+ago_short.month.next.x {n} kk päästä
+ago_short.month.past.o {n} kk sitten
+ago_short.month.past.x {n} kk sitten
+ago_short.second.0 nyt
+ago_short.second.next.o {n} s päästä
+ago_short.second.next.x {n} s päästä
+ago_short.second.past.o {n} s sitten
+ago_short.second.past.x {n} s sitten
+ago_short.week.-1 viime vk
+ago_short.week.0 tällä vk
+ago_short.week.1 ensi vk
+ago_short.week.next.o {n} vk päästä
+ago_short.week.next.x {n} vk päästä
+ago_short.week.past.o {n} vk sitten
+ago_short.week.past.x {n} vk sitten
+ago_short.year.-1 viime v
+ago_short.year.0 tänä v
+ago_short.year.1 ensi v
+ago_short.year.next.o {n} v päästä
+ago_short.year.next.x {n} v päästä
+ago_short.year.past.o {n} v sitten
+ago_short.year.past.x {n} v sitten
+all_day Koko päivä
+am ap.
+area_not_found Huonetta ei löydy.
+arm Viritä
+arm_away Viritä (poissa)
+arm_custom_bypass Mukautettu ohitus
+arm_home Viritä (kotona)
+arm_night Viritä yöksi
+arm_vacation Aktivoi lomatila
+attribute.assumed_state Oletettu tila
+attribute.attribution Lisämäärite
+attribute.device_class Laiteluokka
+attribute.entity_picture Entiteetin kuva
+attribute.friendly_name Kutsumanimi
+attribute.icon Kuvake
+attribute.supported_features Tuetut ominaisuudet
+attribute.unit_of_measurement Mittayksikkö
+automation.trigger Laukaise
+badge.armed Viritetty
+badge.arming Virittyy
+badge.disarmed Ei viritetty
+badge.home Kotona
+badge.not_home Poissa
+badge.pending Odot
+badge.triggered Lauennut
+badge.unavailable Ei saat
+badge.unknown Tunt
+both.long {date} klo {time}
+both.short {date} klo {time}
+calendar.more +{count} lisää
+cancel Peruuta
+cancel_all Peruuta kaikki
+choose_dashboard Valitse kojelauta
+clock.12 {i}.{min} {a}
+clock.24 {hh}.{min}
+code Koodi
+counter.decrement Vähennys
+counter.increment Lisäys
+counter.reset Nollaa
+current_humidity {name} tämänhetkinen kosteus
+current_temperature {name} nykyinen lämpötila
+currently Tällä hetkellä
+date.long {d}. {M1} {y}
+date.medium {d}.{m}.{y}
+date.month {M} {y}
+date.numeric {d}.{m}.{y}
+date.short {d}.{m}.
+date.weekday {W} {d}. {M1}
+date.weekday_short {E} {d}.{m}.
+day Päivä
+delete Poista
+disarm Poista hälytys
+distribution.classes Kaikilla entiteeteillä on oltava sama laiteluokka. Löydetty luokat:
+distribution.domains Kaikkien entiteettien on oltava samasta verkkotunnuksesta. Löydetty:
+distribution.empty Lisää jakelukaaviossa näytettävät entiteetit
+distribution.no_data Ei näytettäviä tietoja. Kaikki entiteetit ovat piilotettuja tai niillä on nolla-arvoja.
+door_confirm Avataanko oikeasti?
+door_done Valmis
+door_open Avaa ovi
+duration Kesto
+effect Efekti
+empty_value (tyhjä arvo)
+energy.all_exported Viety kokonaisenergia: {value} kWh
+energy.all_imported Tuotu kokonaisenergia: {value} kWh
+energy.balance Sähköverkon energiatase
+energy.battery Akku
+energy.battery_total Akku yhteensä
+energy.carbon Vähäpäästöinen sähkönkulutus
+energy.carbon_info Tämä kortti kertoo, kuinka suuri osa kotisi sähkönkulutuksesta on tuotettu muilla kuin fossiilisilla polttoaineilla, kuten aurinko-, tuuli- ja ydinvoimalla. Mitä suurempi luku, sitä parempi!
+energy.carbon_unknown Vähäpäästöisen sähkön kulutusta ei voitu laskea
+energy.charged {name} ladattu
+energy.consumed {name} kulutettu
+energy.cost Kustannus
+energy.discharged {name} purettu
+energy.energy Energia
+energy.exported {name} viety
+energy.forecast Ennuste {name}
+energy.gas Kaasu
+energy.gas_total Kaasu yhteensä
+energy.go_to_dashboard Siirry energiakojelautaan
+energy.grid Sähköverkko
+energy.grid_total Verkko yhteensä
+energy.imported {name} tuotu
+energy.last_12_months Viimeiset 12 kuukautta
+energy.last_30 Viimeiset 30 päivää
+energy.last_365 Viimeiset 365 päivää
+energy.last_7 Viimeiset 7 päivää
+energy.loading Ladataan…
+energy.low_carbon Vähähiilinen
+energy.net_exported Viety nettoenergia: {value} kWh
+energy.net_from_grid Verkosta tuotu netto
+energy.net_imported Tuotu nettoenergia: {value} kWh
+energy.net_to_grid Verkkoon viety netto
+energy.neutral_info Tämä kortti ilmaisee verkon energiankäytön.
+energy.next Seuraava
+energy.no_data Näytettäviä tietoja ei ole. Energian koontinäytön määrittämisen jälkeen voi kestää jopa kaksi tuntia, ennen kuin uudet tiedot saapuvat.
+energy.no_data_period Tältä ajanjaksolta ei ole tietoja.
+energy.no_solar Et ole tuottanut aurinkoenergiaa
+energy.now Nyt
+energy.other Muu
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.over_reported Yliraportoitu kulutus
+energy.power_used Kulutus
+energy.previous Edellinen
+energy.production Tuotanto {name}
+energy.select Valitse
+energy.solar Aurinko
+energy.solar_total Aurinkoenergia yhteensä
+energy.solar_used Kulutettu aurinkoenergia
+energy.solar_used_info Tämä kortti osoittaa, kuinka suuri osa tuottamastasi aurinkoenergiasta käytettiin kotonasi sen sijaan, että se olisi viety verkkoon.
+energy.solar_used_unknown Itse kulutettua aurinkoenergiaa ei voitu laskea
+energy.source Lähde
+energy.sufficiency Omavaraisuus
+energy.sufficiency_info Tämä kortti osoittaa, kuinka suuri osa kotisi kuluttamasta sähköstä on peräisin paikallisista lähteistä (kuten aurinkopaneeleista tai akuista).
+energy.sufficiency_unknown Omavaraisuutta ei voitu laskea
+energy.sum Yhteensä
+energy.this_month Tämä kuukausi
+energy.this_quarter Tämä vuosineljännes
+energy.this_week Tällä viikolla
+energy.this_year Tämä vuosi
+energy.total_costs Kustannukset yhteensä
+energy.total_produced Kokonaistuotanto {num}
+energy.total_used Yhteensä {num}
+energy.untracked seuraamaton
+energy.untracked_use Seuraamaton kulutus
+energy.usage Energia
+energy.water Vesi
+energy.water_total Veden kokonaiskulutus
+energy.yesterday Eilen
+error Virhe
+event.add Lisää tapahtuma
+event.adjusted Tapahtuman päättymisaikaa muutettiin, jotta kesto ei olisi negatiivinen
+event.all_day Koko päivä
+event.calendar Kalenteri
+event.confirm Päivitä
+event.delete Poista tapahtuma
+event.delete_one Haluatko poistaa tämän tapahtuman?
+event.delete_which Mitkä tapahtumat haluat poistaa?
+event.duration Tapahtuman kesto on virheellinen. Tarkista alkamis- ja päättymispäivät.
+event.edit Muokkaa tapahtumaa
+event.end Päättyy:
+event.future Tämä ja kaikki tulevat tapahtumat
+event.location Sijainti
+event.save Tallenna tapahtuma
+event.start Alkaa:
+event.this Vain tämä tapahtuma
+event.title Yhteenveto
+event.update Päivitä tapahtuma
+event.update_which Mitä tapahtumia haluat päivittää?
+events_failed Kalenterien tapahtumia ei voitu hakea
+exact.12 {i}.{min}.{sec} {a}
+exact.24 {hh}.{min}.{sec}
+first_weekday mon
+half_days false
+high korkea
+hour.12 {i} {a}
+hour.24 {hh}
+installing Asennetaan
+last_triggered Viimeksi käynnistetty
+legend.less Vähemmän
+legend.more Lisää
+loading_history Ladataan tilahistoriaa…
+loading_statistics Ladataan tilastoja…
+lock Lukitse
+log.activated Aktivoitu
+log.by {name}:n mukaan
+log.by_automation Automaation mukaan: {name}
+log.by_script Skriptin mukaan: {name}
+log.by_state Tilamuutoksen mukaan: {name}
+log.command_sent Komento lähetetty
+log.detected Havaittu
+log.devices_gone.o Tämän kortin käyttämä laite ei ole enää olemassa.
+log.devices_gone.x {count}Tämän kortin käyttämät laitteet eivät ole enää olemassa.
+log.empty Mitään aktiviteetteja ei löytynyt.
+log.event_detected Tapahtuma havaittu
+log.manual_event Manuaalinen tapahtuma vastaanotettu
+log.no_cause Tälle toiminnalle ei kirjattu syytä.
+log.pressed Painettu
+log.ran Ajettiin
+log.responded Vastasi
+log.scanned Skannattu
+log.scheduled Ajastettu
+log.sent Lähetetty
+log.spoke Puhui
+log.starting Home Assistant käynnistyy
+log.stopping Home Assistant pysähtyy
+log.transcribed Transkriptoitu
+log.triggered Laukaistu
+log.updated Päivitetty
+log.via {name}:n kautta
+low matala
+mini.12 {E} {d}. klo {i}.{min} {a}
+mini.24 {E} {d}. klo {hh}.{min}
+more.aggregate 5 minuutin aggregoitu
+more.attributes Attribuutit
+more.details Yksityiskohdat
+more.entity Entiteetti
+more.history Historia
+more.last_changed Viimeksi muutettu
+more.last_updated Viimeksi päivitetty
+more.logbook Aktiviteetti
+more.state Tila
+names.B tammi|helmi|maalis|huhti|touko|kesä|heinä|elo|syys|loka|marras|joulu
+names.E ma|ti|ke|to|pe|la|su
+names.M tammikuu|helmikuu|maaliskuu|huhtikuu|toukokuu|kesäkuu|heinäkuu|elokuu|syyskuu|lokakuu|marraskuu|joulukuu
+names.M1 tammikuuta|helmikuuta|maaliskuuta|huhtikuuta|toukokuuta|kesäkuuta|heinäkuuta|elokuuta|syyskuuta|lokakuuta|marraskuuta|joulukuuta
+names.W maanantai|tiistai|keskiviikko|torstai|perjantai|lauantai|sunnuntai
+never Ei koskaan
+night Yö
+no_events Ei näytettäviä tapahtumia
+no_forecast Ennustetietoja ei saatavilla
+no_history Tilahistoriaa ei löydetty
+no_statistics Tilastoja ei löytynyt.
+none Ei mitään
+not_found Entiteettiä ei löydy
+number.decimal ,
+number.from 4
+number.group  
+number.minus −
+open Auki
+overview Yleisnäkymä
+panel.apps Sovellukset
+panel.calendar Kalenteri
+panel.climate Ilmasto
+panel.config Asetukset
+panel.energy Energia
+panel.history Historia
+panel.home Yleisnäkymä
+panel.light Valot
+panel.logbook Aktiviteetti
+panel.maintenance Huolto
+panel.map Kartta
+panel.media_browser Mediaselain
+panel.profile Profiili
+panel.security Turvallisuus
+panel.states Yleisnäkymä
+panel.todo Tehtävälistat
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm ip.
+presets Esiasetukset
+press Paina
+range {d:1}.{m:1}.{y:1}–{d:2}.{m:2}.{y:2}
+range.month {d:1}.–{d:2}.{m:2}.{y:2}
+range.year {d:1}.{m:1}.–{d:2}.{m:2}.{y:2}
+remote.activity Nykyinen aktiviteetti
+repeat Toista
+repeat.after Jälkeen
+repeat.count Päätä sitten kun
+repeat.daily Päivittäin
+repeat.days päivää
+repeat.end Päättyy
+repeat.interval Toistoväli
+repeat.last Loppuu
+repeat.monthly Kuukausittain
+repeat.months kuukautta
+repeat.never Ei koskaan
+repeat.none Ei toistu
+repeat.on Toista kuukausittain
+repeat.times tapahtumat
+repeat.until Tiettynä päivänä
+repeat.weekly Viikoittain
+repeat.weeks viikkoa
+repeat.yearly Vuosittain
+rule.and ja
+rule.day päivä
+rule.days päivää
+rule.every joka
+rule.for varten
+rule.in ajankohtana
+rule.last viiimeinen
+rule.month kuukausi
+rule.months kuukautta
+rule.on päällä
+rule.on_the ajankohtana
+rule.time aika
+rule.times toistuvuus
+rule.until päättyen
+rule.week viikko
+rule.weekday arkipäivä
+rule.weekdays arkipäivisin
+rule.weeks viikkoa
+rule.year vuosi
+rule.years vuotta
+run Suorita
+script.idle Toimeton
+script.parallel {active} käynnissä…
+script.queued {queued} jonossa
+script.running Käynnissä...
+seconds.24 {h}.{min}.{sec}
+set_date Aseta päivämäärä
+settings.automation Automaatiot
+settings.devices Laitteet
+settings.entities Entiteetit
+settings.integrations Integraatiot
+settings.scene Tilanteet
+settings.script Skriptit
+settings.tools Työkalut
+sound_mode Äänitila
+source Äänilähde
+source_history Lähde: Historia
+source_stats Lähde: Pitkän aikavälin tilastot
+statistic.change muutos
+statistic.max maks
+statistic.mean keskiarvo
+statistic.state tila
+statistic.sum summa
+style.full {W} {d}. {M1} {y}
+style.long {d}. {M1} {y}
+style.medium {d}.{m}.{y}
+style.short {d}.{m}.{y}
+sun.azimuth Atsimuutti
+sun.elevation Korkeus merenpinnasta
+sun.rising Auringonnousu
+sun.setting Auringonlasku
+target Tavoite
+target_humidity {name} tavoitekosteus
+target_temperature {name} tavoitelämpötila
+target_temperature_mode {name} tavoitelämpötila {mode}
+task.delete Poista kohde
+task.description Kuvaus
+task.due Eräpäivä:
+task.edit Muokkaa kohdetta
+task.name Tehtävän nimi
+task.pick Valitse päivämäärä
+task.question Haluatko poistaa tämän kohteen?
+task.required Kaikkia pakollisia kenttiä ei ole täytetty
+task.save Tallenna kohde
+tentative Alustava
+time.24 {h}.{min}
+timer.finish Valmis
+timer.pause Keskeytä
+timer.set Aseta
+timer.start Käynnistä
+today Tänään
+todo.remove Poista valitut kohteet?
+todo.remove.o {count} tuote poistetaan pysyvästi tehtävälistalta.
+todo.remove.x {count} tuotteet poistetaan pysyvästi tehtävälistalta.
+todo_add Lisää kohde
+todo_clear Poista valitut kohteet
+todo_empty Sinulla ei ole tehtäviä!
+todo_no_status Ei tilaa
+todo_open Aktiivinen
+todo_reorder Järjestä kohteet uudelleen
+todo_reorder_end Poistu uudelleenjärjestelytilasta
+tomorrow Huomenna
+unavailable Ei saatavissa
+unit.day.o {n} päivä
+unit.day.x {n} päivää
+unit.hour.o {n} tunti
+unit.hour.x {n} tuntia
+unit.minute.o {n} minuutti
+unit.minute.x {n} minuuttia
+unit.month.o {n} kuukausi
+unit.month.x {n} kuukautta
+unit.second.o {n} sekunti
+unit.second.x {n} sekuntia
+unit.week.o {n} viikko
+unit.week.x {n} viikkoa
+unit.year.o {n} vuosi
+unit.year.x {n} vuotta
+unknown Tuntematon
+unlock Avaa lukitus
+update.announcement Lue julkaisutiedote
+update.automatic Tämän kohteen automaattiset päivitykset on otettu käyttöön, joten sen ohittaminen ei ole mahdollista. Voit joko asentaa tämän päivityksen nyt tai odottaa, että Home Assistant tekee sen automaattisesti.
+update.backup Luo varmuuskopio
+update.clear Tyhjennä ohitetut
+update.install Päivitä
+update.keep_backup Pidä varmuuskopio viimeisimmästä versiosta
+update.restore Jotta se voidaan helposti palauttaa versioon {version}
+update.skip Ohita
+wind.e itä
+wind.ene itäkoillinen
+wind.ese itäkaakko
+wind.n pohjoinen
+wind.ne koillinen
+wind.nne pohjoiskoillinen
+wind.nnw pohjoisluode
+wind.nw luode
+wind.s etelä
+wind.se kaakko
+wind.sse eteläkaakko
+wind.ssw etelälounas
+wind.sw lounas
+wind.w länsi
+wind.wnw länsiluode
+wind.wsw länsilounas
+yesterday Eilen

@@ -12,7 +12,7 @@ use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
 use crate::store::{Entity, Feed, Recorded, Store};
-use chrono::{DateTime, Datelike, Days, Duration, Local, NaiveTime, TimeZone, Timelike};
+use chrono::{DateTime, Days, Duration, Local, NaiveTime, TimeZone, Timelike};
 use serde_json::{Value, json};
 use slint::Color;
 use std::fmt::Write;
@@ -601,17 +601,18 @@ impl<'a> Graph<'a> {
         if history.is_empty() {
             return vec![];
         }
-        let german = format::is_german(self.store);
         let unit = self.unit(0);
         let value = |v: f64| format!("{} {unit}", self.label(v)).trim_end().to_string();
         let time = |at: f64| {
             let at = DateTime::from_timestamp(at as i64, 0).unwrap_or_default().with_timezone(&Local);
-            let time = at.format(if flag(&self.card["hour24"], false) { "%H:%M" } else { "%-I:%M %p" });
-            match (self.hours > 24.0, format::weekday(self.store, at.weekday())) {
-                (false, _) => time.to_string(),
-                (true, day) if german => format!("{day}., {}., {time}", at.day()),
-                (true, day) => format!("{} {day}, {time}", at.day()),
-            }
+            let half = !flag(&self.card["hour24"], false);
+            let key = match (self.hours > 24.0, half) {
+                (true, true) => "mini.12",
+                (true, false) => "mini.24",
+                (false, true) => "clock.12",
+                (false, false) => "clock.24",
+            };
+            format::formatted(self.store, key, at.naive_local())
         };
         let extreme = |name: &str, better: fn(f64, f64) -> bool| {
             let point = history.iter().skip(1).fold(history[0], |a, b| if better(b.1, a.1) { *b } else { a });

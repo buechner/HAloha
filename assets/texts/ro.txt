@@ -1,0 +1,452 @@
+activate Activează
+ago.day.-1 ieri
+ago.day.-2 alaltăieri
+ago.day.0 azi
+ago.day.1 mâine
+ago.day.2 poimâine
+ago.day.next.f peste {n} zile
+ago.day.next.o peste {n} zi
+ago.day.next.x peste {n} de zile
+ago.day.past.f acum {n} zile
+ago.day.past.o acum {n} zi
+ago.day.past.x acum {n} de zile
+ago.hour.0 ora aceasta
+ago.hour.next.f peste {n} ore
+ago.hour.next.o peste {n} oră
+ago.hour.next.x peste {n} de ore
+ago.hour.past.f acum {n} ore
+ago.hour.past.o acum {n} oră
+ago.hour.past.x acum {n} de ore
+ago.minute.0 minutul acesta
+ago.minute.next.f peste {n} minute
+ago.minute.next.o peste {n} minut
+ago.minute.next.x peste {n} de minute
+ago.minute.past.f acum {n} minute
+ago.minute.past.o acum {n} minut
+ago.minute.past.x acum {n} de minute
+ago.month.-1 luna trecută
+ago.month.0 luna aceasta
+ago.month.1 luna viitoare
+ago.month.next.f peste {n} luni
+ago.month.next.o peste {n} lună
+ago.month.next.x peste {n} de luni
+ago.month.past.f acum {n} luni
+ago.month.past.o acum {n} lună
+ago.month.past.x acum {n} de luni
+ago.second.0 acum
+ago.second.next.f peste {n} secunde
+ago.second.next.o peste {n} secundă
+ago.second.next.x peste {n} de secunde
+ago.second.past.f acum {n} secunde
+ago.second.past.o acum {n} secundă
+ago.second.past.x acum {n} de secunde
+ago.week.-1 săptămâna trecută
+ago.week.0 săptămâna aceasta
+ago.week.1 săptămâna viitoare
+ago.week.next.f peste {n} săptămâni
+ago.week.next.o peste {n} săptămână
+ago.week.next.x peste {n} de săptămâni
+ago.week.past.f acum {n} săptămâni
+ago.week.past.o acum {n} săptămână
+ago.week.past.x acum {n} de săptămâni
+ago.year.-1 anul trecut
+ago.year.0 anul acesta
+ago.year.1 anul viitor
+ago.year.next.f peste {n} ani
+ago.year.next.o peste {n} an
+ago.year.next.x peste {n} de ani
+ago.year.past.f acum {n} ani
+ago.year.past.o acum {n} an
+ago.year.past.x acum {n} de ani
+ago_short.day.-1 ieri
+ago_short.day.-2 alaltăieri
+ago_short.day.0 azi
+ago_short.day.1 mâine
+ago_short.day.2 poimâine
+ago_short.day.next.f peste {n} zile
+ago_short.day.next.o peste {n} zi
+ago_short.day.next.x peste {n} de zile
+ago_short.day.past.f acum {n} zile
+ago_short.day.past.o acum {n} zi
+ago_short.day.past.x acum {n} de zile
+ago_short.hour.0 ora aceasta
+ago_short.hour.next.f peste {n} h
+ago_short.hour.next.o peste {n} h
+ago_short.hour.next.x peste {n} h
+ago_short.hour.past.f acum {n} h
+ago_short.hour.past.o acum {n} h
+ago_short.hour.past.x acum {n} h
+ago_short.minute.0 minutul acesta
+ago_short.minute.next.f peste {n} min.
+ago_short.minute.next.o peste {n} min.
+ago_short.minute.next.x peste {n} min.
+ago_short.minute.past.f acum {n} min.
+ago_short.minute.past.o acum {n} min.
+ago_short.minute.past.x acum {n} min.
+ago_short.month.-1 luna trecută
+ago_short.month.0 luna aceasta
+ago_short.month.1 luna viitoare
+ago_short.month.next.f peste {n} luni
+ago_short.month.next.o peste {n} lună
+ago_short.month.next.x peste {n} de luni
+ago_short.month.past.f acum {n} luni
+ago_short.month.past.o acum {n} lună
+ago_short.month.past.x acum {n} de luni
+ago_short.second.0 acum
+ago_short.second.next.f peste {n} sec.
+ago_short.second.next.o peste {n} sec.
+ago_short.second.next.x peste {n} sec.
+ago_short.second.past.f acum {n} sec.
+ago_short.second.past.o acum {n} sec.
+ago_short.second.past.x acum {n} sec.
+ago_short.week.-1 săpt. trecută
+ago_short.week.0 săpt. aceasta
+ago_short.week.1 săpt. viitoare
+ago_short.week.next.f peste {n} săpt.
+ago_short.week.next.o peste {n} săpt.
+ago_short.week.next.x peste {n} săpt.
+ago_short.week.past.f acum {n} săpt.
+ago_short.week.past.o acum {n} săpt.
+ago_short.week.past.x acum {n} săpt.
+ago_short.year.-1 anul trecut
+ago_short.year.0 anul acesta
+ago_short.year.1 anul viitor
+ago_short.year.next.f peste {n} ani
+ago_short.year.next.o peste {n} an
+ago_short.year.next.x peste {n} de ani
+ago_short.year.past.f acum {n} ani
+ago_short.year.past.o acum {n} an
+ago_short.year.past.x acum {n} de ani
+all_day Toată ziua
+am a.m.
+area_not_found Spațiu negăsit.
+arm Armare
+arm_away Armează (plecat)
+arm_custom_bypass Bypass personalizat
+arm_home Armează (acasă)
+arm_night Armat (noapte)
+arm_vacation Armează (vacanță)
+attribute.assumed_state Stare estimată
+attribute.attribution Stare estimată
+attribute.device_class Clasa dispozitivului
+attribute.entity_picture Imaginea entității
+attribute.friendly_name Nume prietenos
+attribute.icon Pictogramă
+attribute.supported_features Funcții acceptate
+attribute.unit_of_measurement Unitate de măsură
+automation.trigger Execută acțiuni
+badge.armed Activată
+badge.arming Armare
+badge.disarmed Dezactivată
+badge.home Acasă
+badge.not_home Plecat
+badge.pending În curs
+badge.triggered Decl
+badge.unavailable Indisp
+badge.unknown Nec
+both.long {date} la {time}
+both.short {date}, {time}
+calendar.failed Nu s-au putut încărca evenimentele pentru acest calendar
+calendar.more +alte {count}
+calendar.none Nu sunt evenimente în următoarele 7 zile
+calendar.upcoming Evenimente viitoare
+cancel Anulează
+cancel_all Anulează toate
+choose_dashboard Alege un tablou de bord
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Cod
+current_humidity Umiditate curentă {name}
+current_temperature Temperatura curentă {name}
+currently Momentan
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M} {y}
+date.numeric {dd}.{mm}.{y}
+date.short {d} {B}
+date.weekday {W}, {d} {M}
+date.weekday_short {E}, {d} {B}
+day Zi
+delete Șterge
+disarm Dezarmează
+distribution.classes All entities must have the same device class. Found:
+distribution.domains All entities must be from the same domain. Found:
+door_confirm Confirmați deschiderea?
+door_done Efectuat
+door_open Deschide ușa
+duration Durată
+effect Efect
+energy.all_exported Energie totală injectată: {value} kWh
+energy.all_imported Energie totală importată: {value} kWh
+energy.balance Bilanțul energetic al rețelei
+energy.battery Baterie
+energy.battery_total Total baterie
+energy.carbon Energia (cu emisii scăzute de carbon) consumată
+energy.carbon_info Acest card arată cât de mult din energia consumată de casa ta a fost generată folosind combustibili non-fosili, cum ar fi solare, eolian și nuclear. Cu cât este mai multă, cu atât mai bine!
+energy.carbon_unknown Electricitatea cu emisii reduse de carbon consumată nu a putut fi calculată
+energy.charged Energie încărcată în {name}
+energy.discharged Energie descărcată din {name}
+energy.energy Energie
+energy.forecast Prognoză {name}
+energy.gas Gaz
+energy.gas_total Total gaze
+energy.go_to_dashboard Accesează tabloul de bord energetic
+energy.grid Rețea
+energy.grid_total Total rețea
+energy.last_30 Ultimele 30 de zile
+energy.last_7 Ultimele 7 zile
+energy.loading Se încarcă…
+energy.low_carbon Energie verde
+energy.net_exported Energie netă injectată: {value} kWh
+energy.net_from_grid Energie netă importată din rețea
+energy.net_imported Energie netă importată: {value} kWh
+energy.net_to_grid Energie netă injectată în rețea
+energy.next Următor
+energy.no_data Nu există date ce pot fi afișate. Poate dura până la 2 ore pentru ca datele noi să ajungă după configurarea tabloului de bord energetic.
+energy.no_data_period Nu există înregistrări pentru această perioadă.
+energy.no_solar Nu ai produs deloc energie solară
+energy.now Acum
+energy.other_devices.f {count} other devices
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.over_reported Consum supraestimat
+energy.power_used Consum
+energy.previous Anterior
+energy.production Producție {name}
+energy.select Selectare
+energy.solar_total Total solar
+energy.solar_used Energie solară autoconsumată
+energy.solar_used_info Acest card arată cât de mult din energia solară produsă a fost utilizată de locuință, în loc să fie injectată în rețea.
+energy.solar_used_unknown Energia solară autoconsumată nu a putut fi calculată
+energy.source Sursă
+energy.sufficiency Autosuficiență
+energy.sufficiency_unknown Autosuficiența nu a putut fi calculată
+energy.this_month Luna curentă
+energy.this_quarter Trimestrul curent
+energy.this_week Săptămâna aceasta
+energy.this_year Anul curent
+energy.total_costs Costuri totale
+energy.total_produced Producție totală {num}
+energy.total_used Total {num}
+energy.untracked necontorizat
+energy.untracked_use Consum nemonitorizat
+energy.usage Energie
+energy.water Apă
+energy.water_total Total apă
+energy.yesterday Ieri
+error Eroare
+event.add Adaugă eveniment
+event.adjusted Data de sfârșit a evenimentului a fost ajustată pentru a evita o durată negativă
+event.all_day Toată ziua
+event.confirm Actualizare
+event.delete Șterge eveniment
+event.delete_one Vrei să ștergi acest eveniment?
+event.duration Durata acestui eveniment nu este corectă. Te rugăm verifică data de început și de sfârșit.
+event.edit Modifică eveniment
+event.end Sfârșit:
+event.location Locație
+event.save Salvează eveniment
+event.start Început:
+event.this Doar acest eveniment
+event.title Sumar
+event.update Actualizare eveniment
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high ridicat
+hour.12 {i} {a}
+hour.24 {hh}
+installing Se instalează
+last_triggered Ultima declanșare
+legend.less Mai puțin
+legend.more Mai mult
+loading_history Se încarcă istoricul statusurilor…
+loading_statistics Se încarcă statisticile
+lock Încuie
+log.devices_gone.f {count} devices used by this card no longer exist.
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+log.empty Nu s-a găsit nicio activitate.
+log.no_cause Nu a fost înregistrată nicio cauză pentru această activitate.
+log.starting Home Assistant pornește
+log.stopping Home Assistant se oprește
+low scăzut
+mini.12 {E} {d}, {i}:{min} {a}
+mini.24 {E} {d}, {hh}:{min}
+more.aggregate Agregare pe intervale de 5 minute
+more.attributes Atribute
+more.details Detalii
+more.entity Entitate
+more.history Istoric
+more.last_changed Ultima modificare
+more.last_updated Ultima actualizare
+names.B ian.|feb.|mar.|apr.|mai|iun.|iul.|aug.|sept.|oct.|nov.|dec.
+names.E lun.|mar.|mie.|joi|vin.|sâm.|dum.
+names.M ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie
+names.W luni|marți|miercuri|joi|vineri|sâmbătă|duminică
+never Niciodată
+night Noapte
+no_events Nu există evenimente de afișat
+no_forecast Nu sunt disponibile date pentru prognoză
+no_history Nu s-au găsit statusuri mai vechi.
+no_statistics Nu s-au găsit statistici.
+not_found Entitatea nu a fost găsită
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Deschide
+overview Prezentare generală
+panel.apps Aplicații
+panel.climate Climat
+panel.config Configurare
+panel.energy Energie
+panel.history Istoric
+panel.home Prezentare generală
+panel.light Iluminat
+panel.maintenance Întreținere
+panel.map Hartă
+panel.profile Profil
+panel.security Securitate
+panel.states Prezentare generală
+panel.todo Liste to-do
+plural foffffffffffffffffffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxfffffffffffffffffffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm p.m.
+preparing Se pregătește
+press Apasă
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity Activitate curentă
+repeat Repetă
+repeat.after Dupa
+repeat.count Se termină după
+repeat.daily Zilnic
+repeat.days zile
+repeat.end Sfârșit
+repeat.interval Interval de repetare
+repeat.last Se termină pe
+repeat.monthly Lunar
+repeat.months luni
+repeat.never Niciodată
+repeat.none Fără repetare
+repeat.on Repetare lunară
+repeat.until Pe
+repeat.weekly Săptămânal
+repeat.weeks săptămâni
+repeat.yearly Anual
+rule.and și
+rule.day zi
+rule.days zile
+rule.every fiecare
+rule.for pentru
+rule.in în
+rule.last ultima
+rule.month lună
+rule.months luni
+rule.on pe
+rule.on_the pe
+rule.time ora
+rule.times ore
+rule.until până
+rule.week săptămână
+rule.weekday zi lucrătoare
+rule.weekdays zile lucrătoare
+rule.weeks săptămâni
+rule.year an
+rule.years ani
+run Rulează
+script.idle Inactiv
+script.parallel {active} rulează...
+script.queued {queued} în așteptare
+script.running Rulează...
+seconds.24 {h}:{min}:{sec}
+set_date Setează data
+settings.automation Automatizări
+settings.devices Dispozitive
+settings.entities Entități
+settings.integrations Integrări
+settings.scene Scene
+settings.script Scripturi
+settings.tools Instrumente
+sound_mode Mod sunet
+source Sursă
+source_history Sursa: Istorie
+source_stats Sursa: Statistici pe termen lung
+statistic.change schimbare
+statistic.mean medie
+statistic.state stare
+statistic.sum sumă
+style.full {W}, {d} {M} {y}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {dd}.{mm}.{y}
+sun.azimuth Azimut
+sun.elevation Elevație
+sun.rising Răsare
+sun.setting Apune
+target Țintă
+target_humidity Umiditate țintă {name}
+target_temperature Temperatura țintă {name}
+target_temperature_mode Temperatură țintă {name} {mode}
+task.delete Ștergeți elementul
+task.description Descriere
+task.due Data scadenței:
+task.edit Editați elementul
+task.name Numele sarcinii
+task.question Doriți să ștergeți acest element?
+task.required Nu toate câmpurile obligatorii sunt completate
+task.save Salvați elementul
+time.24 {h}:{min}
+today Astăzi
+todo.remove Remove completed items?
+todo.remove.f {count} items will be permanently removed from the to-do list.
+todo.remove.o {count} item will be permanently removed from the to-do list.
+todo.remove.x {count} items will be permanently removed from the to-do list.
+todo_add Adăugați element
+todo_empty Nu aveți lucruri de făcut!
+todo_no_status Fără stare
+todo_open Activ
+todo_reorder Reordonare elemente
+todo_reorder_end Ieși din modul de reordonare
+tomorrow Mâine
+unavailable Indisponibil
+unit.day.f {n} zile
+unit.day.o {n} zi
+unit.day.x {n} de zile
+unit.hour.f {n} ore
+unit.hour.o {n} oră
+unit.hour.x {n} de ore
+unit.minute.f {n} minute
+unit.minute.o {n} minut
+unit.minute.x {n} de minute
+unit.month.f {n} luni
+unit.month.o {n} lună
+unit.month.x {n} de luni
+unit.second.f {n} secunde
+unit.second.o {n} secundă
+unit.second.x {n} de secunde
+unit.week.f {n} săptămâni
+unit.week.o {n} săptămână
+unit.week.x {n} de săptămâni
+unit.year.f {n} ani
+unit.year.o {n} an
+unit.year.x {n} de ani
+unknown Necunoscut
+unlock Descuie
+update.announcement Citește notele de lansare
+update.automatic Pentru acest element sunt activate actualizările automate. Prin urmare, omiterea actualizării nu este disponibilă. O poți instala acum sau poți aștepta ca Home Assistant să o facă automat.
+update.backup Creează un backup
+update.clear Șterge actualizări omise
+update.install Actualizare
+update.keep_backup Păstrează un backup al versiunii anterioare
+update.skip Sari peste
+wind.nnw NNV
+wind.nw NV
+wind.ssw SSV
+wind.sw SV
+wind.w V
+wind.wnw VNV
+wind.wsw VSV
+yesterday Ieri

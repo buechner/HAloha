@@ -1,0 +1,404 @@
+activate Aktivirati
+ago.day.-1 jučer
+ago.day.-2 prekjučer
+ago.day.0 danas
+ago.day.1 sutra
+ago.day.2 prekosutra
+ago.day.next.f za {n} dana
+ago.day.next.o za {n} dan
+ago.day.next.x za {n} dana
+ago.day.past.f prije {n} dana
+ago.day.past.o prije {n} dan
+ago.day.past.x prije {n} dana
+ago.hour.0 ovaj sat
+ago.hour.next.f za {n} sata
+ago.hour.next.o za {n} sat
+ago.hour.next.x za {n} sati
+ago.hour.past.f prije {n} sata
+ago.hour.past.o prije {n} sat
+ago.hour.past.x prije {n} sati
+ago.minute.0 ova minuta
+ago.minute.next.f za {n} minute
+ago.minute.next.o za {n} minutu
+ago.minute.next.x za {n} minuta
+ago.minute.past.f prije {n} minute
+ago.minute.past.o prije {n} minutu
+ago.minute.past.x prije {n} minuta
+ago.month.-1 prošli mjesec
+ago.month.0 ovaj mjesec
+ago.month.1 sljedeći mjesec
+ago.month.next.f za {n} mjeseca
+ago.month.next.o za {n} mjesec
+ago.month.next.x za {n} mjeseci
+ago.month.past.f prije {n} mjeseca
+ago.month.past.o prije {n} mjesec
+ago.month.past.x prije {n} mjeseci
+ago.second.0 sad
+ago.second.next.f za {n} sekunde
+ago.second.next.o za {n} sekundu
+ago.second.next.x za {n} sekundi
+ago.second.past.f prije {n} sekunde
+ago.second.past.o prije {n} sekundu
+ago.second.past.x prije {n} sekundi
+ago.week.-1 prošli tjedan
+ago.week.0 ovaj tjedan
+ago.week.1 sljedeći tjedan
+ago.week.next.f za {n} tjedna
+ago.week.next.o za {n} tjedan
+ago.week.next.x za {n} tjedana
+ago.week.past.f prije {n} tjedna
+ago.week.past.o prije {n} tjedan
+ago.week.past.x prije {n} tjedana
+ago.year.-1 prošle godine
+ago.year.0 ove godine
+ago.year.1 sljedeće godine
+ago.year.next.f za {n} godine
+ago.year.next.o za {n} godinu
+ago.year.next.x za {n} godina
+ago.year.past.f prije {n} godine
+ago.year.past.o prije {n} godinu
+ago.year.past.x prije {n} godina
+ago_short.day.-1 jučer
+ago_short.day.-2 prekjučer
+ago_short.day.0 danas
+ago_short.day.1 sutra
+ago_short.day.2 prekosutra
+ago_short.day.next.f za {n} dana
+ago_short.day.next.o za {n} dan
+ago_short.day.next.x za {n} dana
+ago_short.day.past.f prije {n} dana
+ago_short.day.past.o prije {n} dan
+ago_short.day.past.x prije {n} dana
+ago_short.hour.0 ovaj sat
+ago_short.hour.next.f za {n} h
+ago_short.hour.next.o za {n} h
+ago_short.hour.next.x za {n} h
+ago_short.hour.past.f prije {n} h
+ago_short.hour.past.o prije {n} h
+ago_short.hour.past.x prije {n} h
+ago_short.minute.0 ova minuta
+ago_short.minute.next.f za {n} min
+ago_short.minute.next.o za {n} min
+ago_short.minute.next.x za {n} min
+ago_short.minute.past.f prije {n} min
+ago_short.minute.past.o prije {n} min
+ago_short.minute.past.x prije {n} min
+ago_short.month.-1 prošli mj.
+ago_short.month.0 ovaj mj.
+ago_short.month.1 sljedeći mj.
+ago_short.month.next.f za {n} mj.
+ago_short.month.next.o za {n} mj.
+ago_short.month.next.x za {n} mj.
+ago_short.month.past.f prije {n} mj.
+ago_short.month.past.o prije {n} mj.
+ago_short.month.past.x prije {n} mj.
+ago_short.second.0 sad
+ago_short.second.next.f za {n} s
+ago_short.second.next.o za {n} s
+ago_short.second.next.x za {n} s
+ago_short.second.past.f prije {n} s
+ago_short.second.past.o prije {n} s
+ago_short.second.past.x prije {n} s
+ago_short.week.-1 prošli tj.
+ago_short.week.0 ovaj tj.
+ago_short.week.1 sljedeći tj.
+ago_short.week.next.f za {n} tj.
+ago_short.week.next.o za {n} tj.
+ago_short.week.next.x za {n} tj.
+ago_short.week.past.f prije {n} tj.
+ago_short.week.past.o prije {n} tj.
+ago_short.week.past.x prije {n} tj.
+ago_short.year.-1 prošle god.
+ago_short.year.0 ove god.
+ago_short.year.1 sljedeće god.
+ago_short.year.next.f za {n} g.
+ago_short.year.next.o za {n} g.
+ago_short.year.next.x za {n} g.
+ago_short.year.past.f prije {n} g.
+ago_short.year.past.o prije {n} g.
+ago_short.year.past.x prije {n} g.
+all_day Cijeli dan
+am AM
+area_not_found Područje nije pronađeno.
+arm Aktiviran
+arm_away Aktiviran odsutno
+arm_custom_bypass Prilagođena premosnica
+arm_home Aktiviran doma
+arm_night Aktiviran nočni
+arm_vacation Aktivirano (odmor)
+automation.trigger Pokretanje akcija
+badge.armed Aktivirano
+badge.arming Aktiviranje
+badge.disarmed Deaktiviraj
+badge.home Doma
+badge.not_home Odsutan
+badge.pending U tijeku
+badge.triggered Okinut
+badge.unavailable Nedostupno
+badge.unknown Nepoznato
+both.long {date} u {time}
+both.short {date} {time}
+calendar.more + još {count}
+cancel Otkazati
+cancel_all Otkaži sve
+choose_dashboard Odaberite nadzornu ploču
+clock.12 {ii}:{min} {a}
+clock.24 {hh}:{min}
+code Kod
+current_humidity {name} trenutna vlažnost
+current_temperature {name} trenutna temperatura
+currently Trenutno
+date.long {d}. {M1} {y}.
+date.medium {d}. {B} {y}.
+date.month {M} {y}.
+date.numeric {dd}. {mm}. {y}.
+date.short {d}. {B}
+date.weekday {W}, {d}. {M1}
+date.weekday_short {E}, {d}. {B}
+day Dan
+delete Izbrisati
+disarm Deaktiviraj
+distribution.classes All entities must have the same device class. Found:
+distribution.domains All entities must be from the same domain. Found:
+door_confirm Stvarno otvori?
+door_done Gotovo
+door_open Otvori vrata
+duration Trajanje
+effect Efekt
+energy.battery Baterija
+energy.battery_total Ukupno baterija
+energy.cost Trošak
+energy.forecast Prognoza {name}
+energy.gas Plin
+energy.gas_total Plin ukupno
+energy.go_to_dashboard Idite na nadzornu ploču za energiju
+energy.grid Mreža
+energy.grid_total Ukupno iz mreže
+energy.loading Učitavam…
+energy.low_carbon Niskougljični
+energy.next Sljedeći
+energy.no_data Nema podataka za prikaz. Može proći do 2 sata dok novi podaci ne stignu nakon što konfigurirate svoju energetsku nadzornu ploču.
+energy.no_data_period Za ovo razdoblje nema podataka.
+energy.no_solar Niste proizveli sunčevu energiju
+energy.now Sada
+energy.other_devices.f {count} other devices
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.previous Prethodno
+energy.production Proizvodnja {name}
+energy.select Izaberi
+energy.solar Solarna
+energy.solar_total Solarno ukupno
+energy.solar_used Samopotrošena solarna energija
+energy.solar_used_unknown Samopotrošena solarna energija ne može se izračunati
+energy.source Izvor
+energy.sufficiency Samodostatnost
+energy.sufficiency_unknown Samodostatnost se ne može izračunati
+energy.this_month Ovaj mjesec
+energy.this_quarter Ovaj kvartal
+energy.this_week Ovaj tjedan
+energy.this_year Ova godina
+energy.total_costs Ukupni troškovi
+energy.total_produced Ukupno proizvedeno {num}
+energy.total_used Total {num}
+energy.water Voda
+energy.water_total Voda ukupno
+energy.yesterday Jučer
+error Greška
+event.add Dodaj događaj
+event.adjusted Kraj događaja prilagođen je kako bi se spriječilo negativno trajanje
+event.all_day Cijeli dan
+event.calendar Kalendar
+event.delete Izbriši događaj
+event.delete_one Želite li izbrisati ovaj događaj?
+event.duration Trajanje događaja nije važeće. Provjerite datum početka i završetka.
+event.edit Uredi događaj
+event.end Kraj:
+event.save Spremi događaj
+event.start Početak:
+event.title Sažetak
+event.update Ažuriraj događaj
+exact.12 {ii}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high visok
+hour.12 {i} {a}
+hour.24 {hh}
+installing Instaliranje
+last_triggered Zadnje aktivirano
+loading_history Učitavanje povijesti stanja …
+loading_statistics Učitavanje statistike...
+lock zaključati
+log.devices_gone.f {count} devices used by this card no longer exist.
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+low nizak
+mini.12 {E}, {d}. {ii}:{min} {a}
+mini.24 {E}, {d}. {hh}:{min}
+more.details Pojedinosti
+more.history Povijest
+more.last_changed Zadnja promjena
+more.last_updated Zadnje ažuriranje
+names.B sij|velj|ožu|tra|svi|lip|srp|kol|ruj|lis|stu|pro
+names.E pon|uto|sri|čet|pet|sub|ned
+names.M siječanj|veljača|ožujak|travanj|svibanj|lipanj|srpanj|kolovoz|rujan|listopad|studeni|prosinac
+names.M1 siječnja|veljače|ožujka|travnja|svibnja|lipnja|srpnja|kolovoza|rujna|listopada|studenoga|prosinca
+names.W ponedjeljak|utorak|srijeda|četvrtak|petak|subota|nedjelja
+never Nikada
+night Noć
+no_events Nema događaja za prikaz
+no_history Nije pronađena povijest stanja.
+no_statistics Statistika nije pronađena.
+not_found Entitet nije pronađen
+number.decimal ,
+number.from 4
+number.group .
+number.minus −
+open Otvori
+overview Pregled
+panel.calendar Kalendar
+panel.config Postavke
+panel.energy Energija
+panel.history Povijest
+panel.home Pregled
+panel.map Karta
+panel.media_browser Mediji
+panel.profile Profil
+panel.states Pregled
+panel.todo Popisi obaveza
+plural xofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxx
+pm PM
+press Pritisnite
+range {dd:1}. {B:1} {y:1}. – {dd:2}. {B:2} {y:2}.
+range.month {dd:1}. – {dd:2}. {B:2} {y:2}.
+range.year {dd:1}. {B:1} – {dd:2}. {B:2} {y:2}.
+remote.activity Trenutna aktivnost
+repeat Ponoviti
+repeat.after Nakon
+repeat.count Završi nakon
+repeat.daily Dnevno
+repeat.days dana
+repeat.end Kraj
+repeat.interval Interval ponavljanja
+repeat.last Završi na
+repeat.monthly Mjesečno
+repeat.months mjeseci
+repeat.never Nikada
+repeat.none Bez ponavljanja
+repeat.on Ponavljajte mjesečno
+repeat.until Na
+repeat.weekly Tjedno
+repeat.weeks tjedana
+repeat.yearly Godišnje
+rule.and i
+rule.day dan
+rule.days dana
+rule.every svaki
+rule.for za
+rule.in u
+rule.last posljednji
+rule.month mjesec
+rule.months mjeseca
+rule.on na
+rule.on_the na
+rule.time vrijeme
+rule.times puta
+rule.until do
+rule.week tjedan
+rule.weekday radni dan
+rule.weekdays radnim danima
+rule.weeks tjedna
+rule.year godina
+rule.years godine
+run Pokreni
+script.idle Besposlen
+script.queued {queued} u redu čekanja
+script.running Pokrenuto...
+seconds.24 {h}:{min}:{sec}
+settings.automation Automatizacije
+settings.devices Uređaji
+settings.entities Entiteti
+settings.integrations Integracije
+settings.scene Scene
+settings.script Skripte
+settings.tools Alati
+sound_mode Način zvuka
+source Izvor
+source_history Izvor: Povijest
+source_stats Izvor: Dugoročna statistika
+statistic.change promijeniti
+statistic.mean srednja
+statistic.state stanje
+statistic.sum suma
+style.full {W}, {d}. {M1} {y}.
+style.long {d}. {M1} {y}.
+style.medium {d}. {B} {y}.
+style.short {dd}. {mm}. {y}.
+sun.azimuth Azimut
+sun.elevation Nadmorska visina
+sun.rising Izlazi
+sun.setting Zalazi
+target Zadana vrijednost
+target_humidity {name} ciljna vlažnost
+target_temperature {name} ciljna temperatura
+target_temperature_mode {name} ciljna temperatura {mode}
+task.delete Izbriši stavku
+task.description Opis
+task.due Datum dospijeća:
+task.edit Uredi stavku
+task.name Naziv zadatka
+task.question Želite li izbrisati ovu stavku?
+task.required Nisu ispunjena sva obavezna polja
+task.save Spremi stavku
+time.24 {h}:{min}
+todo.remove Ukloniti dovršene stavke?
+todo.remove.f {count} elementi će biti trajno uklonjeni s popisa obaveza.
+todo.remove.o {count} element će biti trajno uklonjen s popisa obaveza.
+todo.remove.x {count} elementi će biti trajno uklonjeni s popisa obaveza.
+todo_add Dodaj stavku
+todo_clear Ukloni dovršene stavke
+todo_empty Nemate zadataka!
+todo_open Aktivan
+todo_reorder Promjena redoslijeda elemenata
+todo_reorder_end Izlaz iz moda promjene redoslijeda
+unavailable Nedostupan
+unit.day.f {n} dana
+unit.day.o {n} dan
+unit.day.x {n} dana
+unit.hour.f {n} sata
+unit.hour.o {n} sat
+unit.hour.x {n} sati
+unit.minute.f {n} minute
+unit.minute.o {n} minuta
+unit.minute.x {n} minuta
+unit.month.f {n} mjeseca
+unit.month.o {n} mjesec
+unit.month.x {n} mjeseci
+unit.second.f {n} sekunde
+unit.second.o {n} sekunda
+unit.second.x {n} sekundi
+unit.week.f {n} tjedna
+unit.week.o {n} tjedan
+unit.week.x {n} tjedana
+unit.year.f {n} godine
+unit.year.o {n} godina
+unit.year.x {n} godina
+unknown Nepoznato
+unlock Otključati
+update.announcement Pročitajte najavu izdanja
+update.automatic Automatska ažuriranja za ovu stavku su omogućena; preskakanje je nedostupno. Možete instalirati ovo ažuriranje sada ili pričekati da Home Assistant to učini automatski.
+update.backup Napravi sigurnosnu kopiju
+update.clear Brisanje preskočenog
+update.skip Preskočiti
+wind.e I
+wind.ene ISI
+wind.nnw SSZ
+wind.s J
+wind.se JI
+wind.sse JJI
+wind.ssw JJZ
+wind.sw JZ
+wind.w Z
+wind.wnw ZSZ
+wind.wsw ZJZ

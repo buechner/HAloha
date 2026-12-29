@@ -13,7 +13,7 @@ token_file = "ha_token"
 # Path or index of the first view.
 # view = "home"
 theme = "dark"        # "dark" or "light"
-language = "en"       # language of states and numbers, for example "de"
+language = "en"       # language of texts, dates and numbers, such as "de", "fr" or "pt-BR"
 width = 1024
 height = 600
 fullscreen = false

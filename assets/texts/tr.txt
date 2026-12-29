@@ -1,0 +1,485 @@
+activate Etkinleştir
+ago.day.-1 dün
+ago.day.-2 evvelsi gün
+ago.day.0 bugün
+ago.day.1 yarın
+ago.day.2 öbür gün
+ago.day.next.o {n} gün sonra
+ago.day.next.x {n} gün sonra
+ago.day.past.o {n} gün önce
+ago.day.past.x {n} gün önce
+ago.hour.0 bu saat
+ago.hour.next.o {n} saat sonra
+ago.hour.next.x {n} saat sonra
+ago.hour.past.o {n} saat önce
+ago.hour.past.x {n} saat önce
+ago.minute.0 bu dakika
+ago.minute.next.o {n} dakika sonra
+ago.minute.next.x {n} dakika sonra
+ago.minute.past.o {n} dakika önce
+ago.minute.past.x {n} dakika önce
+ago.month.-1 geçen ay
+ago.month.0 bu ay
+ago.month.1 gelecek ay
+ago.month.next.o {n} ay sonra
+ago.month.next.x {n} ay sonra
+ago.month.past.o {n} ay önce
+ago.month.past.x {n} ay önce
+ago.second.0 şimdi
+ago.second.next.o {n} saniye sonra
+ago.second.next.x {n} saniye sonra
+ago.second.past.o {n} saniye önce
+ago.second.past.x {n} saniye önce
+ago.week.-1 geçen hafta
+ago.week.0 bu hafta
+ago.week.1 gelecek hafta
+ago.week.next.o {n} hafta sonra
+ago.week.next.x {n} hafta sonra
+ago.week.past.o {n} hafta önce
+ago.week.past.x {n} hafta önce
+ago.year.-1 geçen yıl
+ago.year.0 bu yıl
+ago.year.1 gelecek yıl
+ago.year.next.o {n} yıl sonra
+ago.year.next.x {n} yıl sonra
+ago.year.past.o {n} yıl önce
+ago.year.past.x {n} yıl önce
+ago_short.day.-1 dün
+ago_short.day.-2 evvelsi gün
+ago_short.day.0 bugün
+ago_short.day.1 yarın
+ago_short.day.2 öbür gün
+ago_short.day.next.o {n} gün sonra
+ago_short.day.next.x {n} gün sonra
+ago_short.day.past.o {n} gün önce
+ago_short.day.past.x {n} gün önce
+ago_short.hour.0 bu saat
+ago_short.hour.next.o {n} sa. sonra
+ago_short.hour.next.x {n} sa. sonra
+ago_short.hour.past.o {n} sa. önce
+ago_short.hour.past.x {n} sa. önce
+ago_short.minute.0 bu dakika
+ago_short.minute.next.o {n} dk. sonra
+ago_short.minute.next.x {n} dk. sonra
+ago_short.minute.past.o {n} dk. önce
+ago_short.minute.past.x {n} dk. önce
+ago_short.month.-1 geçen ay
+ago_short.month.0 bu ay
+ago_short.month.1 gelecek ay
+ago_short.month.next.o {n} ay sonra
+ago_short.month.next.x {n} ay sonra
+ago_short.month.past.o {n} ay önce
+ago_short.month.past.x {n} ay önce
+ago_short.second.0 şimdi
+ago_short.second.next.o {n} sn. sonra
+ago_short.second.next.x {n} sn. sonra
+ago_short.second.past.o {n} sn. önce
+ago_short.second.past.x {n} sn. önce
+ago_short.week.-1 geçen hf.
+ago_short.week.0 bu hf.
+ago_short.week.1 gelecek hf.
+ago_short.week.next.o {n} hf. sonra
+ago_short.week.next.x {n} hf. sonra
+ago_short.week.past.o {n} hf. önce
+ago_short.week.past.x {n} hf. önce
+ago_short.year.-1 geçen yıl
+ago_short.year.0 bu yıl
+ago_short.year.1 gelecek yıl
+ago_short.year.next.o {n} yıl sonra
+ago_short.year.next.x {n} yıl sonra
+ago_short.year.past.o {n} yıl önce
+ago_short.year.past.x {n} yıl önce
+all_day Tüm gün
+am ÖÖ
+area_not_found Alan bulunamadı.
+arm Devrede
+arm_away Dışarıda
+arm_custom_bypass Özel atlatma
+arm_home Evde
+arm_night Geceyi etkinleştir
+arm_vacation Dışarıda
+attribute.assumed_state Varsayılan durum
+attribute.attribution Kaynak Bilgisi
+attribute.device_class Cihaz sınıfı
+attribute.entity_picture Varlık resmi
+attribute.friendly_name Kolay Adı
+attribute.icon Simge
+attribute.supported_features Desteklenen özellikler
+attribute.unit_of_measurement Ölçü birimi
+automation.trigger Eylemleri çalıştırın
+badge.armed Etkin
+badge.arming Korunuyor
+badge.disarmed Devre dışı
+badge.home Evde
+badge.not_home Dışarıda
+badge.pending Beklmde
+badge.triggered Tetiklendi
+badge.unavailable Ulşmyr
+badge.unknown Bilinmiyor
+both.long {date} {time}
+both.short {date} {time}
+calendar.failed Bu takvime ait etkinlikler yüklenemedi
+calendar.more +{count} daha fazla
+calendar.none Önümüzdeki 7 gün içinde etkinlik yok
+calendar.upcoming Yaklaşan etkinlikler
+cancel İptal
+cancel_all Tümünü iptal et
+choose_dashboard Bir gösterge paneli seçin
+clock.12 {a} {i}:{min}
+clock.24 {hh}:{min}
+code Kod
+counter.decrement Azaltma
+counter.increment Arttırma
+counter.reset Sıfırla
+current_humidity {name} mevcut nem
+current_temperature {name} mevcut sıcaklık
+currently Şu an
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M} {y}
+date.numeric {dd}.{mm}.{y}
+date.short {d} {B}
+date.weekday {d} {M} {W}
+date.weekday_short {d} {B} {E}
+day Gün
+delete Sil
+disarm Etkisiz hale getir
+distribution.classes Tüm varlıkların aynı aygıt sınıfına sahip olması gerekir. Bulundu:
+distribution.domains Tüm varlıklar aynı etki alanından olmalıdır. Bulundu:
+distribution.empty Dağıtım grafiğinde görüntülenecek varlıkları ekleyin
+distribution.no_data Görüntülenecek veri yok. Tüm varlıklar gizli veya sıfır değere sahip.
+door_confirm Kapı açılsın mı?
+door_done Bitti
+door_open Kapıyı aç
+duration Süre
+effect Efekt
+empty_value (boş değer)
+energy.all_exported Toplam enerji dışa aktarılan: {value} kWs
+energy.all_imported Toplam enerji dışa aktarılan: {value} kWs
+energy.balance Şebeke enerji dengesi
+energy.battery Pil
+energy.battery_total Pil toplamı
+energy.carbon Düşük karbonlu elektrik tüketimi
+energy.carbon_info Bu kart, evinizin tükettiği elektriğin ne kadarının güneş, rüzgar ve nükleer gibi fosil olmayan yakıtlar kullanılarak üretildiğini gösterir. Ne kadar yüksekse o kadar iyi!
+energy.carbon_unknown Tüketilen düşük karbonlu elektrik hesaplanamadı
+energy.charged {name} şarj edildi
+energy.combine Kaynakları birleştirin
+energy.consumed {name} tüketilen
+energy.cost Tutar
+energy.discharged {name} boşaldı
+energy.energy Enerji
+energy.exported {name} içe aktarıldı
+energy.forecast Tahmin {name}
+energy.gas Gaz
+energy.gas_total Gaz toplamı
+energy.go_to_dashboard Enerji panosuna git
+energy.grid Şebeke
+energy.grid_total Şebeke toplamı
+energy.imported {name} dışa aktarıldı
+energy.last_12_months Son 12 ay
+energy.last_30 Son 30 gün
+energy.last_365 Son 365 gün
+energy.last_7 Son 7 gün
+energy.loading Yükleniyor …
+energy.low_carbon Düşük karbonlu
+energy.net_exported Net enerji dışa aktarılan: {value} kWs
+energy.net_from_grid Şebekeden net ithalat
+energy.net_imported Net içe aktarılan enerji: {value} kWs
+energy.net_to_grid Şebekeye aktarılan net miktar
+energy.neutral_info Bu kart şebeke enerji kullanımınızı gösterir.
+energy.next Sonraki
+energy.no_data Gösterilecek veri yok. Enerji kontrol panelinizi yapılandırdıktan sonra yeni verilerin gelmesi 2 saate kadar sürebilir.
+energy.no_data_period Bu dönem için veri yok.
+energy.no_solar Güneş enerjisi üretiminiz henüz olmadı
+energy.now Şimdi
+energy.other Diğer
+energy.other_devices.o {count} diğer cihaz
+energy.other_devices.x {count} diğer cihaz
+energy.over_reported Aşırı bildirilen tüketim
+energy.power_used Tüketim
+energy.previous Önceki
+energy.production {name} ürünü
+energy.select Seç
+energy.solar Güneş
+energy.solar_total Güneş enerjisi toplamı
+energy.solar_used Güneş enerjisinden tüketilen
+energy.solar_used_info Bu kart, ürettiğiniz güneş enerjisinin ne kadarının şebekeye verilmek yerine evinizde kullanıldığını gösterir.
+energy.solar_used_unknown Güneş enerjisinden tüketim hesaplanamadı
+energy.source Kaynak
+energy.sufficiency Kendi kendine yeterlilik
+energy.sufficiency_info Bu kart, evinizin tükettiği elektriğin ne kadarının yerel kaynaklardan (güneş panelleri veya piller gibi) geldiğini gösterir.
+energy.sufficiency_unknown Kendi kendine yeterlilik hesaplanamadı
+energy.sum Toplam
+energy.this_month Bu ay
+energy.this_quarter Bu çeyrek
+energy.this_week Bu hafta
+energy.this_year Bu yıl
+energy.total_costs Toplam tutar
+energy.total_produced Toplam üretilen {num} kWs
+energy.total_used Toplam {num}
+energy.untracked izlenmemiş
+energy.untracked_use Takip edilmeyen tüketim
+energy.usage Enerji
+energy.water Su
+energy.water_total Toplam su
+energy.yesterday Dün
+error Hata
+event.add Etkinlik ekle
+event.adjusted Olay sonu, negatif süreyi önlemek için ayarlandı
+event.all_day Tüm Gün
+event.calendar Takvim
+event.confirm Güncelle
+event.delete Etkinliği sil
+event.delete_one Bu etkinliği silmek istiyor musunuz?
+event.delete_which Hangi olayları silmek istiyorsunuz?
+event.duration Etkinliğin süresi geçerli değil. Lütfen başlangıç ve bitiş tarihini kontrol edin.
+event.edit Etkinliği düzenle
+event.end Bitiş:
+event.future Bu etkinlik ve bundan sonraki tüm etkinlikler
+event.location Konum
+event.save Etkinliği kaydet
+event.start Başlat:
+event.this Sadece bu etkinlik
+event.title Özet
+event.update Etkinliği güncelleyin
+event.update_which Hangi olayları güncellemek istiyorsunuz?
+events_failed Takvimler için etkinlikler alınamadı
+exact.12 {a} {i}:{min}:{sec}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high yüksek
+hour.12 {a} {i}
+hour.24 {hh}
+installing Kuruluyor
+last_triggered Son tetiklenme
+legend.less Daha az
+legend.more Daha fazla
+loading_history Durum geçmişi yükleniyor…
+loading_statistics İstatistikler yükleniyor…
+lock Kilitle
+log.activated Aktifleştirildi
+log.by İle {name}
+log.by_automation Otomasyon yoluyla: {name}
+log.by_script Komut dosyası ile: {name}
+log.by_state Durum değişikliğine göre: {name}
+log.command_sent Komut gönderildi
+log.detected Algılandı
+log.devices_gone.o Bu kart tarafından kullanılan cihaz artık mevcut değil.
+log.devices_gone.x {count} Bu kart tarafından kullanılan cihazlar artık mevcut değil.
+log.empty Hiçbir aktivite bulunamadı.
+log.event_detected Olay algılandı
+log.manual_event Manuel olay alındı
+log.no_cause Bu faaliyetin nedeni kaydedilmemiştir.
+log.pressed Basıldı
+log.ran Çalıştırıldı
+log.responded Yanıtlandı
+log.scanned Tarandı
+log.scheduled Planlanmış
+log.sent Gönderildi
+log.spoke Konuştu
+log.starting Home Assistant başlatılıyor
+log.stopping Home Assistant durduruluyor
+log.transcribed Yazıya döküldü
+log.triggered Tetiklendi
+log.updated Güncellendi
+log.via Aracılığıyla {name}
+low düşük
+mini.12 {d} {E} {a} {i}:{min}
+mini.24 {d} {E} {hh}:{min}
+more.aggregate 5 dakikalık toplam
+more.attributes Nitelikler
+more.details Ayrıntılar
+more.entity Varlık
+more.history Geçmiş
+more.last_changed Son değişiklik
+more.last_updated Son güncelleme
+more.logbook Etkinlik
+more.state Durum
+names.B Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara
+names.E Pzt|Sal|Çar|Per|Cum|Cmt|Paz
+names.M Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık
+names.W Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar
+never Asla
+night Gece
+no_events Gösterilecek etkinlik yok
+no_forecast Tahmin verisi mevcut değil
+no_history Durum geçmişi bulunamadı.
+no_statistics İstatistik bulunamadı.
+none Hiçbiri
+not_found Varlık Bulunamadı
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Açık
+overview Durumlar
+panel.apps Uygulamalar
+panel.calendar Takvim
+panel.climate İklimlendirme
+panel.config Ayarlar
+panel.energy Enerji
+panel.history Geçmiş
+panel.home Durumlar
+panel.light Işıklar
+panel.logbook Etkinlik
+panel.maintenance Bakım
+panel.map Harita
+panel.media_browser Medya
+panel.profile Profil
+panel.security Güvenlik
+panel.states Durumlar
+panel.todo Yapılacaklar listeleri
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm ÖS
+preparing Hazırlanıyor
+presets Ön Ayarlar
+press Basınız
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity Şu anki aktivite
+repeat Tekrarla
+repeat.after Sonra
+repeat.count Sonra bitir
+repeat.daily Günlük
+repeat.days günler
+repeat.end Bitiş
+repeat.interval Tekrar aralığı
+repeat.last Bitti
+repeat.monthly Aylık
+repeat.months aylar
+repeat.never Asla
+repeat.none Tekrar yok
+repeat.on Aylık olarak tekrarlayın
+repeat.times olaylar
+repeat.until Açık
+repeat.weekly Haftalık
+repeat.weeks haftalar
+repeat.yearly Yıllık
+rule.and ve
+rule.day gün
+rule.days günler
+rule.every her
+rule.for için
+rule.in içinde
+rule.last son
+rule.month ay
+rule.months aylar
+rule.on üzerinde
+rule.on_the üzerinde
+rule.time zaman
+rule.times zamanlar
+rule.until kadar
+rule.week hafta
+rule.weekday hafta içi
+rule.weekdays hafta içi
+rule.weeks haftalar
+rule.year yıl
+rule.years yıllar
+run Çalıştır
+script.idle Boşta
+script.parallel {active} çalışıyor…
+script.queued {queued} sıraya alındı
+script.running Çalışıyor...
+seconds.24 {h}:{min}:{sec}
+set_date Tarih ayarla
+settings.automation Otomasyonlar
+settings.devices Cihazlar
+settings.entities Varlıklar
+settings.integrations Entegrasyonlar
+settings.scene Sahneler
+settings.script Senaryolar
+settings.tools Araçlar
+sound_mode Ses modu
+source Kaynak
+source_history Kaynak: Tarih
+source_stats Kaynak: Uzun vadeli istatistikler
+statistic.change değiştir
+statistic.max maksimum
+statistic.mean Ortalama
+statistic.min minimum
+statistic.state durum
+statistic.sum toplam
+style.full {d} {M} {y} {W}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {d}.{mm}.{y}
+sun.azimuth Azimut
+sun.elevation Yükseklik
+sun.rising Yükseliyor
+sun.setting Ayar
+target Hedef
+target_humidity {name} hedef nem
+target_temperature {name} hedef sıcaklık
+target_temperature_mode {name} hedef sıcaklık {mode}
+task.delete Öğeyi sil
+task.description Açıklama
+task.due Bitiş tarihi:
+task.edit Ögeyi düzenle
+task.name Görev adı
+task.pick Tarih seçin
+task.question Bu öğeyi silmek istiyor musunuz?
+task.required Gerekli tüm alanlar doldurulmamış
+task.save Öğeyi kaydet
+tentative Geçici
+time.24 {h}:{min}
+timer.finish Bitir
+timer.pause Duraklat
+timer.set Ayarla
+timer.start Başlat
+today Bugün
+todo.remove Tamamlanan öğeler kaldırılsın mı?
+todo.remove.o {count} öğe yapılacaklar listesinden kalıcı olarak silinecek.
+todo.remove.x {count} öğe yapılacaklar listesinden kalıcı olarak silinecek.
+todo_add Öğe ekle
+todo_clear Tamamlanan öğeleri kaldır
+todo_done Tamamlandı
+todo_empty Yapılacak öğeniz yok!
+todo_no_status Durum yok
+todo_open Etkin
+todo_reorder Öğeleri yeniden sıralayın
+todo_reorder_end Yeniden sıralama modundan çık
+tomorrow Yarın
+unavailable Kullanım dışı
+unit.day.o {n} gün
+unit.day.x {n} gün
+unit.hour.o {n} saat
+unit.hour.x {n} saat
+unit.minute.o {n} dakika
+unit.minute.x {n} dakika
+unit.month.o {n} ay
+unit.month.x {n} ay
+unit.second.o {n} saniye
+unit.second.x {n} saniye
+unit.week.o {n} hafta
+unit.week.x {n} hafta
+unit.year.o {n} yıl
+unit.year.x {n} yıl
+unknown Bilinmeyen
+unlock Kilidi aç
+update.announcement Sürüm notlarını okuyun
+update.automatic Bu öğe için otomatik güncellemeler etkinleştirildi; bu nedenle atlamak mümkün değildir. Bu güncellemeyi şimdi yükleyebilir veya Home Assistant'ın bunu otomatik olarak yapmasını bekleyebilirsiniz.
+update.backup Yedekleme oluştur
+update.clear Atlananları temizle
+update.install Güncelle
+update.keep_backup Son sürümün yedeğini saklayın
+update.restore {version} sürümüne kolayca geri yüklemek için
+update.skip Atla
+wind.e D
+wind.ene DKD
+wind.ese DGD
+wind.n K
+wind.ne KD
+wind.nne KKD
+wind.nnw KKB
+wind.nw KB
+wind.s G
+wind.se GD
+wind.sse GGD
+wind.ssw GGB
+wind.sw GB
+wind.w B
+wind.wnw BKB
+wind.wsw BGB
+yesterday Dün

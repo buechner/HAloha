@@ -146,20 +146,8 @@ pub(crate) fn label(store: &Store, entity: &Entity, key: &str) -> String {
     if let Some(name) = translated(store, entity, &format!("{key}.name")) {
         return name.clone();
     }
-    let german = format::is_german(store);
-    let known = match key {
-        "assumed_state" if german => "Angenommener Zustand",
-        "attribution" if german => "Zuschreibung",
-        "device_class" if german => "Geräteklasse",
-        "entity_picture" if german => "Entitätsbild",
-        "friendly_name" if german => "Anzeigename",
-        "icon" if german => "Symbol",
-        "supported_features" if german => "Unterstützte Funktionen",
-        "unit_of_measurement" if german => "Maßeinheit",
-        _ => "",
-    };
-    if !known.is_empty() {
-        return known.into();
+    if let Some(name) = store.locale.text(&format!("attribute.{key}")) {
+        return name.into();
     }
     let words: Vec<&str> = key
         .split('_')

@@ -1,0 +1,524 @@
+activate Aktivovat
+ago.day.-1 včera
+ago.day.-2 předevčírem
+ago.day.0 dnes
+ago.day.1 zítra
+ago.day.2 pozítří
+ago.day.next.f za {n} dny
+ago.day.next.o za {n} den
+ago.day.next.x za {n} dní
+ago.day.past.f před {n} dny
+ago.day.past.o před {n} dnem
+ago.day.past.x před {n} dny
+ago.hour.0 tuto hodinu
+ago.hour.next.f za {n} hodiny
+ago.hour.next.o za {n} hodinu
+ago.hour.next.x za {n} hodin
+ago.hour.past.f před {n} hodinami
+ago.hour.past.o před {n} hodinou
+ago.hour.past.x před {n} hodinami
+ago.minute.0 tuto minutu
+ago.minute.next.f za {n} minuty
+ago.minute.next.o za {n} minutu
+ago.minute.next.x za {n} minut
+ago.minute.past.f před {n} minutami
+ago.minute.past.o před {n} minutou
+ago.minute.past.x před {n} minutami
+ago.month.-1 minulý měsíc
+ago.month.0 tento měsíc
+ago.month.1 příští měsíc
+ago.month.next.f za {n} měsíce
+ago.month.next.o za {n} měsíc
+ago.month.next.x za {n} měsíců
+ago.month.past.f před {n} měsíci
+ago.month.past.o před {n} měsícem
+ago.month.past.x před {n} měsíci
+ago.second.0 nyní
+ago.second.next.f za {n} sekundy
+ago.second.next.o za {n} sekundu
+ago.second.next.x za {n} sekund
+ago.second.past.f před {n} sekundami
+ago.second.past.o před {n} sekundou
+ago.second.past.x před {n} sekundami
+ago.week.-1 minulý týden
+ago.week.0 tento týden
+ago.week.1 příští týden
+ago.week.next.f za {n} týdny
+ago.week.next.o za {n} týden
+ago.week.next.x za {n} týdnů
+ago.week.past.f před {n} týdny
+ago.week.past.o před {n} týdnem
+ago.week.past.x před {n} týdny
+ago.year.-1 minulý rok
+ago.year.0 tento rok
+ago.year.1 příští rok
+ago.year.next.f za {n} roky
+ago.year.next.o za {n} rok
+ago.year.next.x za {n} let
+ago.year.past.f před {n} lety
+ago.year.past.o před {n} rokem
+ago.year.past.x před {n} lety
+ago_short.day.-1 včera
+ago_short.day.-2 předevčírem
+ago_short.day.0 dnes
+ago_short.day.1 zítra
+ago_short.day.2 pozítří
+ago_short.day.next.f za {n} dny
+ago_short.day.next.o za {n} den
+ago_short.day.next.x za {n} dní
+ago_short.day.past.f před {n} dny
+ago_short.day.past.o před {n} dnem
+ago_short.day.past.x před {n} dny
+ago_short.hour.0 tuto hodinu
+ago_short.hour.next.f za {n} h
+ago_short.hour.next.o za {n} h
+ago_short.hour.next.x za {n} h
+ago_short.hour.past.f před {n} h
+ago_short.hour.past.o před {n} h
+ago_short.hour.past.x před {n} h
+ago_short.minute.0 tuto minutu
+ago_short.minute.next.f za {n} min
+ago_short.minute.next.o za {n} min
+ago_short.minute.next.x za {n} min
+ago_short.minute.past.f před {n} min
+ago_short.minute.past.o před {n} min
+ago_short.minute.past.x před {n} min
+ago_short.month.-1 minulý měs.
+ago_short.month.0 tento měs.
+ago_short.month.1 příští měs.
+ago_short.month.next.f za {n} měs.
+ago_short.month.next.o za {n} měs.
+ago_short.month.next.x za {n} měs.
+ago_short.month.past.f před {n} měs.
+ago_short.month.past.o před {n} měs.
+ago_short.month.past.x před {n} měs.
+ago_short.second.0 nyní
+ago_short.second.next.f za {n} s
+ago_short.second.next.o za {n} s
+ago_short.second.next.x za {n} s
+ago_short.second.past.f před {n} s
+ago_short.second.past.o před {n} s
+ago_short.second.past.x před {n} s
+ago_short.week.-1 minulý týd.
+ago_short.week.0 tento týd.
+ago_short.week.1 příští týd.
+ago_short.week.next.f za {n} týd.
+ago_short.week.next.o za {n} týd.
+ago_short.week.next.x za {n} týd.
+ago_short.week.past.f před {n} týd.
+ago_short.week.past.o před {n} týd.
+ago_short.week.past.x před {n} týd.
+ago_short.year.-1 minulý rok
+ago_short.year.0 tento rok
+ago_short.year.1 příští rok
+ago_short.year.next.f za {n} r.
+ago_short.year.next.o za {n} r.
+ago_short.year.next.x za {n} l.
+ago_short.year.past.f před {n} r.
+ago_short.year.past.o před {n} r.
+ago_short.year.past.x před {n} l.
+all_day Celý den
+am dop.
+area_not_found Oblast nenalezena.
+arm Zabezpečit
+arm_away Zapnout Pryč
+arm_custom_bypass Vlastní překlenutí
+arm_home Zapnout Doma
+arm_night Zapnout Noc
+arm_vacation Zapnout Dovolená
+attribute.assumed_state Předpokládaný stav
+attribute.attribution Uvedení zdroje
+attribute.device_class Třída zařízení
+attribute.entity_picture Obrázek entity
+attribute.friendly_name Přátelský název
+attribute.icon Ikona
+attribute.supported_features Podporované funkce
+attribute.unit_of_measurement Jednotka měření
+automation.trigger Spustit akce
+badge.armed Zabezpečeno
+badge.arming Pozor!
+badge.disarmed Zrušit
+badge.home Doma
+badge.not_home Pryč
+badge.pending Čeká
+badge.triggered Spuš
+badge.unavailable N/A
+badge.unknown Nzn
+both.long {date} v {time}
+both.short {date} {time}
+calendar.failed Nepodařilo se načíst události pro tento kalendář
+calendar.more +další: {count}
+calendar.none Žádné události v příštích 7 dnech
+calendar.upcoming Nadcházející události
+cancel Zrušit
+cancel_all Zrušit vše
+choose_dashboard Vyberte ovládací panel
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Kód
+counter.decrement Snížit
+counter.increment Zvýšit
+counter.reset Obnovit
+current_humidity {name} - aktuální vlhkost
+current_temperature {name} - aktuální teplota
+currently Aktuálně
+date.long {d}. {M1} {y}
+date.medium {d}. {m}. {y}
+date.month {M} {y}
+date.numeric {d}. {m}. {y}
+date.short {d}. {m}.
+date.weekday {W} {d}. {M1}
+date.weekday_short {E} {d}. {m}.
+day Den
+delete Smazat
+disarm Odbezpečit
+distribution.classes Všechny entity musí mít stejnou třídu zařízení. Nalezeno:
+distribution.domains Všechny entity musí být ze stejné domény. Nalezeno:
+distribution.empty Přidání entit k zobrazení v distribučním grafu
+distribution.no_data Žádná data k zobrazení. Všechny entity jsou skryté nebo mají nulové hodnoty.
+door_confirm Opravdu otevřít?
+door_done Hotovo
+door_open Otevřít dveře
+duration Doba trvání
+effect Efekt
+empty_value (prázdná hodnota)
+energy.all_exported Celkový export energie: {value} kWh
+energy.all_imported Celkový import energie: {value} kWh
+energy.balance Energetická bilance sítě
+energy.battery Baterie
+energy.battery_total Baterie celkem
+energy.carbon Spotřeba nízkouhlíkové elektřiny
+energy.carbon_info Tato karta udává, kolik elektřiny spotřebované ve vaší domácnosti bylo vyrobeno z nefosilních paliv jako je sluneční, větrná či jaderná energie. Čím víc, tím líp!
+energy.carbon_unknown Spotřebovanou nízkouhlíkovou elektřinu nebylo možné vypočítat
+energy.charged {name} - nabito
+energy.combine Kombinovat zdroje
+energy.consumed {name} - spotřebováno
+energy.cost Náklady
+energy.discharged {name} - vybito
+energy.energy Energie
+energy.exported {name} - exportováno do sítě
+energy.forecast Předpověď {name}
+energy.gas Plyn
+energy.gas_total Plyn celkem
+energy.go_to_dashboard Přejít na panel energií
+energy.grid Síť
+energy.grid_total Síť celkem
+energy.imported {name} - dodáno ze sítě
+energy.last_12_months Posledních 12 měsíců
+energy.last_30 Posledních 30 dnů
+energy.last_365 Posledních 365 dnů
+energy.last_7 Posledních 7 dnů
+energy.loading Načítání…
+energy.low_carbon Nízkouhlíková
+energy.net_exported Čistý export energie: {value} kWh
+energy.net_from_grid Čistě importováno ze sítě
+energy.net_imported Čistý import energie: {value} kWh
+energy.net_to_grid Čistě exportováno do sítě
+energy.neutral_info Tato karta ukazuje vaše využití energie sítě.
+energy.next Další
+energy.no_data Nejsou dostupné žádné údaje. Po nastavení energetického panelu může trvat až 2 hodiny, než se objeví nová data.
+energy.no_data_period Pro toto období nejsou dostupné žádné údaje.
+energy.no_solar Nevyrobili jste žádnou solární energii
+energy.now Nyní
+energy.other Ostatní
+energy.other_devices.f {count} dalších zařízení
+energy.other_devices.o {count} další zařízení
+energy.other_devices.x {count} dalších zařízení
+energy.over_reported Nadhodnocená spotřeba
+energy.power_used Spotřeba
+energy.previous Předchozí
+energy.production Výroba {name}
+energy.select Vybrat
+energy.solar Solární
+energy.solar_total Solární celkem
+energy.solar_used Vlastní spotřeba solární energie
+energy.solar_used_info Tato karta ukazuje, kolik vyrobené solární energie bylo využito vaší domácností místo toho, aby bylo exportováno do sítě.
+energy.solar_used_unknown Vlastní spotřebu solární energie nebylo možné vypočítat
+energy.source Zdroj
+energy.sufficiency Soběstačnost
+energy.sufficiency_info Tato karta ukazuje, kolik elektřiny spotřebované ve vaší domácnosti pochází z místních zdrojů (například ze solárních panelů nebo baterií).
+energy.sufficiency_unknown Soběstačnost nelze vypočítat
+energy.sum Celkem
+energy.this_month Tento měsíc
+energy.this_quarter Toto čtvrtletí
+energy.this_week Tento týden
+energy.this_year Tento rok
+energy.total_costs Celkové náklady
+energy.total_produced Celkem vyrobeno {num}
+energy.total_used Celkem {num}
+energy.untracked nesledované
+energy.untracked_use Nesledovaná spotřeba
+energy.usage Energie
+energy.water Voda
+energy.water_total Voda celkem
+energy.yesterday Včera
+error Chyba
+event.add Přidat událost
+event.adjusted Konec události byl upraven tak, aby se zabránilo zápornému trvání
+event.all_day Celý den
+event.calendar Kalendář
+event.confirm Aktualizovat
+event.delete Smazat událost
+event.delete_one Opravdu chcete smazat tuto událost?
+event.delete_which Které události chcete smazat?
+event.duration Doba trvání události není platná. Zkontrolujte datum zahájení a ukončení.
+event.edit Upravit událost
+event.end Konec:
+event.future Tuto a všechny budoucí události
+event.location Umístění
+event.save Uložit událost
+event.start Začátek:
+event.this Jen tuto událost
+event.title Souhrn
+event.update Aktualizovat událost
+event.update_which Které události chcete aktualizovat?
+events_failed Nezdařilo se načíst události pro kalendáře
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high vysoká
+hour.12 {i} {a}
+hour.24 {hh}
+installing Instalování
+last_triggered Naposledy spuštěno
+legend.less Méně
+legend.more Více
+loading_history Historie stavu se načítá…
+loading_statistics Načítání statistik…
+lock Zamknout
+log.activated Aktivováno
+log.by Od {name}
+log.by_automation Automatizací: {name}
+log.by_script Skriptem: {name}
+log.by_state Změnou stavu: {name}
+log.command_sent Odeslaný příkaz
+log.detected Detekováno
+log.devices_gone.f {count} zařízení používaných touto kartou již neexistuje.
+log.devices_gone.o Zařízení používané touto kartou již neexistuje.
+log.devices_gone.x {count} zařízení používaných touto kartou již neexistuje.
+log.empty Nebyla nalezena žádná aktivita.
+log.event_detected Detekována událost
+log.manual_event Přijata ruční událost
+log.no_cause Pro tuto aktivitu nebyla zaznamenána žádná příčina.
+log.pressed Stisknuto
+log.ran Běželo
+log.responded Odpovědělo
+log.scanned Naskenováno
+log.scheduled Naplánováno
+log.sent Odesláno
+log.spoke Hovořilo
+log.starting Home Assistant se spouští
+log.stopping Home Assistant se zastavuje
+log.transcribed Přepsáno
+log.triggered Spuštěno
+log.updated Aktualizováno
+log.via Prostřednictvím {name}
+low nízká
+mini.12 {E} {d}. {i}:{min} {a}
+mini.24 {E} {d}. {hh}:{min}
+more.aggregate 5minutový souhrn
+more.attributes Atributy
+more.details Podrobnosti
+more.entity Entita
+more.history Historie
+more.last_changed Naposledy změněno
+more.last_updated Naposledy aktualizováno
+more.logbook Aktivita
+more.state Stav
+names.B led|úno|bře|dub|kvě|čvn|čvc|srp|zář|říj|lis|pro
+names.E po|út|st|čt|pá|so|ne
+names.M leden|únor|březen|duben|květen|červen|červenec|srpen|září|říjen|listopad|prosinec
+names.M1 ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince
+names.W pondělí|úterý|středa|čtvrtek|pátek|sobota|neděle
+never Nikdy
+night Noc
+no_events Žádné akce k zobrazení
+no_forecast Nejsou dostupná žádná data předpovědi
+no_history Historie stavu chybí.
+no_statistics Nebyly nalezeny žádné statistiky.
+none Žádné
+not_found Entita nebyla nenalezena
+number.decimal ,
+number.from 4
+number.group  
+number.minus -
+open Otevřený
+overview Přehled
+panel.apps Aplikace
+panel.calendar Kalendář
+panel.climate Klima
+panel.config Nastavení
+panel.energy Energie
+panel.history Historie
+panel.home Přehled
+panel.light Světla
+panel.logbook Aktivita
+panel.maintenance Údržba
+panel.map Mapa
+panel.media_browser Média
+panel.profile Profil
+panel.security Zabezpečení
+panel.states Přehled
+panel.todo Seznamy úkolů
+plural xofffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm odp.
+preparing Připravování
+presets Předvolby
+press Stisknout
+range {dd:1}.{mm:1}.{y:1} – {dd:2}.{mm:2}.{y:2}
+range.month {dd:1}.{mm:1}.{y:1} – {dd:2}.{mm:2}.{y:2}
+range.year {dd:1}.{mm:1}.{y:1} – {dd:2}.{mm:2}.{y:2}
+remote.activity Aktuální aktivita
+repeat Opakovat
+repeat.after Po
+repeat.count Konec po
+repeat.daily Denně
+repeat.days dnů
+repeat.end Konec
+repeat.interval Interval opakování
+repeat.last Konec v
+repeat.monthly Měsíčně
+repeat.months měsíců
+repeat.never Nikdy
+repeat.none Neopakovat
+repeat.on Opakovat měsíčně
+repeat.times výskytech
+repeat.until V
+repeat.weekly Týdně
+repeat.weeks týdnů
+repeat.yearly Ročně
+rule.and a
+rule.day den
+rule.days dnů
+rule.every každý
+rule.for po dobu
+rule.in v
+rule.last poslední
+rule.month měsíc
+rule.months měsíce
+rule.on v
+rule.on_the v
+rule.time čas
+rule.times časy
+rule.until do
+rule.week týden
+rule.weekday všední den
+rule.weekdays všední dny
+rule.weeks týdny
+rule.year rok
+rule.years roky
+run Spustit
+script.idle Nečinný
+script.parallel {active} - běží…
+script.queued {queued} - ve frontě
+script.running Běží…
+seconds.24 {h}:{min}:{sec}
+set_date Nastavit datum
+settings.automation Automatizace
+settings.devices Zařízení
+settings.entities Entity
+settings.integrations Integrace
+settings.scene Scény
+settings.script Skripty
+settings.tools Nástroje
+sound_mode Režim zvuku
+source Zdroj
+source_history Zdroj: Historie
+source_stats Zdroj: Dlouhodobé statistiky
+statistic.change změna
+statistic.max maximum
+statistic.mean průměr
+statistic.min minimum
+statistic.state stav
+statistic.sum součet
+style.full {W} {d}. {M1} {y}
+style.long {d}. {M1} {y}
+style.medium {d}. {m}. {y}
+style.short {dd}.{mm}.{yy}
+sun.azimuth Azimut
+sun.elevation Výška
+sun.rising Vychází
+sun.setting Zapadá
+target Cíl
+target_humidity {name} - cílová vlhkost
+target_temperature Cílová teplota {name}
+target_temperature_mode Cílová teplota {name}, {mode}
+task.delete Smazat položku
+task.description Popis
+task.due Datum dokončení:
+task.edit Upravit položku
+task.name Název úlohy
+task.pick Vybrat datum
+task.question Chcete smazat tuto položku?
+task.required Nejsou vyplněna všechna povinná pole
+task.save Uložit položku
+tentative Předběžně
+time.24 {h}:{min}
+timer.finish Dokončit
+timer.pause Pozastavit
+timer.set Nastavit
+timer.start Spustit
+today Dnes
+todo.remove Odebrat dokončené položky?
+todo.remove.f Ze seznamu úkolů bude trvale smazáno: {count} položek.
+todo.remove.o Ze seznamu úkolů bude trvale smazáno: {count} položka.
+todo.remove.x Ze seznamu úkolů bude trvale smazáno: {count} položek.
+todo_add Přidat položku
+todo_clear Odebrat dokončené položky
+todo_done Dokončeno
+todo_empty Nemáte žádné úkoly!
+todo_no_status Žádný stav
+todo_open Aktivní
+todo_reorder Změnit pořadí položek
+todo_reorder_end Ukončit režim změny pořadí
+tomorrow Zítra
+unavailable Nedostupné
+unit.day.f {n} dny
+unit.day.o {n} den
+unit.day.x {n} dnů
+unit.hour.f {n} hodiny
+unit.hour.o {n} hodina
+unit.hour.x {n} hodin
+unit.minute.f {n} minuty
+unit.minute.o {n} minuta
+unit.minute.x {n} minut
+unit.month.f {n} měsíce
+unit.month.o {n} měsíc
+unit.month.x {n} měsíců
+unit.second.f {n} sekundy
+unit.second.o {n} sekunda
+unit.second.x {n} sekund
+unit.week.f {n} týdny
+unit.week.o {n} týden
+unit.week.x {n} týdnů
+unit.year.f {n} roky
+unit.year.o {n} rok
+unit.year.x {n} let
+unknown Neznámý
+unlock Odemknout
+update.announcement Přečtěte si poznámky k vydání
+update.automatic Pro tuto položku byly povoleny automatické aktualizace; přeskočení je proto nedostupné. Tuto aktualizaci můžete nainstalovat nyní nebo počkat, až to Home Assistant provede automaticky.
+update.backup Vytvořit zálohu
+update.clear Vymazat přeskočené
+update.install Aktualizovat
+update.keep_backup Ponechat zálohu poslední verze
+update.restore Pro snadné obnovení na verzi {version}.
+update.skip Přeskočit
+wind.e V
+wind.ene VSV
+wind.ese VJV
+wind.n S
+wind.ne SV
+wind.nne SSV
+wind.nnw SSZ
+wind.nw SZ
+wind.s J
+wind.se JV
+wind.sse JJV
+wind.ssw JJZ
+wind.sw JZ
+wind.w Z
+wind.wnw ZSZ
+wind.wsw ZJZ
+yesterday Včera

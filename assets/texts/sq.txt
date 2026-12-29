@@ -1,0 +1,361 @@
+activate Aktivizo
+ago.day.-1 dje
+ago.day.0 sot
+ago.day.1 nesër
+ago.day.next.o pas {n} dite
+ago.day.next.x pas {n} ditësh
+ago.day.past.o {n} ditë më parë
+ago.day.past.x {n} ditë më parë
+ago.hour.0 këtë orë
+ago.hour.next.o pas {n} ore
+ago.hour.next.x pas {n} orësh
+ago.hour.past.o {n} orë më parë
+ago.hour.past.x {n} orë më parë
+ago.minute.0 këtë minutë
+ago.minute.next.o pas {n} minute
+ago.minute.next.x pas {n} minutash
+ago.minute.past.o {n} minutë më parë
+ago.minute.past.x {n} minuta më parë
+ago.month.-1 muajin e kaluar
+ago.month.0 këtë muaj
+ago.month.1 muajin e ardhshëm
+ago.month.next.o pas {n} muaji
+ago.month.next.x pas {n} muajsh
+ago.month.past.o {n} muaj më parë
+ago.month.past.x {n} muaj më parë
+ago.second.0 tani
+ago.second.next.o pas {n} sekonde
+ago.second.next.x pas {n} sekondash
+ago.second.past.o {n} sekondë më parë
+ago.second.past.x {n} sekonda më parë
+ago.week.-1 javën e kaluar
+ago.week.0 këtë javë
+ago.week.1 javën e ardhshme
+ago.week.next.o pas {n} jave
+ago.week.next.x pas {n} javësh
+ago.week.past.o {n} javë më parë
+ago.week.past.x {n} javë më parë
+ago.year.-1 vjet
+ago.year.0 sivjet
+ago.year.1 mot
+ago.year.next.o pas {n} viti
+ago.year.next.x pas {n} vjetësh
+ago.year.past.o {n} vit më parë
+ago.year.past.x {n} vjet më parë
+ago_short.day.-1 dje
+ago_short.day.0 sot
+ago_short.day.1 nesër
+ago_short.day.next.o pas {n} dite
+ago_short.day.next.x pas {n} ditësh
+ago_short.day.past.o {n} ditë më parë
+ago_short.day.past.x {n} ditë më parë
+ago_short.hour.0 këtë orë
+ago_short.hour.next.o pas {n} ore
+ago_short.hour.next.x pas {n} orësh
+ago_short.hour.past.o {n} orë më parë
+ago_short.hour.past.x {n} orë më parë
+ago_short.minute.0 këtë minutë
+ago_short.minute.next.o pas {n} min
+ago_short.minute.next.x pas {n} min
+ago_short.minute.past.o {n} min më parë
+ago_short.minute.past.x {n} min më parë
+ago_short.month.-1 muajin e kaluar
+ago_short.month.0 këtë muaj
+ago_short.month.1 muajin e ardhshëm
+ago_short.month.next.o pas {n} muaji
+ago_short.month.next.x pas {n} muajsh
+ago_short.month.past.o {n} muaj më parë
+ago_short.month.past.x {n} muaj më parë
+ago_short.second.0 tani
+ago_short.second.next.o pas {n} sek
+ago_short.second.next.x pas {n} sek
+ago_short.second.past.o {n} sek më parë
+ago_short.second.past.x {n} sek më parë
+ago_short.week.-1 javën e kaluar
+ago_short.week.0 këtë javë
+ago_short.week.1 javën e ardhshme
+ago_short.week.next.o pas {n} jave
+ago_short.week.next.x pas {n} javësh
+ago_short.week.past.o {n} javë më parë
+ago_short.week.past.x {n} javë më parë
+ago_short.year.-1 vitin e kaluar
+ago_short.year.0 këtë vit
+ago_short.year.1 vitin e ardhshëm
+ago_short.year.next.o pas {n} viti
+ago_short.year.next.x pas {n} vjetësh
+ago_short.year.past.o {n} vit më parë
+ago_short.year.past.x {n} vjet më parë
+all_day Gjithë ditën
+am p.d.
+area_not_found Zona nuk u gjet.
+arm Krah
+arm_away Krahu larg
+arm_custom_bypass Anashkalimi i personalizuar
+arm_home Krahu në shtëpi
+arm_night Natën e krahut
+arm_vacation Pushime krahu
+automation.trigger Ekzekutoni veprimet
+badge.armed I armatosur
+badge.arming Armatosja
+badge.disarmed Çarmatos
+badge.home Shtëpi
+badge.not_home Larg
+badge.pending Në pritje
+badge.triggered Trigonometria
+badge.unknown I panjohur
+both.long {date} në {time}
+both.short {date}, {time}
+calendar.more +më tepër {count}
+cancel Anulo
+cancel_all Anulo të gjitha
+choose_dashboard Zgjidhni një panel kontrolli
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Kodi
+current_humidity Lagështia aktuale {name}
+current_temperature Temperatura aktuale {name}
+currently Aktualisht
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M} {y}
+date.numeric {d}.{m}.{y}
+date.short {d} {B}
+date.weekday {W}, {d} {M}
+date.weekday_short {E}, {d} {B}
+day Dita
+delete Fshij
+disarm Çarmatos
+distribution.classes All entities must have the same device class. Found:
+distribution.domains All entities must be from the same domain. Found:
+door_confirm Dëshironi ta hapni?
+door_done U krye
+door_open Hap derën
+duration Kohëzgjatja
+effect Efekti
+energy.battery Bateria
+energy.battery_total Totali i baterisë
+energy.carbon Energjia elektrike me karbon të ulët e konsumuar
+energy.carbon_info Kjo kartë tregon se sa nga energjia elektrike e konsumuar nga shtëpia juaj është gjeneruar duke përdorur lëndë djegëse jo-fosile si diellore, e erës dhe bërthamore. Sa më e lartë, aq më mirë!
+energy.carbon_unknown Energjia elektrike e konsumuar me karbon të ulët nuk mund të llogaritej
+energy.cost Kosto
+energy.forecast Parashikimi {name}
+energy.gas Gaz
+energy.gas_total Totali i gazit
+energy.go_to_dashboard Shko te paneli i energjisë
+energy.grid Rrjetë
+energy.grid_total Totali i rrjetit
+energy.last_30 30 ditët e fundit
+energy.last_7 7 ditët e fundit
+energy.loading Duke u ngarkuar…
+energy.low_carbon Me karbon të ulët
+energy.next Tjetra
+energy.no_data Nuk ka të dhëna për t'u shfaqur. Mund të duhen deri në 2 orë që të mbërrijnë të dhëna të reja pasi të konfiguroni panelin e energjisë.
+energy.no_data_period Nuk ka të dhëna për këtë periudhë.
+energy.no_solar Ju nuk keni prodhuar asnjë energji diellore
+energy.now Tani
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.previous Mëparshme
+energy.production Prodhimi {name}
+energy.select Zgjidh
+energy.solar Diellor
+energy.solar_total Totali diellor
+energy.solar_used Energji diellore e vetëkonsumuar
+energy.solar_used_unknown Energjia diellore e vetëkonsumuar nuk mund të llogaritej
+energy.source Burimi
+energy.sufficiency Vetëmjaftueshmëri
+energy.sufficiency_info Kjo kartë tregon se sa nga energjia elektrike e konsumuar nga shtëpia juaj erdhi nga burime në vend (si panelet diellore ose bateritë).
+energy.sufficiency_unknown Vetëmjaftueshmëria nuk mund të llogaritej
+energy.this_month Këtë muaj
+energy.this_quarter Këtë tremujor
+energy.this_week Këtë javë
+energy.this_year Këtë vit
+energy.total_costs Kostot totale
+energy.total_produced Totali i prodhuar {num}
+energy.total_used Total {num}
+energy.water Ujë
+energy.water_total Totali i ujit
+energy.yesterday Dje
+error Gabim
+event.add Shto ngjarje
+event.adjusted Fundi i ngjarjes u rregullua për të parandaluar kohëzgjatjen negative
+event.all_day Gjithë ditën
+event.calendar Kalendari
+event.confirm Përditëso
+event.delete Fshij ngjarjen
+event.delete_one Dëshiron ta fshish këtë ngjarje?
+event.duration Kohëzgjatja e ngjarjes nuk është e vlefshme. Ju lutemi kontrolloni datën e fillimit dhe të mbarimit.
+event.edit Modifiko ngjarjen
+event.end Fund:
+event.save Ruaj ngjarjen
+event.start Filloni:
+event.title Përmbledhje
+event.update Përditëso ngjarjen
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days true
+high e lartë
+hour.12 {i} {a}
+hour.24 {hh}
+installing Instalimi
+last_triggered Aktivizuar për herë të fundit
+legend.less Më pak
+legend.more Më shumë
+loading_history Duke ngarkuar historikun e shtetit…
+loading_statistics Duke ngarkuar statistikat…
+lock Kyç
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+low i ulët
+mini.12 {E}, {d}, {i}:{min} {a}
+mini.24 {E}, {d}, {hh}:{min}
+more.details Detajet
+more.history Histori
+more.last_changed Ndryshuar për herë të fundit
+more.last_updated Përditësuar për herë të fundit
+names.B jan|shk|mar|pri|maj|qer|korr|gush|sht|tet|nën|dhj
+names.E hën|mar|mër|enj|pre|sht|die
+names.M janar|shkurt|mars|prill|maj|qershor|korrik|gusht|shtator|tetor|nëntor|dhjetor
+names.W e hënë|e martë|e mërkurë|e enjte|e premte|e shtunë|e diel
+never Kurrë
+night Natë
+no_events Nuk ka evente për të shfaqur
+no_history Nuk u gjet historiku i shtetit.
+no_statistics Nuk u gjetën statistika.
+not_found Entiteti nuk u gjet
+number.decimal ,
+number.from 5
+number.group  
+number.minus -
+open Hap
+overview Përmbledhje
+panel.calendar Kalendari
+panel.config Cilësimet
+panel.energy Energji
+panel.history Histori
+panel.home Përmbledhje
+panel.map Hartë
+panel.profile Profili
+panel.states Përmbledhje
+panel.todo Listat e detyrave
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm m.d.
+press Shtyp
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1} – {d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity Aktiviteti aktual
+repeat Përsërit
+repeat.after Pas
+repeat.count Mbaron pas
+repeat.daily Përditë
+repeat.days ditë
+repeat.end Fund
+repeat.interval Intervali i përsëritjes
+repeat.last Mbaron më
+repeat.monthly Mujore
+repeat.months muaj
+repeat.never Kurrë
+repeat.none Pa përsëritje
+repeat.on Përsërite çdo muaj
+repeat.times ngjarje
+repeat.until Aktiv
+repeat.weekly Javore
+repeat.weeks javë
+repeat.yearly Vjetore
+rule.and dhe
+rule.day ditë
+rule.days ditë
+rule.every çdo
+rule.for për
+rule.in në
+rule.last i fundit
+rule.month muaj
+rule.months muaj
+rule.on në
+rule.on_the në
+rule.time kohë
+rule.times herë
+rule.until deri
+rule.week javë
+rule.weekday ditë jave
+rule.weekdays ditët e javës
+rule.weeks javë
+rule.year vit
+rule.years vite
+run Vrapimi
+script.idle Në gjendje joaktive
+script.parallel {active} në punë…
+script.queued {queued} në radhë
+script.running Duke vrapuar…
+seconds.24 {hh}:{min}:{sec}
+settings.automation Automatizime
+settings.devices Pajisjet
+settings.entities Entitetet
+settings.integrations Integrimet
+settings.scene Skenat
+settings.script Skripte
+sound_mode Modaliteti i zërit
+source Burimi
+source_history Burimi: Historia
+source_stats Burimi: Statistikat afatgjata
+statistic.change ndryshim
+statistic.max maksimumi
+statistic.mean i keq
+statistic.state shtet
+statistic.sum shumë
+style.full {W}, {d} {M} {y}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {d}.{m}.{yy}
+sun.elevation Lartësi
+sun.rising Në rritje
+sun.setting Vendosja
+target Objektiv
+target_humidity {name} lagështia e synuar
+target_temperature Temperatura e synuar {name}
+target_temperature_mode {name} temperatura e synuar {mode}
+task.delete Fshij artikullin
+task.description Përshkrimi
+task.due Data e skadimit:
+task.edit Modifiko artikullin
+task.name Emri i detyrës
+task.question Dëshiron ta fshish këtë artikull?
+task.required Jo të gjitha fushat e kërkuara janë plotësuar
+task.save Ruaj artikullin
+time.24 {hh}:{min}
+todo.remove Të hiqen artikujt e përfunduar?
+todo.remove.o {count}  item  do të hiqen përgjithmonë nga lista e detyrave.
+todo.remove.x {count}  items  do të hiqen përgjithmonë nga lista e detyrave.
+todo_add Shto artikull
+todo_clear Hiq artikujt e përfunduar
+todo_empty Nuk ke asnjë punë për të bërë!
+todo_no_status Pa status
+todo_open Aktiv
+todo_reorder Riporosit artikujt
+todo_reorder_end Dil nga modaliteti i riporositjes
+unavailable I padisponueshëm
+unit.day.o {n} ditë
+unit.day.x {n} ditë
+unit.hour.o {n} orë
+unit.hour.x {n} orë
+unit.minute.o {n} minutë
+unit.minute.x {n} minuta
+unit.month.o {n} muaj
+unit.month.x {n} muaj
+unit.second.o {n} sekondë
+unit.second.x {n} sekonda
+unit.week.o {n} javë
+unit.week.x {n} javë
+unit.year.o {n} vit
+unit.year.x {n} vjet
+unknown I panjohur
+unlock Zhblloko
+update.announcement Lexoni njoftimin e publikimit
+update.automatic Përditësimet automatike për këtë artikull janë aktivizuar; për këtë arsye, anashkalimi i tij nuk është i disponueshëm. Mund ta instaloni këtë përditësim tani ose të prisni që Home Assistant ta bëjë automatikisht.
+update.backup Krijo kopje rezervë
+update.clear Fshij të anashkaluarat
+update.install Përditëso
+update.skip Kapërce
+wind.ene ERE

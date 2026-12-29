@@ -1,0 +1,473 @@
+activate Aktiver
+ago.day.-1 i går
+ago.day.-2 i forgårs
+ago.day.0 i dag
+ago.day.1 i morgen
+ago.day.2 i overmorgen
+ago.day.next.o om {n} døgn
+ago.day.next.x om {n} døgn
+ago.day.past.o for {n} døgn siden
+ago.day.past.x for {n} døgn siden
+ago.hour.0 denne timen
+ago.hour.next.o om {n} time
+ago.hour.next.x om {n} timer
+ago.hour.past.o for {n} time siden
+ago.hour.past.x for {n} timer siden
+ago.minute.0 dette minuttet
+ago.minute.next.o om {n} minutt
+ago.minute.next.x om {n} minutter
+ago.minute.past.o for {n} minutt siden
+ago.minute.past.x for {n} minutter siden
+ago.month.-1 forrige måned
+ago.month.0 denne måneden
+ago.month.1 neste måned
+ago.month.next.o om {n} måned
+ago.month.next.x om {n} måneder
+ago.month.past.o for {n} måned siden
+ago.month.past.x for {n} måneder siden
+ago.second.0 nå
+ago.second.next.o om {n} sekund
+ago.second.next.x om {n} sekunder
+ago.second.past.o for {n} sekund siden
+ago.second.past.x for {n} sekunder siden
+ago.week.-1 forrige uke
+ago.week.0 denne uken
+ago.week.1 neste uke
+ago.week.next.o om {n} uke
+ago.week.next.x om {n} uker
+ago.week.past.o for {n} uke siden
+ago.week.past.x for {n} uker siden
+ago.year.-1 i fjor
+ago.year.0 i år
+ago.year.1 neste år
+ago.year.next.o om {n} år
+ago.year.next.x om {n} år
+ago.year.past.o for {n} år siden
+ago.year.past.x for {n} år siden
+ago_short.day.-1 i går
+ago_short.day.-2 i forgårs
+ago_short.day.0 i dag
+ago_short.day.1 i morgen
+ago_short.day.2 i overmorgen
+ago_short.day.next.o om {n} d.
+ago_short.day.next.x om {n} d.
+ago_short.day.past.o for {n} d. siden
+ago_short.day.past.x for {n} d. siden
+ago_short.hour.0 denne timen
+ago_short.hour.next.o om {n} t
+ago_short.hour.next.x om {n} t
+ago_short.hour.past.o for {n} t siden
+ago_short.hour.past.x for {n} t siden
+ago_short.minute.0 dette minuttet
+ago_short.minute.next.o om {n} min
+ago_short.minute.next.x om {n} min
+ago_short.minute.past.o for {n} min siden
+ago_short.minute.past.x for {n} min siden
+ago_short.month.-1 forrige md.
+ago_short.month.0 denne md.
+ago_short.month.1 neste md.
+ago_short.month.next.o om {n} md.
+ago_short.month.next.x om {n} md.
+ago_short.month.past.o for {n} md. siden
+ago_short.month.past.x for {n} md. siden
+ago_short.second.0 nå
+ago_short.second.next.o om {n} sek
+ago_short.second.next.x om {n} sek
+ago_short.second.past.o for {n} sek siden
+ago_short.second.past.x for {n} sek siden
+ago_short.week.-1 forrige uke
+ago_short.week.0 denne uken
+ago_short.week.1 neste uke
+ago_short.week.next.o om {n} u.
+ago_short.week.next.x om {n} u.
+ago_short.week.past.o for {n} u. siden
+ago_short.week.past.x for {n} u. siden
+ago_short.year.-1 i fjor
+ago_short.year.0 i år
+ago_short.year.1 neste år
+ago_short.year.next.o om {n} år
+ago_short.year.next.x om {n} år
+ago_short.year.past.o for {n} år siden
+ago_short.year.past.x for {n} år siden
+all_day Hele dagen
+am a.m.
+area_not_found Fant ikke området.
+arm Aktiver
+arm_away Aktiver borte
+arm_custom_bypass Tilpasset bypass
+arm_home Aktiver hjemme
+arm_night Aktiver natt
+arm_vacation Aktiver ferie
+attribute.assumed_state Antatt tilstand
+attribute.attribution Kildeangivelse
+attribute.device_class Enhetsklasse
+attribute.entity_picture Enhetsbilde
+attribute.friendly_name Visningsnavn
+attribute.icon Ikon
+attribute.supported_features Støttede funksjoner
+attribute.unit_of_measurement Måleenhet
+automation.trigger Kjør handlinger
+badge.armed Aktivert
+badge.arming Aktivererer
+badge.disarmed Deaktiver
+badge.home Hjemme
+badge.not_home Borte
+badge.pending Venter
+badge.triggered Utløs
+badge.unavailable Utilgj
+badge.unknown Ukjent
+both.long {date} kl. {time}
+both.short {date}, {time}
+calendar.failed Kunne ikke laste hendelser for denne kalenderen
+calendar.more +{count} til
+calendar.none Ingen hendelser de neste 7 dager
+calendar.upcoming Kommende arrangementer
+cancel Avbryt
+cancel_all Avbryt alle
+choose_dashboard Velg et dashbord
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Kode
+counter.decrement Reduksjon
+counter.increment Økning
+counter.reset Tilbakestill
+current_humidity {name} luftfuktighet
+current_temperature {name} nåværende temperatur
+currently Er nå
+date.long {d}. {M} {y}
+date.medium {d}. {B1} {y}
+date.month {M} {y}
+date.numeric {d}.{m}.{y}
+date.short {d}. {B1}
+date.weekday {W} {d}. {M}
+date.weekday_short {E} {d}. {B1}
+day Dag
+delete Slett
+disarm Deaktivere
+distribution.classes Alle enheter må ha samme enhetsklasse. Funnet:
+distribution.domains Alle enheter må være fra samme domene. Funnet:
+distribution.empty Legg til entiteter som skal vises i fordelingsdiagrammet
+distribution.no_data Ingen data å vise. Alle enheter er skjult eller har nullverdier.
+door_confirm Virkelig åpne?
+door_done Utført
+door_open Åpne dør
+duration Varighet
+effect Effekt
+empty_value (tom verdi)
+energy.all_exported Total eksportert energi: {value} kWh
+energy.all_imported Total importert energi: {value} kWh
+energy.balance Nettenergibalanse
+energy.battery Batteri
+energy.battery_total Totalt batteri
+energy.carbon Forbruk av lavkarbon elektrisitet
+energy.carbon_info Dette kortet indikerer hvor mye av strømforbruket i hjemmet ditt som ble generert ved bruk av ikke-fossilt brensel som sol, vind og kjernekraft. Jo høyere, jo bedre!
+energy.carbon_unknown Forbrukt lavkarbon elektrisitet kunne ikke beregnes
+energy.charged {name} ladet
+energy.consumed {name} forbrukt
+energy.cost Kostnad
+energy.discharged {name} utladet
+energy.energy Energi
+energy.exported {name} eksportert
+energy.forecast Prognose {name}
+energy.gas Gass
+energy.gas_total Gass totalt
+energy.go_to_dashboard Gå til energidashboardet
+energy.grid Strømnett
+energy.grid_total Strømnett totalt
+energy.imported {name} importert
+energy.last_12_months Siste 12 måneder
+energy.last_30 Siste 30 dager
+energy.last_365 Siste 365 dager
+energy.last_7 Siste 7 dager
+energy.loading Laster inn…
+energy.low_carbon Lavkarbon
+energy.net_exported Netto eksportert energi: {value} kWh
+energy.net_from_grid Netto importert fra nettet
+energy.net_imported Netto importert energi: {value} kWh
+energy.net_to_grid Netto eksportert til nettet
+energy.neutral_info Dette kortet angir energiforbruk fra nettet.
+energy.next Neste
+energy.no_data Det er ingen data å vise. Det kan ta opptil 2 timer før nye data kommer etter at du har konfigurert energidashbordet.
+energy.no_data_period Det finnes ingen data for denne perioden.
+energy.no_solar Du har ikke produsert noen solenergi
+energy.now Nå
+energy.other Andre
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.over_reported Overrapportert forbruk
+energy.power_used Forbruk
+energy.previous Forrige
+energy.production Produksjon {name}
+energy.select Velg
+energy.solar Solenergi
+energy.solar_total Solenergi totalt
+energy.solar_used Selvforbrukt solenergi
+energy.solar_used_info Dette kortet viser hvor mye av solenergien du produserte som ble brukt av hjemmet ditt i stedet for å bli eksportert til nettet.
+energy.solar_used_unknown Selvforbrukt solenergi kunne ikke beregnes
+energy.source Kilde
+energy.sufficiency Selvforsyningskvote
+energy.sufficiency_info Dette kortet viser hvor mye av strømforbruket i hjemmet ditt som kommer fra lokale kilder (f.eks. solcellepaneler eller batterier).
+energy.sufficiency_unknown Selvforsyningskvoten kunne ikke beregnes
+energy.this_month Denne måneden
+energy.this_quarter Dette kvartalet
+energy.this_week Denne uken
+energy.this_year Dette året
+energy.total_costs Totale kostnader
+energy.total_produced Totalt produsert {num}
+energy.total_used Total {num}
+energy.untracked uregistrert
+energy.untracked_use Usporet forbruk
+energy.usage Energi
+energy.water Vann
+energy.water_total Totalt vann
+energy.yesterday I går
+error Feil
+event.add Legg til hendelse
+event.adjusted Slutten av hendelsen ble justert for å forhindre negativ varighet
+event.all_day Hele dagen
+event.calendar Kalender
+event.confirm Oppdater
+event.delete Slett hendelse
+event.delete_one Vil du slette denne hendelsen?
+event.delete_which Hvilke hendelser vil du slette?
+event.duration Varigheten av arrangementet er ikke gyldig. Vennligst sjekk start- og sluttdato.
+event.edit Rediger hendelse
+event.end Slutt:
+event.future Denne og alle fremtidige hendelser
+event.location Sted
+event.save Lagre hendelse
+event.start Start:
+event.this Bare denne hendelsen
+event.title Sammendrag
+event.update Oppdater hendelse
+event.update_which Hvilke hendelser ønsker du å oppdatere?
+events_failed Kunne ikke hente hendelser for kalendere
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high høy
+hour.12 {i} {a}
+hour.24 {hh}
+installing Installerer
+last_triggered Sist utløst
+legend.less Mindre
+legend.more Mer
+loading_history Laster statushistorikk…
+loading_statistics Laster inn statistikk…
+lock Lås
+log.activated Aktivert
+log.by Av {name}
+log.by_automation Av automasjon: {name}
+log.by_script Av skript: {name}
+log.by_state Av tilstandsendring: {name}
+log.command_sent Kommando sendt
+log.detected Oppdaget
+log.devices_gone.o En enhet som brukes av dette kortet finnes ikke lenger.
+log.devices_gone.x {count} Enheter som brukes av dette kortet finnes ikke lenger.
+log.empty Ingen aktivitet funnet.
+log.event_detected Hendelse oppdaget
+log.manual_event Manuell hendelse mottatt
+log.no_cause Ingen årsak ble registrert for denne aktiviteten.
+log.pressed Trykket
+log.ran Kjørt
+log.responded Svarte
+log.scanned Skannet
+log.scheduled Planlagt
+log.sent Sendt
+log.spoke Uttalte
+log.starting Home Assistant starter
+log.stopping Home Assistant stopper
+log.transcribed Transkribert
+log.triggered Utløst
+log.updated Oppdatert
+low lav
+mini.12 {E} {d}., {i}:{min} {a}
+mini.24 {E} {d}., {hh}:{min}
+more.aggregate aggregert 5 minutter
+more.attributes Attributter
+more.details Detaljer
+more.entity Entitet
+more.history Historie
+more.last_changed Sist endret
+more.last_updated Sist oppdatert
+more.logbook Aktivitet
+more.state Tilstand
+names.B jan|feb|mar|apr|mai|jun|jul|aug|sep|okt|nov|des
+names.B1 jan.|feb.|mars|apr.|mai|juni|juli|aug.|sep.|okt.|nov.|des.
+names.E man.|tir.|ons.|tor.|fre.|lør.|søn.
+names.M januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember
+names.W mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag
+never Aldri
+night Natt
+no_events Ingen hendelser å vise
+no_forecast Ingen prognosedata tilgjengelig
+no_history Ingen statushistorikk funnet
+no_statistics Ingen statistikk funnet.
+none Ingen
+not_found Entiteten ble ikke funnet
+number.decimal ,
+number.from 4
+number.group  
+number.minus −
+open Åpne
+overview Oversikt
+panel.apps Apper
+panel.calendar Kalender
+panel.climate Klima
+panel.config Innstillinger
+panel.energy Energi
+panel.history Historie
+panel.home Oversikt
+panel.light Lys
+panel.logbook Aktivitet
+panel.maintenance Vedlikehold
+panel.map Kart
+panel.profile Profil
+panel.security Sikkerhet
+panel.states Oversikt
+panel.todo Gjøremålslister
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm p.m.
+preparing Forbereder
+presets Forhåndsinnstillinger
+press trykk
+range {d:1}. {B1:1} {y:1}–{d:2}. {B1:2} {y:2}
+range.month {d:1}.–{d:2}. {B1:2} {y:2}
+range.year {d:1}. {B1:1}–{d:2}. {B1:2} {y:2}
+remote.activity Nåværende aktivitet
+repeat Gjenta
+repeat.after Etter
+repeat.count Slutt etter
+repeat.daily Daglig
+repeat.days dager
+repeat.end Slutt
+repeat.interval Gjentakelsesintervall
+repeat.last Slutt på
+repeat.monthly Månedlig
+repeat.months måneder
+repeat.never Aldri
+repeat.none Ingen gjentakelse
+repeat.on Gjenta månedlig
+repeat.times forekomster
+repeat.until På
+repeat.weekly Ukentlig
+repeat.weeks uker
+repeat.yearly Årlig
+rule.and og
+rule.day dag
+rule.days dager
+rule.every hver
+rule.in i
+rule.last siste
+rule.month måned
+rule.months måneder
+rule.on på
+rule.on_the på
+rule.time tid
+rule.times ganger
+rule.until før
+rule.week uke
+rule.weekday ukedag
+rule.weekdays ukedager
+rule.weeks uker
+rule.year år
+rule.years årene
+run Kjør
+script.idle Inaktiv
+script.parallel {active} kjører…
+script.queued {queued} i kø
+script.running Kjører...
+seconds.24 {h}:{min}:{sec}
+set_date Angi dato
+settings.automation Automasjoner
+settings.devices Enheter
+settings.entities Entiteter
+settings.integrations Integrasjoner
+settings.scene Scener
+settings.script Skript
+settings.tools Verktøy
+sound_mode Lydmodus
+source Kilde
+source_history Kilde: Historikk
+source_stats Kilde: Langtidsstatistikk
+statistic.change endre
+statistic.max maks
+statistic.mean gjennomsnitt
+statistic.state tilstand
+style.full {W} {d}. {M} {y}
+style.long {d}. {M} {y}
+style.medium {d}. {B1} {y}
+style.short {dd}.{mm}.{y}
+sun.elevation Elevasjon
+sun.rising Soloppgang
+sun.setting Solnedgang
+target Mål
+target_humidity {name} målfuktighet
+target_temperature {name} satt temperatur
+target_temperature_mode {name} satt temperatur {mode}
+task.delete Slett gjøremål
+task.description Beskrivelse
+task.due Forfallsdato:
+task.edit Rediger gjøremål
+task.name Oppgavenavn
+task.pick Velg dato
+task.question Vil du slette dette gjøremålet?
+task.required Alle obligatoriske felt er ikke fylt ut
+task.save Lagre gjøremål
+tentative Foreløpig
+time.24 {h}:{min}
+timer.finish Ferdig
+timer.set Sett
+today I dag
+todo.remove Fjern alle utførte gjøremål?
+todo.remove.o {count} gjøremålet vil bli permanent slettet fra gjøremålslisten.
+todo.remove.x {count} gjøremålene vil bli permanent slettet fra gjøremålslisten.
+todo_add Legg til gjøremål
+todo_clear Fjern fullførte gjøremål
+todo_empty Du har ingen gjøremål!
+todo_no_status Ingen status
+todo_open Aktiv
+todo_reorder Endre rekkefølge
+todo_reorder_end Avslutt endring av rekkefølge
+tomorrow I morgen
+unavailable Utilgjengelig
+unit.day.o {n} døgn
+unit.day.x {n} døgn
+unit.hour.o {n} time
+unit.hour.x {n} timer
+unit.minute.o {n} minutt
+unit.minute.x {n} minutter
+unit.month.o {n} måned
+unit.month.x {n} måneder
+unit.second.o {n} sekund
+unit.second.x {n} sekunder
+unit.week.o {n} uke
+unit.week.x {n} uker
+unit.year.o {n} år
+unit.year.x {n} år
+unknown Ukjent
+unlock Lås opp
+update.announcement Les utgivelseskunngjøringen
+update.automatic Automatiske oppdateringer for dette elementet er aktivert, og det er derfor ikke mulig å hoppe over det. Du kan enten installere denne oppdateringen nå eller vente på at Home Assistant gjør det automatisk.
+update.backup Opprett sikkerhetskopi
+update.clear Fjern hoppet over
+update.install Oppdater
+update.keep_backup Ta sikkerhetskopi av siste versjon
+update.restore For enkel gjenoppretting til versjon {version}
+update.skip Hopp over
+wind.e Ø
+wind.ene ØNØ
+wind.ese ØSØ
+wind.ne NØ
+wind.nne NNØ
+wind.nnw NNV
+wind.nw NV
+wind.se SØ
+wind.sse SSØ
+wind.ssw SSV
+wind.sw SV
+wind.w V
+wind.wnw VNV
+wind.wsw VSV
+yesterday I går

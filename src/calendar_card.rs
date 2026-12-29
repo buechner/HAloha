@@ -496,10 +496,10 @@ impl Builder<'_> {
                 if hidden.is_empty() {
                     continue;
                 }
-                let text = match (tight, format::is_german(store)) {
-                    (true, _) => format!("+{}", hidden.len()),
-                    (_, true) => format!("+ weitere {}", hidden.len()),
-                    _ => format!("+{} more", hidden.len()),
+                let text = if tight {
+                    format!("+{}", hidden.len())
+                } else {
+                    format::text(store, "calendar.more").replace("{count}", &hidden.len().to_string())
                 };
                 let size = if tight { 11.0 } else { 12.0 };
                 let ink = if faded(column) { mix(palette.text, palette.card, 0.5) } else { palette.text };

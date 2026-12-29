@@ -1,0 +1,484 @@
+activate Aktibatu
+ago.day.-1 atzo
+ago.day.-2 herenegun
+ago.day.0 gaur
+ago.day.1 bihar
+ago.day.2 etzi
+ago.day.next.o {n} egun barru
+ago.day.next.x {n} egun barru
+ago.day.past.o duela {n} egun
+ago.day.past.x duela {n} egun
+ago.hour.0 ordu honetan
+ago.hour.next.o {n} ordu barru
+ago.hour.next.x {n} ordu barru
+ago.hour.past.o duela {n} ordu
+ago.hour.past.x duela {n} ordu
+ago.minute.0 minutu honetan
+ago.minute.next.o {n} minutu barru
+ago.minute.next.x {n} minutu barru
+ago.minute.past.o duela {n} minutu
+ago.minute.past.x duela {n} minutu
+ago.month.-1 aurreko hilabetean
+ago.month.0 hilabete honetan
+ago.month.1 hurrengo hilabetean
+ago.month.next.o {n} hilabete barru
+ago.month.next.x {n} hilabete barru
+ago.month.past.o duela {n} hilabete
+ago.month.past.x duela {n} hilabete
+ago.second.0 orain
+ago.second.next.o {n} segundo barru
+ago.second.next.x {n} segundo barru
+ago.second.past.o duela {n} segundo
+ago.second.past.x duela {n} segundo
+ago.week.-1 aurreko astean
+ago.week.0 aste honetan
+ago.week.1 hurrengo astean
+ago.week.next.o {n} aste barru
+ago.week.next.x {n} aste barru
+ago.week.past.o duela {n} aste
+ago.week.past.x duela {n} aste
+ago.year.-1 iaz
+ago.year.0 aurten
+ago.year.1 hurrengo urtean
+ago.year.next.o {n} urte barru
+ago.year.next.x {n} urte barru
+ago.year.past.o duela {n} urte
+ago.year.past.x duela {n} urte
+ago_short.day.-1 atzo
+ago_short.day.-2 herenegun
+ago_short.day.0 gaur
+ago_short.day.1 bihar
+ago_short.day.2 etzi
+ago_short.day.next.o {n} egun barru
+ago_short.day.next.x {n} egun barru
+ago_short.day.past.o duela {n} egun
+ago_short.day.past.x duela {n} egun
+ago_short.hour.0 ordu honetan
+ago_short.hour.next.o {n} ordu barru
+ago_short.hour.next.x {n} ordu barru
+ago_short.hour.past.o duela {n} ordu
+ago_short.hour.past.x duela {n} ordu
+ago_short.minute.0 minutu honetan
+ago_short.minute.next.o {n} minutu barru
+ago_short.minute.next.x {n} minutu barru
+ago_short.minute.past.o duela {n} minutu
+ago_short.minute.past.x duela {n} minutu
+ago_short.month.-1 aurreko hilabetean
+ago_short.month.0 hilabete honetan
+ago_short.month.1 hurrengo hilabetean
+ago_short.month.next.o {n} hilabete barru
+ago_short.month.next.x {n} hilabete barru
+ago_short.month.past.o duela {n} hilabete
+ago_short.month.past.x duela {n} hilabete
+ago_short.second.0 orain
+ago_short.second.next.o {n} segundo barru
+ago_short.second.next.x {n} segundo barru
+ago_short.second.past.o duela {n} segundo
+ago_short.second.past.x duela {n} segundo
+ago_short.week.-1 aurreko astean
+ago_short.week.0 aste honetan
+ago_short.week.1 hurrengo astean
+ago_short.week.next.o {n} aste barru
+ago_short.week.next.x {n} aste barru
+ago_short.week.past.o duela {n} aste
+ago_short.week.past.x duela {n} aste
+ago_short.year.-1 aurreko urtea
+ago_short.year.0 aurten
+ago_short.year.1 hurrengo urtea
+ago_short.year.next.o {n} urte barru
+ago_short.year.next.x {n} urte barru
+ago_short.year.past.o duela {n} urte
+ago_short.year.past.x duela {n} urte
+all_day Egun osoa
+am AM
+area_not_found Ez da gunea aurkitu.
+arm Armatua
+arm_away Armatu kanpoan
+arm_custom_bypass Saihesbide pertsonalizatua
+arm_home Armatu etxean
+arm_night Armatua gaua
+arm_vacation Armatu oporrak
+attribute.assumed_state Suposatutako egoera
+attribute.attribution Aitorpena
+attribute.device_class Gailuaren klasea
+attribute.entity_picture Entitatearen irudia
+attribute.friendly_name Izen lagunkoia
+attribute.icon Ikonoa
+attribute.supported_features Ezaugarri bateragarriak
+attribute.unit_of_measurement Neurketa unitatea
+automation.trigger Ekintzak exekutatu
+badge.armed Armatuta
+badge.arming Armatzen
+badge.disarmed Desarmatua
+badge.home Etxean
+badge.not_home Kanpoan
+badge.pending Zain
+badge.triggered Abi.
+badge.unavailable Ez erabilgarria
+badge.unknown Ezezaguna
+both.long {date} ({time})
+both.short {date} ({time})
+calendar.failed Ezin izan dira egutegietako gertaerarik kargatu
+calendar.more +{count} gehiago
+calendar.none Ez dago gertakaririk hurrengo 7 egunetan.
+calendar.upcoming Hurrengo gertaerak
+cancel Ezeztatu
+cancel_all Ezeztatu guztiak
+choose_dashboard Aginte-panela aukeratu
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Kodea
+counter.decrement Murriztu
+counter.increment Handitu
+counter.reset Berrezarri
+current_humidity {name} uneko hezetasuna
+current_temperature {name} uneko tenperatura
+currently Orain
+date.long {y}(e)ko {M}ren {d}(a)
+date.medium {y} {B} {d}(a)
+date.month {y}(e)ko {M}
+date.numeric {y}/{m}/{d}
+date.short {B} {d}(a)
+date.weekday {M} {d}(a), {W}
+date.weekday_short {B} {d}(a), {E}
+day Eguna
+delete Ezabatu
+disarm Desarmatua
+distribution.classes Entitate guztiak gailu klase berdinekoak izan behar dira. Aurkituak:
+distribution.domains Entitate guztiak domeinu berdinekoak izan behar dira. Aurkituak:
+distribution.empty Banaketa-diagraman bistaratzeko entitateak gehitu
+distribution.no_data Ez dago daturik bistaratzeko. Entitate guztiak ezkutatuta daude edo zero balio dituzte.
+door_confirm Ziur ireki nahi duzula?
+door_done Eginda
+door_open Ireki atea
+duration Iraupena
+effect Efektua
+empty_value (balio hutsa)
+energy.all_exported Esportatutako energia osoa: {value} kWh
+energy.all_imported Inportatutako energia osoa: {value} kWh
+energy.balance Sarearen energia-balantzea
+energy.battery Bateria
+energy.battery_total Bateriaren guztira
+energy.carbon Karbono gutxiko elektrizitatea kontsumitzen da
+energy.carbon_info Txartel honek zure etxeak kontsumitzen duen elektrizitatearen zenbat erregai ez-fosilak erabiliz sortu den adierazten du, hala nola eguzki-energia, haize-energia eta energia nuklearra. Zenbat eta gehiago, orduan eta hobeto!
+energy.carbon_unknown Ezin izan da karbono gutxiko elektrizitate-kontsumoa kalkulatu
+energy.charged {name} kargatua
+energy.combine Iturriak konbinatu
+energy.consumed {name} kontsumitua
+energy.cost Kostua
+energy.discharged {name} deskargatua
+energy.energy Energia
+energy.exported {name} esportatua
+energy.forecast {name} iragarpena
+energy.gas Gasa
+energy.gas_total Gasa guztira
+energy.go_to_dashboard Energia-panelera joan
+energy.grid Sarea
+energy.grid_total Saretik guztira
+energy.imported {name} inportatua
+energy.last_12_months Azken 12 hilabeteak
+energy.last_30 Azken 30 egunak
+energy.last_365 Azken 365 egunak
+energy.last_7 Azken 7 egunak
+energy.loading Kargatzen…
+energy.low_carbon Karbono gutxikoa
+energy.net_exported Esportatutako energia garbia: {value} kWh
+energy.net_from_grid Sare elektrikotik inportatutako energia gordina
+energy.net_imported Inportatutako energia garbia: {value} kWh
+energy.net_to_grid Sare elektrikora esportatutako energia gordina
+energy.neutral_info Txartel honek sareko energia-kontsumoa adierazten du.
+energy.next Hurrengoa
+energy.no_data Ez dago daturik erakusteko. Energia-panela konfiguratu ondoren, 2 ordu pasa daitezke datu berriak panelera iritsi arte.
+energy.no_data_period Ez dago daturik tarte honetarako.
+energy.no_solar Ez duzu eguzki-energiarik sortu
+energy.now Orain
+energy.other Bestelakoa
+energy.other_devices.o beste gailu {count}
+energy.other_devices.x beste {count} gailuak
+energy.over_reported Jakinarazitako kontsumo handiegia
+energy.power_used Kontsumoa
+energy.previous Aurrekoa
+energy.production Ekoizpena {name}
+energy.select Hautatu
+energy.solar Eguzkiarena
+energy.solar_total Eguzkitik guztira
+energy.solar_used Autokontsumoko eguzki-energia
+energy.solar_used_info Txartel honek zure etxean sare elektrikora esportatu beharrean zenbat eguzki-energia erabili duzun adierazten du.
+energy.solar_used_unknown Ezin izan da autokontsumitutako eguzki-energia kalkulatu
+energy.source Iturria
+energy.sufficiency Autosufizientzia
+energy.sufficiency_info Txartel honek zure etxeak kontsumitzen duen elektrizitatearen zein parte tokiko iturrietatik (eguzki-paneletatik edo baterietatik, adibidez) datorren adierazten du.
+energy.sufficiency_unknown Ezin izan da autosufizientzia kalkulatu
+energy.sum Guztira
+energy.this_month Hilabete hau
+energy.this_quarter Hiruhileko hau
+energy.this_week Aste honetan
+energy.this_year Urte hau
+energy.total_costs Kostu totalak
+energy.total_produced Guztira ekoitzitakoa {num}
+energy.total_used Guztira {num}
+energy.untracked jarraitu gabea
+energy.untracked_use Jarraipenik gabeko kontsumoa
+energy.usage Energia
+energy.water Ura
+energy.water_total Ur guztira
+energy.yesterday Atzo
+error Errorea
+event.add Gertaera gehitu
+event.adjusted Gertaeraren amaiera doitu da iraupen negatiboa saihesteko
+event.all_day Egun osoa
+event.calendar Egutegia
+event.confirm Eguneratu
+event.delete Gertaera ezabatu
+event.delete_one Gertaera hau ezabatu nahi duzu?
+event.delete_which Zein gertaera ezabatu nahi dituzu?
+event.duration Gertaeraren iraupena ez da baliozkoa. Mesedez, egiazta itzazu hasiera eta amaiera datak.
+event.edit Gertaera editatu
+event.end Amaiera:
+event.future Gertaera hau eta etorkizuneko guztiak
+event.location Kokapena
+event.save Gertaera gorde
+event.start Hasi:
+event.this Gertaera hau bakarrik
+event.title Laburpena
+event.update Gertaera eguneratu
+event.update_which Zein gertaera eguneratu nahi dituzu?
+events_failed Ezin izan dira egutegietako gertaerak berreskuratu
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high altua
+hour.12 {i} {a}
+hour.24 {hh}
+installing Instalatzen
+last_triggered Azken aldiz aktibatua
+legend.less Gutxiago
+legend.more Gehiago
+loading_history Egoeraren historia kargatzen…
+loading_statistics Estatistikak kargatzen…
+lock Blokeatu
+log.activated Aktibatuta
+log.by {name}-engandik
+log.by_automation Automatizazioaren arabera: {name}
+log.by_script Script-aren arabera: {name}
+log.by_state Egoera aldaketaren arabera: {name}
+log.command_sent Agindua bidalia
+log.detected Detektatua
+log.devices_gone.o Txartel honek erabiltzen duen gailu bat dagoeneko ez da existitzen.
+log.devices_gone.x Txartel honek erabiltzen dituen {count} gailu dagoeneko ez dira existitzen.
+log.empty Ez da jarduerarik aurkitu.
+log.event_detected Gertaera detektatu da
+log.manual_event Eskuzko gertaera jaso da
+log.no_cause Jarduera honentzako arrazoirik ez da gorde.
+log.pressed Sakatuta
+log.ran Exekutatua
+log.responded Erantzunda
+log.scanned Eskaneatua
+log.scheduled Programatuta
+log.sent Bidalia
+log.spoke Esana
+log.starting Home Assistant hasten
+log.stopping Home Assistant gelditzen
+log.transcribed Transkribatua
+log.triggered Abiarazita
+log.updated Eguneratua
+log.via {name} bidez
+low baxua
+mini.12 {d}, {E} ({i}:{min} {a})
+mini.24 {d}, {E} ({hh}:{min})
+more.aggregate 5 minutuko guztirakoak
+more.attributes Atributuak
+more.details Xehetasunak
+more.entity Entitatea
+more.history Historia
+more.last_changed Azken aldaketa
+more.last_updated Azken eguneraketa
+more.logbook Jarduera
+more.state Egoera
+names.B urt.|ots.|mar.|api.|mai.|eka.|uzt.|abu.|ira.|urr.|aza.|abe.
+names.E al.|ar.|az.|og.|or.|lr.|ig.
+names.M urtarrila|otsaila|martxoa|apirila|maiatza|ekaina|uztaila|abuztua|iraila|urria|azaroa|abendua
+names.W astelehena|asteartea|asteazkena|osteguna|ostirala|larunbata|igandea
+never Inoiz
+night Gaua
+no_events Ez dago ekitaldirik erakusteko
+no_forecast Ez dago iragarpen-daturik eskuragarri
+no_history Ez da estatuaren historiarik aurkitu.
+no_statistics Ez da estatistikarik aurkitu.
+none Bat ere ez
+not_found Ez da entitatea aurkitu
+number.decimal ,
+number.from 4
+number.group .
+number.minus −
+open Ireki
+overview Laburpena
+panel.apps Aplikazioak
+panel.calendar Egutegia
+panel.climate Klimatizazioa
+panel.config Ezarpenak
+panel.demo Demoa
+panel.energy Energia
+panel.history Historia
+panel.home Laburpena
+panel.light Argiak
+panel.logbook Jarduera
+panel.maintenance Mantentze-lanak
+panel.map Mapa
+panel.media_browser Multimedia
+panel.profile Profila
+panel.security Segurtasuna
+panel.states Laburpena
+panel.todo Egitekoen zerrendak
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+preparing Prestatzen
+presets Aurrezarpenak
+press Sakatu
+range {y:1}(e)ko {B:1} {d:1}(a) – {y:2}(e)ko {B:2} {d:2}(a)
+range.month {y:1}(e)ko {B:1} {d:1}–{d:2}
+range.year {y:1}(e)ko {B:1} {d:1}(a) – {B:2} {d:2}(a)
+remote.activity Uneko jarduera
+repeat Errepikatu
+repeat.after Ondoren
+repeat.count Amaitu ondoren
+repeat.daily Egunero
+repeat.days egunak
+repeat.end Amaitu
+repeat.interval Errepikapen-tartea
+repeat.last -n amaitu
+repeat.monthly Hilabetero
+repeat.months hilabeteak
+repeat.never Inoiz ez
+repeat.none Ez errepikatu
+repeat.on Hilero errepikatu
+repeat.times gertakizunak
+repeat.until Piztuta
+repeat.weekly Astero
+repeat.weeks asteak
+repeat.yearly Urtero
+rule.and eta
+rule.day eguna
+rule.days egunak
+rule.every bakoitza
+rule.for -rako
+rule.in barruan
+rule.last azken
+rule.month hilabetea
+rule.months hilabeteak
+rule.on piztuta
+rule.on_the gainean
+rule.time ordua
+rule.times aldiz
+rule.until arte
+rule.week astea
+rule.weekday Laneguna
+rule.weekdays lanegunetan
+rule.weeks asteak
+rule.year urtea
+rule.years urteak
+run Exekutatu
+script.idle Geldirik
+script.parallel {active} exekutatzen…
+script.queued {queued} ilaran
+script.running Exekutatzen...
+seconds.24 {h}:{min}:{sec}
+set_date Data ezarri
+settings.automation Automatizazioak
+settings.devices Gailuak
+settings.entities Entitateak
+settings.integrations Integrazioak
+settings.scene Eszenak
+settings.script Scriptak
+settings.tools Tresnak
+sound_mode Soinu modua
+source Iturria
+source_history Iturria: Historia
+source_stats Iturria: Epe luzeko estatistikak
+statistic.change aldatu
+statistic.max maximoa
+statistic.mean batez bestekoa
+statistic.min minimoa
+statistic.state egoera
+statistic.sum batura
+style.full {y}(e)ko {M}ren {d}(a), {W}
+style.long {y}(e)ko {M}ren {d}(a)
+style.medium {y}(e)ko {B} {d}(a)
+style.short {yy}/{m}/{d}
+sun.azimuth Azimuta
+sun.elevation Altitudea
+sun.rising Igotzen
+sun.setting Ezarpena
+target Helburua
+target_humidity {name} helburuko hezetasuna
+target_temperature {name} helburuko tenperatura
+target_temperature_mode {name} helburuko tenperatura {mode}
+task.delete Elementua ezabatu
+task.description Deskribapena
+task.due Epemuga:
+task.edit Elementua editatu
+task.name Zereginaren izena
+task.pick Data hautatu
+task.question Elementu hau ezabatu nahi duzu?
+task.required Ez dira derrigorrezko eremu guztiak bete
+task.save Elementua gorde
+tentative Behin-behinekoa
+time.24 {h}:{min}
+timer.finish Amaitu
+timer.pause Eten
+timer.set Ezarri
+timer.start Hasi
+today Gaur
+todo.remove Osatutako elementuak kendu?
+todo.remove.o elementua egitekoen zerrendatik behin betiko kenduko da.
+todo.remove.x {count} elementu egitekoen zerrendatik behin betiko kenduko dira.
+todo_add Elementua gehitu
+todo_clear Amaitutako elementuak kendu
+todo_empty Ez duzu egitekorik!
+todo_no_status Egoerarik gabe
+todo_open Aktiboa
+todo_reorder Elementuak berrantolatu
+todo_reorder_end Berrantolaketa modutik irten
+tomorrow Bihar
+unavailable Ez dago erabilgarri
+unit.day.o {n} egun
+unit.day.x {n} egun
+unit.hour.o {n} ordu
+unit.hour.x {n} ordu
+unit.minute.o {n} minutu
+unit.minute.x {n} minutu
+unit.month.o {n} hilabete
+unit.month.x {n} hilabete
+unit.second.o {n} segundo
+unit.second.x {n} segundo
+unit.week.o {n} aste
+unit.week.x {n} aste
+unit.year.o {n} urte
+unit.year.x {n} urte
+unknown Ezezaguna
+unlock Desblokeatu
+update.announcement Irakurri argitalpen-iragarpena
+update.automatic Elementu honentzako eguneratze automatikoak gaituta daude; beraz, saltatzea ez dago erabilgarri. Eguneratze hau orain instala dezakezu edo Home Assistant automatikoki egin arte itxaron.
+update.backup Babeskopia sortu
+update.clear Garbitu saltatutakoak
+update.install Eguneratu
+update.keep_backup Azken bertsioaren babeskopia gorde
+update.restore {version} bertsiora erraz leheneratzeko
+update.skip Saltatu
+wind.ene EIE
+wind.ese EHE
+wind.n I
+wind.ne IE
+wind.nne IIE
+wind.nnw IIM
+wind.nw IM
+wind.s H
+wind.se HE
+wind.sse HHE
+wind.ssw HHM
+wind.sw HM
+wind.w M
+wind.wnw MIM
+wind.wsw MHM
+yesterday Atzo

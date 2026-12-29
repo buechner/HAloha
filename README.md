@@ -54,6 +54,7 @@ display, create a separate user without administrator rights.
 | --- | --- |
 | Cards | tile, heading, button (also as `entity-button`), entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, activity (`logbook`), clock, date, entity filter, shortcut, alert, to-do list (also as `shopping-list`), distribution, plant status, energy (date selection, distribution, usage, solar, gas and water graph, sources table, the two devices graphs, grid balance, sankey, the four gauges), power sources graph, power, water and gas sankey, water and gas flow sankey, grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
+| Languages | texts, dates, numbers and plurals in the 48 languages of Home Assistant with Latin, Greek or Cyrillic letters, with `language` in the configuration or `--language fr`. Where its translation has gaps, the text is in English |
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; a double tap zooms into the time around it, with a slider below to move on, and a second one shows all again; the arrow beside the title opens the graph in a large window |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge, trend graph, `date-set` and the forecasts of temperature and precipitation, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; fields to change numbers, dates, times, selections and texts; running automations and scripts, counting, starting timers for a typed duration, installing and skipping updates with their release notes and a backup; the members of groups and scenes, the next events of a calendar, the times of the sun, and the picture of a camera or image; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
@@ -85,7 +86,10 @@ No rush, we are on island time. These are still missing or differ from the origi
 - To-do list: while an item is moved, a long list does not scroll by itself
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features of custom cards
-- Dates and times are written out in German and English only. Times are those of the time zone of
+- Languages with other scripts than Latin, Greek and Cyrillic, such as Arabic, Chinese, Hebrew and Hindi: the texts of the
+  viewer itself and dates are in English, and the bundled fonts lack their letters. A few texts
+  that only the viewer has are translated to German alone. The demo has English names in every language
+- Times are those of the time zone of
   this computer, also if the profile in Home Assistant is set to the time zone of the server
 - History and statistics graph: the arrow beside the title opens a large
   window instead of the history page of Home Assistant, where other times and entities can be chosen
@@ -182,8 +186,9 @@ first console is off meanwhile; Ctrl+Alt+F2 opens another one.
 To make the package yourself, run `pi/build.sh` on any computer with Docker. The result is in `build/`.
 
 In this build, a keyboard opens on the screen when a text field is touched, for
-new to-do items, events and codes with letters. It has the German layout if `language` is
-German, and otherwise the English one. With a real keyboard, turn it off with
+new to-do items, events and codes with letters. It has the layout that is usual for `language`, with a second page for
+letters with accents, or for Latin letters where the language has another script. In Vietnamese,
+only the most common letters with tones are there. With a real keyboard, turn it off with
 `keyboard = false` under `[display]`. On a desktop, `keyboard = true` or
 `--keyboard` turns it on.
 

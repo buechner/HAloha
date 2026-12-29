@@ -34,10 +34,7 @@ fn title(store: &Store, range: Range, today: NaiveDate) -> (String, String) {
     let month = |day| format::short_month(store, day);
     let title = match range.shape() {
         Shape::Year => return (range.first.year().to_string(), String::new()),
-        Shape::Day => {
-            let comma = if format::is_german(store) { ".," } else { "," };
-            format!("{}{comma} {}", format::weekday(store, range.first.weekday()), date(range.first))
-        }
+        Shape::Day => format::short_weekday_and_day(store, range.first),
         Shape::Month => format::month_name(store, range.first),
         Shape::Quarter | Shape::TwelveMonths | Shape::Months => format!("{}–{}", month(range.first), month(range.last)),
         Shape::Other => format!("{}–{}", date(range.first), date(range.last)),
@@ -252,7 +249,7 @@ mod tests {
         let cases = [
             (("2026-12-23", "2026-12-23"), ("Mi., 23. Dez.", ""), ("Wed, Dec 23", "")),
             (("2026-12-01", "2026-12-31"), ("Dezember", ""), ("December", "")),
-            (("2025-10-01", "2025-12-31"), ("Okt.–Dez.", "2025"), ("Oct–Dec", "2025")),
+            (("2025-10-01", "2025-12-31"), ("Okt–Dez", "2025"), ("Oct–Dec", "2025")),
             (("2026-01-01", "2026-12-31"), ("2026", ""), ("2026", "")),
             (("2025-12-30", "2026-01-02"), ("30. Dez.–2. Jan.", "2025–2026"), ("Dec 30–Jan 2", "2025–2026")),
         ];

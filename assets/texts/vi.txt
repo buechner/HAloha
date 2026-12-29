@@ -1,0 +1,450 @@
+activate Kích hoạt
+ago.day.-1 Hôm qua
+ago.day.-2 Hôm kia
+ago.day.0 Hôm nay
+ago.day.1 Ngày mai
+ago.day.2 Ngày kia
+ago.day.next.x sau {n} ngày nữa
+ago.day.past.x {n} ngày trước
+ago.hour.0 giờ này
+ago.hour.next.x sau {n} giờ nữa
+ago.hour.past.x {n} giờ trước
+ago.minute.0 phút này
+ago.minute.next.x sau {n} phút nữa
+ago.minute.past.x {n} phút trước
+ago.month.-1 tháng trước
+ago.month.0 tháng này
+ago.month.1 tháng sau
+ago.month.next.x sau {n} tháng nữa
+ago.month.past.x {n} tháng trước
+ago.second.0 bây giờ
+ago.second.next.x sau {n} giây nữa
+ago.second.past.x {n} giây trước
+ago.week.-1 tuần trước
+ago.week.0 tuần này
+ago.week.1 tuần sau
+ago.week.next.x sau {n} tuần nữa
+ago.week.past.x {n} tuần trước
+ago.year.-1 năm ngoái
+ago.year.0 năm nay
+ago.year.1 năm sau
+ago.year.next.x sau {n} năm nữa
+ago.year.past.x {n} năm trước
+ago_short.day.-1 hôm qua
+ago_short.day.-2 Hôm kia
+ago_short.day.0 hôm nay
+ago_short.day.1 ngày mai
+ago_short.day.2 Ngày kia
+ago_short.day.next.x sau {n} ngày nữa
+ago_short.day.past.x {n} ngày trước
+ago_short.hour.0 giờ này
+ago_short.hour.next.x sau {n} giờ nữa
+ago_short.hour.past.x {n} giờ trước
+ago_short.minute.0 phút này
+ago_short.minute.next.x sau {n} phút nữa
+ago_short.minute.past.x {n} phút trước
+ago_short.month.-1 tháng trước
+ago_short.month.0 tháng này
+ago_short.month.1 tháng sau
+ago_short.month.next.x sau {n} tháng nữa
+ago_short.month.past.x {n} tháng trước
+ago_short.second.0 bây giờ
+ago_short.second.next.x sau {n} giây nữa
+ago_short.second.past.x {n} giây trước
+ago_short.week.-1 tuần trước
+ago_short.week.0 tuần này
+ago_short.week.1 tuần sau
+ago_short.week.next.x sau {n} tuần nữa
+ago_short.week.past.x {n} tuần trước
+ago_short.year.-1 năm ngoái
+ago_short.year.0 năm nay
+ago_short.year.1 năm sau
+ago_short.year.next.x sau {n} năm nữa
+ago_short.year.past.x {n} năm trước
+all_day Cả ngày
+am SA
+area_not_found Không tìm thấy khu vực.
+arm Bảo vệ
+arm_away Bảo vệ đi vắng
+arm_custom_bypass Bỏ qua tùy chỉnh
+arm_home Bảo vệ ở nhà
+arm_night Bảo vệ ban đêm
+arm_vacation Bật báo động vắng nhà lâu ngày
+attribute.assumed_state Trạng thái giả định
+attribute.attribution Thuộc tính
+attribute.device_class Lớp thiết bị
+attribute.entity_picture Hình ảnh thực thể
+attribute.friendly_name Tên thân thiện
+attribute.icon Biểu tượng
+attribute.supported_features Các tính năng được hỗ trợ
+attribute.unit_of_measurement Đơn vị đo lường
+automation.trigger Thực hiện hành động
+badge.armed Bảovệ
+badge.arming Đg bật
+badge.disarmed Tắtbvệ
+badge.home Ở nhà
+badge.not_home Đi vắng
+badge.pending Chờ
+badge.triggered Kích
+badge.unavailable Không có
+badge.unknown Ko rõ
+both.long lúc {time} {date}
+both.short {time} {date}
+calendar.failed Không thể tải sự kiện cho lịch này
+calendar.more + thêm {count}
+calendar.none Không có sự kiện nào trong 7 ngày tới
+calendar.upcoming Các sự kiện sắp tới
+cancel Hủy bỏ
+cancel_all Hủy tất cả
+choose_dashboard Chọn bảng điều khiển
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Mã
+counter.decrement Giảm
+counter.increment Tăng
+counter.reset Đặt lại
+current_humidity Độ ẩm hiện tại {name}
+current_temperature {name} nhiệt độ hiện tại
+currently Hiện tại
+date.long {d} {M1}, {y}
+date.medium {d} {B1}, {y}
+date.month {M1} năm {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B1}
+date.weekday {W}, {d} {M1}
+date.weekday_short {E}, {d} {B1}
+day Ngày
+delete Xóa
+disarm Tắt
+distribution.classes Tất cả các thực thể phải có cùng loại thiết bị. Đã tìm thấy:
+distribution.domains Tất cả các thực thể phải thuộc cùng một danh mục. Đã tìm thấy:
+distribution.empty Thêm các thực thể để hiển thị trong biểu đồ phân phối.
+distribution.no_data Không có dữ liệu để hiển thị. Tất cả các thực thể đều bị ẩn hoặc có giá trị bằng không.
+door_confirm Thật sự mở?
+door_done Xong
+door_open Mở cửa
+duration Thời lượng
+effect Hiệu ứng
+empty_value (giá trị rỗng)
+energy.all_exported Tổng năng lượng xuất khẩu: {value} kWh
+energy.all_imported Tổng năng lượng nhập khẩu: {value} kWh
+energy.balance Số dư năng lượng lưới điện
+energy.battery Pin
+energy.battery_total Tổng lượng pin
+energy.carbon Lượng tiêu thụ điện carbon thấp
+energy.carbon_info Thẻ này cho biết lượng điện tiêu thụ của ngôi nhà bạn được tạo ra bằng nhiên liệu không phải hóa thạch như năng lượng mặt trời, gió và hạt nhân. Càng cao càng tốt!
+energy.carbon_unknown Không thể tính toán được lượng điện carbon thấp đã tiêu thụ
+energy.charged {name} được sạc vào
+energy.combine Kết hợp các nguồn
+energy.consumed {name} đã tiêu thụ
+energy.cost Chi phí
+energy.discharged {name} được tiêu thụ
+energy.energy Năng lượng
+energy.exported {name} được xuất ra
+energy.forecast Dự báo {name}
+energy.gas Khí đốt
+energy.gas_total Tổng lượng khí đốt
+energy.go_to_dashboard Đi tới bảng điều khiển năng lượng
+energy.grid Điện lưới
+energy.grid_total Tổng điện lưới
+energy.imported {name} được nhập vào
+energy.last_12_months 12 tháng qua
+energy.last_30 30 ngày qua
+energy.last_365 365 ngày qua
+energy.last_7 7 ngày qua
+energy.loading Đang tải…
+energy.low_carbon Carbon thấp
+energy.net_exported Lượng năng lượng xuất khẩu ròng: {value} kWh
+energy.net_from_grid Lượng điện nhập khẩu từ lưới điện
+energy.net_imported Lượng năng lượng nhập khẩu ròng: {value} kWh
+energy.net_to_grid Lượng điện xuất khẩu vào lưới điện
+energy.neutral_info Thẻ này cho biết mức tiêu thụ năng lượng lưới điện của bạn.
+energy.next Tiếp theo
+energy.no_data Không có dữ liệu để hiển thị. Có thể mất tối đa 2 giờ để dữ liệu mới đến sau khi bạn định cấu hình bảng điều khiển năng lượng.
+energy.no_data_period Không có dữ liệu cho giai đoạn này.
+energy.no_solar Bạn chưa sản xuất bất kỳ năng lượng mặt trời nào
+energy.now Bây giờ
+energy.other Khác
+energy.other_devices.x {count} thiết bị khác
+energy.over_reported Mức tiêu thụ được báo cáo quá cao
+energy.power_used Mức tiêu thụ
+energy.previous Trước
+energy.production Sản xuất {name}
+energy.select Lựa chọn
+energy.solar Mặt trời
+energy.solar_total Tổng năng lượng mặt trời
+energy.solar_used Năng lượng mặt trời tự tiêu thụ
+energy.solar_used_info Thẻ này cho biết lượng điện mặt trời bạn sản xuất được sử dụng trong nhà thay vì xuất khẩu vào lưới điện.
+energy.solar_used_unknown Không thể tính toán năng lượng mặt trời tự tiêu thụ
+energy.source Nguồn
+energy.sufficiency Tự túc
+energy.sufficiency_info Thẻ này cho biết lượng điện mà ngôi nhà của bạn tiêu thụ đến từ các nguồn tại chỗ (như tấm pin mặt trời hoặc pin).
+energy.sufficiency_unknown Không thể tính được khả năng tự cung tự cấp
+energy.sum Tổng cộng
+energy.this_month Tháng này
+energy.this_quarter Quý này
+energy.this_week Tuần này
+energy.this_year Năm nay
+energy.total_costs Tổng chi phí
+energy.total_produced Tổng sản lượng {num}
+energy.total_used Tổng cộng {num}
+energy.untracked chưa theo dõi
+energy.untracked_use Mức tiêu thụ không được theo dõi
+energy.usage Năng lượng
+energy.water Nước
+energy.water_total Tổng lượng nước
+energy.yesterday Hôm qua
+error Lỗi
+event.add Thêm sự kiện
+event.adjusted Thời điểm kết thúc sự kiện đã được điều chỉnh để tránh khoảng thời gian âm
+event.all_day Cả ngày
+event.calendar Lịch
+event.confirm Cập nhật
+event.delete Xóa sự kiện
+event.delete_one Bạn có muốn xóa sự kiện này?
+event.delete_which Bạn muốn xóa những sự kiện nào?
+event.duration Thời gian diễn ra sự kiện không hợp lệ. Vui lòng kiểm tra thời điểm bắt đầu và thời điểm kết thúc.
+event.edit Sửa sự kiện
+event.end Kết thúc:
+event.future Sự kiện này và tất cả các sự kiện trong tương lai
+event.location Vị trí
+event.save Lưu sự kiện
+event.start Bắt đầu:
+event.this Chỉ có sự kiện này
+event.title Tóm tắt
+event.update Cập nhật sự kiện
+event.update_which Bạn muốn cập nhật những sự kiện nào?
+events_failed Không thể truy xuất sự kiện cho lịch
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high cao
+hour.12 {i} {a}
+hour.24 {hh} giờ
+installing Đang cài đặt
+last_triggered Kích hoạt lần cuối
+legend.less Bớt
+legend.more Thêm
+loading_history Đang tải lịch sử trạng thái…
+loading_statistics Đang tải số liệu thống kê…
+lock Khóa
+log.activated Đã kích hoạt
+log.by Bởi {name}
+log.by_automation Bởi tự động hóa: {name}
+log.by_script Bởi kịch bản: {name}
+log.by_state Theo sự thay đổi trạng thái: {name}
+log.command_sent Lệnh đã được gửi
+log.detected Đã phát hiện
+log.devices_gone.x {count} thiết bị được sử dụng bởi thẻ này hiện không còn tồn tại.
+log.empty Không tìm thấy hoạt động nào.
+log.event_detected Sự kiện được phát hiện
+log.manual_event Nhận được sự kiện thủ công
+log.no_cause Không có nguyên nhân nào được ghi nhận cho hoạt động này.
+log.pressed Đã nhấn
+log.ran Chạy
+log.responded Đã trả lời
+log.scanned Đã quét
+log.scheduled Đã lên lịch
+log.sent Đã gửi
+log.spoke Đã nói
+log.starting Home Assistant đang khởi động
+log.stopping Home Assistant đang dừng lại
+log.transcribed Đã phiên âm
+log.triggered Kích hoạt
+log.updated Đã cập nhật
+log.via Thông qua {name}
+low thấp
+mini.12 {i}:{min} {a} {E}, ngày {d}
+mini.24 {hh}:{min} {E}, ngày {d}
+more.aggregate Tổng hợp 5 phút
+more.attributes Thuộc tính
+more.details Chi tiết
+more.entity Thực thể
+more.history Lịch sử
+more.last_changed Lần thay đổi cuối
+more.last_updated Lần cập nhật cuối
+more.logbook Hoạt động
+more.state Trạng thái
+names.B Tháng 1|Tháng 2|Tháng 3|Tháng 4|Tháng 5|Tháng 6|Tháng 7|Tháng 8|Tháng 9|Tháng 10|Tháng 11|Tháng 12
+names.B1 thg 1|thg 2|thg 3|thg 4|thg 5|thg 6|thg 7|thg 8|thg 9|thg 10|thg 11|thg 12
+names.E Thứ 2|Thứ 3|Thứ 4|Thứ 5|Thứ 6|Thứ 7|CN
+names.M Tháng 1|Tháng 2|Tháng 3|Tháng 4|Tháng 5|Tháng 6|Tháng 7|Tháng 8|Tháng 9|Tháng 10|Tháng 11|Tháng 12
+names.M1 tháng 1|tháng 2|tháng 3|tháng 4|tháng 5|tháng 6|tháng 7|tháng 8|tháng 9|tháng 10|tháng 11|tháng 12
+names.W Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy|Chủ Nhật
+never Chưa bao giờ
+night Đêm
+no_events Không có sự kiện để hiển thị
+no_forecast Không có dữ liệu dự báo nào
+no_history Không tìm thấy lịch sử trạng thái.
+no_statistics Không tìm thấy số liệu thống kê.
+none Không có
+not_found Không tìm thấy thực thể
+number.decimal ,
+number.from 4
+number.group .
+number.minus -
+open Mở
+overview Tổng quan
+panel.apps Ứng dụng
+panel.calendar Lịch
+panel.climate Điều hòa
+panel.config Cài đặt
+panel.demo Thử nghiệm
+panel.energy Năng lượng
+panel.history Lịch sử
+panel.home Tổng quan
+panel.light Đèn
+panel.logbook Hoạt động
+panel.maintenance Bảo trì
+panel.map Bản đồ
+panel.media_browser Phương tiện
+panel.profile Hồ sơ
+panel.security An ninh
+panel.states Tổng quan
+panel.todo Danh sách việc cần làm
+plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm CH
+preparing Đang chuẩn bị
+presets Cài sẵn
+press Nhấn
+range {d:1} {B1:1}, {y:1} – {d:2} {B1:2}, {y:2}
+range.month {d:1} – {d:2} {B1:2}, {y:2}
+range.year {d:1} {B1:1} – {d:2} {B1:2}, {y:2}
+remote.activity Hoạt động hiện tại
+repeat Lặp lại
+repeat.after Sau
+repeat.count Kết thúc sau
+repeat.daily Hàng ngày
+repeat.days ngày
+repeat.end Kết thúc
+repeat.interval Khoảng thời gian lặp lại
+repeat.last Kết thúc vào
+repeat.monthly Hàng tháng
+repeat.months tháng
+repeat.never Không bao giờ
+repeat.none Không lặp lại
+repeat.on Lặp lại hàng tháng
+repeat.times lần xuất hiện
+repeat.until Vào
+repeat.weekly Hàng tuần
+repeat.weeks tuần
+repeat.yearly Hàng năm
+rule.and và
+rule.day ngày
+rule.days ngày
+rule.every mỗi
+rule.for trong
+rule.in vào
+rule.last kéo dài
+rule.month tháng
+rule.months tháng
+rule.on vào
+rule.on_the vào
+rule.time lần
+rule.times lần
+rule.until đến
+rule.week tuần
+rule.weekday ngày trong tuần
+rule.weekdays ngày trong tuần
+rule.weeks tuần
+rule.year năm
+rule.years năm
+run Chạy
+script.idle Không hoạt động
+script.parallel {active} đang chạy…
+script.queued {queued} đang xếp hàng
+script.running Đang chạy…
+seconds.24 {h}:{min}:{sec}
+set_date Đặt ngày
+settings.automation Tự động hóa
+settings.devices Thiết bị
+settings.entities Thực thể
+settings.integrations Bộ tích hợp
+settings.scene Cảnh
+settings.script Tập lệnh
+settings.tools Công cụ
+sound_mode Chế độ âm thanh
+source Nguồn
+source_history Nguồn: Lịch sử
+source_stats Nguồn: Thống kê dài hạn
+statistic.change thay đổi
+statistic.max tối đa
+statistic.mean trung bình
+statistic.min tối thiểu
+statistic.state trạng thái
+statistic.sum tổng
+style.full {W}, {d} {M1}, {y}
+style.long {d} {M1}, {y}
+style.medium {d} {B1}, {y}
+style.short {d}/{m}/{yy}
+sun.azimuth Phương vị
+sun.elevation Độ cao
+sun.rising Mọc
+sun.setting Cài đặt
+target Mục tiêu
+target_humidity {name} độ ẩm mong muốn
+target_temperature Nhiệt độ mục tiêu của {name}
+target_temperature_mode Nhiệt độ {mode} mục tiêu của {name}
+task.delete Xóa mục
+task.description Mô tả
+task.due Ngày đến hạn:
+task.edit Chỉnh sửa mục
+task.name Tên tác vụ
+task.pick Chọn ngày
+task.question Bạn có muốn xóa mục này?
+task.required Không phải tất cả các trường bắt buộc đều được điền
+task.save Lưu mục
+tentative Tạm chấp nhận
+time.24 {h}:{min}
+timer.finish Hoàn thành
+timer.pause Tạm dừng
+timer.set Đặt
+timer.start Bắt đầu
+today Hôm nay
+todo.remove Xóa các mục đã hoàn thành?
+todo.remove.x {count} mục sẽ bị xóa vĩnh viễn khỏi danh sách việc cần làm.
+todo_add Thêm mục
+todo_clear Xóa các mục đã hoàn thành
+todo_done Hoàn thành
+todo_empty Bạn không có việc cần làm!
+todo_no_status Không có trạng thái
+todo_open Hoạt động
+todo_reorder Sắp xếp lại các mục
+todo_reorder_end Thoát chế độ sắp xếp lại
+tomorrow Ngày mai
+unavailable Không có sẵn
+unit.day.x {n} ngày
+unit.hour.x {n} giờ
+unit.minute.x {n} phút
+unit.month.x {n} tháng
+unit.second.x {n} giây
+unit.week.x {n} tuần
+unit.year.x {n} năm
+unknown Không rõ
+unlock Mở khóa
+update.announcement Đọc thông báo phát hành
+update.automatic Đã bật tính năng cập nhật tự động cho mục này; do đó, không thể bỏ qua. Bạn có thể cài đặt bản cập nhật này ngay bây giờ hoặc đợi Home Assistant tự động thực hiện.
+update.backup Tạo bản sao lưu
+update.clear Tẩy trống bỏ qua
+update.install Cập nhật
+update.keep_backup Giữ bản sao lưu của phiên bản cuối cùng
+update.restore Để dễ dàng khôi phục lại phiên bản {version}
+update.skip Bỏ qua
+wind.e Đ
+wind.ene ĐĐB
+wind.ese ĐĐN
+wind.n B
+wind.ne ĐB
+wind.nne BĐB
+wind.nnw BTB
+wind.nw TB
+wind.s N
+wind.se ĐN
+wind.sse NĐN
+wind.ssw NTN
+wind.sw TN
+wind.w T
+wind.wnw TTB
+wind.wsw TTN
+yesterday Hôm qua

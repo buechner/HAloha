@@ -85,8 +85,7 @@ pub(crate) fn named(text: &str, name: &str) -> String {
 }
 
 pub(crate) fn day_title(store: &Store, day: &DateTime<Local>) -> String {
-    let comma = if format::is_german(store) { ".," } else { "," };
-    format!("{}{comma} {}", format::weekday(store, day.weekday()), format::short_date(store, day))
+    format::short_weekday_and_day(store, day.date_naive())
 }
 
 /// The time axis for a period.
@@ -464,7 +463,7 @@ impl Builder<'_> {
         let named = |s: &Series| energy.rooms.get(&s.id).map_or_else(|| s.name.clone(), |room| format!("{} · {room}", s.name));
         lines.extend(sorted.iter().filter_map(|(s, value)| row(rgb(s.color).with_alpha(s.fill), &named(s), *value)));
         if let Some((count, value)) = others {
-            let name = format::text(store, "energy.other_devices").replace("{count}", &count.to_string());
+            let name = format::counted(store, "energy.other_devices", count);
             // It stands before what was not measured.
             let at = 1 + LISTED.min(lines.len() - 1);
             row(Color::default(), &name, value).into_iter().for_each(|line| lines.insert(at, line));

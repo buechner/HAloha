@@ -1,0 +1,509 @@
+activate Активувати
+ago.day.-1 учора
+ago.day.-2 позавчора
+ago.day.0 сьогодні
+ago.day.1 завтра
+ago.day.2 післязавтра
+ago.day.next.f через {n} дні
+ago.day.next.m через {n} днів
+ago.day.next.o через {n} день
+ago.day.past.f {n} дні тому
+ago.day.past.m {n} днів тому
+ago.day.past.o {n} день тому
+ago.hour.0 цієї години
+ago.hour.next.f через {n} години
+ago.hour.next.m через {n} годин
+ago.hour.next.o через {n} годину
+ago.hour.past.f {n} години тому
+ago.hour.past.m {n} годин тому
+ago.hour.past.o {n} годину тому
+ago.minute.0 цієї хвилини
+ago.minute.next.f через {n} хвилини
+ago.minute.next.m через {n} хвилин
+ago.minute.next.o через {n} хвилину
+ago.minute.past.f {n} хвилини тому
+ago.minute.past.m {n} хвилин тому
+ago.minute.past.o {n} хвилину тому
+ago.month.-1 минулого місяця
+ago.month.0 цього місяця
+ago.month.1 наступного місяця
+ago.month.next.f через {n} місяці
+ago.month.next.m через {n} місяців
+ago.month.next.o через {n} місяць
+ago.month.past.f {n} місяці тому
+ago.month.past.m {n} місяців тому
+ago.month.past.o {n} місяць тому
+ago.second.0 зараз
+ago.second.next.f через {n} секунди
+ago.second.next.m через {n} секунд
+ago.second.next.o через {n} секунду
+ago.second.past.f {n} секунди тому
+ago.second.past.m {n} секунд тому
+ago.second.past.o {n} секунду тому
+ago.week.-1 минулого тижня
+ago.week.0 цього тижня
+ago.week.1 наступного тижня
+ago.week.next.f через {n} тижні
+ago.week.next.m через {n} тижнів
+ago.week.next.o через {n} тиждень
+ago.week.past.f {n} тижні тому
+ago.week.past.m {n} тижнів тому
+ago.week.past.o {n} тиждень тому
+ago.year.-1 минулого року
+ago.year.0 цього року
+ago.year.1 наступного року
+ago.year.next.f через {n} роки
+ago.year.next.m через {n} років
+ago.year.next.o через {n} рік
+ago.year.past.f {n} роки тому
+ago.year.past.m {n} років тому
+ago.year.past.o {n} рік тому
+ago_short.day.-1 учора
+ago_short.day.-2 позавчора
+ago_short.day.0 сьогодні
+ago_short.day.1 завтра
+ago_short.day.2 післязавтра
+ago_short.day.next.f через {n} дн.
+ago_short.day.next.m через {n} дн.
+ago_short.day.next.o через {n} дн.
+ago_short.day.past.f {n} дн. тому
+ago_short.day.past.m {n} дн. тому
+ago_short.day.past.o {n} дн. тому
+ago_short.hour.0 цієї години
+ago_short.hour.next.f через {n} год
+ago_short.hour.next.m через {n} год
+ago_short.hour.next.o через {n} год
+ago_short.hour.past.f {n} год тому
+ago_short.hour.past.m {n} год тому
+ago_short.hour.past.o {n} год тому
+ago_short.minute.0 цієї хвилини
+ago_short.minute.next.f через {n} хв
+ago_short.minute.next.m через {n} хв
+ago_short.minute.next.o через {n} хв
+ago_short.minute.past.f {n} хв тому
+ago_short.minute.past.m {n} хв тому
+ago_short.minute.past.o {n} хв тому
+ago_short.month.-1 минулого місяця
+ago_short.month.0 цього місяця
+ago_short.month.1 наступного місяця
+ago_short.month.next.f через {n} міс.
+ago_short.month.next.m через {n} міс.
+ago_short.month.next.o через {n} міс.
+ago_short.month.past.f {n} міс. тому
+ago_short.month.past.m {n} міс. тому
+ago_short.month.past.o {n} міс. тому
+ago_short.second.0 зараз
+ago_short.second.next.f через {n} с
+ago_short.second.next.m через {n} с
+ago_short.second.next.o через {n} с
+ago_short.second.past.f {n} с тому
+ago_short.second.past.m {n} с тому
+ago_short.second.past.o {n} с тому
+ago_short.week.-1 мин. тижня
+ago_short.week.0 цього тижня
+ago_short.week.1 наст. тижня
+ago_short.week.next.f через {n} тиж.
+ago_short.week.next.m через {n} тиж.
+ago_short.week.next.o через {n} тиж.
+ago_short.week.past.f {n} тиж. тому
+ago_short.week.past.m {n} тиж. тому
+ago_short.week.past.o {n} тиж. тому
+ago_short.year.-1 торік
+ago_short.year.0 цьогоріч
+ago_short.year.1 наст. року
+ago_short.year.next.f через {n} р.
+ago_short.year.next.m через {n} р.
+ago_short.year.next.o через {n} р.
+ago_short.year.past.f {n} р. тому
+ago_short.year.past.m {n} р. тому
+ago_short.year.past.o {n} р. тому
+all_day Увесь день
+am дп
+area_not_found Приміщення не знайдено.
+arm Охорона
+arm_away Охорона (не вдома)
+arm_custom_bypass Охорона з винятками
+arm_home Охорона (вдома)
+arm_night Охорона (ніч)
+arm_vacation Охорона (відпустка)
+attribute.assumed_state Передбачуваний стан
+attribute.attribution Атрибуція
+attribute.device_class Клас пристрою
+attribute.entity_picture Зображення сутності
+attribute.friendly_name Зрозуміле ім'я
+attribute.icon Значок
+attribute.supported_features Підтримувані функції
+attribute.unit_of_measurement Одиниця виміру
+automation.trigger Запуск
+badge.armed Охорона
+badge.arming Постановка на охорону
+badge.disarmed Знято з охорони
+badge.home Вдома
+badge.not_home Не вдома
+badge.pending Очікування
+badge.triggered Тривога
+badge.unavailable Недоступно
+badge.unknown Невід
+both.long {date} о {time}
+both.short {date}, {time}
+calendar.failed Не вдалося завантажити події для цього календаря
+calendar.more +ще {count}...
+calendar.none Немає подій протягом наступних 7 днів
+calendar.upcoming Майбутні події
+cancel Скасувати
+cancel_all Скасувати всі
+choose_dashboard Виберіть інформаційну панель
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Код
+counter.decrement Зменшення
+counter.increment Приріст
+counter.reset Скинути
+current_humidity {name} поточна вологість
+current_temperature {name} поточна температура
+currently В даний час
+date.long {d} {M1} {y} р.
+date.medium {d} {B} {y} р.
+date.month {M} {y} р.
+date.numeric {dd}.{mm}.{y}
+date.short {d} {B}
+date.weekday {W}, {d} {M1}
+date.weekday_short {E}, {d} {B}
+day День
+delete Видалити
+disarm Зняти з охорони
+distribution.classes Усі об'єкти повинні мати однаковий клас пристрою. Знайдено:
+distribution.domains Усі об'єкти повинні бути з одного домену. Знайдено:
+distribution.empty Додавання сутностей для відображення на діаграмі розподілу
+distribution.no_data Немає даних для відображення. Усі об’єкти приховані або мають нульові значення.
+door_confirm Справді відкрити?
+door_done Готово
+door_open Відкрити двері
+duration Тривалість
+effect Ефект
+empty_value (пусте значення)
+energy.all_exported Загалом експортованої енергії: {value} кВт·год
+energy.all_imported Загалом імпортованої енергії: {value} кВт·год
+energy.balance Баланс енергії в мережі
+energy.battery Акумулятор
+energy.battery_total Загальний заряд батареї
+energy.carbon Споживання електроенергії з низьковуглецевих джерел
+energy.carbon_info Ця картка показує, яка частина електроенергії, спожитої вашим будинком, була вироблена з використанням невикопних видів палива, таких як сонячна, вітрова та ядерна енергія. Чим вище, тим краще!
+energy.carbon_unknown Неможливо розрахувати споживання електроенергії, одержаної з низьковуглецевих джерел
+energy.charged {name} заряджений
+energy.combine Об'єднати джерела
+energy.consumed {name} спожито
+energy.cost Вартість
+energy.discharged {name} розряджений
+energy.energy Енергія
+energy.exported {name} експортовано
+energy.forecast Прогноз {name}
+energy.gas Газ
+energy.gas_total Газ загальний
+energy.go_to_dashboard Перейти до панелі енергії
+energy.grid Мережа
+energy.grid_total Загально з мережі
+energy.imported {name} імпортовані
+energy.last_12_months Останні 12 місяців
+energy.last_30 Останні 30 днів
+energy.last_365 Останні 365 днів
+energy.last_7 Останні 7 днів
+energy.loading Завантаження…
+energy.low_carbon Низьковуглецевий
+energy.net_exported Чистий експорт енергії: {value} кВт·год
+energy.net_from_grid Спожито з мережі
+energy.net_imported Імпортована енергія: {value} кВт·год
+energy.net_to_grid Повернено до мережі
+energy.neutral_info Ця картка показує ваше споживання енергії з мережі.
+energy.next Далі
+energy.no_data Немає даних для показу. Після налаштування панелі енергетики нові дані надходять протягом 2 годин.
+energy.no_data_period Даних за цей період немає.
+energy.no_solar Ви не виробляли сонячної енергії
+energy.now Зараз
+energy.other Інше
+energy.other_devices.f {count} інші пристрої
+energy.other_devices.m {count} інші пристрої
+energy.other_devices.o {count} інший пристрій
+energy.over_reported Завищене споживання
+energy.power_used Споживання
+energy.previous Назад
+energy.production Виробництво {name}
+energy.select Вибрати
+energy.solar Сонячна
+energy.solar_total Загальна сонячна енергія
+energy.solar_used Самоспоживана сонячна енергія
+energy.solar_used_info Ця картка показує, яка частина виробленої вами сонячної енергії була використана вашим будинком замість того, щоб бути експортованою в мережу.
+energy.solar_used_unknown Самостійно спожиту сонячну енергію підрахувати не вдалося
+energy.source Джерело
+energy.sufficiency Самодостатність
+energy.sufficiency_info Ця картка показує, яка частина електроенергії, спожитої вашим будинком, була отримана з місцевих джерел (наприклад, сонячних панелей або батарей).
+energy.sufficiency_unknown Неможливо розрахувати самодостатність
+energy.sum Всього
+energy.this_month Цього місяця
+energy.this_quarter У цьому кварталі
+energy.this_week Цього тижня
+energy.this_year Цього року
+energy.total_costs Загальна вартість
+energy.total_produced Всього вироблено {num} кВт·год
+energy.total_used Всього {num}
+energy.untracked не відстежується
+energy.untracked_use Не відстежуване споживання
+energy.usage Енергія
+energy.water Вода
+energy.water_total Вода загальна
+energy.yesterday Вчора
+error Помилка
+event.add Додати подію
+event.adjusted Кінець події було скориговано, щоб запобігти негативній тривалості
+event.all_day Весь день
+event.calendar Календар
+event.confirm Оновити
+event.delete Видалити подію
+event.delete_one Ви бажаєте видалити цю подію?
+event.delete_which Які події ви хочете видалити?
+event.duration Тривалість події недійсна. Будь ласка, перевірте дату початку та завершення.
+event.edit Редагувати подію
+event.end Кінець:
+event.future Ця та всі майбутні події
+event.location Місце
+event.save Зберегти подію
+event.start Початок:
+event.this Тільки ця подія
+event.title Загалом
+event.update Оновити подію
+event.update_which Які події ви хочете оновити?
+events_failed Не вдалося отримати події для календарів
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday mon
+half_days false
+high високий
+hour.12 {i} {a}
+hour.24 {hh}
+installing Встановлення
+last_triggered Востаннє спрацювало
+legend.less Менше
+legend.more Більше
+loading_history Завантаження історії стану…
+loading_statistics Завантаження статистики…
+lock Блокувати
+log.activated Активовано
+log.by Від {name}
+log.by_automation За допомогою автоматизації: {name}
+log.by_script За сценарієм: {name}
+log.by_state За зміною стану: {name}
+log.command_sent Команду відправлено
+log.detected Виявлено
+log.devices_gone.f {count} пристрої, що використовуються цією карткою, більше не існують.
+log.devices_gone.m {count} пристрої, що використовуються цією карткою, більше не існують.
+log.devices_gone.o Пристрій, який використовувала ця картка, більше не існує.
+log.empty Не знайдено жодної активності.
+log.event_detected Виявлено подію
+log.manual_event Отримано подію вручну
+log.no_cause Жодної причини для цієї діяльності не зафіксовано.
+log.pressed Натиснуто
+log.ran Пройдено
+log.responded Відповів
+log.scanned Відскановано
+log.scheduled Заплановано
+log.sent Відправлено
+log.spoke Сказано
+log.starting Запуск Home Assistant
+log.stopping Зупинка Home Assistant
+log.transcribed Транскрибовано
+log.triggered Спрацьовано
+log.updated Оновлено
+log.via Через {name}
+low низький
+mini.12 {E}, {d}, {i}:{min} {a}
+mini.24 {E}, {d}, {hh}:{min}
+more.aggregate Агреговані за 5 хвилин
+more.attributes Атрибути
+more.details Деталі
+more.entity Сутність
+more.history Історія
+more.last_changed Востаннє змінено
+more.last_updated Востаннє оновлено
+more.logbook Активність
+more.state Стан
+names.B січ.|лют.|бер.|квіт.|трав.|черв.|лип.|серп.|вер.|жовт.|лист.|груд.
+names.E пн|вт|ср|чт|пт|сб|нд
+names.M січень|лютий|березень|квітень|травень|червень|липень|серпень|вересень|жовтень|листопад|грудень
+names.M1 січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня
+names.W понеділок|вівторок|середа|четвер|п’ятниця|субота|неділя
+never Ніколи
+night Ніч
+no_events Немає подій для відображення
+no_forecast Немає даних прогнозу
+no_history Немає історії станів.
+no_statistics Статистичних даних не знайдено.
+none Немає
+not_found Сутність не знайдено
+number.decimal ,
+number.from 4
+number.group  
+number.minus -
+open Відкрити
+overview Огляд
+panel.apps Додатки
+panel.calendar Календар
+panel.climate Клімат
+panel.config Налаштування
+panel.demo Демо
+panel.energy Енергія
+panel.history Історія
+panel.home Огляд
+panel.light Освітлення
+panel.logbook Активність
+panel.maintenance Технічне обслуговування
+panel.map Мапа
+panel.media_browser Медіа
+panel.profile Профіль
+panel.security Безпека
+panel.states Огляд
+panel.todo Списки справ
+plural mofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmm
+pm пп
+preparing Підготовка
+presets Пресети
+press Натиснути
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2} рр.
+range.month {d:1}–{d:2} {B:2} {y:2} р.
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2} р.
+remote.activity Поточна діяльність
+repeat Повторювати
+repeat.after Після
+repeat.count Кінець після
+repeat.daily Щодня
+repeat.days днів
+repeat.end Кінець
+repeat.interval Інтервал повторення
+repeat.last Закінчується
+repeat.monthly Щомісяця
+repeat.months місяців
+repeat.never Ніколи
+repeat.none Не повторювати
+repeat.on Повторювати щомісяця
+repeat.times випадки
+repeat.until Увімкнено
+repeat.weekly Щотижня
+repeat.weeks тижнів
+repeat.yearly Щорічно
+rule.and та
+rule.day день
+rule.days днів
+rule.every кожний
+rule.for для
+rule.in в
+rule.last останній
+rule.month Місяць
+rule.months Місяців
+rule.on на
+rule.on_the на
+rule.time час
+rule.times разів
+rule.until поки
+rule.week тиждень
+rule.weekday будній день
+rule.weekdays будні дні
+rule.weeks тижднів
+rule.year рік
+rule.years років
+run Запустити
+script.idle Очікування
+script.parallel {active} виконується…
+script.queued {queued} у черзі
+script.running Виконується…
+seconds.24 {h}:{min}:{sec}
+set_date Встановити дату
+settings.automation Автоматизації
+settings.devices Пристрої
+settings.entities Сутності
+settings.integrations Інтеграції
+settings.scene Сцени
+settings.script Скрипти
+settings.tools Інструменти
+sound_mode Режим звуку
+source Джерело
+source_history Джерело: історія
+source_stats Джерело: довгострокова статистика
+statistic.change зміна
+statistic.max макс.
+statistic.mean серед.
+statistic.min мін.
+statistic.state стан
+statistic.sum сума
+style.full {W}, {d} {M1} {y} р.
+style.long {d} {M1} {y} р.
+style.medium {d} {B} {y} р.
+style.short {dd}.{mm}.{yy}
+sun.azimuth Азимут
+sun.elevation Висота над горизонтом
+sun.rising Схід сонця
+sun.setting Захід сонця
+target Ціль
+target_humidity {name} цільова вологість
+target_temperature {name} задана температура
+target_temperature_mode {name} задана температура {mode}
+task.delete Видалити елемент
+task.description Опис
+task.due Термін виконання:
+task.edit Редагувати елемент
+task.name Назва завдання
+task.pick Встановити дату
+task.question Ви бажаєте видалити цей елемент?
+task.required Не всі обов'язкові поля заповнені
+task.save Зберегти елемент
+tentative Попередньо
+time.24 {h}:{min}
+timer.finish Закінчити
+timer.pause Призупинити
+timer.set Встановити
+timer.start Запустити
+today Сьогодні
+todo.remove Видалити завершені елементи?
+todo.remove.f {count} елементи буде назавжди видалено зі списку справ.
+todo.remove.m {count} елементів буде назавжди видалено зі списку справ.
+todo.remove.o {count} елемент буде назавжди видалено зі списку справ.
+todo_add Додати елемент
+todo_clear Видалити завершені елементи
+todo_done Завершено
+todo_empty У вас немає справ!
+todo_no_status Без статусу
+todo_open Активний
+todo_reorder Змінити порядок елементів
+todo_reorder_end Вийти з режиму перевпорядкування
+tomorrow Завтра
+unavailable Недоступно
+unit.day.f {n} дні
+unit.day.m {n} днів
+unit.day.o {n} день
+unit.hour.f {n} години
+unit.hour.m {n} годин
+unit.hour.o {n} година
+unit.minute.f {n} хвилини
+unit.minute.m {n} хвилин
+unit.minute.o {n} хвилина
+unit.month.f {n} місяці
+unit.month.m {n} місяців
+unit.month.o {n} місяць
+unit.second.f {n} секунди
+unit.second.m {n} секунд
+unit.second.o {n} секунда
+unit.week.f {n} тижні
+unit.week.m {n} тижнів
+unit.week.o {n} тиждень
+unit.year.f {n} роки
+unit.year.m {n} років
+unit.year.o {n} рік
+unknown Невідомо
+unlock Розблокувати
+update.announcement Прочитайте оголошення про випуск
+update.automatic Увімкнено автоматичне оновлення цього елемента: його пропуск неможливий. Ви можете встановити це оновлення зараз або зачекати, поки Home Assistant зробить це автоматично.
+update.backup Створити резервну копію
+update.clear Очистити пропущене
+update.install Оновити
+update.keep_backup Зберігати резервну копію останньої версії
+update.restore Для легкого відновлення до версії {version}
+update.skip Пропустити
+yesterday Вчора

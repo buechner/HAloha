@@ -114,15 +114,14 @@ impl Occasion {
             None => format::clock_time(store, at.time()),
         };
         let date = |day| format::long_date(store, day);
-        let at = if format::is_german(store) { "um" } else { "at" };
         match (first == last, self.all_day) {
             (true, true) => date(first),
             (true, false) => format!("{} {} - {}", date(first), time(&self.start), time(&self.end)),
             (false, true) => format!("{} - {}", date(first), date(last)),
-            (false, false) => format!(
-                "{} {at} {} - {} {at} {}",
-                date(first), time(&self.start), date(self.end.date()), time(&self.end)
-            ),
+            (false, false) => {
+                let both = |at: &NaiveDateTime| format::date_and_time(store, &date(at.date()), &time(at));
+                format!("{} - {}", both(&self.start), both(&self.end))
+            }
         }
     }
 }
@@ -130,33 +129,7 @@ impl Occasion {
 /// How a rule repeats an event, or nothing if there are no words for it.
 /// Follows `toText` of rrule.js with the texts of Home Assistant.
 pub fn rule_text(store: &Store, rule: &str) -> String {
-    let de = format::is_german(store);
-    let word = |en: &'static str| -> &'static str {
-        if !de {
-            return en;
-        }
-        match en {
-            "every" => "jede(n/s)",
-            "years" => "Jahre",
-            "year" => "Jahr",
-            "months" => "Monate",
-            "month" => "Monat",
-            "weeks" => "Wochen",
-            "week" => "Woche",
-            "weekdays" => "Wochentage",
-            "weekday" => "Wochentag",
-            "days" => "Tage",
-            "day" => "Tag",
-            "until" => "bis",
-            "for" => "für",
-            "in" => "im",
-            "on" | "on the" => "am",
-            "and" => "und",
-            "last" => "letzte(n/r)",
-            "time" | "times" => "Mal",
-            other => other,
-        }
-    };
+    let word = |en: &'static str| store.locale.text(&format!("rule.{}", en.replace(' ', "_"))).unwrap_or(en);
     let list = |items: Vec<String>, last: &str| match items.split_last() {
         Some((end, rest)) if !rest.is_empty() && !last.is_empty() => format!("{} {last} {end}", rest.join(", ")),
         _ => items.join(", "),
@@ -458,9 +431,9 @@ mod tests {
         assert_eq!(shown.day, None);
         shown.turn(Turn::Mode(Mode::List), today);
         assert_eq!(shown.title(&store, today), "23.–29. Dez. 2026");
-        assert_eq!(shown.title(&Store::new("en"), today), "Dec 23 – 29, 2026");
+        assert_eq!(shown.title(&Store::new("en"), today), "Dec 23\u{2009}–\u{2009}29, 2026");
         shown.turn(Turn::Next, today);
-        assert_eq!(shown.title(&store, today), "30. Dez. 2026 – 5. Jan. 2027");
+        assert_eq!(shown.title(&store, today), "30. Dez. 2026\u{2009}–\u{2009}5. Jan. 2027");
         shown.turn(Turn::Previous, today);
         assert_eq!(shown.day, None);
         shown.turn(Turn::Day(date(12, 3)), today);
