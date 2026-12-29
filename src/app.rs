@@ -365,6 +365,7 @@ impl App {
                 }
                 let text = |key: &str| config[key].as_str().unwrap_or("").to_string();
                 (self.store.currency, self.store.home_name) = (text("currency"), text("location_name"));
+                self.store.imperial = config["unit_system"]["length"] == "mi";
             }
             Event::Profile(profile) => self.store.locale = self.store.locale.with_profile(&profile),
             Event::Registry(result, ids) => self.store.set_registry(&result, &ids),

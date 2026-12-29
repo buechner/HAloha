@@ -6,9 +6,10 @@
 use crate::cards::{Builder, ROW};
 use crate::grid::Rect;
 use crate::store::Feed;
+use crate::energy::Kind;
 use crate::energy_cards::Gauge;
 use crate::energy_graph::Graph;
-use crate::{activity_card, button_card, clock_card, dials, distribution_card, energy_balance, energy_date, energy_devices, energy_flow, energy_table, entity_filter, mini_graph_card, mushroom, mushroom_chips, mushroom_devices, mushroom_template, plant_card, power_graph, stack_in_card, tile_cards, todo_card, weather};
+use crate::{activity_card, button_card, clock_card, dials, distribution_card, energy_balance, energy_date, energy_devices, energy_flow, energy_table, entity_filter, mini_graph_card, mushroom, mushroom_chips, mushroom_devices, mushroom_template, plant_card, power_graph, sankey_cards, stack_in_card, tile_cards, todo_card, weather};
 use serde_json::Value;
 
 /// Size of a card in a section, unless its configuration sets another one.
@@ -104,6 +105,12 @@ pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
         "energy-usage-graph" => &Graph::Usage,
         "energy-water-graph" => &Graph::Water,
         "power-sources-graph" => &power_graph::PowerSources,
+        "energy-sankey" => &sankey_cards::Flow::Energy,
+        "gas-flow-sankey" => &sankey_cards::Flow::Now(Kind::Gas),
+        "gas-sankey" => &sankey_cards::Flow::Total(Kind::Gas),
+        "power-sankey" => &sankey_cards::Flow::Power,
+        "water-flow-sankey" => &sankey_cards::Flow::Now(Kind::Water),
+        "water-sankey" => &sankey_cards::Flow::Total(Kind::Water),
         "entity-filter" => &entity_filter::EntityFilter,
         "gauge" => &dials::Gauge,
         "plant-status" => &plant_card::Plant,

@@ -14,6 +14,9 @@ use std::collections::{HashMap, HashSet};
 pub(crate) const METERS: [&str; 6] =
     ["stat_energy_from", "stat_energy_to", "stat_energy_from_grid", "stat_energy_from_solar", "stat_energy_to_home", "stat_energy_to_grid"];
 
+/// Where the sensors for the power of a battery are that knows its ways.
+pub(crate) const RATES: [&str; 4] = ["stat_rate_from_grid", "stat_rate_from_solar", "stat_rate_to_home", "stat_rate_to_grid"];
+
 /// Whole days, with the last one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Range {
@@ -362,6 +365,8 @@ pub struct Source {
     pub ways: Option<[Option<String>; 4]>,
     /// The statistic of the power. What comes in is positive.
     pub rate: Option<String>,
+    /// The sensors for the power on the ways of such a battery.
+    pub way_rates: [Option<String>; 4],
     /// The sensor with the state of charge.
     pub charge: Option<String>,
     /// How much fits into a battery.
@@ -374,6 +379,8 @@ pub struct Device {
     pub id: String,
     pub name: Option<String>,
     pub parent: Option<String>,
+    /// The sensor for what flows right now.
+    pub rate: Option<String>,
 }
 
 /// What goes through the meters in one period. A meter that does not exist is
@@ -443,15 +450,15 @@ impl Flows {
 
     /// Keeps the ways that are measured, and estimates only the rest. The meters
     /// of the batteries are then only of those that do not measure them.
-    fn of(meters: &Meters, ways: Option<[f64; 4]>) -> Self {
-        let Some(ways) = ways else { return Self::estimate(meters, None) };
+    pub fn of(meters: &Meters, ways: Option<[f64; 4]>, used: Option<f64>) -> Self {
+        let Some(ways) = ways else { return Self::estimate(meters, used) };
         let [grid_in, solar_in, home_out, grid_out] = ways.map(|v| v.max(0.0));
         let some = |v: Option<f64>| v.unwrap_or(0.0).max(0.0);
         let metered = |meter: Option<f64>, way: f64| if meter.is_some() { way } else { 0.0 };
         let (from_grid, to_grid, solar) = (some(meters.from_grid), some(meters.to_grid), some(meters.solar));
         let to_battery = some(meters.to_battery) + metered(meters.from_grid, grid_in) + metered(meters.solar, solar_in);
         let from_battery = some(meters.from_battery) + home_out + metered(meters.to_grid, grid_out);
-        let used_total = from_grid + solar + from_battery - to_grid - to_battery;
+        let used_total = used.unwrap_or(from_grid + solar + from_battery - to_grid - to_battery);
         let rest = Meters {
             from_grid: Some((from_grid - grid_in).max(0.0)),
             to_grid: Some((to_grid - grid_out).max(0.0)),
@@ -489,6 +496,9 @@ pub struct Energy {
     pub empty: bool,
     pub sources: Vec<Source>,
     pub devices: Vec<Device>,
+    /// Devices that use water and gas.
+    pub water_devices: Vec<Device>,
+    pub gas_devices: Vec<Device>,
     changes: HashMap<String, Changes>,
     /// The power in kW, if it is what was asked for.
     means: HashMap<String, Means>,
@@ -498,6 +508,8 @@ pub struct Energy {
     device_names: HashMap<String, String>,
     /// Names of the areas of these entities.
     pub rooms: HashMap<String, String>,
+    /// Names and levels of the floors of these areas.
+    pub floors: HashMap<String, (String, Option<i64>)>,
     precision: HashMap<String, usize>,
     pub gas_unit: String,
     pub water_unit: String,
@@ -536,6 +548,7 @@ fn sources(preferences: &Value, costs: &Value) -> Vec<Source> {
         };
         let ways = ["stat_energy_from_grid", "stat_energy_from_solar", "stat_energy_to_home", "stat_energy_to_grid"].map(text);
         let ways = (kind == Kind::Battery && ways.iter().any(Option::is_some)).then_some(ways);
+        let known = ways.is_some();
         let (from, to) = match &ways {
             Some([grid_in, solar_in, home_out, grid_out]) => {
                 let both = |a: &Option<String>, b: &Option<String>| a.iter().chain(b).cloned().collect();
@@ -553,6 +566,7 @@ fn sources(preferences: &Value, costs: &Value) -> Vec<Source> {
             to,
             ways,
             rate: text("stat_rate"),
+            way_rates: RATES.map(|key| raw["power_config"][key].as_str().filter(|t| known && !t.is_empty()).map(str::to_string)),
             charge: text("stat_soc"),
             capacity: raw["capacity"].as_f64().filter(|c| *c > 0.0),
             forecasts: raw["config_entry_solar_forecast"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect(),
@@ -578,8 +592,12 @@ impl Energy {
                 (id.clone(), list)
             })
             .collect();
-        let devices = preferences["device_consumption"].as_array().into_iter().flatten();
         let text = |v: &Value| v.as_str().filter(|t| !t.is_empty()).map(str::to_string);
+        let devices = |key: &str| -> Vec<Device> {
+            let all = preferences[key].as_array().into_iter().flatten();
+            let device = |d: &Value| Some(Device { id: text(&d["stat_consumption"])?, name: text(&d["name"]), parent: text(&d["included_in_stat"]), rate: text(&d["stat_rate"]) });
+            all.filter_map(device).collect()
+        };
         let forecasts = event["forecast"].as_object().into_iter().flatten().map(|(id, one)| {
             let hours = one["wh_hours"].as_object().into_iter().flatten();
             let mut list: Changes =
@@ -591,14 +609,15 @@ impl Energy {
             range,
             empty: preferences["energy_sources"].as_array().is_none_or(Vec::is_empty),
             sources: sources(preferences, &event["costs"]),
-            devices: devices
-                .filter_map(|d| Some(Device { id: text(&d["stat_consumption"])?, name: text(&d["name"]), parent: text(&d["included_in_stat"]) }))
-                .collect(),
+            devices: devices("device_consumption"),
+            water_devices: devices("device_consumption_water"),
+            gas_devices: devices("device_consumption_gas"),
             changes,
             means: means(&event["power"]),
             names: texts(&event["names"]),
             device_names: texts(&event["devices"]),
             rooms: texts(&event["rooms"]),
+            floors: event["floors"].as_object().into_iter().flatten().filter_map(|(k, v)| Some((k.clone(), (v[0].as_str()?.into(), v[1].as_i64())))).collect(),
             precision: event["precision"].as_object().into_iter().flatten().filter_map(|(k, v)| Some((k.clone(), v.as_u64()? as usize))).collect(),
             gas_unit: event["gas"].as_str().unwrap_or("m³").into(),
             water_unit: event["water"].as_str().unwrap_or("L").into(),
@@ -659,9 +678,9 @@ impl Energy {
                 let mut step = if measured {
                     let ways = [0, 1, 2, 3].map(|way| ways[way][i].unwrap_or(0.0));
                     let rest = Meters { to_battery: Some(series[6][i].unwrap_or(0.0)), from_battery: Some(series[7][i].unwrap_or(0.0)), ..meters };
-                    Flows::of(&rest, Some(ways))
+                    Flows::of(&rest, Some(ways), None)
                 } else {
-                    Flows::of(&meters, None)
+                    Flows::of(&meters, None, None)
                 };
                 if let Some(home) = meters.home {
                     step.used_total = home.max(0.0);
@@ -734,13 +753,19 @@ impl Energy {
     /// A device without a name of its own has that of the device its sensor
     /// belongs to, unless another one is called the same.
     pub fn device_label(&self, store: &Store, device: &Device) -> String {
+        self.label_among(store, &self.devices, device, |d| Some(&d.id))
+    }
+
+    /// The same for one of these devices, with the sensor that is shown.
+    pub fn label_among(&self, store: &Store, devices: &[Device], device: &Device, sensor: impl Fn(&Device) -> Option<&String>) -> String {
         if let Some(name) = &device.name {
             return name.clone();
         }
-        let name = |device: &Device| device.name.clone().or_else(|| self.device_names.get(&device.id).cloned());
+        let Some(id) = sensor(device) else { return String::new() };
+        let name = |device: &Device| device.name.clone().or_else(|| self.device_names.get(sensor(device)?).cloned());
         match name(device) {
-            Some(own) if !self.devices.iter().any(|d| d.id != device.id && name(d).as_ref() == Some(&own)) => own,
-            _ => self.label(store, &device.id),
+            Some(own) if !devices.iter().any(|d| d.id != device.id && name(d).as_ref() == Some(&own)) => own,
+            _ => self.label(store, id),
         }
     }
 
@@ -928,14 +953,14 @@ pub(crate) mod tests {
     #[test]
     fn energy_finds_its_way() {
         let meters = Meters { from_grid: Some(5.0), to_grid: Some(1.0), solar: Some(4.0), to_battery: Some(2.0), from_battery: Some(0.0), home: None };
-        let flows = Flows::of(&meters, None);
+        let flows = Flows::of(&meters, None, None);
         assert_eq!((flows.solar_to_battery, flows.solar_to_grid, flows.used_solar, flows.used_grid, flows.used_total), (2.0, 1.0, 1.0, 5.0, 6.0));
         // More from the grid than is used.
-        let flows = Flows::of(&Meters { from_grid: Some(5.0), to_battery: Some(3.0), from_battery: Some(0.0), ..Default::default() }, None);
+        let flows = Flows::of(&Meters { from_grid: Some(5.0), to_battery: Some(3.0), from_battery: Some(0.0), ..Default::default() }, None, None);
         assert_eq!((flows.grid_to_battery, flows.used_grid, flows.used_total), (3.0, 2.0, 2.0));
         // Measured ways stay as they are.
         let meters = Meters { from_grid: Some(5.0), to_grid: Some(1.0), solar: Some(4.0), to_battery: Some(0.0), from_battery: Some(0.0), home: None };
-        let flows = Flows::of(&meters, Some([1.0, 1.0, 2.0, 0.5]));
+        let flows = Flows::of(&meters, Some([1.0, 1.0, 2.0, 0.5]), None);
         assert_eq!((flows.grid_to_battery, flows.solar_to_battery, flows.used_battery, flows.battery_to_grid), (1.0, 1.0, 2.0, 0.5));
         assert_eq!((flows.solar_to_grid, flows.used_solar, flows.used_grid, flows.used_total), (0.5, 2.5, 4.0, 8.5));
     }

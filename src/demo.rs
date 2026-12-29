@@ -54,6 +54,7 @@ impl Demo {
         known.extend(links.rooms(&data["areas"], &Value::Null, &json!({"entities": data["entities"]})));
         let mut events = vec![
             Event::Connected,
+            Event::Config(json!({"currency": "EUR", "location_name": "Home"})),
             Event::Dashboard { url_path: None, config: data["dashboard"].clone() },
             Event::StatesReset,
             Event::Links(known),

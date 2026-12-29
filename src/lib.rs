@@ -77,6 +77,8 @@ pub mod picture_cards;
 pub mod pictures;
 mod plant_card;
 mod power_graph;
+mod sankey;
+mod sankey_cards;
 mod repeat;
 mod script;
 pub mod sparkline;

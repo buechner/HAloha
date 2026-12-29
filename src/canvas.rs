@@ -287,8 +287,16 @@ impl Canvas {
         let Some(area) = bounds(&commands, line) else { return };
         // The picture of a line is larger by its width.
         let place = |y: f32| (y - area.y + line / 2.0) / (area.h + line);
-        let shades = Shades { a, b, c, d, e, from: place(top), to: place(bottom) };
+        let shades = Shades { a, b, c, d, e, from: place(top), to: place(bottom), across: false };
         self.shapes.push(Shape { shades, stroke_width: line, ..shape(commands, Some(area)) });
+    }
+
+    /// Fills a shape with colours that change from the left to the right.
+    pub fn shade_across(&mut self, commands: String, (left, right): (f32, f32), [a, b, c, d, e]: [Color; 5]) {
+        let Some(area) = bounds(&commands, 0.0) else { return };
+        let place = |x: f32| (x - area.x) / area.w;
+        let shades = Shades { a, b, c, d, e, from: place(left), to: place(right), across: true };
+        self.shapes.push(Shape { shades, ..shape(commands, Some(area)) });
     }
 
     /// `y` is the middle of the line. Returns the width of the text.

@@ -1,9 +1,9 @@
 import { Theme, Icon, Press, Touched } from "base.slint";
 
 // The area holds all of the shape. If it has no width, it is the whole canvas.
-// The line, or else the inside, can change its colour from the top to the bottom. The places of
-// the first and last colour are shares of the height. Without them there is just one colour.
-export struct Shades { a: color, b: color, c: color, d: color, e: color, from: float, to: float }
+// The line, or else the inside, can change its colour from the top to the bottom,
+// or across from the left to the right. The places of the first and last colour are shares of the size. Without them there is just one colour.
+export struct Shades { a: color, b: color, c: color, d: color, e: color, from: float, to: float, across: bool }
 export struct Shape { commands: string, stroke: color, stroke-width: float, fill: color, shades: Shades, x: float, y: float, w: float, h: float }
 // An area that can be touched. Below 0, the radius means that it does not light up.
 export struct Hit { x: float, y: float, w: float, h: float, radius: float }
@@ -55,7 +55,7 @@ export component Canvas inherits Rectangle {
         commands: shape.commands;
         property <bool> shaded: shape.shades.to > shape.shades.from;
         property <float> part: (shape.shades.to - shape.shades.from) / 4;
-        property <brush> shades: @linear-gradient(180deg, shape.shades.a shape.shades.from * 100%,
+        property <brush> shades: @linear-gradient(shape.shades.across ? 90deg : 180deg, shape.shades.a shape.shades.from * 100%,
             shape.shades.b shape.shades.from * 100% + part * 100%, shape.shades.c shape.shades.from * 100% + part * 200%,
             shape.shades.d shape.shades.from * 100% + part * 300%, shape.shades.e shape.shades.to * 100%);
         stroke: shaded && shape.stroke-width > 0 ? shades : shape.stroke; stroke-width: shape.stroke-width * 1px;

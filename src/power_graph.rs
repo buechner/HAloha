@@ -60,13 +60,13 @@ impl<'a> Builder<'a> {
     }
 
     /// The current power of a sensor in W.
-    fn watts(&self, id: &str) -> Option<f64> {
+    pub(crate) fn watts(&self, id: &str) -> Option<f64> {
         let entity = self.context.store.get(id)?;
         let value = entity.state.trim().parse::<f64>().ok().filter(|v| v.is_finite())?;
         Some(value * factor(entity.attr_str("unit_of_measurement")))
     }
 
-    fn short_power(&self, watts: f64) -> String {
+    pub(crate) fn short_power(&self, watts: f64) -> String {
         let (mut value, mut unit) = (watts, 0);
         while value.abs() >= 1000.0 && unit + 1 < UNITS.len() {
             (value, unit) = (value / 1000.0, unit + 1);
@@ -108,7 +108,7 @@ impl<'a> Builder<'a> {
     }
 
     /// The sensor for the whole house, if there is one.
-    fn home_rate(energy: &Energy) -> Option<&str> {
+    pub(crate) fn home_rate(energy: &Energy) -> Option<&str> {
         energy.of(Kind::Home).last()?.rate.as_deref()
     }
 

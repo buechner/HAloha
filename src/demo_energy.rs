@@ -5,8 +5,8 @@ use chrono::{Datelike, Local, NaiveDate, TimeZone, Timelike};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
-const IDS: [&str; 13] = [
-    "grid_in", "grid_out", "cost", "pay", "roof", "garage", "battery_in", "battery_out", "gas", "water", "heat_pump", "car", "dishwasher",
+const IDS: [&str; 14] = [
+    "grid_in", "grid_out", "cost", "pay", "roof", "garage", "battery_in", "battery_out", "gas", "water", "heat_pump", "car", "dishwasher", "fridge",
 ];
 /// How much fits into the battery, and how much of it goes in or out in an hour.
 const BATTERY: f64 = 7.0;
@@ -14,13 +14,13 @@ const POWER: f64 = 2.5;
 
 /// What the meters count in each hour of a day. The same day always has the
 /// same values.
-fn day(date: NaiveDate) -> [[f64; 13]; 24] {
+fn day(date: NaiveDate) -> [[f64; 14]; 24] {
     let number = f64::from(date.num_days_from_ce());
     // From -1 in the middle of the winter to 1 in the summer.
     let season = -(f64::from(date.ordinal() + 10) / 365.0 * std::f64::consts::TAU).cos();
     let weather = 0.65 + 0.35 * (number * 1.7).sin();
     let mut charge = 1.5;
-    let mut out = [[0.0; 13]; 24];
+    let mut out = [[0.0; 14]; 24];
     for (hour, row) in out.iter_mut().enumerate() {
         let at = hour as f64;
         let noise = 1.0 + 0.25 * (number * 3.1 + at * 2.3).sin();
@@ -39,7 +39,7 @@ fn day(date: NaiveDate) -> [[f64; 13]; 24] {
         let gas = 0.12 * (1.0 - season) * (peak(6.5, 2.0) + peak(19.0, 3.0)) * noise;
         let water = 28.0 * (peak(7.0, 1.2) + 0.8 * peak(19.0, 2.0)) * noise;
         *row = [
-            bought, sold, bought * 0.31, sold * 0.08, sun * 0.7, sun * 0.3, into, from, gas, if water < 0.5 { 0.0 } else { water }, pump, car, dishes,
+            bought, sold, bought * 0.31, sold * 0.08, sun * 0.7, sun * 0.3, into, from, gas, if water < 0.5 { 0.0 } else { water }, pump, car, dishes, 0.05 * noise,
         ];
     }
     out
@@ -86,7 +86,7 @@ pub fn power_event(range: Range) -> Value {
 pub fn event(range: Range) -> Value {
     let now = Local::now();
     let period = range.period();
-    let mut sums: BTreeMap<i64, [f64; 13]> = BTreeMap::new();
+    let mut sums: BTreeMap<i64, [f64; 14]> = BTreeMap::new();
     for date in range.first.iter_days().take_while(|d| *d <= range.last && *d <= now.date_naive()) {
         let start = midnight(date).timestamp();
         for (hour, row) in day(date).iter().enumerate() {
@@ -99,7 +99,7 @@ pub fn event(range: Range) -> Value {
                 Period::Day => start,
                 Period::Month => midnight(month_start(date, 0)).timestamp(),
             };
-            for (sum, value) in sums.entry(key).or_insert([0.0; 13]).iter_mut().zip(row) {
+            for (sum, value) in sums.entry(key).or_insert([0.0; 14]).iter_mut().zip(row) {
                 *sum += value;
             }
         }
@@ -112,17 +112,18 @@ pub fn event(range: Range) -> Value {
     json!({
         "preferences": {
             "energy_sources": [
-                {"type": "grid", "stat_energy_from": "demo:grid_in", "stat_energy_to": "demo:grid_out", "stat_cost": "demo:cost", "stat_compensation": "demo:pay"},
-                {"type": "solar", "stat_energy_from": "demo:roof"},
+                {"type": "grid", "stat_energy_from": "demo:grid_in", "stat_energy_to": "demo:grid_out", "stat_rate": SENSORS[1], "stat_cost": "demo:cost", "stat_compensation": "demo:pay"},
+                {"type": "solar", "stat_energy_from": "demo:roof", "stat_rate": SENSORS[0]},
                 {"type": "solar", "stat_energy_from": "demo:garage"},
-                {"type": "battery", "stat_energy_from": "demo:battery_out", "stat_energy_to": "demo:battery_in"},
+                {"type": "battery", "stat_energy_from": "demo:battery_out", "stat_energy_to": "demo:battery_in", "stat_rate": SENSORS[2]},
                 {"type": "gas", "stat_energy_from": "demo:gas"},
                 {"type": "water", "stat_energy_from": "demo:water"},
             ],
             "device_consumption": [
                 {"stat_consumption": "demo:heat_pump", "name": "Heat pump"},
                 {"stat_consumption": "demo:car", "name": "Car"},
-                {"stat_consumption": "demo:dishwasher", "name": "Dishwasher"},
+                {"stat_consumption": "demo:dishwasher", "name": "Dishwasher", "stat_rate": "sensor.power_washer"},
+                {"stat_consumption": "demo:fridge", "name": "Fridge", "stat_rate": "sensor.power_fridge"},
             ],
         },
         "names": {
@@ -143,7 +144,7 @@ mod tests {
     fn meters_agree_with_each_other() {
         for text in ["2026-01-15", "2026-07-15"] {
             for row in day(text.parse().unwrap()) {
-                let [bought, sold, _, _, roof, garage, into, from, _, _, pump, car, dishes] = row;
+                let [bought, sold, _, _, roof, garage, into, from, _, _, pump, car, dishes, _] = row;
                 let used = bought + roof + garage + from - sold - into;
                 assert!(used >= pump + car + dishes - 1e-9 && row.iter().all(|v| *v >= 0.0));
                 assert!(bought == 0.0 || sold == 0.0);

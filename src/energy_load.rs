@@ -15,6 +15,11 @@ use tokio::time::Instant;
 const VOLUMES: [&str; 6] = ["L", "gal", "ft³", "m³", "CCF", "MCF"];
 const ENERGIES: [&str; 15] =
     ["J", "kJ", "MJ", "GJ", "mWh", "Wh", "kWh", "MWh", "GWh", "TWh", "cal", "kcal", "Mcal", "Gcal", "thm"];
+/// Kinds of devices, and where they are in the preferences.
+const DEVICES: [(&str, &str); 3] =
+    [("device", "device_consumption"), ("water device", "device_consumption_water"), ("gas device", "device_consumption_gas")];
+/// Everything with a meter.
+const ALL: [&str; 9] = ["grid", "solar", "home", "battery", "gas", "water", "device", "water device", "gas device"];
 /// After an error.
 const AGAIN: Duration = Duration::from_secs(60);
 
@@ -25,6 +30,7 @@ enum Part {
     Registry,
     Devices,
     Areas,
+    Floors,
     Units,
     Statistics,
     /// The power by the hour, for what has no finer values.
@@ -64,8 +70,10 @@ struct Known {
     names: Map<String, Value>,
     /// The IDs of the areas and devices of entities that measure a device.
     places: HashMap<String, (Option<String>, Option<String>)>,
-    /// Names of the areas.
-    areas: HashMap<String, String>,
+    /// Names of the areas, and the IDs of their floors.
+    areas: HashMap<String, (String, Option<String>)>,
+    /// Names and levels of the floors.
+    floors: HashMap<String, (String, Value)>,
 }
 
 struct Job {
@@ -109,7 +117,7 @@ fn text(value: &Value) -> Option<&str> {
     value.as_str().filter(|t| !t.is_empty())
 }
 
-fn list(value: &Value) -> impl Iterator<Item = &Value> {
+fn list(value: &Value) -> impl Iterator<Item = &Value> + Clone {
     value.as_array().into_iter().flatten()
 }
 
@@ -130,10 +138,22 @@ fn meters(preferences: &Value, costs: &Value, kinds: &[&str]) -> Vec<String> {
         add(text(&source["stat_cost"]));
         add(text(&source["stat_compensation"]));
     }
-    if kinds.contains(&"device") {
-        list(&preferences["device_consumption"]).for_each(|d| add(text(&d["stat_consumption"])));
+    for (_, key) in DEVICES.iter().filter(|(kind, _)| kinds.contains(kind)) {
+        list(&preferences[*key]).for_each(|d| add(text(&d["stat_consumption"])));
     }
     ids
+}
+
+/// The devices for electricity, water and gas.
+fn devices(preferences: &Value) -> impl Iterator<Item = &Value> {
+    DEVICES.iter().flat_map(|(_, key)| list(&preferences[*key]))
+}
+
+/// The sensors for what flows right now.
+fn rates(preferences: &Value) -> impl Iterator<Item = &str> {
+    let sources = list(&preferences["energy_sources"]);
+    let ways = sources.clone().flat_map(|s| energy::RATES.iter().map(|key| &s["power_config"][*key]));
+    sources.map(|s| &s["stat_rate"]).chain(ways).chain(devices(preferences).map(|d| &d["stat_rate"])).filter_map(text)
 }
 
 /// Puts the values by the hour before the first finer one. Home Assistant keeps
@@ -208,13 +228,13 @@ impl Job {
                 "statistic_ids": ids, "period": period, "types": ["change"], "units": units,
             })
         };
-        let mut main = meters(&self.preferences, &self.costs, &["grid", "solar", "home", "battery", "gas", "device"]);
+        let mut main = meters(&self.preferences, &self.costs, &["grid", "solar", "home", "battery", "gas", "device", "gas device"]);
         let mut units = json!({"energy": "kWh"});
         if VOLUMES.contains(&self.gas.as_str()) {
             units["volume"] = self.gas.as_str().into();
         } else if self.gas != "kWh" {
-            let gas: Vec<String> =
-                list(&self.preferences["energy_sources"]).filter(|s| s["type"] == "gas").filter_map(|s| s["stat_energy_from"].as_str()).map(str::to_string).collect();
+            let mut gas = meters(&self.preferences, &Value::Null, &["gas device"]);
+            gas.extend(list(&self.preferences["energy_sources"]).filter(|s| s["type"] == "gas").filter_map(|s| s["stat_energy_from"].as_str()).map(str::to_string));
             main.retain(|id| !gas.contains(id));
             let own = json!({"energy": self.gas});
             self.request(out, message(&gas, own), Part::Statistics);
@@ -222,7 +242,7 @@ impl Job {
         if !main.is_empty() {
             self.request(out, message(&main, units), Part::Statistics);
         }
-        let water = meters(&self.preferences, &self.costs, &["water"]);
+        let water = meters(&self.preferences, &self.costs, &["water", "water device"]);
         if !water.is_empty() {
             let units = json!({"volume": self.water});
             self.request(out, message(&water, units), Part::Statistics);
@@ -293,6 +313,7 @@ impl Job {
             "names": self.names(),
             "devices": known.names,
             "rooms": known.rooms(),
+            "floors": known.levels(),
             "precision": known.precision,
             "gas": self.gas,
             "water": self.water,
@@ -305,10 +326,10 @@ impl Job {
 
 impl Known {
     fn learn(&mut self, registry: &Value, preferences: &Value) {
-        let ids: BTreeSet<String> = meters(preferences, &Value::Null, &["grid", "solar", "home", "battery", "gas", "water", "device"]).into_iter().collect();
+        let ids: BTreeSet<String> = meters(preferences, &Value::Null, &ALL).into_iter().collect();
         let unnamed: BTreeSet<&str> =
-            list(&preferences["device_consumption"]).filter(|d| text(&d["name"]).is_none()).filter_map(|d| d["stat_consumption"].as_str()).collect();
-        let devices: BTreeSet<&str> = list(&preferences["device_consumption"]).filter_map(|d| d["stat_consumption"].as_str()).collect();
+            devices(preferences).filter(|d| text(&d["name"]).is_none()).flat_map(|d| [&d["stat_consumption"], &d["stat_rate"]]).filter_map(text).collect();
+        let devices: BTreeSet<&str> = devices(preferences).flat_map(|d| [&d["stat_consumption"], &d["stat_rate"]]).filter_map(text).collect();
         for entry in list(&registry["entities"]) {
             let Some(id) = entry["ei"].as_str() else { continue };
             if entry["pl"] == "co2signal" {
@@ -344,8 +365,15 @@ impl Known {
 
     /// Names of the areas of entities.
     fn rooms(&self) -> Map<String, Value> {
-        let rooms = self.places.iter().filter_map(|(entity, (area, _))| Some((entity.clone(), self.areas.get(area.as_ref()?)?.as_str().into())));
+        let rooms = self.places.iter().filter_map(|(entity, (area, _))| Some((entity.clone(), self.areas.get(area.as_ref()?)?.0.as_str().into())));
         rooms.collect()
+    }
+
+    /// Names and levels of the floors, by the names of the areas on them.
+    fn levels(&self) -> Map<String, Value> {
+        let used = |id: &String| self.places.values().any(|p| p.0.as_ref() == Some(id));
+        let areas = self.areas.iter().filter(|(id, _)| used(id));
+        areas.filter_map(|(_, (name, floor))| Some((name.clone(), json!(self.floors.get(floor.as_ref()?)?)))).collect()
     }
 }
 
@@ -429,8 +457,13 @@ impl Loader {
             }
             (Part::Areas, answer) => {
                 let answer = answer.unwrap_or_default();
-                let named = list(&answer).filter_map(|a| Some((text(&a["area_id"])?.to_string(), text(&a["name"])?.to_string())));
+                let named = list(&answer).filter_map(|a| Some((text(&a["area_id"])?.to_string(), (text(&a["name"])?.to_string(), text(&a["floor_id"]).map(str::to_string)))));
                 self.known.get_or_insert_default().areas = named.collect();
+            }
+            (Part::Floors, answer) => {
+                let answer = answer.unwrap_or_default();
+                let named = list(&answer).filter_map(|f| Some((text(&f["floor_id"])?.to_string(), (text(&f["name"])?.to_string(), f["level"].clone()))));
+                self.known.get_or_insert_default().floors = named.collect();
             }
             (Part::Units, Ok(answer)) => job.units = answer,
             (Part::Statistics, Ok(answer)) => {
@@ -463,10 +496,9 @@ impl Loader {
                 known.learn(&registry, preferences);
                 known
             });
-            let all = ["grid", "solar", "home", "battery", "gas", "water", "device"];
-            let mut ids = meters(preferences, &job.costs, &all);
+            let mut ids = meters(preferences, &job.costs, &ALL);
             let charge = list(&preferences["energy_sources"]).filter_map(|s| text(&s["stat_soc"])).map(str::to_string);
-            reply.entities = ids.iter().cloned().chain(charge).filter(|id| !id.contains(':')).collect();
+            reply.entities = ids.iter().cloned().chain(charge).chain(rates(preferences).map(str::to_string)).filter(|id| !id.contains(':')).collect();
             ids.extend(known.signals.iter().cloned());
             job.stage = 1;
             if !ids.is_empty() {
@@ -477,6 +509,7 @@ impl Loader {
                 }
                 if !known.places.is_empty() && known.areas.is_empty() {
                     job.request(&mut reply.requests, json!({"type": "config/area_registry/list"}), Part::Areas);
+                    job.request(&mut reply.requests, json!({"type": "config/floor_registry/list"}), Part::Floors);
                 }
                 return reply;
             }
@@ -513,6 +546,8 @@ mod tests {
                 {"type": "water", "stat_energy_from": "sensor.water"},
             ],
             "device_consumption": [{"stat_consumption": "sensor.pump"}, {"stat_consumption": "test:oven", "name": "Oven"}],
+            "device_consumption_water": [{"stat_consumption": "sensor.shower", "stat_rate": "sensor.flow"}],
+            "device_consumption_gas": [{"stat_consumption": "sensor.stove"}],
         })
     }
 
@@ -541,7 +576,8 @@ mod tests {
                 {"ei": "sensor.pump", "di": "d1"}, {"ei": "sensor.gas", "dp": 1}, {"ei": "sensor.co2", "pl": "co2signal"}, {"ei": "sensor.x", "dp": 2},
             ]}),
             "config/device_registry/list" => json!([{"id": "d1", "name": "Pump", "name_by_user": "Heat pump", "area_id": "cellar"}]),
-            "config/area_registry/list" => json!([{"area_id": "cellar", "name": "Cellar"}, {"area_id": "attic", "name": "Attic"}]),
+            "config/area_registry/list" => json!([{"area_id": "cellar", "name": "Cellar", "floor_id": "low"}, {"area_id": "attic", "name": "Attic"}]),
+            "config/floor_registry/list" => json!([{"floor_id": "low", "name": "Basement", "level": -1}, {"floor_id": "up", "name": "Upstairs", "level": 1}]),
             "recorder/get_statistics_metadata" => json!([
                 unit("sensor.gas", "volume", "ft³"), unit("sensor.water", "volume", "m³"), unit("sensor.co2", "", "%"),
             ]),
@@ -562,17 +598,18 @@ mod tests {
         let (asked, entities, event) = run(&mut loader, first, answer);
         let types: Vec<&str> = asked.iter().map(|m| m["type"].as_str().unwrap()).collect();
         assert_eq!(types[3..], [
-            "recorder/get_statistics_metadata", "config/device_registry/list", "config/area_registry/list", "recorder/statistics_during_period",
+            "recorder/get_statistics_metadata", "config/device_registry/list", "config/area_registry/list", "config/floor_registry/list", "recorder/statistics_during_period",
             "recorder/statistics_during_period", "energy/fossil_energy_consumption",
         ]);
-        assert_eq!(asked[6]["units"], json!({"energy": "kWh", "volume": "ft³"}));
-        assert_eq!(asked[6]["statistic_ids"], json!(["sensor.in", "sensor.in_cost", "sensor.gas", "test:gas_cost", "sensor.out", "sensor.in2", "sensor.pump", "test:oven"]));
-        assert_eq!((&asked[7]["units"], &asked[7]["statistic_ids"]), (&json!({"volume": "m³"}), &json!(["sensor.water"])));
-        assert_eq!(asked[8]["energy_statistic_ids"], json!(["sensor.in"]));
+        assert_eq!(asked[7]["units"], json!({"energy": "kWh", "volume": "ft³"}));
+        assert_eq!(asked[7]["statistic_ids"], json!(["sensor.in", "sensor.in_cost", "sensor.gas", "test:gas_cost", "sensor.out", "sensor.in2", "sensor.pump", "test:oven", "sensor.stove"]));
+        assert_eq!((&asked[8]["units"], &asked[8]["statistic_ids"]), (&json!({"volume": "m³"}), &json!(["sensor.water", "sensor.shower"])));
+        assert_eq!(asked[9]["energy_statistic_ids"], json!(["sensor.in"]));
         assert!(entities.contains(&"sensor.charge".into()) && !entities.contains(&"test:oven".into()));
         let event = event.unwrap().1;
         assert_eq!(event["devices"], json!({"sensor.pump": "Heat pump"}));
-        assert_eq!(event["rooms"], json!({"sensor.pump": "Cellar"}));
+        assert_eq!((&event["rooms"], &event["floors"]), (&json!({"sensor.pump": "Cellar"}), &json!({"Cellar": ["Basement", -1]})));
+        assert!(entities.contains(&"sensor.flow".into()));
         assert_eq!(event["precision"], json!({"sensor.gas": 1}));
         assert_eq!(event["statistics"].as_object().unwrap().len(), 2);
         // The registries are asked for only once, and a past day only once at all.
@@ -643,7 +680,7 @@ mod tests {
             answer(m)
         });
         let statistics: Vec<&Value> = asked.iter().filter(|m| m["type"] == "recorder/statistics_during_period").collect();
-        assert_eq!((&statistics[0]["units"], &statistics[0]["statistic_ids"]), (&json!({"energy": "MJ"}), &json!(["sensor.gas"])));
+        assert_eq!((&statistics[0]["units"], &statistics[0]["statistic_ids"]), (&json!({"energy": "MJ"}), &json!(["sensor.stove", "sensor.gas"])));
         assert_eq!(statistics[2]["units"], json!({"volume": "gal"}));
     }
 }

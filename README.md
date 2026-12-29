@@ -52,7 +52,7 @@ display, create a separate user without administrator rights.
 
 | Area | Supported |
 | --- | --- |
-| Cards | tile, heading, button (also as `entity-button`), entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, activity (`logbook`), clock, date, entity filter, shortcut, alert, to-do list (also as `shopping-list`), distribution, plant status, energy (date selection, distribution, usage, solar, gas and water graph, sources table, the two devices graphs, grid balance, the four gauges), power sources graph, grid, horizontal and vertical stack, conditional |
+| Cards | tile, heading, button (also as `entity-button`), entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, activity (`logbook`), clock, date, entity filter, shortcut, alert, to-do list (also as `shopping-list`), distribution, plant status, energy (date selection, distribution, usage, solar, gas and water graph, sources table, the two devices graphs, grid balance, sankey, the four gauges), power sources graph, power, water and gas sankey, water and gas flow sankey, grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; the arrow beside the title opens the graph in a large window |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge, trend graph, `date-set` and the forecasts of temperature and precipitation, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
@@ -69,9 +69,8 @@ A card that is not supported shows a notice in its place.
 
 No rush, we are on island time. These are still missing or differ from the original:
 
-- Standard cards: map, webpage (`iframe`), `toggle-group`, `timer-list`, the
-  cards for flows of energy, power, water and gas (sankey), and those of the automatic
-  dashboards, such as `home-summary`, `repairs`, `updates` and `discovered-devices`.
+- Standard cards: map, webpage (`iframe`), `toggle-group`, `timer-list`, and
+  those of the automatic dashboards, such as `home-summary`, `repairs`, `updates` and `discovered-devices`.
 - Entities card: a `weblink` only opens pages of the dashboards, and nothing can be cast.
   On small screens, buttons in a row break into the next line instead of scrolling sideways
 - Energy: comparing with another period, downloading data, and a battery capacity

@@ -594,6 +594,8 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
         "energy.other_devices" => "{count} other devices",
         "energy.untracked_use" if de => "Nicht erfasster Verbrauch",
         "energy.untracked_use" => "Untracked consumption",
+        "energy.other" if de => "Andere",
+        "energy.other" => "Other",
         "energy.untracked" if de => "nicht erfasst",
         "energy.untracked" => "untracked",
         "legend.more" if de => "Mehr",

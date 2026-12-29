@@ -225,6 +225,8 @@ pub struct Store {
     /// The unit of money.
     pub currency: String,
     pub home_name: String,
+    /// Whether lengths are in miles.
+    pub imperial: bool,
     /// The tasks of to-do lists.
     pub tasks: HashMap<String, Vec<Rc<Task>>>,
     /// The to-do list cards whose tasks can be moved, and the task that is on its way.

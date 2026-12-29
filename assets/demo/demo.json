@@ -483,6 +483,17 @@
        {
         "type": "energy-water-graph",
         "title": "Water"
+       },
+       {
+        "type": "energy-sankey",
+        "title": "Flow of energy",
+        "layout": "horizontal"
+       },
+       {
+        "type": "power-sankey",
+        "title": "Flow of power",
+        "layout": "horizontal",
+        "show_values": true
        }
       ]
      }
