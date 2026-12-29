@@ -442,6 +442,10 @@
         "grid_options": {
          "columns": 6
         }
+       },
+       {
+        "type": "energy-devices-detail-graph",
+        "title": "Devices by hour"
        }
       ]
      },

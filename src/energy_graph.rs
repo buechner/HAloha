@@ -1,4 +1,4 @@
-//! The energy cards with bars: usage, solar, gas and water.
+//! The energy cards with bars: usage, solar, gas, water and the single devices.
 //!
 //! Sizes and behaviour follow the Home Assistant frontend (Apache-2.0), see
 //! NOTICE.md.
@@ -11,12 +11,14 @@ use crate::color::Rgb;
 use crate::energy::{self, Energy, Kind, Period, Range, Source};
 use crate::energy_cards::{BATTERY_IN, BATTERY_OUT, GAS, GRID_IN, SOLAR, WATER, grid_out, money, shade};
 use crate::energy_date::PRIMARY;
+use crate::energy_devices::UNKNOWN;
 use crate::format;
 use crate::grid::Rect;
-use crate::history::local;
+use crate::history::{COLORS, local};
 use crate::legend::Entry;
 use crate::statistics::{Chart, Dashed, Plot, Points, Series, Span, TITLE};
 use crate::time_axis::DAY;
+use slint::Color;
 use chrono::{Datelike, Duration, Local, TimeZone, Timelike};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -30,6 +32,11 @@ const CHIP: f32 = 26.8;
 const CHIP_GAP: f32 = 8.0;
 /// A source with a smaller part of the energy does not count.
 const NEGLIGIBLE: f64 = 0.01;
+/// What no device has measured, and what they have measured too much.
+const UNTRACKED: &str = "untracked";
+const OVER_REPORTED: &str = "over-reported";
+/// The most devices that a touch lists.
+const LISTED: usize = 10;
 
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Graph {
@@ -37,6 +44,7 @@ pub(crate) enum Graph {
     Solar,
     Gas,
     Water,
+    Devices,
 }
 
 /// Energy by the start of the period, in seconds.
@@ -99,7 +107,7 @@ fn span(range: Range) -> Span {
 impl Graph {
     fn sources(self, energy: &Energy) -> Vec<&Source> {
         let kind = match self {
-            Self::Usage => return vec![],
+            Self::Usage | Self::Devices => return vec![],
             Self::Solar => Kind::Solar,
             Self::Gas => Kind::Gas,
             Self::Water => Kind::Water,
@@ -129,6 +137,10 @@ impl Builder<'_> {
         let combine = self.combines(card, energy);
         let half = if energy.range.period() == Period::Hour { HOUR / 2.0 } else { 0.0 };
         let mut chart = Chart { unit: graph.unit(energy).into(), span: Some(span(energy.range)), slim: true, ..Default::default() };
+        if graph == Graph::Devices {
+            chart.series = self.single_devices(card, energy, half);
+            return chart;
+        }
         let mut add = |name: String, color: Rgb, points: Points| {
             chart.series.push(Series { name, color, opacity: 1.0, fill: 0.5, points, ..Default::default() });
         };
@@ -167,6 +179,74 @@ impl Builder<'_> {
             chart.lines = lines.map(|(index, points)| Dashed { name: titled("energy.forecast", &names[index]), points }).collect();
         }
         chart
+    }
+
+    /// The bars of the devices, from the one that has used the most, and of what
+    /// they have not measured.
+    fn single_devices(&self, card: &Value, energy: &Energy, half: f64) -> Vec<Series> {
+        let store = self.context.store;
+        let bars = |id: &str, name: String, color: Rgb, values: &Values| Series {
+            id: id.into(),
+            name,
+            color,
+            opacity: 1.0,
+            fill: 0.5,
+            points: values.iter().map(|(at, v)| (*at as f64 + half, Some(*v))).collect(),
+            ..Default::default()
+        };
+        let total = |id: &str| energy.growth(id).unwrap_or(0.0);
+        let mut found: Vec<(f64, Series)> = vec![];
+        for (index, device) in energy.devices.iter().enumerate() {
+            let children: Vec<&str> = energy.devices.iter().filter(|d| d.parent.as_ref() == Some(&device.id)).map(|d| d.id.as_str()).collect();
+            // What the devices below have used is shown there.
+            let below = values(&energy.joined(&children));
+            let mut own = values(energy.changes(&device.id));
+            own.retain(|_, v| *v != 0.0);
+            for (at, value) in &mut own {
+                *value = (*value - below.get(at).unwrap_or(&0.0)).max(0.0);
+            }
+            let mut name = energy.device_label(store, device);
+            if !children.is_empty() {
+                name = format!("{name} ({})", format::text(store, "energy.untracked"));
+            }
+            let used = total(&device.id) - children.iter().map(|id| total(id)).sum::<f64>();
+            found.push((used, bars(&device.id, name, COLORS[index % COLORS.len()], &own)));
+        }
+        found.sort_by(|a, b| b.0.total_cmp(&a.0));
+        if let Some(most) = card["max_devices"].as_u64().filter(|m| *m > 0) {
+            found.truncate(usize::try_from(most).unwrap_or(usize::MAX));
+        }
+        let mut series: Vec<Series> = found.into_iter().map(|f| f.1).collect();
+
+        let total = &energy.total;
+        if [total.from_grid, total.solar, total.from_battery, total.home].iter().any(Option::is_some) {
+            let mut measured = Values::new();
+            for (at, value) in series.iter().flat_map(|s| &s.points) {
+                *measured.entry((at - half) as i64).or_default() += value.unwrap_or(0.0);
+            }
+            let rest = energy.steps.iter().map(|(at, _, flows)| (*at as i64, flows.used_total - measured.get(&(*at as i64)).unwrap_or(&0.0)));
+            let (over, rest): (Values, Values) = rest.partition(|r| r.1 < 0.0);
+            series.push(bars(UNTRACKED, format::text(store, "energy.untracked_use").into(), UNKNOWN, &rest));
+            if !over.is_empty() {
+                series.push(bars(OVER_REPORTED, format::text(store, "energy.over_reported").into(), UNKNOWN, &over));
+            }
+        }
+        series
+    }
+
+    /// The bars of the devices under a touch, the largest first. Of many devices
+    /// the small ones are one line together, with their number instead of a bar.
+    fn largest<'b>(&self, bars: Vec<(&'b Series, f64)>) -> (Vec<(&'b Series, f64)>, Option<(usize, f64)>) {
+        let (mut devices, rest): (Vec<_>, Vec<_>) =
+            bars.into_iter().partition(|(s, v)| *v >= 0.0005 && !matches!(s.id.as_str(), UNTRACKED | OVER_REPORTED));
+        devices.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let mut others = None;
+        if devices.len() >= LISTED + 2 {
+            others = Some((devices.len() - LISTED, devices[LISTED..].iter().map(|d| d.1).sum()));
+            devices.truncate(LISTED);
+        }
+        devices.extend(rest);
+        (devices, others)
     }
 
     /// Lines for what the solar panels are expected to produce, with the
@@ -306,6 +386,9 @@ impl Builder<'_> {
 
     /// What stands at the right of a title.
     fn energy_chips(&self, graph: Graph, energy: &Energy) -> Vec<String> {
+        if graph == Graph::Devices {
+            return vec![];
+        }
         let store = self.context.store;
         let number = |v: f64, digits| format::rounded(v, 0, digits, &store.locale);
         if graph == Graph::Usage {
@@ -323,6 +406,16 @@ impl Builder<'_> {
     }
 
     fn energy_legend(&self, graph: Graph, card: &Value, chart: &Chart) -> Vec<Entry> {
+        if graph == Graph::Devices {
+            let entry = |s: &Series| Entry {
+                id: s.key().into(),
+                name: s.name.clone(),
+                value: if s.points.is_empty() { String::new() } else { self.kwh(s.points.iter().filter_map(|p| p.1).sum()) },
+                color: rgb(s.color).with_alpha(s.fill),
+                entity: self.context.store.get(&s.id).map(|e| e.id.clone()),
+            };
+            return chart.series.iter().map(entry).collect();
+        }
         if graph != Graph::Usage || !flag(&card["show_legend"], true) {
             return vec![];
         }
@@ -347,6 +440,10 @@ impl Builder<'_> {
             above.extend(below);
             sorted = above;
         }
+        let mut others = None;
+        if graph == Graph::Devices {
+            (sorted, others) = self.largest(sorted);
+        }
         let day = local(time);
         let title = match energy.range.period() {
             Period::Month => format::month(store, &day, true),
@@ -361,7 +458,14 @@ impl Builder<'_> {
         };
         let row = |color, name: &str, value| shown(value).map(|text| Line::dot(color, format!("{name}: {text}")));
         let mut lines = vec![Line::title(title)];
-        lines.extend(sorted.iter().filter_map(|(s, value)| row(rgb(s.color).with_alpha(s.fill), &s.name, *value)));
+        let named = |s: &Series| energy.rooms.get(&s.id).map_or_else(|| s.name.clone(), |room| format!("{} · {room}", s.name));
+        lines.extend(sorted.iter().filter_map(|(s, value)| row(rgb(s.color).with_alpha(s.fill), &named(s), *value)));
+        if let Some((count, value)) = others {
+            let name = format::text(store, "energy.other_devices").replace("{count}", &count.to_string());
+            // It stands before what was not measured.
+            let at = 1 + LISTED.min(lines.len() - 1);
+            row(Color::default(), &name, value).into_iter().for_each(|line| lines.insert(at, line));
+        }
         for line in &chart.lines {
             let value = line.points.iter().find(|p| p.0 == time).map(|p| p.2);
             lines.extend(value.and_then(|v| row(self.palette.text, &line.name, v)));
@@ -369,7 +473,7 @@ impl Builder<'_> {
         if lines.len() == 1 {
             return None;
         }
-        let used: Vec<f64> = sorted.iter().map(|b| b.1).filter(|v| *v > 0.0 && shown(*v).is_some()).collect();
+        let used: Vec<f64> = sorted.iter().map(|b| b.1).chain(others.map(|o| o.1)).filter(|v| *v > 0.0 && shown(*v).is_some()).collect();
         if used.len() > 1 {
             let total = format::rounded(used.iter().sum(), 0, 2, &store.locale);
             let text = format::text(store, if graph == Graph::Solar { "energy.total_produced" } else { "energy.total_used" });
@@ -437,6 +541,9 @@ impl Card for Graph {
 
     fn draw(&self, ui: &mut Builder, card: &Value, area: Rect) {
         let Some(energy) = ui.energy_or_notice(card, area) else { return };
+        // This card stays as high as its content, also in a fixed number of rows.
+        let high = if *self == Self::Devices { self.height(ui, card, area.w).min(area.h) } else { area.h };
+        let area = Rect { h: high, ..area };
         let store = ui.context.store;
         let mut chart = ui.energy_chart(*self, card, energy);
         let empty = chart.series.iter().all(|s| s.points.is_empty());
@@ -445,7 +552,7 @@ impl Card for Graph {
         }
         let key = chart_touch::key(card, 0);
         let entries = ui.energy_legend(*self, card, &chart);
-        chart.hide(|s| ui.is_hidden(&key, &s.name));
+        chart.hide(|s| ui.is_hidden(&key, s.key()));
         let width = area.w - 2.0 * PADDING;
         let mut canvas = Canvas::default();
         let top = ui.energy_title(&mut canvas, card, &ui.energy_chips(*self, energy), area.w);
@@ -541,9 +648,51 @@ mod tests {
     }
 
     #[test]
+    fn devices_and_what_they_have_not_measured_add_up() {
+        let (store, now) = store();
+        let energy = crate::energy::tests::sample();
+        let ui = Builder::new(&store, 400.0, true, now);
+        let series = ui.single_devices(&json!({}), &energy, 0.0);
+        let names: Vec<_> = series.iter().map(|s| s.name.as_str()).collect();
+        // The heater is a part of the heat pump and not counted twice.
+        assert_eq!(names, ["Heat pump (untracked)", "Heater", "Untracked consumption"]);
+        let sum = |s: &Series| s.points.iter().filter_map(|p| p.1).sum::<f64>();
+        assert_eq!([sum(&series[0]), sum(&series[1])], [2.0, 0.5]);
+        assert!((series.iter().map(sum).sum::<f64>() - energy.flows.used_total).abs() < 1e-6);
+        // What is left out belongs to the rest, and the colour stays that of the device.
+        let one = ui.single_devices(&json!({"max_devices": 1}), &energy, 0.0);
+        assert_eq!((one.len(), one[0].color, series[1].color), (2, COLORS[0], COLORS[1]));
+        assert!((one.iter().map(sum).sum::<f64>() - energy.flows.used_total).abs() < 1e-6);
+    }
+
+    #[test]
+    fn devices_that_measure_too_much_are_below_zero() {
+        let (store, now) = store();
+        let mut energy = crate::energy::tests::sample();
+        energy.steps[1].2.used_total = 1.0;
+        let ui = Builder::new(&store, 400.0, true, now);
+        let series = ui.single_devices(&json!({}), &energy, 0.0);
+        let last = series.last().unwrap();
+        assert_eq!((last.name.as_str(), last.points[0].1), ("Over-reported consumption", Some(-0.5)));
+    }
+
+    #[test]
+    fn a_touch_lists_the_largest_devices() {
+        let (store, now) = store();
+        let ui = Builder::new(&store, 400.0, true, now);
+        let named = |id: &str| Series { id: id.into(), name: id.into(), ..Default::default() };
+        let all: Vec<Series> = (0..12).map(|i| named(&format!("d{i}"))).chain([named(UNTRACKED)]).collect();
+        let bars = |from: usize| all[from..].iter().zip(from..).map(|(s, i)| (s, 1.0 + i as f64)).collect::<Vec<_>>();
+        let (shown, others) = ui.largest(bars(0));
+        assert_eq!((shown.len(), shown[0].0.id.as_str(), shown[10].0.id.as_str(), others), (11, "d11", UNTRACKED, Some((2, 3.0))));
+        // One device alone would not save a line.
+        assert_eq!(ui.largest(bars(1)).1, None);
+    }
+
+    #[test]
     fn all_graphs_are_shown() {
         let (store, now) = store();
-        for (kind, unit) in [("usage", "kWh"), ("solar", "kWh"), ("gas", "m³"), ("water", "L")] {
+        for (kind, unit) in [("usage", "kWh"), ("devices-detail", "kWh"), ("solar", "kWh"), ("gas", "m³"), ("water", "L")] {
             let shown = view(&store, now, json!({"type": format!("energy-{kind}-graph"), "title": "Graph"}));
             assert!(texts(&shown).contains(&unit.into()), "{kind}");
         }

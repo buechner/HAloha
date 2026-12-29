@@ -476,6 +476,8 @@ pub struct Energy {
     names: HashMap<String, String>,
     /// Names of the devices that entities belong to.
     device_names: HashMap<String, String>,
+    /// Names of the areas of these entities.
+    pub rooms: HashMap<String, String>,
     precision: HashMap<String, usize>,
     pub gas_unit: String,
     pub water_unit: String,
@@ -568,6 +570,7 @@ impl Energy {
             changes,
             names: texts(&event["names"]),
             device_names: texts(&event["devices"]),
+            rooms: texts(&event["rooms"]),
             precision: event["precision"].as_object().into_iter().flatten().filter_map(|(k, v)| Some((k.clone(), v.as_u64()? as usize))).collect(),
             gas_unit: event["gas"].as_str().unwrap_or("m³").into(),
             water_unit: event["water"].as_str().unwrap_or("L").into(),
@@ -929,6 +932,7 @@ pub(crate) mod tests {
             },
             "costs": {"t:in": "t:cost"},
             "names": {"t:sun": "Roof", "t:heater": "Heater"},
+            "rooms": {"t:heater": "Cellar"},
             "gas": "m³", "water": "L",
             "statistics": {
                 "t:in": rows([2.0, 1.0]), "t:out": rows([0.0, 0.5]), "t:sun": rows([1.0, 3.0]), "t:sun2": rows([0.5, 0.5]),

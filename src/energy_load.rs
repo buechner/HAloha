@@ -24,6 +24,7 @@ enum Part {
     Costs,
     Registry,
     Devices,
+    Areas,
     Units,
     Statistics,
     Fossil,
@@ -59,6 +60,10 @@ struct Known {
     owners: HashMap<String, String>,
     /// Names of the devices of entities.
     names: Map<String, Value>,
+    /// The IDs of the areas and devices of entities that measure a device.
+    places: HashMap<String, (Option<String>, Option<String>)>,
+    /// Names of the areas.
+    areas: HashMap<String, String>,
 }
 
 struct Job {
@@ -224,6 +229,7 @@ impl Job {
             "costs": self.costs,
             "names": names,
             "devices": known.names,
+            "rooms": known.rooms(),
             "precision": known.precision,
             "gas": self.gas,
             "water": self.water,
@@ -239,6 +245,7 @@ impl Known {
         let ids: BTreeSet<String> = meters(preferences, &Value::Null, &["grid", "solar", "home", "battery", "gas", "water", "device"]).into_iter().collect();
         let unnamed: BTreeSet<&str> =
             list(&preferences["device_consumption"]).filter(|d| text(&d["name"]).is_none()).filter_map(|d| d["stat_consumption"].as_str()).collect();
+        let devices: BTreeSet<&str> = list(&preferences["device_consumption"]).filter_map(|d| d["stat_consumption"].as_str()).collect();
         for entry in list(&registry["entities"]) {
             let Some(id) = entry["ei"].as_str() else { continue };
             if entry["pl"] == "co2signal" {
@@ -250,6 +257,11 @@ impl Known {
             if let Some(device) = text(&entry["di"]).filter(|_| unnamed.contains(id)) {
                 self.owners.insert(id.to_string(), device.to_string());
             }
+            let place = [&entry["ai"], &entry["di"]].map(|v| text(v).map(str::to_string));
+            if devices.contains(id) && place.iter().any(Option::is_some) {
+                let [area, device] = place;
+                self.places.insert(id.to_string(), (area, device));
+            }
         }
     }
 
@@ -260,6 +272,17 @@ impl Known {
                 self.names.insert(entity, name.into());
             }
         }
+        // An entity is where its device is, unless it has an area of its own.
+        for (area, id) in self.places.values_mut().filter(|p| p.0.is_none()) {
+            let device = list(devices).find(|d| d["id"].as_str() == id.as_deref());
+            *area = device.and_then(|d| text(&d["area_id"])).map(str::to_string);
+        }
+    }
+
+    /// Names of the areas of entities.
+    fn rooms(&self) -> Map<String, Value> {
+        let rooms = self.places.iter().filter_map(|(entity, (area, _))| Some((entity.clone(), self.areas.get(area.as_ref()?)?.as_str().into())));
+        rooms.collect()
     }
 }
 
@@ -334,6 +357,11 @@ impl Loader {
             (Part::Devices, answer) => {
                 self.known.get_or_insert_default().name(&answer.unwrap_or_default());
             }
+            (Part::Areas, answer) => {
+                let answer = answer.unwrap_or_default();
+                let named = list(&answer).filter_map(|a| Some((text(&a["area_id"])?.to_string(), text(&a["name"])?.to_string())));
+                self.known.get_or_insert_default().areas = named.collect();
+            }
             (Part::Units, Ok(answer)) => job.units = answer,
             (Part::Statistics, Ok(answer)) => {
                 if let Value::Object(more) = answer {
@@ -363,8 +391,11 @@ impl Loader {
             if !ids.is_empty() {
                 let message = json!({"type": "recorder/get_statistics_metadata", "statistic_ids": ids});
                 job.request(&mut reply.requests, message, Part::Units);
-                if !known.owners.is_empty() {
+                if !known.owners.is_empty() || known.places.values().any(|p| p.0.is_none()) {
                     job.request(&mut reply.requests, json!({"type": "config/device_registry/list"}), Part::Devices);
+                }
+                if !known.places.is_empty() && known.areas.is_empty() {
+                    job.request(&mut reply.requests, json!({"type": "config/area_registry/list"}), Part::Areas);
                 }
                 return reply;
             }
@@ -431,7 +462,8 @@ mod tests {
             "config/entity_registry/list_for_display" => json!({"entities": [
                 {"ei": "sensor.pump", "di": "d1"}, {"ei": "sensor.gas", "dp": 1}, {"ei": "sensor.co2", "pl": "co2signal"}, {"ei": "sensor.x", "dp": 2},
             ]}),
-            "config/device_registry/list" => json!([{"id": "d1", "name": "Pump", "name_by_user": "Heat pump"}]),
+            "config/device_registry/list" => json!([{"id": "d1", "name": "Pump", "name_by_user": "Heat pump", "area_id": "cellar"}]),
+            "config/area_registry/list" => json!([{"area_id": "cellar", "name": "Cellar"}, {"area_id": "attic", "name": "Attic"}]),
             "recorder/get_statistics_metadata" => json!([
                 unit("sensor.gas", "volume", "ft³"), unit("sensor.water", "volume", "m³"), unit("sensor.co2", "", "%"),
             ]),
@@ -452,16 +484,17 @@ mod tests {
         let (asked, entities, event) = run(&mut loader, first, answer);
         let types: Vec<&str> = asked.iter().map(|m| m["type"].as_str().unwrap()).collect();
         assert_eq!(types[3..], [
-            "recorder/get_statistics_metadata", "config/device_registry/list", "recorder/statistics_during_period",
+            "recorder/get_statistics_metadata", "config/device_registry/list", "config/area_registry/list", "recorder/statistics_during_period",
             "recorder/statistics_during_period", "energy/fossil_energy_consumption",
         ]);
-        assert_eq!(asked[5]["units"], json!({"energy": "kWh", "volume": "ft³"}));
-        assert_eq!(asked[5]["statistic_ids"], json!(["sensor.in", "sensor.in_cost", "sensor.gas", "test:gas_cost", "sensor.out", "sensor.in2", "sensor.pump", "test:oven"]));
-        assert_eq!((&asked[6]["units"], &asked[6]["statistic_ids"]), (&json!({"volume": "m³"}), &json!(["sensor.water"])));
-        assert_eq!(asked[7]["energy_statistic_ids"], json!(["sensor.in"]));
+        assert_eq!(asked[6]["units"], json!({"energy": "kWh", "volume": "ft³"}));
+        assert_eq!(asked[6]["statistic_ids"], json!(["sensor.in", "sensor.in_cost", "sensor.gas", "test:gas_cost", "sensor.out", "sensor.in2", "sensor.pump", "test:oven"]));
+        assert_eq!((&asked[7]["units"], &asked[7]["statistic_ids"]), (&json!({"volume": "m³"}), &json!(["sensor.water"])));
+        assert_eq!(asked[8]["energy_statistic_ids"], json!(["sensor.in"]));
         assert!(entities.contains(&"sensor.charge".into()) && !entities.contains(&"test:oven".into()));
         let event = event.unwrap().1;
         assert_eq!(event["devices"], json!({"sensor.pump": "Heat pump"}));
+        assert_eq!(event["rooms"], json!({"sensor.pump": "Cellar"}));
         assert_eq!(event["precision"], json!({"sensor.gas": 1}));
         assert_eq!(event["statistics"].as_object().unwrap().len(), 2);
         // The registries are asked for only once, and a past day only once at all.

@@ -137,6 +137,8 @@ pub(crate) type Points = Vec<(f64, Option<f64>)>;
 #[derive(Default)]
 pub(crate) struct Series {
     pub statistic: usize,
+    /// What a touch in the legend hides, if it is not the name.
+    pub id: String,
     pub name: String,
     /// Colour and opacity of the line, or of the border of a bar.
     pub color: Rgb,
@@ -226,6 +228,10 @@ impl Chart {
 }
 
 impl Series {
+    pub fn key(&self) -> &str {
+        if self.id.is_empty() { &self.name } else { &self.id }
+    }
+
     /// The value at exactly this time.
     pub fn at(&self, time: f64) -> Option<f64> {
         self.points.iter().find(|p| p.0 == time)?.1
@@ -352,6 +358,7 @@ fn chart(store: &Store, card: &Value, data: &Statistics, now: f64, disabled: Rgb
                 points.push((now, Some(value)));
             }
             out.series.push(Series {
+                id: String::new(),
                 statistic: index,
                 name: if name.is_empty() { title.to_string() } else { format!("{name} ({title})") },
                 color,

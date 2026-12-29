@@ -27,7 +27,7 @@ const BELOW: f32 = 20.5;
 const BAR: f32 = 20.0;
 const BUTTON: f32 = 48.0;
 const LOWEST: f32 = 300.0;
-const UNKNOWN: Rgb = 0x606060;
+pub(crate) const UNKNOWN: Rgb = 0x606060;
 /// Smaller parts of the ring have no name next to them.
 const NAMED: f32 = PI / 12.0;
 
@@ -115,7 +115,7 @@ impl Builder<'_> {
         Shown { both: modes.len() > 1, with_ring: modes.contains(&"pie"), ring, parts }
     }
 
-    fn kwh(&self, value: f64) -> String {
+    pub(crate) fn kwh(&self, value: f64) -> String {
         format!("{} kWh", format::rounded(value, 0, 2, &self.context.store.locale))
     }
 
