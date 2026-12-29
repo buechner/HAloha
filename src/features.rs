@@ -65,6 +65,8 @@ pub enum Press {
     Digit { card: Rc<str>, digit: Option<char> },
     /// Shows the values of a chart at the place that is touched.
     Probe(Rc<str>),
+    /// Shows all of a graph again.
+    Zoom(Rc<str>),
     /// Hides an entry of the legend of a chart, or shows it again.
     Hide { chart: Rc<str>, id: String },
     /// Hides all other entries, or shows them again.

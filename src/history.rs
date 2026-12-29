@@ -10,11 +10,13 @@ use crate::grid::Rect;
 use crate::legend::{Entry, Legend};
 use crate::store::{Entity, Feed, Point, Recorded, Store};
 use crate::time_axis::{self, DAY, FONT, Tick};
+use crate::zoom;
 use chrono::{DateTime, Local};
 use serde_json::Value;
 use slint::Color;
 use std::collections::HashMap;
 use std::fmt::Write;
+use std::ops::Range;
 
 const TITLE: f32 = 48.8;
 const ROW: f32 = 30.0;
@@ -23,6 +25,10 @@ const PLOT_TOP: f32 = 19.0;
 const PLOT_BOTTOM: f32 = 20.0;
 /// Size of the point of a line whose value is shown.
 const POINT: f32 = 6.0;
+/// Height that a chart has at least in a low card.
+const LOWEST: f32 = PLOT_TOP + PLOT_BOTTOM + 4.0;
+/// What the slider needs below the bars, where there is already some space.
+const BARS_SLIDER: f32 = zoom::SPACE - 10.0;
 pub(crate) const GAP_OF_DATA: f64 = 0.02;
 
 pub(crate) const COLORS: [Rgb; 54] = [
@@ -65,6 +71,41 @@ impl Series {
             return last.1.map(|v| (v, true));
         }
         before().find_map(|p| p.1).map(|v| (v, false))
+    }
+}
+
+struct Part {
+    from: f64,
+    to: f64,
+    ticks: Vec<Tick>,
+    zoomed: bool,
+}
+
+impl Part {
+    /// Where a time is, from 0 at the left to 1 at the right.
+    fn share(&self, time: f64) -> f32 {
+        ((time - self.from) / (self.to - self.from)).clamp(0.0, 1.0) as f32
+    }
+
+    fn time(&self, share: f32) -> f64 {
+        self.from + f64::from(share) * (self.to - self.from)
+    }
+
+    /// The points that say how high the axis is, with one beside the part. The state before it
+    /// is still valid at its start.
+    fn of(&self, points: &[(f64, Option<f64>)]) -> Range<usize> {
+        let first = points.iter().rposition(|p| p.0 <= self.from).unwrap_or(0);
+        let last = if self.zoomed { points.iter().position(|p| p.0 > self.to).map_or(points.len(), |l| l + 1) } else { points.len() };
+        first..last.max(first)
+    }
+
+    /// The points that are drawn.
+    fn seen(&self, points: &[(f64, Option<f64>)]) -> Range<usize> {
+        if !self.zoomed {
+            return 0..points.len();
+        }
+        let Range { start, .. } = self.of(points);
+        start..points.iter().position(|p| p.0 > self.to).unwrap_or(points.len()).max(start)
     }
 }
 
@@ -516,7 +557,8 @@ impl Builder<'_> {
             return BORDER + title + 60.0 + 8.0;
         }
         let chart = (width / 2.0).clamp(200.0, 350.0);
-        let bars = if content.bars.is_empty() { 0.0 } else { 16.0 + bars_height(card, content.bars.len()) };
+        let slider = if self.zoom(&chart_touch::key(card, 0)).is_some() { BARS_SLIDER } else { 0.0 };
+        let bars = if content.bars.is_empty() { 0.0 } else { 16.0 + bars_height(card, content.bars.len()) + slider };
         let lines: f32 = content.lines.iter().enumerate().map(|(i, l)| 8.0 + chart + self.legend_of(card, i, l, width).height()).sum();
         let blocks = content.lines.len() + usize::from(!content.bars.is_empty());
         BORDER + title + bars + lines + 18.0 * blocks.saturating_sub(1) as f32 + 8.0
@@ -558,17 +600,23 @@ impl Builder<'_> {
             self.feeds.push(past);
         }
         let log = flag(&card["logarithmic_scale"], false);
-        let ticks = time_axis::ticks(store, start, end, (end - start) / DAY, false);
+        // Each chart can show another part of the time.
+        let part = |index: usize| {
+            let zoom = self.zoom(&chart_touch::key(card, index));
+            let whole = (end - start) / DAY;
+            let (from, to) = zoom.map_or((start, end), |z| z.of((start, end)));
+            Part { from, to, ticks: time_axis::ticks(store, from, to, zoom.map_or(whole, |z| whole * z.share()), whole), zoomed: zoom.is_some() }
+        };
+        let parts: Vec<Part> = (1..=content.lines.len()).map(part).collect();
 
         // All charts of a card share the width of the labels on the left.
         let axes: Vec<Axis> = content
             .lines
             .iter()
-            .map(|lines| {
+            .zip(&parts)
+            .map(|(lines, part)| {
                 let values = lines.series.iter().filter(|s| !s.hidden).flat_map(|s| {
-                    // The state before the window is still valid at its start.
-                    let first = s.points.iter().rposition(|p| p.0 <= start).unwrap_or(0);
-                    s.points[first..].iter().filter_map(|p| p.1).filter(|v| !log || *v > 0.0)
+                    s.points[part.of(&s.points)].iter().filter_map(|p| p.1).filter(|v| !log || *v > 0.0)
                 });
                 let (low, high) = values.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(v), b.max(v)));
                 if log {
@@ -599,21 +647,22 @@ impl Builder<'_> {
                 beside = beside.max(w);
             }
         }
-        let (window, span) = ((start, end), end - start);
-        let share = |t: f64| ((t - start) / span).clamp(0.0, 1.0) as f32;
         // The place of a chart. Its own labels need a little more room than those of the others.
-        let place = |widest: f32| {
+        let place = |part: &'_ Part, widest: f32| {
             let gutter = gutter.max(widest + 8.0);
             let full = width - 1.0 - gutter;
             // The last label must not leave the card.
             let mut w = full;
-            for Tick { at, text, bold, .. } in ticks.iter().filter(|t| share(t.at) > 0.5) {
-                w = w.min((width - gutter - text_width(text, FONT, *bold) / 2.0) / share(*at));
+            for Tick { at, text, bold, .. } in part.ticks.iter().filter(|t| part.share(t.at) > 0.5) {
+                w = w.min((width - gutter - text_width(text, FONT, *bold) / 2.0) / part.share(*at));
             }
-            let seen = time_axis::visible(&ticks, window, |t| share(t) * full, |t| left + gutter + share(t) * w);
-            (gutter, w, seen)
+            (gutter, w, full)
         };
-        let times = |canvas: &mut Canvas, seen: &[(&Tick, f32)], y: f32| {
+        let seen = |part: &'_ Part, gutter: f32, w: f32, full: f32| -> Vec<(Tick, f32)> {
+            let found = time_axis::visible(&part.ticks, (part.from, part.to), |t| part.share(t) * full, |t| left + gutter + part.share(t) * w);
+            found.into_iter().map(|(tick, x)| (tick.clone(), x)).collect()
+        };
+        let times = |canvas: &mut Canvas, seen: &[(Tick, f32)], y: f32| {
             for (tick, middle) in seen {
                 canvas.text(&tick.text, *middle, y, FONT, palette.text, tick.bold, Align::Center);
             }
@@ -627,10 +676,13 @@ impl Builder<'_> {
             let row_height = (height - 40.0) / content.bars.len() as f32;
             let mut generic = HashMap::new();
             let key = chart_touch::key(card, 0);
-            let (gutter, plot_width, seen) = place(beside.min(gutter - 5.0));
+            let part = part(0);
+            let (window, slider) = ((part.from, part.to), if part.zoomed { BARS_SLIDER } else { 0.0 });
+            let (gutter, plot_width, full) = place(&part, beside.min(gutter - 5.0));
+            let seen = seen(&part, gutter, plot_width, full);
             let plot_left = left + gutter;
-            let x = |t: f64| plot_left + share(t) * plot_width;
-            let place = Rect { x: left, y, w: width, h: height };
+            let x = |t: f64| plot_left + part.share(t) * plot_width;
+            let place = Rect { x: left, y, w: width, h: height + slider };
             let probed = self.probed(&key).filter(|at| at.0 >= gutter && at.0 <= gutter + plot_width);
             let mut tip = None;
             for (index, row) in content.bars.iter().enumerate() {
@@ -640,9 +692,9 @@ impl Builder<'_> {
                 } else if names {
                     canvas.text(&fit(&row.name, FONT, false, gutter - 5.0), plot_left - 5.0, middle, FONT, palette.text, false, Align::Right);
                 }
-                self.bar(&mut canvas, row, &feed, (start, end), &x, middle, &mut generic);
+                self.bar(&mut canvas, row, &feed, window, &x, middle, &mut generic);
                 if let Some(at) = probed.filter(|at| (at.1 + y - middle).abs() <= row_height / 2.0) {
-                    let time = start + f64::from((at.0 - gutter) / plot_width) * span;
+                    let time = part.time((at.0 - gutter) / plot_width);
                     tip = self.bar_tip(row, &feed, window, time, &mut generic).map(|lines| {
                         let mut marks = Canvas::default();
                         chart_touch::pointer(&mut marks, at.0, 10.0, height - 30.0);
@@ -655,7 +707,7 @@ impl Builder<'_> {
             let marks: String = seen.iter().map(|t| format!("M {:.1} {bottom:.1} v 5 ", t.1)).collect();
             canvas.stroke(marks, palette.divider, 1.0);
             times(&mut canvas, &seen, bottom + 13.0);
-            y += height;
+            y += height + slider;
         }
 
         let mut legends: Vec<Legend> = content.lines.iter().enumerate().map(|(i, l)| self.legend_of(card, i, l, width)).collect();
@@ -674,14 +726,17 @@ impl Builder<'_> {
                 y += 18.0;
             }
             y += 8.0;
-            let chart = room.map_or((width / 2.0).clamp(200.0, 350.0), |room| (room - legends[index].height()).max(60.0));
-            let (top, bottom) = (y + PLOT_TOP, y + chart - PLOT_BOTTOM);
+            let chart = room.map_or((width / 2.0).clamp(200.0, 350.0), |room| (room - legends[index].height()).max(LOWEST));
+            let part = &parts[index];
+            let slider = if part.zoomed { zoom::SPACE } else { 0.0 };
+            let (top, bottom) = (y + PLOT_TOP, y + chart - PLOT_BOTTOM - slider);
             let widest = axis.ticks.iter().map(|v| text_width(&tick_text(axis, *v), FONT, false)).fold(0.0, f32::max);
-            let (gutter, plot_width, seen) = place(widest);
+            let (gutter, plot_width, full) = place(part, widest);
+            let seen = seen(part, gutter, plot_width, full);
             let (plot_left, right) = (left + gutter, left + gutter + plot_width);
-            let x = |t: f64| plot_left + share(t) * plot_width;
-            let part = |v: f64| if log { v.max(axis.min).log10() } else { v };
-            let scale = |v: f64| bottom - ((part(v) - part(axis.min)) / (part(axis.max) - part(axis.min))) as f32 * (bottom - top);
+            let x = |t: f64| plot_left + part.share(t) * plot_width;
+            let height = |v: f64| if log { v.max(axis.min).log10() } else { v };
+            let scale = |v: f64| bottom - ((height(v) - height(axis.min)) / (height(axis.max) - height(axis.min))) as f32 * (bottom - top);
             canvas.text(&lines.unit, plot_left, y + 5.0, FONT, palette.text, false, Align::Left);
             let mut grid = String::new();
             for v in &axis.ticks {
@@ -690,7 +745,7 @@ impl Builder<'_> {
                     canvas.text(&tick_text(axis, *v), plot_left - 5.0, scale(*v) - 0.5, FONT, palette.text, false, Align::Right);
                 }
             }
-            for t in &ticks {
+            for t in &part.ticks {
                 let _ = write!(grid, "M {:.1} {top:.1} V {bottom:.1} ", x(t.at));
             }
             seen.iter().for_each(|t| _ = write!(grid, "M {:.1} {bottom:.1} v 5 ", t.1));
@@ -701,23 +756,24 @@ impl Builder<'_> {
             let clamped = |v: f64| scale(v).clamp(top, bottom);
             for s in &lines.series {
                 if s.area {
-                    canvas.fill(step_area(&s.points, x, clamped, end, bottom), rgb(s.color).with_alpha(0.35));
+                    canvas.fill(step_area(&s.points[part.seen(&s.points)], x, clamped, part.to, bottom), rgb(s.color).with_alpha(0.35));
                 }
             }
             for s in lines.series.iter().filter(|s| !s.area && !s.hidden) {
-                let recorded = &s.points[s.past..];
-                if s.past > 0 {
-                    let past = &s.points[..(s.past + 1).min(s.points.len())];
-                    let until = recorded.first().map_or(end, |p| p.0);
+                let shown = part.seen(&s.points);
+                let recorded = &s.points[s.past.clamp(shown.start, shown.end)..shown.end];
+                if s.past > shown.start {
+                    let past = &s.points[shown.start..(s.past + 1).min(shown.end)];
+                    let until = recorded.first().map_or(part.to, |p| p.0);
                     canvas.stroke(step_line(past, x, clamped, until), rgb(s.color).with_alpha(0.5), 1.5);
                 }
-                canvas.stroke(step_line(recorded, x, clamped, end), rgb(s.color), 1.5);
+                canvas.stroke(step_line(recorded, x, clamped, part.to), rgb(s.color), 1.5);
             }
             let key = chart_touch::key(card, index + 1);
             let inside = |at: &(f32, f32)| at.0 >= gutter && at.0 <= gutter + plot_width && (top..=bottom).contains(&(at.1 + y));
             let tip = self.probed(&key).filter(inside).and_then(|at| {
-                let time = start + f64::from((at.0 - gutter) / plot_width) * span;
-                self.lines_tip(lines, window, time, (top - y, bottom - y), &|t| x(t) - left, &|v| clamped(v) - y)
+                let time = part.time((at.0 - gutter) / plot_width);
+                self.lines_tip(lines, (part.from, part.to), time, (top - y, bottom - y), &|t| x(t) - left, &|v| clamped(v) - y)
             });
             probes.push((key, Rect { x: left, y, w: width, h: chart }, tip));
             y += chart;
@@ -726,7 +782,7 @@ impl Builder<'_> {
         }
         self.canvas(area, canvas, true, 0.0, quiet());
         for (key, place, tip) in probes {
-            self.probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
+            self.time_probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
         }
         for (legend, y) in legends.iter().zip(below_charts) {
             self.draw_legend(legend, area.x + left, area.y + y);
@@ -932,6 +988,19 @@ mod tests {
         assert_eq!(at(20.0), None);
         assert_eq!(at(25.0), Some((3.0, false)));
         assert_eq!(line.at(-1.0, -5.0, 40.0), None);
+    }
+
+    #[test]
+    fn a_part_starts_with_the_state_before_it() {
+        let points: Vec<_> = (0..10).map(|t| (f64::from(t) * 10.0, Some(1.0))).collect();
+        let part = |from, to, zoomed| Part { from, to, ticks: vec![], zoomed };
+        let zoomed = part(35.0, 55.0, true);
+        // The axis also has room for the next point.
+        assert_eq!((zoomed.seen(&points), zoomed.of(&points)), (3..6, 3..7));
+        assert_eq!((zoomed.share(45.0), zoomed.share(90.0), zoomed.time(0.5)), (0.5, 1.0, 45.0));
+        assert_eq!(part(35.0, 90.0, false).seen(&points), 0..10);
+        assert_eq!(part(200.0, 300.0, true).seen(&points), 9..10);
+        assert_eq!(part(200.0, 300.0, true).seen(&[]), 0..0);
     }
 
     #[test]

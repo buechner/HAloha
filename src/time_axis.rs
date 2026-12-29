@@ -168,19 +168,22 @@ fn times(start: f64, end: f64, least: f64, parts: f64) -> Vec<(f64, usize)> {
 }
 
 /// Ticks between two times. The kind of label depends on `days`, the time that
-/// the whole chart covers. With `months`, only months get a label.
-pub fn ticks(store: &Store, start: f64, end: f64, days: f64, months: bool) -> Vec<Tick> {
-    parted_ticks(store, start, end, days, months, 6.0)
+/// the chart shows, and their distance on `whole`, what it covers without zooming.
+pub fn ticks(store: &Store, start: f64, end: f64, days: f64, whole: f64) -> Vec<Tick> {
+    parted_ticks(store, start, end, days, whole, "", 6.0)
 }
 
-/// The same with a wanted number of parts.
-pub fn parted_ticks(store: &Store, start: f64, end: f64, days: f64, months: bool, parts: f64) -> Vec<Tick> {
-    let least = if months || days >= 89.0 { 28.0 * DAY } else if days > 2.0 { DAY } else { 0.0 };
+/// The same with a wanted number of parts. With the period `month` or `year`, only these get a label.
+pub fn parted_ticks(store: &Store, start: f64, end: f64, days: f64, whole: f64, period: &str, parts: f64) -> Vec<Tick> {
+    let months = period == "month";
+    let least = if period == "year" { 365.0 * DAY } else if months || whole >= 89.0 { 28.0 * DAY } else if whole > 2.0 { DAY } else { 0.0 };
     times(start, end, least, parts)
         .into_iter()
         .filter_map(|(at, level)| {
             let time = DateTime::from_timestamp(at as i64, 0)?.with_timezone(&Local);
-            let (text, bold) = if months || days > 88.0 {
+            let (text, bold) = if period == "year" {
+                (time.year().to_string(), false)
+            } else if months || days > 88.0 {
                 let first = time.month() == 1;
                 (format::month(store, &time, first), first)
             } else if days > 7.0 {
@@ -239,13 +242,13 @@ mod tests {
 
     fn texts(start: f64, end: f64) -> Vec<String> {
         let store = Store::new("en");
-        ticks(&store, start, end, (end - start) / DAY, false).into_iter().map(|t| t.text).collect()
+        ticks(&store, start, end, (end - start) / DAY, (end - start) / DAY).into_iter().map(|t| t.text).collect()
     }
 
     #[test]
     fn a_day_is_labelled_every_four_hours() {
         let store = Store::new("en");
-        let list = ticks(&store, at(12, 22, 13), at(12, 23, 13), 1.0, false);
+        let list = ticks(&store, at(12, 22, 13), at(12, 23, 13), 1.0, 1.0);
         assert_eq!(list.len(), 6);
         assert_eq!((list[2].text.as_str(), list[2].bold), ("Dec 23", true));
     }
@@ -261,10 +264,28 @@ mod tests {
     }
 
     #[test]
+    fn years_have_their_own_labels() {
+        let store = Store::new("en");
+        let start = timestamp(NaiveDate::from_ymd_opt(2022, 1, 1).unwrap().and_hms_opt(0, 0, 0).unwrap());
+        let labels = |period| -> Vec<String> { parted_ticks(&store, start, at(12, 1, 0), 1800.0, 1800.0, period, 6.0).into_iter().map(|t| t.text).collect() };
+        assert_eq!(labels("year"), ["2022", "2023", "2024", "2025", "2026"]);
+        assert!(labels("month").len() >= 5 && labels("month")[0].ends_with("2022"));
+    }
+
+    #[test]
+    fn a_part_of_a_month_has_fewer_hours() {
+        let store = Store::new("en");
+        let (start, end) = (at(12, 10, 0), at(12, 11, 12));
+        let texts = |whole| -> Vec<String> { ticks(&store, start, end, 1.5, whole).into_iter().map(|t| t.text).collect() };
+        assert_eq!(texts(30.0), ["12:00 PM", "Dec 11", "12:00 PM"]);
+        assert!(texts(1.5).len() > 3);
+    }
+
+    #[test]
     fn labels_do_not_overlap() {
         let store = Store::new("de");
         let (start, end) = (at(11, 23, 18), at(12, 23, 19));
-        let list = ticks(&store, start, end, 30.0, false);
+        let list = ticks(&store, start, end, 30.0, 30.0);
         let x = |t: f64| ((t - start) / (end - start)) as f32 * 326.0;
         let mut shown: Vec<_> = visible(&list, (start, end), x, x).into_iter().collect();
         shown.sort_by(|a, b| a.1.total_cmp(&b.1));
@@ -277,7 +298,7 @@ mod tests {
     fn labels_that_lost_at_first_win() {
         let store = Store::new("de");
         let shown = |start: f64, end: f64, width: f32| {
-            let list = ticks(&store, start, end, (end - start) / DAY, false);
+            let list = ticks(&store, start, end, (end - start) / DAY, (end - start) / DAY);
             let x = |t: f64| ((t - start) / (end - start)) as f32 * width;
             let mut shown: Vec<_> = visible(&list, (start, end), x, x).into_iter().map(|t| (t.0.at, t.0.text.clone())).collect();
             shown.sort_by(|a, b| a.0.total_cmp(&b.0));

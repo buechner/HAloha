@@ -12,6 +12,7 @@ use crate::legend::Entry;
 use crate::statistic_card;
 use crate::store::{Feed, Store};
 use crate::time_axis::{self, DAY, FONT};
+use crate::zoom::{self, Zoom};
 use serde_json::{Value, json};
 use slint::Color;
 use std::borrow::Cow;
@@ -219,6 +220,31 @@ pub(crate) struct Chart {
     pub slim: bool,
     pub lines: Vec<Dashed>,
     pub layers: Option<Layers>,
+    /// What is shown of it, if that is not all.
+    pub part: Option<Extent>,
+}
+
+/// What the time axis shows.
+#[derive(Clone, Copy)]
+pub(crate) struct Extent {
+    start: f64,
+    end: f64,
+    /// How long that is for the labels, and how long without zooming.
+    days: f64,
+    whole: f64,
+    parts: f64,
+}
+
+/// The points in a window. Lines need the next one at both sides of it.
+fn within<T>(points: Vec<T>, (from, to): (f64, f64), beside: bool, at: impl Fn(&T) -> f64) -> Vec<T> {
+    let mut first = points.iter().position(|p| at(p) >= from).unwrap_or(points.len());
+    let mut last = points.iter().rposition(|p| at(p) <= to).map_or(0, |l| l + 1);
+    if beside {
+        first = first.saturating_sub(1);
+        last = (last + 1).min(points.len());
+    }
+    let count = last.saturating_sub(first);
+    points.into_iter().skip(first).take(count).collect()
 }
 
 /// Lines on top of each other, with areas whose colour fades towards zero.
@@ -233,7 +259,40 @@ impl Chart {
     /// The time with a value that is nearest.
     pub fn nearest(&self, time: f64) -> Option<f64> {
         let lines = self.lines.iter().flat_map(|l| l.points.iter().map(|p| p.0));
-        chart_touch::nearest(self.series.iter().flat_map(|s| s.points.iter().map(|p| p.0)).chain(lines), time)
+        let times = self.series.iter().flat_map(|s| s.points.iter().map(|p| p.0)).chain(lines);
+        chart_touch::nearest(times.filter(|t| self.part.is_none_or(|p| (p.start..=p.end).contains(t))), time)
+    }
+
+    fn extent(&self, now: f64) -> Extent {
+        if let Some(part) = self.part {
+            return part;
+        }
+        if let Some(Span { start, end, parts, .. }) = self.span {
+            let days = (end - start) / DAY;
+            return Extent { start, end, days, whole: days, parts };
+        }
+        let times = || self.series.iter().flat_map(|s| s.points.iter().map(|p| p.0));
+        let (first, last) = times().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), t| (a.min(t), b.max(t)));
+        let (mut start, mut end) = if first <= last { (first, last) } else { (now - DAY, now) };
+        if end <= start {
+            (start, end) = (start - DAY, start + DAY);
+        }
+        let days = (now - start) / DAY;
+        Extent { start, end, days, whole: days, parts: 6.0 }
+    }
+
+    /// Leaves out what is not seen while the chart is zoomed.
+    pub fn zoom(&mut self, zoom: Option<&Zoom>, now: f64, bars: bool) {
+        let Some(zoom) = zoom else { return };
+        let all = self.extent(now);
+        let (start, end) = zoom.of((all.start, all.end));
+        for series in &mut self.series {
+            series.points = within(std::mem::take(&mut series.points), (start, end), !bars, |p| p.0);
+        }
+        for line in &mut self.lines {
+            line.points = within(std::mem::take(&mut line.points), (start, end), !bars, |p| p.0);
+        }
+        self.part = Some(Extent { start, end, days: all.days * zoom.share(), ..all });
     }
 
     /// Leaves out series, but not their place among the bars.
@@ -783,11 +842,12 @@ impl Builder<'_> {
             ((width / 2.0).clamp(200.0, 350.0), legend)
         };
         self.hide_statistics(&key, data, chart);
+        chart.zoom(self.zoom(&key), self.now, kind(card).0);
         let place = Rect { x: left, y, w: width, h: height };
         let plot = self.statistics_plot(&mut canvas, card, chart, place);
         let tip = self.probed(&key).and_then(|at| self.statistics_tip(card, data, chart, &plot, at));
         self.canvas(area, canvas, true, 0.0, quiet());
-        self.probe(&key, Rect { x: area.x + left, y: area.y + y, ..place }, tip);
+        self.time_probe(&key, Rect { x: area.x + left, y: area.y + y, ..place }, tip);
         self.draw_legend(&legend, area.x + left, area.y + y + height);
     }
 
@@ -829,24 +889,14 @@ impl Builder<'_> {
         };
         let widest = axis.ticks.iter().map(|t| text_width(&tick_text(*t), FONT, false)).fold(0.0, f32::max);
         let mut plot_left = area.x + widest + 12.0;
-        let (top, bottom) = (area.y + PLOT_TOP, area.y + area.h - PLOT_BOTTOM);
+        let slider = if chart.part.is_some() { zoom::SPACE } else { 0.0 };
+        let (top, bottom) = (area.y + PLOT_TOP, area.y + area.h - PLOT_BOTTOM - slider);
 
         let mut times: Vec<f64> = ends.iter().flatten().map(|p| p.0).collect();
         times.sort_by(f64::total_cmp);
         times.dedup();
-        let start = times.first().copied().unwrap_or(self.now - DAY);
-        let mut end = times.last().copied().unwrap_or(self.now);
-        let mut start_of_ticks = start;
-        if end <= start {
-            (start_of_ticks, end) = (start - DAY, start + DAY);
-        }
-        let mut start = start_of_ticks;
-        let mut days = (self.now - start) / DAY;
-        let mut parts = 6.0;
-        if let Some(span) = &chart.span {
-            (start, end, days, parts) = (span.start, span.end, (span.end - span.start) / DAY, span.parts);
-        }
-        let ticks = time_axis::parted_ticks(store, start, end, days, period(card) == "month", parts);
+        let Extent { start, end, days, whole, parts } = chart.extent(self.now);
+        let ticks = time_axis::parted_ticks(store, start, end, days, whole, period(card), parts);
         if empty {
             // There are no numbers at the left that leave room for the first label.
             plot_left += ticks.first().map_or(0.0, |t| text_width(&t.text, FONT, t.bold) / 2.0 - 8.0).max(0.0);
@@ -861,7 +911,9 @@ impl Builder<'_> {
         let band = if bars { times.windows(2).map(|t| t[1] - t[0]).fold(f64::INFINITY, f64::min) } else { 0.0 };
         let band = if band.is_finite() { band } else { (end - start) / 2.0 };
         let band = chart.span.as_ref().map_or(band, |s| s.band);
-        let (from, span) = (start - band / 2.0, end - start + band);
+        // The part of a zoomed chart has its bars cut off at the edges.
+        let beside = if chart.part.is_some() { 0.0 } else { band };
+        let (from, span) = (start - beside / 2.0, end - start + beside);
 
         // The last label must not leave the card.
         let mut plot_width = area.x + area.w - 1.0 - plot_left;
@@ -907,6 +959,10 @@ impl Builder<'_> {
         }
         canvas.stroke(grid, palette.divider, 1.0);
 
+        // What is beside a part is outside of it.
+        let mut inner = Canvas::default();
+        let outer = canvas;
+        let canvas = if chart.part.is_some() { &mut inner } else { &mut *outer };
         if bars {
             let room = (band / span) as f32 * plot_width;
             self.statistics_bars(canvas, chart, &ends, stacked, room, &x, &scale);
@@ -914,20 +970,43 @@ impl Builder<'_> {
                 let points: Vec<_> = line.points.iter().map(|p| (x(p.0), scale(p.1))).collect();
                 canvas.stroke(dashes(&points, DASH), palette.text, LINE);
             }
-            return plot;
+        } else {
+            self.statistics_lines(canvas, chart, stacked, log, empty, &ends, plot_left..right, bottom, &x, &scale);
         }
+        if chart.part.is_some() {
+            let seen = Rect { x: plot_left, y: top - 1.0, w: plot_width, h: bottom - top + 2.0 };
+            outer.window = Some(Box::new((seen, inner)));
+        }
+        plot
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn statistics_lines(
+        &self,
+        canvas: &mut Canvas,
+        chart: &Chart,
+        stacked: bool,
+        log: bool,
+        empty: bool,
+        ends: &[Ends],
+        across: std::ops::Range<f32>,
+        bottom: f32,
+        x: &dyn Fn(f64) -> f32,
+        scale: &dyn Fn(f64) -> f32,
+    ) {
+        let (plot_left, right) = (across.start, across.end);
         if let Some(layers) = &chart.layers {
-            self.shaded_lines(canvas, chart, layers, &ends, &x, &scale);
+            self.shaded_lines(canvas, chart, layers, ends, x, scale);
             if !empty {
-                canvas.stroke(format!("M {plot_left:.1} {:.1} H {right:.1}", scale(0.0)), palette.secondary, LINE);
+                canvas.stroke(format!("M {plot_left:.1} {:.1} H {right:.1}", scale(0.0)), self.palette.secondary, LINE);
             }
-            return plot;
+            return;
         }
         let mut below: Option<Vec<Curve>> = None;
         let mut drawn: Vec<Vec<Curve>> = vec![];
-        for (series, ends) in chart.series.iter().zip(&ends) {
+        for (series, ends) in chart.series.iter().zip(ends) {
             let points: Points = ends.iter().map(|p| (p.0, p.1.map(|v| v.1).filter(|v| !log || *v > 0.0))).collect();
-            let points = if stacked { points } else { thin(points, (plot_width * 2.0) as usize) };
+            let points = if stacked { points } else { thin(points, ((right - plot_left) * 2.0) as usize) };
             let line = curves(&points.iter().map(|p| p.1.map(|v| (x(p.0), scale(v)))).collect::<Vec<_>>());
             let lower = series.band.and_then(|b| drawn.get(b)).or(below.as_ref());
             if stacked || series.band.is_some() {
@@ -942,7 +1021,6 @@ impl Builder<'_> {
                 drawn.push(line);
             }
         }
-        plot
     }
 
     fn shaded_lines(
@@ -1105,6 +1183,29 @@ mod tests {
         let data = data(&["a:b", "a:c", "a:d"], json!({"a:b": row(2.0), "a:c": row(-1.0), "a:d": row(3.0)}));
         let ends: Vec<_> = stack(&points(&card, &data).series).into_iter().map(|s| s[0].1).collect();
         assert_eq!(ends, [Some((0.0, 2.0)), Some((0.0, -1.0)), Some((2.0, 5.0))]);
+    }
+
+    #[test]
+    fn a_zoomed_chart_keeps_what_is_seen() {
+        let points = |from: i32, to: i32| (from..=to).map(|t| (f64::from(t) * 10.0, Some(1.0))).collect::<Points>();
+        let chart = || Chart { series: vec![Series { points: points(0, 10), opacity: 1.0, ..Default::default() }], ..Default::default() };
+        let zoom = Zoom::around(0.5);
+        let (mut lines, mut bars) = (chart(), chart());
+        lines.zoom(Some(&zoom), 100.0, false);
+        bars.zoom(Some(&zoom), 100.0, true);
+        // From 35 to 65. Lines also go on to the next points.
+        assert_eq!((&lines.series[0].points, &bars.series[0].points), (&points(3, 7), &points(4, 6)));
+        assert_eq!((lines.nearest(33.0), lines.nearest(99.0)), (Some(40.0), Some(60.0)));
+        // Between two points there is still a line.
+        assert_eq!(within(points(0, 10), (52.0, 58.0), true, |p| p.0), points(5, 6));
+        assert!(within(points(0, 10), (52.0, 58.0), false, |p| p.0).is_empty());
+
+        let store = Store::new("en");
+        let ui = Builder::new(&store, 500.0, true, 100.0);
+        let mut canvas = Canvas::default();
+        let plot = ui.statistics_plot(&mut canvas, &json!({}), &lines, Rect { x: 0.0, y: 0.0, w: 400.0, h: 200.0 });
+        assert!((plot.time((plot.left, 50.0)).unwrap() - 35.0).abs() < 0.01 && plot.bottom < 200.0 - zoom::SPACE);
+        assert!(canvas.window.is_some_and(|w| w.0.x == plot.left && !w.1.shapes.is_empty()));
     }
 
     #[test]

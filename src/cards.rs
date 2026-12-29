@@ -542,13 +542,26 @@ impl<'a> Builder<'a> {
     }
 
     /// `scroll` is the width of the content when it is wider than the area.
-    pub(crate) fn canvas(&mut self, area: Rect, canvas: Canvas, surface: bool, scroll: f32, mut actions: Actions) {
+    pub(crate) fn canvas(&mut self, area: Rect, mut canvas: Canvas, surface: bool, scroll: f32, mut actions: Actions) {
         actions.presses = canvas.presses.clone();
         self.push(Kind::Canvas, area, |item| {
             item.surface = surface;
             item.scroll = scroll;
         }, actions);
+        let window = canvas.window.take();
         self.fill_last(canvas);
+        if let Some((seen, inner)) = window.map(|w| *w) {
+            let mut clip = Rect { x: area.x + seen.x, y: area.y + seen.y, ..seen };
+            let outer = self.clip;
+            if let Some(o) = outer {
+                let (right, bottom) = ((clip.x + clip.w).min(o.x + o.w), (clip.y + clip.h).min(o.y + o.h));
+                (clip.x, clip.y) = (clip.x.max(o.x), clip.y.max(o.y));
+                (clip.w, clip.h) = ((right - clip.x).max(0.0), (bottom - clip.y).max(0.0));
+            }
+            self.clip = Some(clip);
+            self.canvas(area, inner, false, 0.0, crate::chart_touch::quiet());
+            self.clip = outer;
+        }
     }
 
     /// Puts a drawing into the last item.

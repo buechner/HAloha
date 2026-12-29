@@ -6,6 +6,7 @@ use crate::action::{self, Effect};
 use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
 use crate::chart_touch::{self, Probe};
+use crate::zoom::Zoom;
 use crate::client::{self, Command, Event};
 use crate::details::{self, Page};
 use crate::dials::Field;
@@ -28,7 +29,7 @@ use slint::platform::WindowEvent;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH, Instant};
 
 /// The event whose details are open.
 struct OpenOccasion {
@@ -114,6 +115,8 @@ pub struct App {
     door_timer: Timer,
     /// A tap that may still become a double tap.
     first_tap: Option<FirstTap>,
+    /// A graph that was tapped, and when.
+    graph_tap: Option<(Rc<str>, Instant)>,
     tap_timer: Timer,
 }
 
@@ -126,6 +129,8 @@ struct FirstTap {
 
 /// How long a second tap may take, as in Home Assistant.
 const DOUBLE_TAP: Duration = Duration::from_millis(250);
+/// The same for graphs, which do not wait for it.
+const DOUBLE_GRAPH_TAP: Duration = Duration::from_millis(400);
 
 pub type Shared = Rc<RefCell<App>>;
 
@@ -204,6 +209,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         step_timer: Timer::default(),
         door_timer: Timer::default(),
         first_tap: None,
+        graph_tap: None,
         tap_timer: Timer::default(),
     }));
 
@@ -228,7 +234,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.store.probe = None;
         app.step_dial(index as usize, target, up);
     });
-    connect!(on_probe, |app, index, x, y| app.probe(index as usize, x, y));
+    connect!(on_probe, |app, index, x, y, share| app.probe(index as usize, x, y, share));
+    connect!(on_slide, |app, index, kind, x, width| app.slide(index as usize, kind, x, width));
     connect!(on_leave, |app| app.store.probe = None);
     connect!(on_select_view, |app, index| {
         app.remember();
@@ -629,6 +636,7 @@ impl App {
         self.store.codes.clear();
         self.store.picker = None;
         self.store.probe = None;
+        self.store.zooms.clear();
         self.store.side = false;
         self.store.reordering.clear();
         self.store.drag = None;
@@ -649,9 +657,52 @@ impl App {
         });
     }
 
-    fn probe(&mut self, index: usize, x: f32, y: f32) {
+    /// `share` is where a graph was tapped, as a part of its width.
+    fn probe(&mut self, index: usize, x: f32, y: f32, share: f32) {
+        if share >= 0.0 && self.zooms(index, share) {
+            return;
+        }
         if let Some(Press::Probe(chart)) = self.actions.get(index).and_then(|a| a.press.clone()) {
             self.store.probe = Some(Probe { chart, x, y });
+        }
+    }
+
+    /// The graph that an item can zoom.
+    fn zoomed(&self, index: usize) -> Option<Rc<str>> {
+        self.actions.get(index)?.presses.iter().find_map(|p| if let Press::Zoom(chart) = p { Some(chart.clone()) } else { None })
+    }
+
+    /// A tap on a graph or on its slider. The second one zooms it, or shows all of it again.
+    fn zooms(&mut self, index: usize, share: f32) -> bool {
+        let before = self.graph_tap.take();
+        let Some(chart) = self.zoomed(index) else { return false };
+        if before.is_none_or(|(tapped, at)| tapped != chart || at.elapsed() >= DOUBLE_GRAPH_TAP) {
+            self.graph_tap = Some((chart, Instant::now()));
+            return false;
+        }
+        self.store.probe = None;
+        if self.store.zooms.remove(&chart).is_none() {
+            self.store.zooms.insert(chart, Zoom::around(share));
+        }
+        true
+    }
+
+    fn slide(&mut self, index: usize, kind: GripMove, x: f32, width: f32) {
+        self.store.probe = None;
+        let Some(chart) = self.zoomed(index) else { return };
+        let Some(zoom) = self.store.zooms.get_mut(&chart) else { return };
+        let mut tapped = false;
+        match kind {
+            GripMove::Start => zoom.grab(x, width),
+            GripMove::Move => zoom.pull(x, width),
+            GripMove::End => tapped = zoom.release(x),
+            GripMove::Cancel => _ = zoom.release(x),
+        }
+        if tapped && self.zooms(index, 0.5) {
+            return;
+        }
+        if self.store.zooms.get(&chart).is_some_and(Zoom::is_over) {
+            self.store.zooms.remove(&chart);
         }
     }
 
@@ -747,6 +798,7 @@ impl App {
         match press {
             Press::Call(command) => (self.send)(command),
             Press::Nothing | Press::Probe(_) => {}
+            Press::Zoom(chart) => _ = self.store.zooms.remove(&chart),
             Press::Hide { chart, id } => chart_touch::toggle(self.store.hidden.entry(chart).or_default(), &id),
             Press::Solo { chart, id, all } => chart_touch::solo(self.store.hidden.entry(chart).or_default(), &id, &all),
             Press::Side(side) => {

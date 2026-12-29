@@ -92,8 +92,10 @@ export component MainWindow inherits Window {
     // An entity, and its new text or number.
     callback entered(string, string);
     // A place in a chart, and a tap beside everything.
-    callback probe(int, float, float);
+    callback probe(int, float, float, float);
     callback leave();
+    // A move of the slider of a graph.
+    callback slide(int, GripMove, float, float);
     in property <bool> probing;
     callback close-event();
     // A list whose entries are moved.
@@ -211,7 +213,8 @@ export component MainWindow inherits Window {
             if root.writing: TouchArea { clicked => { nothing.focus(); } }
             for item[index] in root.items: ItemView {
                 item: item;
-                probe(x, y) => { root.probe(index, x, y); }
+                probe(x, y, share) => { root.probe(index, x, y, share); }
+                slide(kind, x, width) => { root.slide(index, kind, x, width); }
                 act(part, hold) => { nothing.focus(); root.act(index, part, hold); }
                 control(part) => {
                     if item.kind != Kind.entry { nothing.focus(); }
@@ -331,7 +334,8 @@ export component MainWindow inherits Window {
                         item: item;
                         // Buttons at the lower edge stay there.
                         y: (item.clipped ? item.clip-y : item.y) * 1px + (item.pinned ? min(0px, scroll.height - body - scroll.content-y) : 0px);
-                        probe(x, y) => { root.probe(root.details-start + index, x, y); }
+                        probe(x, y, share) => { root.probe(root.details-start + index, x, y, share); }
+                        slide(kind, x, width) => { root.slide(root.details-start + index, kind, x, width); }
                         control(part) => {
                             // A menu or a calendar opens beside it.
                             Touched.x = self.absolute-position.x;

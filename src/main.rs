@@ -162,8 +162,12 @@ fn main() -> Result<()> {
 
     if let (Some(headless), Some(path)) = (&headless, &args.screenshot) {
         settle(headless, &app, &event_rx);
-        for (x, y) in &args.taps {
+        for (index, (x, y)) in args.taps.iter().enumerate() {
             headless.tap(*x, *y);
+            // The same place twice is a double tap.
+            if args.taps.get(index + 1) == Some(&(*x, *y)) {
+                continue;
+            }
             settle(headless, &app, &event_rx);
         }
         if let Some([x1, y1, x2, y2]) = args.drag {

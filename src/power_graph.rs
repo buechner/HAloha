@@ -257,6 +257,7 @@ impl Card for PowerSources {
         if ui.is_hidden(&key, USAGE) {
             chart.lines.clear();
         }
+        chart.zoom(ui.zoom(&key), ui.now, false);
         let width = area.w - 2.0 * PADDING;
         let mut canvas = Canvas::default();
         let top = ui.energy_title(&mut canvas, card, &[], area.w);
@@ -267,7 +268,7 @@ impl Card for PowerSources {
         }
         let tip = ui.probed(&key).and_then(|at| ui.power_tip(energy, &chart, &plot, at));
         ui.canvas(area, canvas, true, 0.0, quiet());
-        ui.probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
+        ui.time_probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
         let legend = ui.legend(card, &key, ui.power_legend(card, energy, &groups), width);
         ui.draw_legend(&legend, area.x + PADDING, area.y + place.y + place.h);
     }

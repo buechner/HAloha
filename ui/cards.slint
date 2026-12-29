@@ -5,7 +5,7 @@ import { Slide, SlideView } from "slide.slint";
 import { Canvas, Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial, DialView } from "dial.slint";
 
-export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, day, time, choice, input, flow, probe, legend, grip }
+export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, day, time, choice, input, flow, probe, legend, legends, zoom, grip }
 // A part of a long list, which only exists near the visible area. `first` is the number of its first touch area.
 export struct Page { y: float, end: float, first: int, shapes: [Shape], labels: [Label], hits: [Hit] }
 export struct Stop { y: float, text: string }
@@ -531,7 +531,8 @@ component FlowDot inherits Rectangle {
 
 // A chart. A tap shows the values at that place, and so does moving sideways.
 component Probe inherits Rectangle {
-    callback moved-to(length, length);
+    // The last one is where a tap was, as a part of the width, or below 0.
+    callback moved-to(length, length, float);
     property <bool> dragged;
     property <bool> cancelled;
     property <length> last;
@@ -539,7 +540,7 @@ component Probe inherits Rectangle {
         pointer-event(event) => {
             if event.kind == PointerEventKind.down { cancelled = false; }
             if event.kind == PointerEventKind.up && event.button == PointerEventButton.left && !cancelled && !dragged {
-                root.moved-to(self.mouse-x, self.mouse-y);
+                root.moved-to(self.mouse-x, self.mouse-y, self.mouse-x / root.width);
             }
             if event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel {
                 if dragged { Gesture.dragging = false; }
@@ -559,13 +560,56 @@ component Probe inherits Rectangle {
             // Every place means that the view is built again.
             if dragged && abs(self.mouse-x - last) >= 3px {
                 last = self.mouse-x;
-                root.moved-to(self.mouse-x, self.mouse-y);
+                root.moved-to(self.mouse-x, self.mouse-y, -1);
             }
         }
     }
 }
 
 export enum GripMove { start, move, end, cancel }
+
+// The part of the time that a graph shows. Its ends have handles, and between them it moves.
+component Zoom inherits Rectangle {
+    // In percent.
+    in property <float> start;
+    in property <float> end;
+    in property <string> icon;
+    callback moved-to(GripMove, length);
+    property <length> last;
+    property <bool> dragged;
+    property <length> room: root.width - 68px;
+    border-radius: self.height / 2;
+    background: Theme.dark ? #141414 : #f3f3f3;
+    Rectangle {
+        x: root.room * root.start / 100; width: root.room * (root.end - root.start) / 100 + 68px; height: 100%;
+        border-radius: self.height / 2; background: Theme.dark ? #989898 : #5e5e5e;
+        Icon { x: 2px; width: 20px; glyph: root.icon; size: 20px; color: white; }
+        Icon { x: parent.width - 22px; width: 20px; glyph: root.icon; size: 20px; color: white; }
+    }
+    TouchArea {
+        // Fingers need more room than the slider has.
+        y: -6px; height: root.height + 10px;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                dragged = true;
+                Gesture.dragging = true;
+                last = self.mouse-x;
+                root.moved-to(GripMove.start, self.mouse-x);
+            }
+            if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) && dragged {
+                dragged = false;
+                Gesture.dragging = false;
+                root.moved-to(event.kind == PointerEventKind.up ? GripMove.end : GripMove.cancel, self.mouse-x);
+            }
+        }
+        moved => {
+            if dragged && abs(self.mouse-x - last) >= 2px {
+                last = self.mouse-x;
+                root.moved-to(GripMove.move, self.mouse-x);
+            }
+        }
+    }
+}
 
 // The handles of a list, to move its entries. It stays the same area while they move.
 component Grip inherits Rectangle {
@@ -605,8 +649,9 @@ export component ItemView inherits Rectangle {
     callback typed-time(string, string);
     callback entered(string, string);
     callback typed(string);
-    callback probe(float, float);
+    callback probe(float, float, float);
     callback grip(GripMove, float);
+    callback slide(GripMove, float, float);
     // An item that can be cut off is placed inside of the visible area.
     x: (item.clipped ? item.clip-x : item.x) * 1px; y: (item.clipped ? item.clip-y : item.y) * 1px;
     width: (item.clipped ? item.clip-w : item.w) * 1px; height: (item.clipped ? item.clip-h : item.h) * 1px;
@@ -742,7 +787,21 @@ export component ItemView inherits Rectangle {
         if item.key != "": Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
     }
     if item.kind == Kind.grip: Grip { moved-to(kind, y) => { root.grip(kind, y / 1px); } }
-    if item.kind == Kind.probe: Probe { moved-to(x, y) => { root.probe(x / 1px, y / 1px); } }
+    if item.kind == Kind.probe: Probe { moved-to(x, y, share) => { root.probe(x / 1px, y / 1px, share); } }
+    if item.kind == Kind.zoom: Zoom {
+        start: item.slider-least; end: item.slider-most; icon: item.icon;
+        moved-to(kind, x) => { root.slide(kind, x / 1px, self.width / 1px); }
+    }
+    // A legend that is higher than its place. Each entry has two areas and three functions.
+    if item.kind == Kind.legends: Flickable {
+        content-height: item.tall * 1px;
+        interactive: !Gesture.dragging;
+        Canvas { width: item.w * 1px; height: item.tall * 1px; shapes: item.shapes; labels: item.labels; enabled: false; }
+        for hit[index] in item.hits: Press {
+            x: hit.x * 1px; y: hit.y * 1px; width: hit.w * 1px; height: hit.h * 1px;
+            tap => { root.control(floor(index / 2) * 3 + mod(index, 2)); } hold => { root.control(floor(index / 2) * 3 + 2); }
+        }
+    }
     if item.kind == Kind.legend: Rectangle {
         Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
         // Fingers need more room than the entry has.

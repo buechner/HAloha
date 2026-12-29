@@ -9,6 +9,7 @@ use crate::targets::Targets;
 use crate::areas::Area;
 use crate::calendar::{self, Occasions, Shown};
 use crate::chart_touch::Probe;
+use crate::zoom::Zoom;
 use crate::energy::{Energy, Known, Picker, Range, Selection};
 use crate::image_colors::Colors;
 use crate::mini_graph_card;
@@ -261,6 +262,8 @@ pub struct Store {
     pub expanded: BTreeSet<String>,
     /// Where a chart has been touched, to show its values there.
     pub probe: Option<Probe>,
+    /// The parts of graphs that are shown, by chart.
+    pub zooms: HashMap<Rc<str>, Zoom>,
     /// What is hidden in charts, by chart.
     pub hidden: HashMap<Rc<str>, BTreeSet<String>>,
     /// The slider that a light card shows, if it has several.

@@ -93,3 +93,4 @@ pub mod store;
 pub mod time_axis;
 mod views;
 pub mod weather;
+mod zoom;

@@ -3,7 +3,7 @@
 //! Sizes and behaviour follow the Home Assistant frontend (Apache-2.0), see
 //! NOTICE.md.
 
-use crate::Kind;
+use crate::{Hit, Kind};
 use crate::canvas::{Align, Canvas, block, fit, rgb, text_width};
 use crate::cards::{Actions, Builder, GAP, flag};
 use crate::chart_touch::{Key, quiet};
@@ -66,10 +66,16 @@ pub(crate) struct Legend {
     entries: Vec<Entry>,
     rows: Vec<Vec<Part>>,
     width: f32,
+    /// The height of its place, if it is higher than that.
+    place: Option<f32>,
 }
 
 impl Legend {
     pub fn height(&self) -> f32 {
+        self.place.unwrap_or_else(|| self.full_height())
+    }
+
+    fn full_height(&self) -> f32 {
         let rows = self.rows.len() as f32;
         if self.rows.is_empty() { 0.0 } else { ABOVE + rows * ROW + (rows - 1.0) * GAP }
     }
@@ -79,14 +85,10 @@ impl Legend {
         (self.height() - ABOVE).max(0.0) / SHARE
     }
 
-    /// Leaves out rows that take too much of this height from the chart. The
-    /// button stays, so that the legend can be closed again.
+    /// Lets the legend scroll if it takes too much of this height from the chart.
     pub fn within(mut self, height: f32) -> Self {
-        while self.rows.len() > 1 && self.height() > height * SHARE + ABOVE {
-            let last = self.rows.len() - 1;
-            let button = self.rows[last].iter().any(|p| matches!(p, Part::More(_)));
-            self.rows.remove(if button { last - 1 } else { last });
-        }
+        let most = height.max(0.0) * SHARE + ABOVE;
+        self.place = Some(most).filter(|most| self.full_height() > most + 0.5);
         self
     }
 }
@@ -191,15 +193,17 @@ impl Builder<'_> {
                 }
             }
         }
-        Legend { chart: chart.clone(), entries, rows, width }
+        Legend { chart: chart.clone(), entries, rows, width, place: None }
     }
 
     /// Draws a legend below a chart that ends at the given place, on top of the
     /// card. The icons hide what is in the chart. The names do the same, or
     /// show details if there are any.
     pub(crate) fn draw_legend(&mut self, legend: &Legend, x: f32, y: f32) {
-        let palette = self.palette;
-        let Legend { chart, entries, rows, width } = legend;
+        if let Some(height) = legend.place {
+            return self.scrolled_legend(legend, Rect { x, y, w: legend.width, h: height });
+        }
+        let Legend { chart, entries, rows, width, .. } = legend;
         let all: Vec<String> = entries.iter().map(|e| e.id.clone()).collect();
         for (index, row) in rows.iter().enumerate() {
             let total: f32 = row.iter().map(Part::width).sum::<f32>() + GAP * (row.len() - 1) as f32;
@@ -216,22 +220,60 @@ impl Builder<'_> {
                         continue;
                     }
                 };
-                let hidden = self.is_hidden(chart, &entry.id);
-                let (icon, color, ink) = if hidden {
-                    ("mdi:circle-outline", palette.secondary, palette.secondary)
-                } else {
-                    ("mdi:check-circle", entry.color, palette.text)
-                };
-                canvas.icon(&format::glyph(icon), 11.0, 12.0, ICON, color);
-                let used = canvas.text(name, 24.0, 12.0, FONT, ink, false, Align::Left);
-                canvas.text(&entry.value, 28.0 + used, 12.0, FONT, palette.secondary, false, Align::Left);
-                let hide = Press::Hide { chart: chart.clone(), id: entry.id.clone() };
-                let name = entry.entity.clone().map_or_else(|| hide.clone(), Press::Details);
-                let solo = Press::Solo { chart: chart.clone(), id: entry.id.clone(), all: all.clone() };
-                self.push(Kind::Legend, place, |_| {}, Actions { presses: vec![hide, name, solo], ..quiet() });
+                let presses = self.legend_entry(&mut canvas, chart, entry, name, &all, 0.0, 0.0);
+                self.push(Kind::Legend, place, |_| {}, Actions { presses, ..quiet() });
                 self.fill_last(canvas);
             }
         }
+    }
+
+    /// Draws an entry, and returns what its icon, its name and a long touch do.
+    #[allow(clippy::too_many_arguments)]
+    fn legend_entry(&self, canvas: &mut Canvas, chart: &Key, entry: &Entry, name: &str, all: &[String], x: f32, y: f32) -> Vec<Press> {
+        let palette = self.palette;
+        let (icon, color, ink) = if self.is_hidden(chart, &entry.id) {
+            ("mdi:circle-outline", palette.secondary, palette.secondary)
+        } else {
+            ("mdi:check-circle", entry.color, palette.text)
+        };
+        canvas.icon(&format::glyph(icon), x + 11.0, y + 12.0, ICON, color);
+        let used = canvas.text(name, x + 24.0, y + 12.0, FONT, ink, false, Align::Left);
+        canvas.text(&entry.value, x + 28.0 + used, y + 12.0, FONT, palette.secondary, false, Align::Left);
+        let hide = Press::Hide { chart: chart.clone(), id: entry.id.clone() };
+        let name = entry.entity.clone().map_or_else(|| hide.clone(), Press::Details);
+        vec![hide, name, Press::Solo { chart: chart.clone(), id: entry.id.clone(), all: all.to_vec() }]
+    }
+
+    /// Draws a legend that is higher than its place.
+    fn scrolled_legend(&mut self, legend: &Legend, area: Rect) {
+        let all: Vec<String> = legend.entries.iter().map(|e| e.id.clone()).collect();
+        let mut canvas = Canvas::default();
+        let (mut hits, mut presses) = (vec![], vec![]);
+        for (index, row) in legend.rows.iter().enumerate() {
+            let total: f32 = row.iter().map(Part::width).sum::<f32>() + GAP * (row.len() - 1) as f32;
+            let mut at = (legend.width - total) / 2.0;
+            let y = ABOVE + index as f32 * (ROW + GAP);
+            let hit = |x: f32, w: f32| Hit { x, y: y - 4.0, w, h: ROW + 8.0, radius: -1.0 };
+            for part in row {
+                match part {
+                    Part::Entry(entry, name, w) => {
+                        presses.extend(self.legend_entry(&mut canvas, &legend.chart, &legend.entries[*entry], name, &all, at, y));
+                        hits.extend([hit(at - 6.0, 29.0), hit(at + 23.0, w - 21.0)]);
+                    }
+                    Part::More(button) => {
+                        self.legend_button(&mut canvas, button, &legend.chart, at + MARGIN, y);
+                        // It is the last one.
+                        hits.push(hit(at, part.width()));
+                        presses.append(&mut canvas.presses);
+                    }
+                }
+                at += part.width() + GAP;
+            }
+        }
+        canvas.hits = hits;
+        self.push(Kind::Legends, area, |_| {}, Actions { presses, ..quiet() });
+        self.fill_last(canvas);
+        self.scrolls(legend.full_height());
     }
 }
 
@@ -241,6 +283,7 @@ mod tests {
     use crate::chart_touch::{key, toggle};
     use crate::store::Store;
     use serde_json::json;
+    use slint::Model;
 
     #[test]
     fn fits_entries_like_the_original() {
@@ -292,10 +335,20 @@ mod tests {
         let legend = |height| ui.legend(&card, &key(&card, 0), (0..40).map(entry).collect(), 300.0).within(height);
         assert_eq!(legend(9000.0).rows.iter().map(Vec::len).sum::<usize>(), 41);
         let low = legend(200.0);
-        assert_eq!(low.height(), 132.0);
+        // All of it is still there, but it scrolls.
+        assert_eq!((low.height(), low.rows.iter().map(Vec::len).sum::<usize>()), (132.0, 41));
         assert!((legend(9000.0).lowest() * SHARE + ABOVE - legend(9000.0).height()).abs() < 0.01);
-        assert!(matches!(low.rows[3].last(), Some(Part::More(_))));
-        assert_eq!(legend(10.0).rows.len(), 1);
+        assert_eq!(legend(10.0).height(), 18.0);
+
+        let mut ui = Builder::new(&store, 500.0, true, 0.0);
+        ui.draw_legend(&low, 10.0, 20.0);
+        let view = ui.finish(500.0);
+        let (item, presses) = (&view.above[0], &view.actions[0].presses);
+        assert!(item.kind == Kind::Legends && item.h == 132.0 && item.tall == low.full_height());
+        // Two areas and three functions for each entry, and the button.
+        assert_eq!((item.hits.row_count(), presses.len()), (81, 121));
+        assert!(matches!(&presses[5], Press::Solo { id, .. } if id == "1"));
+        assert!(matches!(&presses[120], Press::Hide { id, .. } if id == MORE));
     }
 
     #[test]

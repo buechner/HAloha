@@ -242,6 +242,8 @@ pub struct Canvas {
     /// Areas that can be touched, and what they do. Later ones are on top.
     pub hits: Vec<Hit>,
     pub presses: Vec<Press>,
+    /// What is only seen in a part of the drawing.
+    pub window: Option<Box<(Rect, Canvas)>>,
 }
 
 impl Canvas {

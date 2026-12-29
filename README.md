@@ -54,7 +54,7 @@ display, create a separate user without administrator rights.
 | --- | --- |
 | Cards | tile, heading, button (also as `entity-button`), entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, activity (`logbook`), clock, date, entity filter, shortcut, alert, to-do list (also as `shopping-list`), distribution, plant status, energy (date selection, distribution, usage, solar, gas and water graph, sources table, the two devices graphs, grid balance, sankey, the four gauges), power sources graph, power, water and gas sankey, water and gas flow sankey, grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
-| Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; the arrow beside the title opens the graph in a large window |
+| Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; a double tap zooms into the time around it, with a slider below to move on, and a second one shows all again; the arrow beside the title opens the graph in a large window |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge, trend graph, `date-set` and the forecasts of temperature and precipitation, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; fields to change numbers, dates, times, selections and texts; running automations and scripts, counting, starting timers for a typed duration, installing and skipping updates with their release notes and a backup; the members of groups and scenes, the next events of a calendar, the times of the sun, and the picture of a camera or image; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
 | To-do lists | checking off, adding, changing and deleting items, with description, due date and time; moving items by their handles, after choosing "Reorder items" in the menu |
@@ -77,7 +77,7 @@ No rush, we are on island time. These are still missing or differ from the origi
   that comes from a sensor. After a restart the cards show today again. The energy dashboard itself
   cannot be opened, because Home Assistant generates it in the browser. The dots
   of the distribution move ten times a second, to save power
-- Graphs: when a long legend is opened in a card with a fixed height, only what fits is shown, and it does not scroll
+- Graphs: zooming with two fingers, and of the sankey cards. A zoomed graph shows all of its time again after changing the page
 - Activity card: it shows the latest 100 entries of its period. The arrow beside the title opens a large window
   instead of the activity page of Home Assistant. Devices that Home Assistant has since split into several
   are reported as missing
@@ -87,7 +87,7 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Features of custom cards
 - Dates and times are written out in German and English only. Times are those of the time zone of
   this computer, also if the profile in Home Assistant is set to the time zone of the server
-- History and statistics graph: zooming, and for the latter the period `year`. The arrow beside the title opens a large
+- History and statistics graph: the arrow beside the title opens a large
   window instead of the history page of Home Assistant, where other times and entities can be chosen
 - Clock and date: other time zones are those that the system has installed in
   `/usr/share/zoneinfo`. A smooth second hand moves five times a second, to save power.

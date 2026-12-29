@@ -569,6 +569,7 @@ impl Card for Graph {
         let key = chart_touch::key(card, 0);
         let entries = ui.energy_legend(*self, card, &chart);
         chart.hide(|s| ui.is_hidden(&key, s.key()));
+        chart.zoom(ui.zoom(&key), ui.now, true);
         let width = area.w - 2.0 * PADDING;
         let mut canvas = Canvas::default();
         let top = ui.energy_title(&mut canvas, card, &ui.energy_chips(*self, energy), area.w);
@@ -581,7 +582,7 @@ impl Card for Graph {
         }
         let tip = ui.probed(&key).and_then(|at| ui.energy_tip(*self, energy, &chart, &plot, at));
         ui.canvas(area, canvas, true, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
-        ui.probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
+        ui.time_probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
         let legend = ui.legend(card, &key, entries, width);
         ui.draw_legend(&legend, area.x + PADDING, area.y + place.y + place.h);
     }
