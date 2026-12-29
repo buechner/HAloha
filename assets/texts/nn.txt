@@ -126,6 +126,8 @@ date.weekday_short {E1} {d}. {B1}
 day Dag
 delete Slett
 disarm Skru av
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 duration Varigheit
@@ -233,6 +235,8 @@ range {d:1}. {B1:1} {y:1}–{d:2}. {B1:2} {y:2}
 range.month {d:1}.–{d:2}. {B1:2} {y:2}
 range.year {d:1}. {B1:1}–{d:2}. {B1:2} {y:2}
 remote.activity Gjeldande aktivitet
+repairs.count.o {count} issue
+repairs.count.x {count} issues
 repeat Repeter
 repeat.after Etter
 repeat.daily Dagleg
@@ -287,6 +291,27 @@ style.full {W} {d}. {M} {y}
 style.long {d}. {M} {y}
 style.medium {d}. {B1} {y}
 style.short {dd}.{mm}.{y}
+summary.alarms.count.o {count} deaktivert
+summary.alarms.count.x {count} deaktivert
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.light.count.o {count} på
+summary.light.count.x {count} på
+summary.light.none Alle av
+summary.locks.count.o {count} ulåst
+summary.locks.count.x {count} ulåst
+summary.media_players.count.o {count} playing
+summary.media_players.count.x {count} playing
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
 sun.elevation Høgde
 sun.rising Soloppgang
 sun.setting Solnedgang
@@ -310,6 +335,8 @@ todo_clear Fjern fullførte gjeremål
 todo_no_status Ingen status
 todo_open Aktiv
 todo_reorder_end Gå ut av recorder modus
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
 unavailable Utilgjengeleg
 unit.day.o {n} døgn
 unit.day.x {n} døgn
@@ -325,11 +352,15 @@ unit.week.o {n} veke
 unit.week.x {n} veker
 unit.year.o {n} år
 unit.year.x {n} år
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Ukjent
 unlock Lås opp
 update.announcement Les utgjevingskunngjering
 update.clear Klarer overhoppa
 update.skip Hopp over
+updates.count.o {count} update available
+updates.count.x {count} updates available
 wind.e Ø
 wind.ene ØNØ
 wind.ese ØSØ

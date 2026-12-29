@@ -141,6 +141,10 @@ date.weekday_short {E} {d}.{m}.
 day Päivä
 delete Poista
 disarm Poista hälytys
+discovered Löydetyt laitteet
+discovered.count.o {count} lisättävä laite
+discovered.count.x {count} lisättävää laitetta
+discovered.none Ei lisättäviä laitteita
 distribution.classes Kaikilla entiteeteillä on oltava sama laiteluokka. Löydetty luokat:
 distribution.domains Kaikkien entiteettien on oltava samasta verkkotunnuksesta. Löydetty:
 distribution.empty Lisää jakelukaaviossa näytettävät entiteetit
@@ -337,6 +341,10 @@ range {d:1}.{m:1}.{y:1}–{d:2}.{m:2}.{y:2}
 range.month {d:1}.–{d:2}.{m:2}.{y:2}
 range.year {d:1}.{m:1}.–{d:2}.{m:2}.{y:2}
 remote.activity Nykyinen aktiviteetti
+repairs Korjaukset
+repairs.count.o {count} ongelma
+repairs.count.x {count} ongelmaa
+repairs.none Ei ongelmia
 repeat Toista
 repeat.after Jälkeen
 repeat.count Päätä sitten kun
@@ -403,6 +411,35 @@ style.full {W} {d}. {M1} {y}
 style.long {d}. {M1} {y}
 style.medium {d}.{m}.{y}
 style.short {d}.{m}.{y}
+summary.alarms.count.o {count} viritetty pois
+summary.alarms.count.x {count} viritetty pois
+summary.alerts Hälytykset
+summary.alerts.count.o {count} aktiivinen hälytys
+summary.alerts.count.x {count} aktiivista hälytystä
+summary.batteries.count.o {count} heikko akku
+summary.batteries.count.x {count} heikkoa akkua
+summary.energy Tämän päivän energia
+summary.light.count.o {count} päällä
+summary.light.count.x {count} päällä
+summary.light.none Kaikki pois päältä
+summary.locks.count.o {count} avattu
+summary.locks.count.x {count} avattu
+summary.maintenance.none Kaikki kunnossa
+summary.media_players Mediasoittimet
+summary.media_players.count.o {count} toistaa
+summary.media_players.count.x {count} toistavat
+summary.media_players.none Ei mediatoistoa
+summary.persons Läsnäolo
+summary.persons.count.o {count} henkilö kotona
+summary.persons.count.x {count} henkilöä kotona
+summary.persons.none Ei ketään kotona
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.security.none Kaikki turvassa
+summary.unavailable.count.o {count} laite ei käytettävissä
+summary.unavailable.count.x {count} laitetta ei käytettävissä
+summary.warnings.count.o {count} varoitus
+summary.warnings.count.x {count} varoitusta
 sun.azimuth Atsimuutti
 sun.elevation Korkeus merenpinnasta
 sun.rising Auringonnousu
@@ -437,6 +474,10 @@ todo_no_status Ei tilaa
 todo_open Aktiivinen
 todo_reorder Järjestä kohteet uudelleen
 todo_reorder_end Poistu uudelleenjärjestelytilasta
+toggle.all Kaikki päällä
+toggle.none Kaikki pois päältä
+toggle.some.o {on_count} / {total_count} päällä
+toggle.some.x {on_count} / {total_count} päällä
 tomorrow Huomenna
 unavailable Ei saatavissa
 unit.day.o {n} päivä
@@ -453,6 +494,8 @@ unit.week.o {n} viikko
 unit.week.x {n} viikkoa
 unit.year.o {n} vuosi
 unit.year.x {n} vuotta
+units.2 {1} ja {2}
+units.3 {1}, {2} ja {3}
 unknown Tuntematon
 unlock Avaa lukitus
 update.announcement Lue julkaisutiedote
@@ -463,6 +506,10 @@ update.install Päivitä
 update.keep_backup Pidä varmuuskopio viimeisimmästä versiosta
 update.restore Jotta se voidaan helposti palauttaa versioon {version}
 update.skip Ohita
+updates Päivitykset
+updates.count.o {count} päivitys saatavilla
+updates.count.x {count} päivitystä saatavilla
+updates.none Ajan tasalla
 wind.e itä
 wind.ene itäkoillinen
 wind.ese itäkaakko

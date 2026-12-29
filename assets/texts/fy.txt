@@ -135,6 +135,10 @@ date.weekday_short {E} {d} {B}
 day Dei
 delete Fuortsmite
 disarm Utskeakelje
+discovered Untdutsen apparaten
+discovered.count.o {count} apparaat om ta te foegjen
+discovered.count.x {count} apparaat om ta te foegjen
+discovered.none Gjin apparaat om ta te foegjen
 distribution.classes Alle entiteiten moatte deselde apparaatklasse hawwe. Fûn:
 distribution.domains Alle entiteiten moatte út itselde domein komme. Fûn:
 distribution.empty Entiteiten tafoegje om yn de distribúsjegrafyk te toanen.
@@ -326,6 +330,10 @@ range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 remote.activity Aktuele aktiviteit
+repairs Reparaasjes
+repairs.count.o {count} probleem
+repairs.count.x {count} problemen
+repairs.none Gjin problemen
 repeat Werhelling
 repeat.after Nei
 repeat.count Einiget nei
@@ -391,6 +399,35 @@ style.full {W} {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}
 style.short {dd}-{mm}-{yy}
+summary.alarms.count.o {count} útskeakele
+summary.alarms.count.x {count} útskeakele
+summary.alerts Warskôgingen
+summary.alerts.count.o {count} aktive melding
+summary.alerts.count.x {count} aktive meldingen
+summary.batteries.count.o {count} leech batterijnivo
+summary.batteries.count.x {count} lege batterijnivo’s
+summary.energy Aktuele enerzjy
+summary.light.count.o {count} oan
+summary.light.count.x {count} oan
+summary.light.none Alles út
+summary.locks.count.o {count} ûntskoattele
+summary.locks.count.x {count} ûntskoattele
+summary.maintenance.none Alles yn oarder
+summary.media_players Mediaspilers
+summary.media_players.count.o {count} werjefte
+summary.media_players.count.x {count} werjeften
+summary.media_players.none Gjin mediawerjefte
+summary.persons Oanwêzichheid
+summary.persons.count.o {count} persoan thús
+summary.persons.count.x {count} persoanen thús
+summary.persons.none Net ien thús
+summary.problems.count.o {count} probleem
+summary.problems.count.x {count} problemen
+summary.security.none Alles feilich
+summary.unavailable.count.o {count} apparaat net beskikber
+summary.unavailable.count.x {count} apparaten net beskikber
+summary.warnings.count.o {count} warskôging
+summary.warnings.count.x {count} warskôgingen
 sun.azimuth Azimut
 sun.elevation Hichte
 sun.rising Opkomst
@@ -413,6 +450,7 @@ timer.finish Foltôgje
 timer.pause Pauze
 timer.set Ynstelle
 timer.start Starte
+timers.name Namme
 today Hjoed
 todo.remove Foltôge items fuortsmite?
 todo.remove.o {count} item wurdt definityf fan de takelist fuortsmiten.
@@ -424,6 +462,10 @@ todo_no_status Gjin status
 todo_open Aktyf
 todo_reorder Items opnij oarderje
 todo_reorder_end Ferlit de modus foar opnij oarderje
+toggle.all Alles oan
+toggle.none Alles út
+toggle.some.o {on_count} fan {total_count} oan
+toggle.some.x {on_count} fan {total_count} oan
 tomorrow Moarn
 unavailable Net beskikber
 unit.day.o {n} dei
@@ -440,6 +482,8 @@ unit.week.o {n} wike
 unit.week.x {n} wiken
 unit.year.o {n} jier
 unit.year.x {n} jier
+units.2 {1} en {2}
+units.3 {1}, {2}, {3}
 unknown Unbekend
 unlock Untskoattelje
 update.announcement Release-oankundiging lêze
@@ -450,4 +494,7 @@ update.install Bywurkje
 update.keep_backup Bewarje in reservekopy fan de lêste ferzje
 update.restore Foar it ienfâldich werstellen nei ferzje {version}
 update.skip Oerslaan
+updates.count.o {count} update beskikber
+updates.count.x {count} updates beskikber
+updates.none By-de-tiid
 yesterday Juster

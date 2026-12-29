@@ -289,6 +289,7 @@ impl<'a> Builder<'a> {
             && config["disabled"] != true
             && !(kind(config) == "markdown" && self.markdown_hidden(config))
             && !(kind(config) == "entity-filter" && entity_filter::hidden(self, config))
+            && !crate::summary_cards::hidden(self.context.store, config)
     }
 
     /// Estimated size in units of 50 pixels, used to balance masonry columns.
@@ -357,7 +358,7 @@ impl<'a> Builder<'a> {
     /// The part of `edge` that applies to a card. Those without a border of
     /// their own have none, and a `button-card` knows whether it has one.
     fn outside(&self, card: &Value) -> f32 {
-        let without = ["heading", "vertical-stack", "horizontal-stack", "grid", "conditional", "entity-filter", "custom:button-card", "custom:mushroom-chips-card", "custom:mushroom-title-card"];
+        let without = ["heading", "vertical-stack", "horizontal-stack", "grid", "conditional", "entity-filter", "toggle-group", "custom:button-card", "custom:mushroom-chips-card", "custom:mushroom-title-card"];
         if without.contains(&kind(card)) { 0.0 } else { self.edge }
     }
 

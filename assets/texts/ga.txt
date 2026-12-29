@@ -222,6 +222,13 @@ date.weekday_short {E} {d} {B}
 day Lá
 delete Scrios
 disarm Dí-armáil
+discovered Gléasanna a aimsíodh
+discovered.count.f {count} gléasanna le cur leis
+discovered.count.m {count} gléasanna le cur leis
+discovered.count.o {count} gléas le cur leis
+discovered.count.t {count} gléasanna le cur leis
+discovered.count.x {count} gléasanna le cur leis
+discovered.none Gan aon fheistí le cur leis
 distribution.classes Ní mór don rang gléas céanna a bheith ag gach eintiteas. Aimsíodh:
 distribution.domains Ní mór do gach eintiteas a bheith ón bhfearann céanna. Aimsíodh:
 distribution.empty Cuir eintitis leis le taispeáint sa chairt dáilte
@@ -404,6 +411,13 @@ range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1} – {d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 remote.activity Gníomhaíocht reatha
+repairs Deisiúcháin
+repairs.count.f {count} ceisteanna
+repairs.count.m {count} ceisteanna
+repairs.count.o {count} ceist
+repairs.count.t {count} ceisteanna
+repairs.count.x {count} ceisteanna
+repairs.none Gan aon fhadhbanna
 repeat Déan arís
 repeat.after Tar éis
 repeat.count Deireadh tar éis
@@ -468,6 +482,65 @@ style.full {W} {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}
 style.short {d}/{m}/{yy}
+summary.alarms.count.f {count} dímhínithe
+summary.alarms.count.m {count} dímhínithe
+summary.alarms.count.o {count} dímhínithe
+summary.alarms.count.t {count} dímhínithe
+summary.alarms.count.x {count} dímhínithe
+summary.alerts Foláirimh
+summary.alerts.count.f {count} foláirimh ghníomhacha
+summary.alerts.count.m {count} foláirimh ghníomhacha
+summary.alerts.count.o {count} foláireamh gníomhach
+summary.alerts.count.t {count} foláirimh ghníomhacha
+summary.alerts.count.x {count} foláirimh ghníomhacha
+summary.batteries.count.f {count} cadhnraí ísle
+summary.batteries.count.m {count} cadhnraí ísle
+summary.batteries.count.o {count} ceallraí íseal
+summary.batteries.count.t {count} cadhnraí ísle
+summary.batteries.count.x {count} cadhnraí ísle
+summary.energy Fuinneamh an lae inniu
+summary.light.count.f {count} ar siúl
+summary.light.count.m {count} ar siúl
+summary.light.count.o {count} ar siúl
+summary.light.count.t {count} ar siúl
+summary.light.count.x {count} ar siúl
+summary.light.none Gach rud as
+summary.locks.count.f {count} díghlasáilte
+summary.locks.count.m {count} díghlasáilte
+summary.locks.count.o {count} díghlasáilte
+summary.locks.count.t {count} díghlasáilte
+summary.locks.count.x {count} díghlasáilte
+summary.maintenance.none Gach maith
+summary.media_players Imreoirí meán
+summary.media_players.count.f {count} ag seinm
+summary.media_players.count.m {count} ag seinm
+summary.media_players.count.o {count} ag seinm
+summary.media_players.count.t {count} ag seinm
+summary.media_players.count.x {count} ag seinm
+summary.media_players.none Gan aon mheáin ag seinm
+summary.persons Láithreacht
+summary.persons.count.f {count} daoine baile
+summary.persons.count.m {count} daoine baile
+summary.persons.count.o {count} duine baile
+summary.persons.count.t {count} daoine baile
+summary.persons.count.x {count} daoine baile
+summary.persons.none Gan aon duine sa bhaile
+summary.problems.count.f {count} fadhbanna
+summary.problems.count.m {count} fadhbanna
+summary.problems.count.o {count} fadhb
+summary.problems.count.t {count} fadhbanna
+summary.problems.count.x {count} fadhbanna
+summary.security.none Gach rud slán
+summary.unavailable.count.f {count} gléasanna nach bhfuil ar fáil
+summary.unavailable.count.m {count} gléasanna nach bhfuil ar fáil
+summary.unavailable.count.o {count} gléas nach bhfuil ar fáil
+summary.unavailable.count.t {count} gléasanna nach bhfuil ar fáil
+summary.unavailable.count.x {count} gléasanna nach bhfuil ar fáil
+summary.warnings.count.f {count} rabhaidh
+summary.warnings.count.m {count} rabhaidh
+summary.warnings.count.o {count} rabhadh
+summary.warnings.count.t {count} rabhaidh
+summary.warnings.count.x {count} rabhaidh
 sun.elevation Airde
 sun.rising Éirí Amach
 sun.setting Socrú
@@ -487,6 +560,13 @@ task.save Sábháil mír
 tentative Trialach
 time.24 {h}:{min}
 timer.set Socraigh
+timers.add Cuir lasc ama leis
+timers.duration Fad
+timers.finished {name} (críochnaithe)
+timers.name Ainm
+timers.none Gan aon amadóirí gníomhacha
+timers.paused {name} (stad)
+timers.start Tosaigh
 today Inniu
 todo.remove An bhfuil fonn ort na míreanna críochnaithe a bhaint?
 todo.remove.f Bainfear go buan {count} míreanna ón liosta tascanna.
@@ -502,6 +582,13 @@ todo_no_status Gan stádas
 todo_open Gníomhach
 todo_reorder Míreanna a athordú
 todo_reorder_end Scoir mód athordaithe
+toggle.all Gach rud ar siúl
+toggle.none Gach rud ar siúl
+toggle.some.f {on_count} of {total_count} on
+toggle.some.m {on_count} of {total_count} on
+toggle.some.o {on_count} of {total_count} on
+toggle.some.t {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
 tomorrow Amárach
 unavailable Níl fáil air
 unit.day.f {n} lá
@@ -539,6 +626,8 @@ unit.year.m {n} mbl
 unit.year.o {n} bhliain
 unit.year.t {n} bhl
 unit.year.x {n} bl
+units.2 {1} agus {2}
+units.3 {1}, {2} agus {3}
 unknown Anaithnid
 unlock Díghlasáil
 update.announcement Léigh fógra eisithe
@@ -549,6 +638,13 @@ update.install Nuashonrú
 update.keep_backup Coinnigh cúltaca den leagan deireanach
 update.restore Chun athchóiriú go héasca chuig leagan {version}
 update.skip Scipeáil
+updates Nuashonruithe
+updates.count.f {count} nuashonruithe ar fáil
+updates.count.m {count} nuashonruithe ar fáil
+updates.count.o {count} nuashonrú ar fáil
+updates.count.t {count} nuashonruithe ar fáil
+updates.count.x {count} nuashonruithe ar fáil
+updates.none Suas chun dáta
 wind.e O
 wind.ene OTO
 wind.ese ODO

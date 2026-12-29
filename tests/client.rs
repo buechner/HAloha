@@ -337,7 +337,7 @@ async fn finds_where_the_user_is() {
         let mut user = None;
         loop {
             match events.recv().await.unwrap() {
-                Event::User(id) => user = id,
+                Event::User(id, _) => user = id,
                 Event::Zones(zones) => {
                     assert_eq!(zones.into_iter().collect::<Vec<_>>(), [(json!({"floor_id": "far"}).to_string(), vec!["zone.work".to_string()])]);
                     break;
@@ -349,6 +349,75 @@ async fn finds_where_the_user_is() {
     })
     .await
     .expect("the zones did not arrive");
+}
+
+/// What the summaries of a home count, and what only administrators may ask for.
+#[tokio::test]
+async fn finds_what_summaries_count() {
+    for admin in [true, false] {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+        let mut socket = login(&listener).await;
+        send(&mut socket, json!({"type": "auth_ok"})).await;
+        let (asked_tx, mut asked) = unbounded_channel();
+        tokio::spawn(async move {
+            let (mut problems, mut tries, mut states) = (1, 0, Value::Null);
+            while let Some(Ok(message)) = socket.next().await {
+                let Message::Text(text) = message else { continue };
+                let request: Value = serde_json::from_str(&text).unwrap();
+                let id = request["id"].clone();
+                let kind = request["type"].as_str().unwrap().to_string();
+                let result = match kind.as_str() {
+                    "auth/current_user" => json!({"id": "u1", "is_admin": admin}),
+                    "lovelace/config" => json!({"views": [{"cards": [
+                        {"type": "home-summary", "summary": "light"}, {"type": "repairs"}, {"type": "discovered-devices"}, {"type": "timer-list", "entity": "timer_list.a"},
+                    ]}]}),
+                    "get_states" => json!([{"entity_id": "light.a", "attributes": {}}, {"entity_id": "light.hidden", "attributes": {}}, {"entity_id": "lock.a", "attributes": {}}]),
+                    "config/entity_registry/list_for_display" => json!({"entities": [{"ei": "light.hidden", "hb": true}]}),
+                    "repairs/list_issues" => json!({"issues": vec![json!({"ignored": false}); problems]}),
+                    _ => json!({}),
+                };
+                if kind == "timer_list/item/subscribe" {
+                    tries += 1;
+                    if tries == 1 {
+                        send(&mut socket, json!({"id": id, "type": "result", "success": false, "error": {"code": "not_found", "message": "no"}})).await;
+                        // The list is there a moment later.
+                        send(&mut socket, json!({"id": states, "type": "event", "event": {"c": {"timer_list.a": {"+": {"s": "0"}}}}})).await;
+                        continue;
+                    }
+                }
+                send(&mut socket, json!({"id": id, "type": "result", "success": true, "result": result})).await;
+                match kind.as_str() {
+                    "subscribe_entities" if request["entity_ids"] == json!(["timer_list.a"]) => {
+                        send(&mut socket, json!({"id": id, "type": "event", "event": {"a": {"timer_list.a": {"s": "unavailable", "a": {}}}}})).await;
+                        states = id.clone();
+                    }
+                    "subscribe_events" if request["event_type"] == "repairs_issue_registry_updated" => {
+                        problems = 2;
+                        send(&mut socket, json!({"id": id, "type": "event", "event": {}})).await;
+                    }
+                    _ => {}
+                }
+                let _ = asked_tx.send((kind, request["entity_ids"].clone()));
+            }
+        });
+        let repairs = |count: u64| move |e: &Event| matches!(e, Event::Feed(Feed::Repairs, value) if value["count"] == count);
+        if admin {
+            wait_for(&mut events, repairs(1)).await;
+            wait_for(&mut events, repairs(2)).await;
+        }
+        let mut seen = vec![];
+        // The list of timers is only answered the second time.
+        let end = |seen: &Vec<(String, Value)>| {
+            seen.iter().any(|(kind, ids)| kind == "subscribe_entities" && *ids == json!(["light.a"])) && seen.iter().any(|(kind, _)| kind == "timer_list/item/subscribe")
+        };
+        while !end(&seen) {
+            seen.push(tokio::time::timeout(Duration::from_secs(10), asked.recv()).await.expect("not asked").unwrap());
+        }
+        let asks = |kind: &str| seen.iter().any(|(k, _)| k == kind);
+        assert_eq!((asks("repairs/list_issues"), asks("config_entries/flow/subscribe")), (admin, admin));
+        assert!(asks("get_states"));
+    }
 }
 
 /// Names of other dashboards, areas and actions for shortcuts and alerts.

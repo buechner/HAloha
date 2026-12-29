@@ -23,6 +23,8 @@ pub enum Page {
     Main,
     History,
     Attributes,
+    /// Asks for a new timer in a list.
+    NewTimer,
 }
 
 /// Height of the row with the state, and the room around it.
@@ -90,6 +92,10 @@ impl Builder<'_> {
             .collect();
         let color = color::tile_color(shown, None, self.disabled);
         let area = Rect { x: 0.0, y: 0.0, w: self.context.width, h: 0.0 };
+        if page == Page::NewTimer {
+            let end = self.new_timer(entity, area.w);
+            return self.finish(end);
+        }
         if page == Page::Attributes {
             let end = self.attributes(entity, area.w);
             return self.finish(end + PADDING);

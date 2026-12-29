@@ -116,6 +116,9 @@ date.weekday_short {E}, {d} {B1}
 day Ngày
 delete Xóa
 disarm Tắt
+discovered Các thiết bị đã được phát hiện
+discovered.count.x {count} thiết bị để thêm
+discovered.none Không có thiết bị nào để thêm
 distribution.classes Tất cả các thực thể phải có cùng loại thiết bị. Đã tìm thấy:
 distribution.domains Tất cả các thực thể phải thuộc cùng một danh mục. Đã tìm thấy:
 distribution.empty Thêm các thực thể để hiển thị trong biểu đồ phân phối.
@@ -314,6 +317,9 @@ range {d:1} {B1:1}, {y:1} – {d:2} {B1:2}, {y:2}
 range.month {d:1} – {d:2} {B1:2}, {y:2}
 range.year {d:1} {B1:1} – {d:2} {B1:2}, {y:2}
 remote.activity Hoạt động hiện tại
+repairs Sửa chữa
+repairs.count.x {count} sự cố
+repairs.none Không có vấn đề gì
 repeat Lặp lại
 repeat.after Sau
 repeat.count Kết thúc sau
@@ -381,6 +387,25 @@ style.full {W}, {d} {M1}, {y}
 style.long {d} {M1}, {y}
 style.medium {d} {B1}, {y}
 style.short {d}/{m}/{yy}
+summary.alarms.count.x {count} đã tắt bảo vệ
+summary.alerts Cảnh báo
+summary.alerts.count.x {count} cảnh báo được kích hoạt
+summary.batteries.count.x {count} pin yếu
+summary.energy Năng lượng hôm nay
+summary.light.count.x {count} đang bật
+summary.light.none Tất cả đều tắt
+summary.locks.count.x {count} đang mở khóa
+summary.maintenance.none Mọi thứ đều ổn
+summary.media_players Trình phát phương tiện
+summary.media_players.count.x {count} đang chơi
+summary.media_players.none Không phát phương tiện
+summary.persons Hiện diện
+summary.persons.count.x {count} người ở nhà
+summary.persons.none Không có ai ở nhà
+summary.problems.count.x {count} vấn đề
+summary.security.none Tất cả đều an toàn
+summary.unavailable.count.x {count} thiết bị không khả dụng
+summary.warnings.count.x {count} cảnh báo
 sun.azimuth Phương vị
 sun.elevation Độ cao
 sun.rising Mọc
@@ -404,6 +429,13 @@ timer.finish Hoàn thành
 timer.pause Tạm dừng
 timer.set Đặt
 timer.start Bắt đầu
+timers.add Thêm bộ đếm giờ
+timers.duration Thời lượng
+timers.finished {name} (hoàn thành)
+timers.name Tên
+timers.none Không có bộ đếm giờ nào đang hoạt động
+timers.paused {name} (tạm dừng)
+timers.start Bắt đầu
 today Hôm nay
 todo.remove Xóa các mục đã hoàn thành?
 todo.remove.x {count} mục sẽ bị xóa vĩnh viễn khỏi danh sách việc cần làm.
@@ -415,6 +447,9 @@ todo_no_status Không có trạng thái
 todo_open Hoạt động
 todo_reorder Sắp xếp lại các mục
 todo_reorder_end Thoát chế độ sắp xếp lại
+toggle.all Bật tất cả
+toggle.none Tắt tất cả
+toggle.some.x {on_count} trong {total_count} bật
 tomorrow Ngày mai
 unavailable Không có sẵn
 unit.day.x {n} ngày
@@ -424,6 +459,8 @@ unit.month.x {n} tháng
 unit.second.x {n} giây
 unit.week.x {n} tuần
 unit.year.x {n} năm
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Không rõ
 unlock Mở khóa
 update.announcement Đọc thông báo phát hành
@@ -434,6 +471,9 @@ update.install Cập nhật
 update.keep_backup Giữ bản sao lưu của phiên bản cuối cùng
 update.restore Để dễ dàng khôi phục lại phiên bản {version}
 update.skip Bỏ qua
+updates Cập nhật
+updates.count.x {count} bản cập nhật có sẵn
+updates.none Mới nhất
 wind.e Đ
 wind.ene ĐĐB
 wind.ese ĐĐN

@@ -144,6 +144,10 @@ date.weekday_short {E} {d}. {B1}
 day Dag
 delete Slett
 disarm Deaktivere
+discovered Enheter oppdaget
+discovered.count.o {count} enhet som skal legges til
+discovered.count.x {count} enheter som skal legges til
+discovered.none Ingen enheter å legge til
 distribution.classes Alle enheter må ha samme enhetsklasse. Funnet:
 distribution.domains Alle enheter må være fra samme domene. Funnet:
 distribution.empty Legg til entiteter som skal vises i fordelingsdiagrammet
@@ -338,6 +342,10 @@ range {d:1}. {B1:1} {y:1}–{d:2}. {B1:2} {y:2}
 range.month {d:1}.–{d:2}. {B1:2} {y:2}
 range.year {d:1}. {B1:1}–{d:2}. {B1:2} {y:2}
 remote.activity Nåværende aktivitet
+repairs Reparasjoner
+repairs.count.o {count} problem
+repairs.count.x {count} problemer
+repairs.none Ingen problemer
 repeat Gjenta
 repeat.after Etter
 repeat.count Slutt etter
@@ -402,6 +410,35 @@ style.full {W} {d}. {M} {y}
 style.long {d}. {M} {y}
 style.medium {d}. {B1} {y}
 style.short {dd}.{mm}.{y}
+summary.alarms.count.o {count} deaktivert
+summary.alarms.count.x {count} deaktivert
+summary.alerts Varsler
+summary.alerts.count.o {count} aktivt varsel
+summary.alerts.count.x {count} aktive varsler
+summary.batteries.count.o {count} lavt batteri
+summary.batteries.count.x {count} lave batterier
+summary.energy Dagens energi
+summary.light.count.o {count} på
+summary.light.count.x {count} på
+summary.light.none Alle av
+summary.locks.count.o {count} ulåst
+summary.locks.count.x {count} ulåst
+summary.maintenance.none Alt i orden
+summary.media_players Mediespillere
+summary.media_players.count.o {count} spiller
+summary.media_players.count.x {count} spiller
+summary.media_players.none Ingen medier spilles av
+summary.persons Tilstedeværelse
+summary.persons.count.o {count} person hjemme
+summary.persons.count.x {count} personer hjemme
+summary.persons.none Ingen hjemme
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problemer
+summary.security.none Alt sikkert
+summary.unavailable.count.o {count} utilgjengelig enhet
+summary.unavailable.count.x {count} utilgjengelige enheter
+summary.warnings.count.o {count} advarsel
+summary.warnings.count.x {count} advarsler
 sun.elevation Elevasjon
 sun.rising Soloppgang
 sun.setting Solnedgang
@@ -433,6 +470,10 @@ todo_no_status Ingen status
 todo_open Aktiv
 todo_reorder Endre rekkefølge
 todo_reorder_end Avslutt endring av rekkefølge
+toggle.all Alle på
+toggle.none Alle av
+toggle.some.o {on_count} av {total_count} på
+toggle.some.x {on_count} av {total_count} på
 tomorrow I morgen
 unavailable Utilgjengelig
 unit.day.o {n} døgn
@@ -449,6 +490,8 @@ unit.week.o {n} uke
 unit.week.x {n} uker
 unit.year.o {n} år
 unit.year.x {n} år
+units.2 {1} og {2}
+units.3 {1}, {2} og {3}
 unknown Ukjent
 unlock Lås opp
 update.announcement Les utgivelseskunngjøringen
@@ -459,6 +502,10 @@ update.install Oppdater
 update.keep_backup Ta sikkerhetskopi av siste versjon
 update.restore For enkel gjenoppretting til versjon {version}
 update.skip Hopp over
+updates Oppdateringer
+updates.count.o {count} oppdatering tilgjengelig
+updates.count.x {count} oppdateringer tilgjengelige
+updates.none Oppdatert
 wind.e Ø
 wind.ene ØNØ
 wind.ese ØSØ

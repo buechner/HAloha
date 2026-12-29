@@ -74,6 +74,12 @@ pub enum Press {
     /// Sends a command with the code in the card.
     Arm { card: Rc<str>, command: Command },
     Calendar { card: Rc<str>, turn: Turn },
+    /// Does what the configuration of a button says.
+    Act(Value),
+    /// Asks for a new timer in a list.
+    NewTimer(String),
+    /// Closes that window, after sending something.
+    Done(Option<Command>),
     /// Shows a text for a while.
     Note(&'static str),
     /// The same for a text that is made up.

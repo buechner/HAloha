@@ -1,4 +1,8 @@
 {
+ "no_page": {
+  "en": "This page of Home Assistant cannot be opened here",
+  "de": "Diese Seite von Home Assistant lässt sich hier nicht öffnen"
+ },
  "no_menu": {
   "en": "There is no side menu here",
   "de": "Ein Seitenmenü gibt es hier nicht"

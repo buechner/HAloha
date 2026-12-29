@@ -139,6 +139,10 @@ date.weekday_short {E} {d} {B}
 day Jour
 delete Supprimer
 disarm Désactiver
+discovered Appareils détectés
+discovered.count.o {count} appareil à ajouter
+discovered.count.x {count} appareils à ajouter
+discovered.none Aucun appareil à ajouter
 distribution.classes Toutes les entités doivent appartenir à la même classe d'appareil. Trouvé :
 distribution.domains Toutes les entités doivent appartenir au même domaine. Trouvé :
 distribution.empty Ajoutez des entités à afficher dans le graphique de distribution
@@ -331,6 +335,10 @@ range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 remote.activity Activité en cours
+repairs Corrections
+repairs.count.o {count} problème
+repairs.count.x {count} problèmes
+repairs.none Aucun problème
 repeat Répétition
 repeat.after Après
 repeat.count Se termine après
@@ -393,6 +401,35 @@ style.full {W} {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}
 style.short {dd}/{mm}/{y}
+summary.alarms.count.o {count} désarmée
+summary.alarms.count.x {count} désarmées
+summary.alerts Alertes
+summary.alerts.count.o {count} alerte active
+summary.alerts.count.x {count} alertes actives
+summary.batteries.count.o {count} batterie faible
+summary.batteries.count.x {count} batteries faibles
+summary.energy Énergie du jour
+summary.light.count.o {count} allumée
+summary.light.count.x {count} allumées
+summary.light.none Éteintes
+summary.locks.count.o {count} déverrouillée
+summary.locks.count.x {count} déverrouillées
+summary.maintenance.none Tout va bien
+summary.media_players Lecteurs multimédias
+summary.media_players.count.o {count} lecture en cours
+summary.media_players.count.x {count} lectures en cours
+summary.media_players.none Pas de lecture en cours
+summary.persons Présence
+summary.persons.count.o {count} personne à la maison
+summary.persons.count.x {count} personnes à la maison
+summary.persons.none Personne à la maison
+summary.problems.count.o {count} problème
+summary.problems.count.x {count} problèmes
+summary.security.none Sécurisé
+summary.unavailable.count.o {count} appareil indisponible
+summary.unavailable.count.x {count} appareils indisponibles
+summary.warnings.count.o {count} avertissement
+summary.warnings.count.x {count} avertissements
 sun.azimuth Azimut
 sun.elevation Élévation
 sun.rising Lever
@@ -414,6 +451,13 @@ timer.finish Terminer
 timer.pause Mettre en pause
 timer.set Définir
 timer.start Démarrer
+timers.add Ajouter un minuteur
+timers.duration Durée
+timers.finished {name} (terminé)
+timers.name Nom
+timers.none Aucun minuteur actif
+timers.paused {name} (en pause)
+timers.start Démarrer
 today Aujourd'hui
 todo.remove Supprimer les éléments terminés ?
 todo.remove.o {count} élément sera définitivement supprimé de la liste des tâches.
@@ -425,6 +469,10 @@ todo_no_status Aucun statut
 todo_open Actifs
 todo_reorder Réorganiser les éléments
 todo_reorder_end Quitter le mode réorganisation
+toggle.all Toutes allumées
+toggle.none Toutes éteintes
+toggle.some.o {on_count} sur {total_count} allumée
+toggle.some.x {on_count} sur {total_count} allumées
 tomorrow Demain
 unavailable Indisponible
 unit.day.o {n} jour
@@ -441,6 +489,8 @@ unit.week.o {n} semaine
 unit.week.x {n} semaines
 unit.year.o {n} an
 unit.year.x {n} ans
+units.2 {1} et {2}
+units.3 {1}, {2} et {3}
 unknown Inconnu
 unlock Déverrouiller
 update.announcement Lire l'annonce de la version
@@ -451,6 +501,10 @@ update.install Mettre à jour
 update.keep_backup Conserver une sauvegarde de la dernière version
 update.restore Afin de restaurer facilement vers la version {version}
 update.skip Ignorer
+updates Mises à jour
+updates.count.o {count} mise à jour disponible
+updates.count.x {count} mises à jour disponibles
+updates.none À jour
 wind.ene E-NE
 wind.ese E-SE
 wind.nne N-NE

@@ -143,6 +143,10 @@ date.weekday_short {E}, {d}. {B}
 day Päev
 delete Kustuta
 disarm Valvest maha
+discovered Avastatud seadmed
+discovered.count.o {count} lisatav seade
+discovered.count.x {count} lisatavat seadet
+discovered.none Lisatavaid seadmeid pole
 distribution.classes Kõigil olemitel peab olema sama seadmeklass. Leitud:
 distribution.domains Kõik olemid peavad olema samast domeenist. Leitud:
 distribution.empty Jaotuse kaardil kuvatavate olemite lisamine
@@ -339,6 +343,10 @@ range {d:1}. {B:1} {y:1} – {d:2}. {B:2} {y:2}
 range.month {d:1}.–{d:2}. {B:2} {y:2}
 range.year {d:1}. {B:1} – {d:2}. {B:2} {y:2}
 remote.activity Praegune tegevus
+repairs Parandused
+repairs.count.o {count} probleem
+repairs.count.x {count} probleemi
+repairs.none Probleeme pole
 repeat Korda
 repeat.after Pärast
 repeat.count Lõpeta pärast
@@ -404,6 +412,35 @@ style.full {W}, {d}. {M} {y}
 style.long {d}. {M} {y}
 style.medium {d}. {B} {y}
 style.short {dd}.{mm}.{yy}
+summary.alarms.count.o {count} valveta
+summary.alarms.count.x {count} valveta
+summary.alerts Hoiatused
+summary.alerts.count.o {count} aktiivne hoiatus
+summary.alerts.count.x {count} aktiivset hoiatust
+summary.batteries.count.o {count} tühi patarei
+summary.batteries.count.x {count} tühja patareidt
+summary.energy Tänane energia
+summary.light.count.o {count} põleb
+summary.light.count.x {count} põlevad
+summary.light.none Kõik välja lülitatud
+summary.locks.count.o {count} lukustamata
+summary.locks.count.x {count} lukustamata
+summary.maintenance.none Kõik on hästi
+summary.media_players Meediamängijad
+summary.media_players.count.o {count} mängib
+summary.media_players.count.x {count} mängivad
+summary.media_players.none Meediat ei esitata
+summary.persons Kohalolek
+summary.persons.count.o {count} inimene kodus
+summary.persons.count.x {count} inimest kodus
+summary.persons.none Kedagi pole kodus
+summary.problems.count.o {count} probleem
+summary.problems.count.x {count} probleemi
+summary.security.none Kõik on turvalised
+summary.unavailable.count.o {count} kättesaamatu seade
+summary.unavailable.count.x {count} kättesaamatut seadet
+summary.warnings.count.o {count} hoiatus
+summary.warnings.count.x {count} hoiatust
 sun.azimuth Asimuut
 sun.elevation Tõus
 sun.rising Tõuseb
@@ -427,6 +464,9 @@ timer.finish Lõpeta
 timer.pause Paus
 timer.set Määra
 timer.start Käivita
+timers.finished {name} (valmis)
+timers.none Aktiivseid taimereid pole
+timers.paused {name} (peatatud)
 today Täna
 todo.remove Kas kustutada lõpetatud kirjed?
 todo.remove.o {count} kirje kustutatakse lõplikult ülesannete loendist.
@@ -439,6 +479,10 @@ todo_no_status Olek puudub
 todo_open Aktiivne
 todo_reorder Kirjete ümberjärjestamine
 todo_reorder_end Ümberjärjestamise režiimist väljumine
+toggle.all Kõik sisse lülitatud
+toggle.none Kõik välja lülitatud
+toggle.some.o {on_count} hulgast {total_count} hulgas
+toggle.some.x {on_count} hulgast {total_count} hulgasl
 tomorrow Homme
 unavailable Kadunud
 unit.day.o {n} ööpäev
@@ -455,6 +499,8 @@ unit.week.o {n} nädal
 unit.week.x {n} nädalat
 unit.year.o {n} aasta
 unit.year.x {n} aastat
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Teadmata
 unlock Ava
 update.announcement Loe väljalaske teavet
@@ -465,4 +511,8 @@ update.install Uuenda
 update.keep_backup Säilita viimase versiooni varukoopia
 update.restore Versiooni {version} hõlpsaks taastamiseks
 update.skip Jäta vahele
+updates Uuendused
+updates.count.o {count} uuendus saadaval
+updates.count.x {count} uuendust saadaval
+updates.none Ajakohane
 yesterday Eile

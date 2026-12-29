@@ -172,6 +172,11 @@ date.weekday_short {E} {d}. {B}
 day Dan
 delete Obriši
 disarm Deaktiviraj
+discovered Otkriveni uređaji
+discovered.count.f {count} uređaja za dodavanje
+discovered.count.o {count} uređaj za dodavanje
+discovered.count.x {count} uređaja za dodavanje
+discovered.none Nema uređaja za dodavanje
 distribution.classes Svi entiteti moraju imati istu klasu uređaja. Pronađeno:
 distribution.domains Svi entiteti moraju biti iz istog domena. Pronađeno:
 distribution.empty Dodaj entitete za prikaz u grafikonu distribucije
@@ -370,6 +375,11 @@ range {dd:1}. {B:1} {y:1}. – {dd:2}. {B:2} {y:2}.
 range.month {dd:1}.–{dd:2}. {B:2} {y:2}.
 range.year {dd:1}. {B:1} – {dd:2}. {B:2} {y:2}.
 remote.activity Trenutna aktivnost
+repairs Popravke
+repairs.count.f {count} problema
+repairs.count.o {count} problem
+repairs.count.x {count} problema
+repairs.none Nema problema
 repeat Učestalost ponavljanja
 repeat.after Posle broja ponavljanja
 repeat.count Broj ponavljanja
@@ -436,6 +446,45 @@ style.full {W}, {d}. {M} {y}.
 style.long {d}. {M} {y}.
 style.medium {d}. {m}. {y}.
 style.short {d}. {m}. {y}.
+summary.alarms.count.f {count} deaktivirana alarma
+summary.alarms.count.o {count} deaktiviran alarm
+summary.alarms.count.x {count} deaktiviranih alarma
+summary.alerts Upozorenja
+summary.alerts.count.f {count} aktivna upozorenja
+summary.alerts.count.o {count} aktivno upozorenje
+summary.alerts.count.x {count} aktivnih upozorenja
+summary.batteries.count.f {count} prazne baterije
+summary.batteries.count.o {count} prazna baterija
+summary.batteries.count.x {count} praznih baterija
+summary.energy Potrošnja danas
+summary.light.count.f {count} uključene
+summary.light.count.o {count} uključena
+summary.light.count.x {count} uključenih
+summary.light.none Sve isključeno
+summary.locks.count.f {count} otključane brave
+summary.locks.count.o {count} otključana brava
+summary.locks.count.x {count} otključanih brava
+summary.maintenance.none Sve je u redu
+summary.media_players Medija plejeri
+summary.media_players.count.f {count} reprodukuju
+summary.media_players.count.o {count} reprodukuje
+summary.media_players.count.x {count} reprodukuje
+summary.media_players.none Nema reprodukcije
+summary.persons Prisutnost
+summary.persons.count.f {count} osobe kod kuće
+summary.persons.count.o {count} osoba kod kuće
+summary.persons.count.x {count} osoba kod kuće
+summary.persons.none Niko nije kod kuće
+summary.problems.count.f {count} problema
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problema
+summary.security.none Sve bezbedno
+summary.unavailable.count.f {count} nedostupna uređaja
+summary.unavailable.count.o {count} nedostupan uređaj
+summary.unavailable.count.x {count} nedostupnih uređaja
+summary.warnings.count.f {count} upozorenja
+summary.warnings.count.o {count} upozorenje
+summary.warnings.count.x {count} upozorenja
 sun.azimuth Azimut
 sun.elevation Ugaona visina
 sun.rising Izlazak
@@ -459,6 +508,13 @@ timer.finish Gotovo
 timer.pause Pauziraj
 timer.set Pokreni
 timer.start Pokreni
+timers.add Dodaj tajmer
+timers.duration Trajanje
+timers.finished {name} (završeno)
+timers.name Naziv
+timers.none Nema aktivnih tajmera
+timers.paused {name} (pauzirano)
+timers.start Pokreni
 today Danas
 todo.remove Obrisati završene stavke?
 todo.remove.f {count} stavke biće trajno obrisane sa liste.
@@ -472,6 +528,11 @@ todo_no_status Nema statusa
 todo_open U toku
 todo_reorder Promeni redosled stavki
 todo_reorder_end Izađi iz režima preraspoređivanja
+toggle.all Sve uključeno
+toggle.none Sve isključeno
+toggle.some.f {on_count} od {total_count} uključenо
+toggle.some.o {on_count} od {total_count} uključenо
+toggle.some.x {on_count} od {total_count} uključenо
 tomorrow Sutra
 unavailable Nedostupno
 unit.day.f {n} dana
@@ -495,6 +556,8 @@ unit.week.x {n} nedelja
 unit.year.f {n} godine
 unit.year.o {n} godina
 unit.year.x {n} godina
+units.2 {1} i {2}
+units.3 {1}, {2} i {3}
 unknown Nepoznato
 unlock Otključaj
 update.announcement Pročitajte detalje o izdanju
@@ -505,6 +568,11 @@ update.install Ažuriraj
 update.keep_backup Zadrži rezervnu kopiju poslednje verzije
 update.restore Omogućava brzi povratak na verziju {version} u slučaju neuspešne instalacije.
 update.skip Preskoči
+updates Ažuriranja
+updates.count.f {count} ažuriranja
+updates.count.o {count} ažuriranje
+updates.count.x {count} ažuriranja
+updates.none Ažurirano
 wind.e I
 wind.ene ISI
 wind.ese IJI

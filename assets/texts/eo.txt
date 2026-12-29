@@ -99,6 +99,8 @@ date.numeric {y}-{mm}-{dd}
 date.short {d} {B}
 date.weekday {W}, {d} {M}
 date.weekday_short {E}, {d} {B}
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 energy.other_devices.o {count} other device
@@ -134,12 +136,34 @@ pm ptm
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+repairs.count.o {count} issue
+repairs.count.x {count} issues
 seconds.24 {h}:{min}:{sec}
 settings.scene Scenoj
 style.full {W}, la {d}-a de {M} {y}
 style.long {y}-{M}-{dd}
 style.medium {y}-{B}-{dd}
 style.short {yy}-{mm}-{dd}
+summary.alarms.count.o {count} disarmed
+summary.alarms.count.x {count} disarmed
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.light.count.o {count} on
+summary.light.count.x {count} on
+summary.locks.count.o {count} unlocked
+summary.locks.count.x {count} unlocked
+summary.media_players.count.o {count} playing
+summary.media_players.count.x {count} playing
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
 target_temperature {name} cela temperaturo
 target_temperature_mode {name} cela temperaturo {mode}
 task.due Due date:
@@ -147,6 +171,8 @@ time.24 {h}:{min}
 todo.remove Remove completed items?
 todo.remove.o {count} item will be permanently removed from the to-do list.
 todo.remove.x {count} items will be permanently removed from the to-do list.
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
 unit.day.o {n} tago
 unit.day.x {n} tagoj
 unit.hour.o {n} horo
@@ -161,3 +187,7 @@ unit.week.o {n} semajno
 unit.week.x {n} semajnoj
 unit.year.o {n} jaro
 unit.year.x {n} jaroj
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
+updates.count.o {count} update available
+updates.count.x {count} updates available

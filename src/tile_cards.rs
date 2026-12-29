@@ -16,16 +16,16 @@ pub(crate) struct Alert;
 /// Milliseconds between two steps of a pulsing alert.
 const STEP: u64 = 100;
 
-fn vertical(card: &Value) -> bool {
+pub(crate) fn vertical(card: &Value) -> bool {
     flag(&card["vertical"], false)
 }
 
-fn size(card: &Value) -> GridSize {
+pub(crate) fn size(card: &Value) -> GridSize {
     let (columns, rows) = if vertical(card) { (3, 2) } else { (6, 1) };
     GridSize { columns: Some(6), rows: Some(rows), min_columns: columns, min_rows: rows }
 }
 
-fn masonry(card: &Value) -> f32 {
+pub(crate) fn masonry(card: &Value) -> f32 {
     if vertical(card) { 2.0 } else { 1.0 }
 }
 
@@ -95,7 +95,7 @@ pub(crate) fn target(ui: &Builder, action: &Value) -> (String, String) {
 }
 
 /// Whether the state is one to be warned about.
-fn is_active(entity: &Entity) -> bool {
+pub(crate) fn is_active(entity: &Entity) -> bool {
     let state = entity.state.as_str();
     match entity.domain() {
         "alarm_control_panel" => state == "triggered",

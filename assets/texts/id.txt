@@ -116,6 +116,9 @@ date.weekday_short {E}, {d} {B}
 day Siang
 delete Hapus
 disarm Nonaktifkan
+discovered Perangkat yang ditemukan
+discovered.count.x {count} perangkat untuk ditambahkan
+discovered.none Tidak ada perangkat yang dapat ditambahkan
 distribution.classes Semua entitas harus memiliki kelas perangkat yang sama. Ditemukan:
 distribution.domains Semua entitas harus berasal dari domain yang sama. Ditemukan:
 distribution.empty Tambahkan entitas untuk ditampilkan di bagan distribusi
@@ -307,6 +310,9 @@ range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 remote.activity Aktivitas saat ini
+repairs Perbaikan
+repairs.count.x {count} masalah
+repairs.none Tidak ada masalah
 repeat Berulang
 repeat.after Setelah
 repeat.count Berakhir setelah
@@ -373,6 +379,25 @@ style.full {W}, {dd} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}
 style.short {dd}/{mm}/{yy}
+summary.alarms.count.x {count} dinonaktifkan
+summary.alerts Peringatan
+summary.alerts.count.x {count} peringatan aktif
+summary.batteries.count.x {count} baterai hampir habis
+summary.energy Energi hari ini
+summary.light.count.x {count} nyala
+summary.light.none Semuanya mati
+summary.locks.count.x {count} tidak terkunci
+summary.maintenance.none Semuanya siap
+summary.media_players Pemutar media
+summary.media_players.count.x {count} diputar
+summary.media_players.none Tidak ada media diputar
+summary.persons Kehadiran
+summary.persons.count.x {count} orang di rumah
+summary.persons.none Tidak ada orang di rumah.
+summary.problems.count.x {count} masalah
+summary.security.none Semua aman
+summary.unavailable.count.x {count} perangkat tidak tersedia
+summary.warnings.count.x {count} peringatan
 sun.elevation Ketinggian
 sun.rising Terbit
 sun.setting Terbenam
@@ -404,6 +429,9 @@ todo_no_status Tidak ada status
 todo_open Aktif
 todo_reorder Susun ulang item
 todo_reorder_end Keluar dari mode susun ulang
+toggle.all Semua nyala
+toggle.none Semua mati
+toggle.some.x {on_count} dari {total_count} nyala
 tomorrow Besok
 unavailable Tidak tersedia
 unit.day.x {n} hari
@@ -413,6 +441,8 @@ unit.month.x {n} bulan
 unit.second.x {n} detik
 unit.week.x {n} minggu
 unit.year.x {n} tahun
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Tidak diketahui
 unlock Buka
 update.announcement Baca pengumuman rilis
@@ -423,6 +453,9 @@ update.install Perbarui
 update.keep_backup Cadangkan versi terakhir
 update.restore Untuk memulihkan dengan mudah ke versi {version}
 update.skip Lewatkan
+updates Pembaruan
+updates.count.x {count} pembaruan tersedia
+updates.none Terbaru
 wind.e T
 wind.ene TTL
 wind.ese TTg

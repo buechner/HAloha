@@ -144,6 +144,10 @@ date.weekday_short {B} {d}(a), {E}
 day Eguna
 delete Ezabatu
 disarm Desarmatua
+discovered Gailuak aurkitu dira
+discovered.count.o gailu bat gehitzeko
+discovered.count.x {count} gailu gehitzeko
+discovered.none Ez dago gailurik gehitzeko
 distribution.classes Entitate guztiak gailu klase berdinekoak izan behar dira. Aurkituak:
 distribution.domains Entitate guztiak domeinu berdinekoak izan behar dira. Aurkituak:
 distribution.empty Banaketa-diagraman bistaratzeko entitateak gehitu
@@ -342,6 +346,10 @@ range {y:1}(e)ko {B:1} {d:1}(a) – {y:2}(e)ko {B:2} {d:2}(a)
 range.month {y:1}(e)ko {B:1} {d:1}–{d:2}
 range.year {y:1}(e)ko {B:1} {d:1}(a) – {B:2} {d:2}(a)
 remote.activity Uneko jarduera
+repairs Konponketak
+repairs.count.o arazo bat
+repairs.count.x {count} arazo
+repairs.none Arazorik ez
 repeat Errepikatu
 repeat.after Ondoren
 repeat.count Amaitu ondoren
@@ -409,6 +417,35 @@ style.full {y}(e)ko {M}ren {d}(a), {W}
 style.long {y}(e)ko {M}ren {d}(a)
 style.medium {y}(e)ko {B} {d}(a)
 style.short {yy}/{m}/{d}
+summary.alarms.count.o {count} desarmatuta
+summary.alarms.count.x {count} desarmatuta
+summary.alerts Alertak
+summary.alerts.count.o alerta aktibo bat
+summary.alerts.count.x {count} alerta aktiboak
+summary.batteries.count.o {count} bateria gutxirekin
+summary.batteries.count.x {count} bateria gutxirekin
+summary.energy Gaurko energia
+summary.light.count.o {count} piztuta
+summary.light.count.x {count} piztuta
+summary.light.none Guztia itzalita
+summary.locks.count.o {count} desblokeatuta
+summary.locks.count.x {count} desblokeatuta
+summary.maintenance.none Dena ondo
+summary.media_players Multimedia erreproduzitzaileak
+summary.media_players.count.o {count} erreproduzitzen
+summary.media_players.count.x {count} erreproduzitzen
+summary.media_players.none Ez dago multimedia erreproduzitzen
+summary.persons Presentzia
+summary.persons.count.o pertsona bat etxean
+summary.persons.count.x {count} pertsona etxean
+summary.persons.none Ez dago inor etxean.
+summary.problems.count.o Arazo bat
+summary.problems.count.x {count} arazo
+summary.security.none Guztiak seguru
+summary.unavailable.count.o gailu ez-eskuragarri bat
+summary.unavailable.count.x {count} gailu ez-eskuragarri
+summary.warnings.count.o Abisu bat
+summary.warnings.count.x {count} abisu
 sun.azimuth Azimuta
 sun.elevation Altitudea
 sun.rising Igotzen
@@ -432,6 +469,10 @@ timer.finish Amaitu
 timer.pause Eten
 timer.set Ezarri
 timer.start Hasi
+timers.duration Iraupena
+timers.finished {name} (amaituta)
+timers.name Izena
+timers.paused {name} (pausatuta)
 today Gaur
 todo.remove Osatutako elementuak kendu?
 todo.remove.o elementua egitekoen zerrendatik behin betiko kenduko da.
@@ -443,6 +484,10 @@ todo_no_status Egoerarik gabe
 todo_open Aktiboa
 todo_reorder Elementuak berrantolatu
 todo_reorder_end Berrantolaketa modutik irten
+toggle.all Guztiak piztuta
+toggle.none Guztiak itzalita
+toggle.some.o {total_count}-etik {on_count} piztuta
+toggle.some.x {total_count}-etik {on_count} piztuta
 tomorrow Bihar
 unavailable Ez dago erabilgarri
 unit.day.o {n} egun
@@ -459,6 +504,8 @@ unit.week.o {n} aste
 unit.week.x {n} aste
 unit.year.o {n} urte
 unit.year.x {n} urte
+units.2 {1} eta {2}
+units.3 {1}, {2} eta {3}
 unknown Ezezaguna
 unlock Desblokeatu
 update.announcement Irakurri argitalpen-iragarpena
@@ -469,6 +516,10 @@ update.install Eguneratu
 update.keep_backup Azken bertsioaren babeskopia gorde
 update.restore {version} bertsiora erraz leheneratzeko
 update.skip Saltatu
+updates Eguneraketak
+updates.count.o eguneraketa bat eskuragarri
+updates.count.x {count} eguneraketa eskuragarri
+updates.none Eguneratuta
 wind.ene EIE
 wind.ese EHE
 wind.n I

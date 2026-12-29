@@ -119,6 +119,8 @@ date.short {d} {B}
 date.weekday {W} {d} {M}
 date.weekday_short {E} {d} {B}
 disarm Skakel Af
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 effect Effek
@@ -169,6 +171,8 @@ pm nm.
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+repairs.count.o {count} issue
+repairs.count.x {count} issues
 repeat.on Herhaal maandeliks
 seconds.24 {h}:{min}:{sec}
 settings.automation Outomatisering
@@ -181,6 +185,26 @@ style.full {W} {dd} {M} {y}
 style.long {dd} {M} {y}
 style.medium {dd} {B} {y}
 style.short {y}-{mm}-{dd}
+summary.alarms.count.o {count} disarmed
+summary.alarms.count.x {count} disarmed
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.light.count.o {count} on
+summary.light.count.x {count} on
+summary.locks.count.o {count} unlocked
+summary.locks.count.x {count} unlocked
+summary.media_players.count.o {count} playing
+summary.media_players.count.x {count} playing
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
 sun.elevation Hoogte
 sun.rising Stygende
 sun.setting Instelling
@@ -189,6 +213,8 @@ time.24 {h}:{min}
 todo.remove Remove completed items?
 todo.remove.o {count} item will be permanently removed from the to-do list.
 todo.remove.x {count} items will be permanently removed from the to-do list.
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
 unavailable Nie beskikbaar nie
 unit.day.o {n} dag
 unit.day.x {n} dae
@@ -204,9 +230,13 @@ unit.week.o {n} week
 unit.week.x {n} weke
 unit.year.o {n} jaar
 unit.year.x {n} jaar
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Onbekend
 unlock Sluit oop
 update.automatic Cumasaíodh nuashonruithe uathoibríocha don mhír seo; níl fáil air, mar sin, gan bacadh leis. Is féidir leat an nuashonrú seo a shuiteáil anois nó fanacht go ndéanfaidh Cúntóir Baile é go huathoibríoch.
+updates.count.o {count} update available
+updates.count.x {count} updates available
 wind.e O
 wind.ene ONO
 wind.ese OSO

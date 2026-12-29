@@ -144,6 +144,10 @@ date.weekday_short {B} {d}., {E}
 day nappal
 delete Törlés
 disarm Hatástalanít
+discovered Felfedezett eszközök
+discovered.count.o {count} hozzáadható eszköz
+discovered.count.x {count} hozzáadható eszköz
+discovered.none Nincs hozzáadható eszköz
 distribution.classes Minden entitásnak azonos eszközosztállyal kell rendelkeznie. Talált:
 distribution.domains Minden entitásnak azonos tartományból kell származnia. Talált:
 distribution.empty Entitások hozzáadása a megoszlásdiagram megjelenítéséhez
@@ -342,6 +346,10 @@ range {y:1}. {B:1} {d:1}. – {y:2}. {B:2} {d:2}.
 range.month {y:1}. {B:1} {d:1}–{d:2}.
 range.year {y:1}. {B:1} {d:1}. – {B:2} {d:2}.
 remote.activity Jelenlegi tevékenység
+repairs Javítások
+repairs.count.o {count} probléma
+repairs.count.x {count} probléma
+repairs.none Nincs probléma
 repeat Ismétlődés
 repeat.after Alkalom
 repeat.count Adott alkalom után
@@ -407,6 +415,35 @@ style.full {y}. {M} {d}., {W}
 style.long {y}. {M} {d}.
 style.medium {y}. {B} {d}.
 style.short {y}. {mm}. {dd}.
+summary.alarms.count.o {count} hatástalanítva
+summary.alarms.count.x {count} hatástalanítva
+summary.alerts Riasztások
+summary.alerts.count.o {count} aktív riasztás
+summary.alerts.count.x {count} aktív riasztás
+summary.batteries.count.o {count} lemerült akkumulátor
+summary.batteries.count.x {count} lemerült akkumulátor
+summary.energy Mai energiafogyasztás
+summary.light.count.o {count} bekapcsolva
+summary.light.count.x {count} bekapcsolva
+summary.light.none Minden kikapcsolva
+summary.locks.count.o {count} nyitva
+summary.locks.count.x {count} nyitva
+summary.maintenance.none Minden rendben
+summary.media_players Médialejátszók
+summary.media_players.count.o {count} lejátszás alatt
+summary.media_players.count.x {count} lejátszás alatt
+summary.media_players.none Nincs lejátszott média
+summary.persons Jelenlét
+summary.persons.count.o {count} fő otthon
+summary.persons.count.x {count} fő otthon
+summary.persons.none Nincs senki otthon
+summary.problems.count.o {count} probléma
+summary.problems.count.x {count} probléma
+summary.security.none Minden biztonságban
+summary.unavailable.count.o {count} nem elérhető eszköz
+summary.unavailable.count.x {count} nem elérhető eszköz
+summary.warnings.count.o {count} figyelmeztetés
+summary.warnings.count.x {count} figyelmeztetés
 sun.azimuth Azimut
 sun.elevation Magasság
 sun.rising Napkelte
@@ -430,6 +467,13 @@ timer.finish Befejezés
 timer.pause Szünet
 timer.set Beállítás
 timer.start Indítás
+timers.add Időzítő hozzáadása
+timers.duration Időtartam
+timers.finished {name} (befejeződött)
+timers.name Név
+timers.none Nincsenek aktív időzítők
+timers.paused {name} (szüneteltetve)
+timers.start Indítás
 today Ma
 todo.remove Törli az elkészült tételeket?
 todo.remove.o {count} tétel véglegesen törlésre kerül a teendők listájáról.
@@ -442,6 +486,10 @@ todo_no_status Nincs állapot
 todo_open Aktív
 todo_reorder Tételek átrendezése
 todo_reorder_end Kilépés az átrendezési módból
+toggle.all Mind bekapcsolva
+toggle.none Mind kikapcsolva
+toggle.some.o {on_count} / {total_count} bekapcsolva
+toggle.some.x {on_count} / {total_count} bekapcsolva
 tomorrow Holnap
 unavailable Nem elérhető
 unit.day.o {n} nap
@@ -458,6 +506,8 @@ unit.week.o {n} hét
 unit.week.x {n} hét
 unit.year.o {n} év
 unit.year.x {n} év
+units.2 {1} és {2}
+units.3 {1}, {2} és {3}
 unknown Ismeretlen
 unlock Kinyit
 update.announcement Tekintse meg a kiadási megjegyzéseket
@@ -468,6 +518,10 @@ update.install Frissítés
 update.keep_backup Az előző verzió biztonsági mentésének megőrzése
 update.restore A(z) {version} verzióra való egyszerű visszaállításhoz
 update.skip Kihagyás
+updates Frissítések
+updates.count.o {count} frissítés elérhető
+updates.count.x {count} frissítés elérhető
+updates.none Naprakész
 wind.e K
 wind.ene K-ÉK
 wind.ese K-DK

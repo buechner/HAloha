@@ -96,7 +96,7 @@ pub(crate) fn common_domain(group: &Entity) -> Option<&str> {
 /// Whether the state is in the first row of the window instead of its middle.
 pub(crate) fn has_row(entity: &Entity) -> bool {
     match entity.domain() {
-        "automation" | "calendar" | "counter" | "image" | "person" | "remote" | "scene" | "sun" | "update" => true,
+        "automation" | "calendar" | "counter" | "image" | "person" | "remote" | "scene" | "sun" | "timer_list" | "update" => true,
         "group" => !common_domain(entity).is_some_and(|domain| {
             matches!(
                 domain,
@@ -171,6 +171,7 @@ impl Builder<'_> {
             "image" => self.whole_picture(entity, BELOW, w),
             "remote" => self.activities(entity, w),
             "sun" => self.sun(entity, w),
+            "timer_list" => self.timer_window(entity, BELOW, w),
             "update" => return self.update(entity, w),
             _ => self.member_tiles(entity, BELOW, w),
         };

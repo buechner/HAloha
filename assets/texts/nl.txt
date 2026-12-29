@@ -143,6 +143,10 @@ date.weekday_short {E} {d} {B}
 day Dag
 delete Verwijderen
 disarm Schakel uit
+discovered Ontdekte apparaten
+discovered.count.o {count} apparaat om toe te voegen
+discovered.count.x {count} apparaten om toe te voegen
+discovered.none Geen apparaten om toe te voegen
 distribution.classes Alle entiteiten moeten dezelfde apparaatklasse hebben. Aangetroffen:
 distribution.domains Alle entiteiten moeten uit hetzelfde domein komen. Aangetroffen:
 distribution.empty Voeg entiteiten toe om in de verdelingsgrafiek te tonen.
@@ -332,6 +336,10 @@ range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 remote.activity Huidige activiteit
+repairs Reparaties
+repairs.count.o {count} probleem
+repairs.count.x {count} problemen
+repairs.none Geen problemen
 repeat Herhaling
 repeat.after Na
 repeat.count Eindigt na
@@ -394,6 +402,35 @@ style.full {W} {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}
 style.short {dd}-{mm}-{y}
+summary.alarms.count.o {count} uitgeschakeld
+summary.alarms.count.x {count} uitgeschakeld
+summary.alerts Waarschuwingen
+summary.alerts.count.o {count} actieve melding
+summary.alerts.count.x {count} actieve meldingen
+summary.batteries.count.o {count} batterij bijna leeg
+summary.batteries.count.x {count} batterijen bijna leeg
+summary.energy Energie vandaag
+summary.light.count.o {count} aan
+summary.light.count.x {count} aan
+summary.light.none Alles uit
+summary.locks.count.o {count} ontgrendeld
+summary.locks.count.x {count} ontgrendeld
+summary.maintenance.none Alles in orde
+summary.media_players Mediaspelers
+summary.media_players.count.o {count} speelt af
+summary.media_players.count.x {count} spelen af
+summary.media_players.none Geen mediaweergave
+summary.persons Aanwezigheid
+summary.persons.count.o {count} persoon thuis
+summary.persons.count.x {count} personen thuis
+summary.persons.none Niemand thuis
+summary.problems.count.o {count} probleem
+summary.problems.count.x {count} problemen
+summary.security.none Alles veilig
+summary.unavailable.count.o {count} niet beschikbaar apparaat
+summary.unavailable.count.x {count} niet beschikbare apparaten
+summary.warnings.count.o {count} waarschuwing
+summary.warnings.count.x {count} waarschuwingen
 sun.azimuth Azimut
 sun.elevation Hoogtehoek
 sun.rising Opkomst
@@ -417,6 +454,13 @@ timer.finish Voltooien
 timer.pause Pauze
 timer.set Stel in
 timer.start Starten
+timers.add Timer toevoegen
+timers.duration Duur
+timers.finished {name} (gereed)
+timers.name Naam
+timers.none Geen actieve timers
+timers.paused {name} (gepauzeerd)
+timers.start Starten
 today Vandaag
 todo.remove Verwijder voltooide items?
 todo.remove.o {count} item wordt definitief verwijderd van de takenlijst.
@@ -429,6 +473,10 @@ todo_no_status Geen status
 todo_open Actief
 todo_reorder Items herordenen
 todo_reorder_end Verlaat de modus voor opnieuw ordenen
+toggle.all Alles aan
+toggle.none Alles uit
+toggle.some.o {on_count} van {total_count} aan
+toggle.some.x {on_count} van {total_count} aan
 tomorrow Morgen
 unavailable Niet beschikbaar
 unit.day.o {n} dag
@@ -445,6 +493,8 @@ unit.week.o {n} week
 unit.week.x {n} weken
 unit.year.o {n} jaar
 unit.year.x {n} jaar
+units.2 {1} en {2}
+units.3 {1}, {2} en {3}
 unknown Onbekend
 unlock Ontgrendel
 update.announcement Release-aankondiging lezen
@@ -455,6 +505,9 @@ update.install Bijwerken
 update.keep_backup Bewaar een back-up van de laatste versie
 update.restore Om eenvoudig te herstellen naar versie {version}
 update.skip Overslaan
+updates.count.o {count} update beschikbaar
+updates.count.x {count} updates beschikbaar
+updates.none Up-to-date
 wind.e O
 wind.ene ONO
 wind.ese OZO

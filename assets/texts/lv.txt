@@ -155,6 +155,9 @@ date.weekday_short {E1}, {d}. {B}
 day Diena
 delete Dzēst
 disarm Atslēgt
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
+discovered.count.z {count} devices to add
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 door_done Gatavs
@@ -299,6 +302,11 @@ range {y:1}. gada {d:1}. {B:1} – {y:2}. gada {d:2}. {B:2}
 range.month {y:1}. gada {d:1}.–{d:2}. {B:2}
 range.year {y:1}. gada {d:1}. {B:1} – {d:2}. {B:2}
 remote.activity Pašreizējā darbība
+repairs Problēmu novēršana
+repairs.count.o {count} problēma
+repairs.count.x {count} problēmas
+repairs.count.z {count} problēmas
+repairs.none Nav nevienas problēmas
 repeat Atkārtot
 repeat.after Pēc
 repeat.count Beidzas pēc
@@ -358,6 +366,38 @@ style.full {W1}, {y}. gada {d}. {M}
 style.long {y}. gada {d}. {M}
 style.medium {y}. gada {d}. {B}
 style.short {dd}.{mm}.{yy}
+summary.alarms.count.o {count} disarmed
+summary.alarms.count.x {count} disarmed
+summary.alarms.count.z {count} disarmed
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.alerts.count.z {count} active alerts
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.batteries.count.z {count} low batteries
+summary.energy Šodienas enerģija
+summary.light.count.o {count} on
+summary.light.count.x {count} on
+summary.light.count.z {count} on
+summary.locks.count.o {count} unlocked
+summary.locks.count.x {count} unlocked
+summary.locks.count.z {count} unlocked
+summary.maintenance.none Viss labi
+summary.media_players.count.o {count} playing
+summary.media_players.count.x {count} playing
+summary.media_players.count.z {count} playing
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.persons.count.z {count} people home
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.problems.count.z {count} problems
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.unavailable.count.z {count} unavailable devices
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
+summary.warnings.count.z {count} warnings
 sun.azimuth Azimuts
 sun.elevation Augstums
 sun.rising Aust
@@ -378,6 +418,9 @@ todo.remove.o {count} item will be permanently removed from the to-do list.
 todo.remove.x {count} items will be permanently removed from the to-do list.
 todo.remove.z {count} items will be permanently removed from the to-do list.
 todo_empty Tev nav darāmo darbu!
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
+toggle.some.z {on_count} of {total_count} on
 tomorrow Rītdien
 unavailable Nepieejams
 unit.day.o {n} diena
@@ -401,6 +444,8 @@ unit.week.z {n} nedēļu
 unit.year.o {n} gads
 unit.year.x {n} gadi
 unit.year.z {n} gadu
+units.2 {1} un {2}
+units.3 {1}, {2} un {3}
 unknown Nezināms
 unlock Atslēgt
 update.announcement Lasīt relīzes paziņojumu
@@ -411,6 +456,11 @@ update.install Atjaunināt
 update.keep_backup Paturēt pašreizējās versijas rezerves kopiju
 update.restore Lai vienāršāk varētu atjaunot versiju {version}
 update.skip Izlaist
+updates Atjauninājumi
+updates.count.o {count} atjauninājums pieejams
+updates.count.x {count} atjauninājumi pieejami
+updates.count.z {count} atjauninājumi pieejami
+updates.none Nav atjauninājumu
 wind.e A
 wind.ene AZA
 wind.ese ADA

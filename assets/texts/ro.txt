@@ -169,6 +169,9 @@ date.weekday_short {E}, {d} {B}
 day Zi
 delete Șterge
 disarm Dezarmează
+discovered.count.f {count} dispozitive de adăugat
+discovered.count.o {count} dispozitiv de adăugat
+discovered.count.x {count} de dispozitive de adăugat
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 door_confirm Confirmați deschiderea?
@@ -321,6 +324,10 @@ range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 remote.activity Activitate curentă
+repairs Remedieri
+repairs.count.f {count} probleme
+repairs.count.o {count} problemă
+repairs.count.x {count} de probleme
 repeat Repetă
 repeat.after Dupa
 repeat.count Se termină după
@@ -385,6 +392,44 @@ style.full {W}, {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}
 style.short {dd}.{mm}.{y}
+summary.alarms.count.f {count} dezarmate
+summary.alarms.count.o {count} dezarmată
+summary.alarms.count.x {count} de alarme dezarmate
+summary.alerts Alerte
+summary.alerts.count.f {count} alerte active
+summary.alerts.count.o {count} alertă activă
+summary.alerts.count.x {count} de alerte active
+summary.batteries.count.f {count} baterii descărcate
+summary.batteries.count.o {count} baterie descărcată
+summary.batteries.count.x {count} de baterii descărcate
+summary.energy Energia de astăzi
+summary.light.count.f {count} aprinse
+summary.light.count.o {count} aprinsă
+summary.light.count.x {count} de lumini aprinse
+summary.light.none Toate oprite
+summary.locks.count.f {count} descuiate
+summary.locks.count.o {count} descuiată
+summary.locks.count.x {count} de încuietori descuiate
+summary.maintenance.none Totul este în regulă
+summary.media_players Playere media
+summary.media_players.count.f {count} în redare
+summary.media_players.count.o {count} în redare
+summary.media_players.count.x {count} în redare
+summary.media_players.none Nu se redă niciun conținut media
+summary.persons Prezență
+summary.persons.count.f {count} persoane acasă
+summary.persons.count.o {count} persoană acasă
+summary.persons.count.x {count} de persoane acasă
+summary.persons.none Nimeni acasă
+summary.problems.count.f {count} probleme
+summary.problems.count.o {count} problemă
+summary.problems.count.x {count} de probleme
+summary.unavailable.count.f {count} dispozitive indisponibile
+summary.unavailable.count.o {count} dispozitiv indisponibil
+summary.unavailable.count.x {count} de dispozitive indisponibile
+summary.warnings.count.f {count} avertismente
+summary.warnings.count.o {count} avertisment
+summary.warnings.count.x {count} avertismente
 sun.azimuth Azimut
 sun.elevation Elevație
 sun.rising Răsare
@@ -413,6 +458,11 @@ todo_no_status Fără stare
 todo_open Activ
 todo_reorder Reordonare elemente
 todo_reorder_end Ieși din modul de reordonare
+toggle.all Toate pornite
+toggle.none Toate oprite
+toggle.some.f {on_count} din {total_count} pornite
+toggle.some.o {on_count} din {total_count} pornit
+toggle.some.x {on_count} din {total_count} pornite
 tomorrow Mâine
 unavailable Indisponibil
 unit.day.f {n} zile
@@ -436,6 +486,8 @@ unit.week.x {n} de săptămâni
 unit.year.f {n} ani
 unit.year.o {n} an
 unit.year.x {n} de ani
+units.2 {1} și {2}
+units.3 {1}, {2}, {3}
 unknown Necunoscut
 unlock Descuie
 update.announcement Citește notele de lansare
@@ -445,6 +497,9 @@ update.clear Șterge actualizări omise
 update.install Actualizare
 update.keep_backup Păstrează un backup al versiunii anterioare
 update.skip Sari peste
+updates.count.f {count} actualizări disponibile
+updates.count.o {count} actualizare disponibilă
+updates.count.x {count} de actualizări disponibile
 wind.nnw NNV
 wind.nw NV
 wind.ssw SSV

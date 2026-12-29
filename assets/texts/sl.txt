@@ -186,6 +186,10 @@ date.weekday_short {E}, {d}. {B}
 day Dan
 delete Izbriši
 disarm Izklopi
+discovered.count.f {count} devices to add
+discovered.count.o {count} device to add
+discovered.count.t {count} devices to add
+discovered.count.x {count} devices to add
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 door_confirm Res odprem?
@@ -355,6 +359,10 @@ range {d:1}. {B:1} {y:1}–{d:2}. {B:2} {y:2}
 range.month {d:1}.–{d:2}. {B:2} {y:2}
 range.year {d:1}. {B:1}–{d:2}. {B:2} {y:2}
 remote.activity Trenutna aktivnost
+repairs.count.f {count} issues
+repairs.count.o {count} issue
+repairs.count.t {count} issues
+repairs.count.x {count} issues
 repeat Ponavljanje
 repeat.after Po
 repeat.count Konec po
@@ -419,6 +427,50 @@ style.full {W}, {d}. {M} {y}
 style.long {d}. {M} {y}
 style.medium {d}. {B} {y}
 style.short {d}. {m}. {y}
+summary.alarms.count.f {count} disarmed
+summary.alarms.count.o {count} disarmed
+summary.alarms.count.t {count} disarmed
+summary.alarms.count.x {count} disarmed
+summary.alerts.count.f {count} active alerts
+summary.alerts.count.o {count} active alert
+summary.alerts.count.t {count} active alerts
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.f {count} slabe baterije
+summary.batteries.count.o {count} slaba baterija
+summary.batteries.count.t {count} slabi bateriji
+summary.batteries.count.x {count} slabih baterij
+summary.energy Današnja energija
+summary.light.count.f {count} on
+summary.light.count.o {count} on
+summary.light.count.t {count} on
+summary.light.count.x {count} on
+summary.light.none Vse izklopljene
+summary.locks.count.f {count} odklenjene
+summary.locks.count.o {count} odklenjena
+summary.locks.count.t {count} odklenjeni
+summary.locks.count.x {count} odklenjenih
+summary.media_players Medijski predvajalniki
+summary.media_players.count.f {count} playing
+summary.media_players.count.o {count} playing
+summary.media_players.count.t {count} playing
+summary.media_players.count.x {count} playing
+summary.media_players.none Ne predvaja se nič
+summary.persons.count.f {count} osebe doma
+summary.persons.count.o {count} oseba doma
+summary.persons.count.t {count} osebi doma
+summary.persons.count.x {count} ljudi doma
+summary.problems.count.f {count} problems
+summary.problems.count.o {count} problem
+summary.problems.count.t {count} problems
+summary.problems.count.x {count} problems
+summary.unavailable.count.f {count} nedosegljive naprave
+summary.unavailable.count.o {count} nedosegljiva naprava
+summary.unavailable.count.t {count} nedosegljivi napravi
+summary.unavailable.count.x {count} nedosegljivih naprav
+summary.warnings.count.f {count} warnings
+summary.warnings.count.o {count} warning
+summary.warnings.count.t {count} warnings
+summary.warnings.count.x {count} warnings
 sun.azimuth Azimut
 sun.elevation Višina
 sun.rising Se dviguje
@@ -451,6 +503,12 @@ todo_no_status Brez statusa
 todo_open Aktiven
 todo_reorder Preuredi elemente
 todo_reorder_end Zapustite način preurejanja
+toggle.all Vklopi vse
+toggle.none Izklopi vse
+toggle.some.f {on_count} of {total_count} on
+toggle.some.o {on_count} of {total_count} on
+toggle.some.t {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
 unavailable Ni na voljo
 unit.day.f {n} dni
 unit.day.o {n} dan
@@ -480,6 +538,8 @@ unit.year.f {n} let
 unit.year.o {n} leto
 unit.year.t {n} leti
 unit.year.x {n} let
+units.2 {1} in {2}
+units.3 {1}, {2} in {3}
 unknown Neznano
 unlock Odkleni
 update.announcement Preberite obvestilo o izdaji
@@ -488,6 +548,11 @@ update.backup Ustvari varnostno kopijo
 update.clear Počisti preskočeno
 update.install Posodobi
 update.skip Preskoči
+updates Posodobitve
+updates.count.f {count} updates available
+updates.count.o {count} update available
+updates.count.t {count} updates available
+updates.count.x {count} updates available
 wind.e Vzhod
 wind.ene Vzhod-severovzhod
 wind.ese Vzhod-jugovzhod

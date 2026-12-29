@@ -144,6 +144,10 @@ date.weekday_short {E1}, {d}. {B1}
 day Tag
 delete Löschen
 disarm Deaktivieren
+discovered Entdeckte Geräte
+discovered.count.o {count} Gerät zum Hinzufügen
+discovered.count.x {count} Geräte zum Hinzufügen
+discovered.none Keine Geräte zum Hinzufügen
 distribution.classes Alle Entitäten müssen derselben Geräteklasse angehören. Gefunden:
 distribution.domains Alle Entitäten müssen aus derselben Domain stammen. Gefunden:
 distribution.empty Füge Entitäten hinzu, die im Verteilungsdiagramm angezeigt werden sollen.
@@ -315,6 +319,7 @@ no_history Kein Zustandsverlauf gefunden.
 no_join Player können hier noch nicht gruppiert werden
 no_media_browser Der Medienbrowser ist hier noch nicht verfügbar
 no_menu Ein Seitenmenü gibt es hier nicht
+no_page Diese Seite von Home Assistant lässt sich hier nicht öffnen
 no_search Eine Suche gibt es hier nicht
 no_statistics Keine Statistik gefunden.
 no_websites Webseiten lassen sich hier nicht öffnen
@@ -353,6 +358,10 @@ range {d:1}. {B1:1} {y:1} – {d:2}. {B1:2} {y:2}
 range.month {d:1}.–{d:2}. {B1:2} {y:2}
 range.year {d:1}. {B1:1} – {d:2}. {B1:2} {y:2}
 remote.activity Aktuelle Aktivität
+repairs Reparaturen
+repairs.count.o {count} Problem
+repairs.count.x {count} Probleme
+repairs.none Keine Probleme
 repeat Wiederholen
 repeat.after Nach
 repeat.count Ende nach
@@ -420,6 +429,35 @@ style.full {W}, {d}. {M} {y}
 style.long {d}. {M} {y}
 style.medium {dd}.{mm}.{y}
 style.short {dd}.{mm}.{yy}
+summary.alarms.count.o {count} deaktiviert
+summary.alarms.count.x {count} deaktiviert
+summary.alerts Warnmeldungen
+summary.alerts.count.o {count} aktiver Alarm
+summary.alerts.count.x {count} aktive Alarme
+summary.batteries.count.o {count} niedriger Batteriestand
+summary.batteries.count.x {count} niedrige Batteriestände
+summary.energy Heutige Energie
+summary.light.count.o {count} ein
+summary.light.count.x {count} ein
+summary.light.none Alle aus
+summary.locks.count.o {count} entriegelt
+summary.locks.count.x {count} entriegelt
+summary.maintenance.none Alles in Ordnung
+summary.media_players Mediaplayer
+summary.media_players.count.o {count} Wiedergabe
+summary.media_players.count.x {count} Wiedergaben
+summary.media_players.none Keine Wiedergabe
+summary.persons Anwesenheit
+summary.persons.count.o {count} Person zuhause
+summary.persons.count.x {count} Personen zuhause
+summary.persons.none Niemand zuhause
+summary.problems.count.o {count} Problem
+summary.problems.count.x {count} Probleme
+summary.security.none Alles sicher
+summary.unavailable.count.o {count} nicht verfügbares Gerät
+summary.unavailable.count.x {count} nicht verfügbare Geräte
+summary.warnings.count.o {count} Warnung
+summary.warnings.count.x {count} Warnungen
 sun.azimuth Azimut
 sun.rising Aufgang
 sun.setting Untergang
@@ -443,6 +481,12 @@ timer.finish Beenden
 timer.pause Pausieren
 timer.set Stellen
 timer.start Starten
+timers.add Timer hinzufügen
+timers.duration Dauer
+timers.finished {name} (Abgelaufen)
+timers.none Keine aktiven Timer
+timers.paused {name} (Pausiert)
+timers.start Starten
 today Heute
 todo.remove Erledigte Einträge entfernen?
 todo.remove.o {count} Eintrag wird dauerhaft von der To-do-Liste entfernt.
@@ -455,6 +499,10 @@ todo_no_status Kein Status
 todo_open Aktiv
 todo_reorder Einträge neu anordnen
 todo_reorder_end Modus zum Neuanordnen beenden
+toggle.all Alle ein
+toggle.none Alle aus
+toggle.some.o {on_count} von {total_count} ein
+toggle.some.x {on_count} von {total_count} ein
 tomorrow Morgen
 unavailable Nicht verfügbar
 unit.day.o {n} Tag
@@ -471,6 +519,8 @@ unit.week.o {n} Woche
 unit.week.x {n} Wochen
 unit.year.o {n} Jahr
 unit.year.x {n} Jahre
+units.2 {1}, {2}
+units.3 {1}, {2} und {3}
 unknown Unbekannt
 unlock Entriegeln
 update.announcement Versionshinweise lesen
@@ -481,6 +531,9 @@ update.install Aktualisieren
 update.keep_backup Backup der letzten Version behalten
 update.restore Zur einfachen Wiederherstellung von Version {version}
 update.skip Überspringen
+updates.count.o {count} Update verfügbar
+updates.count.x {count} Updates verfügbar
+updates.none Auf dem neuesten Stand
 wind.e O
 wind.ene ONO
 wind.ese OSO

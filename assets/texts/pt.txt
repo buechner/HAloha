@@ -143,6 +143,10 @@ date.weekday_short {E}, {d} de {B}
 day Dia
 delete Eliminar
 disarm Desarmar
+discovered Dispositivos descobertos
+discovered.count.o {count} dispositivo a adicionar
+discovered.count.x {count} dispositivos a adicionar
+discovered.none Não há dispositivos a adicionar
 distribution.classes Todas as entidades devem ter a mesma classe de dispositivo. Encontrado:
 distribution.domains Todas as entidades devem ser do mesmo domínio. Encontrado:
 distribution.empty Adicionar entidades a apresentar no gráfico de distribuição
@@ -336,6 +340,10 @@ range {d:1} de {B:1} de {y:1} – {d:2} de {B:2} de {y:2}
 range.month {d:1} – {d:2} de {B:2} de {y:2}
 range.year {d:1} de {B:1} – {d:2} de {B:2} de {y:2}
 remote.activity Atividade atual
+repairs Correções
+repairs.count.o {count} problema
+repairs.count.x {count} problemas
+repairs.none Sem problemas
 repeat Repetir
 repeat.after Após
 repeat.count Terminar após
@@ -402,6 +410,35 @@ style.full {W}, {d} de {M} de {y}
 style.long {d} de {M} de {y}
 style.medium {d} de {B} de {y}
 style.short {dd}/{mm}/{y}
+summary.alarms.count.o {count} desarmado
+summary.alarms.count.x {count} desarmados
+summary.alerts Alertas
+summary.alerts.count.o {count} alerta ativo
+summary.alerts.count.x {count} alertas ativos
+summary.batteries.count.o {count} bateria fraca
+summary.batteries.count.x {count} baterias fracas
+summary.energy Energia de hoje
+summary.light.count.o {count} ligada
+summary.light.count.x {count} ligadas
+summary.light.none Todas desligadas
+summary.locks.count.o {count} trancada
+summary.locks.count.x {count} trancadas
+summary.maintenance.none Tudo bem
+summary.media_players Leitores multimédia
+summary.media_players.count.o {count} em reprodução
+summary.media_players.count.x {count} em reprodução
+summary.media_players.none Sem reprodução de multimédia
+summary.persons Presença
+summary.persons.count.o {count} pessoa em casa
+summary.persons.count.x {count} pessoas em casa
+summary.persons.none Niguém em casa
+summary.problems.count.o {count} problema
+summary.problems.count.x {count} problemas
+summary.security.none Todos seguros
+summary.unavailable.count.o {count} dispositivo indisponível
+summary.unavailable.count.x {count} dispositivos indisponíveis
+summary.warnings.count.o {count} aviso
+summary.warnings.count.x {count} avisos
 sun.azimuth Azimute
 sun.elevation Elevação
 sun.rising Nascer do Sol
@@ -425,6 +462,13 @@ timer.finish Terminar
 timer.pause Pausa
 timer.set Definir
 timer.start Iniciar
+timers.add Adicionar temporizador
+timers.duration Duração
+timers.finished {name} (concluído)
+timers.name Nome
+timers.none Não há temporizadores ativos
+timers.paused {name} (em pausa)
+timers.start Iniciar
 today Hoje
 todo.remove Remover itens concluídos?
 todo.remove.o {count} item serão permanentemente removidos da lista de tarefas.
@@ -437,6 +481,10 @@ todo_no_status Sem estado
 todo_open Ativo
 todo_reorder Arrastar e largar
 todo_reorder_end Sair do modo de reordenação
+toggle.all Tudo ligado
+toggle.none Tudo desligado
+toggle.some.o {on_count} de {total_count} em
+toggle.some.x {on_count} de {total_count} em
 tomorrow Amanhã
 unavailable Indisponível
 unit.day.o {n} dia
@@ -453,6 +501,8 @@ unit.week.o {n} semana
 unit.week.x {n} semanas
 unit.year.o {n} ano
 unit.year.x {n} anos
+units.2 {1} e {2}
+units.3 {1}, {2} e {3}
 unknown Desconhecido
 unlock Desbloquear
 update.announcement Ler a publicação de lançamento
@@ -463,6 +513,10 @@ update.install Atualizar
 update.keep_backup Manter uma cópia de segurança da última versão
 update.restore Para restaurar facilmente a versão {version}
 update.skip Ignorar
+updates Atualizações
+updates.count.o {count} atualização disponível
+updates.count.x {count} atualizações disponíveis
+updates.none Atualizado
 wind.nnw NNO
 wind.nw NO
 wind.ssw SSO

@@ -172,6 +172,11 @@ date.weekday_short {mm}-{dd}, {E}
 day Diena
 delete Ištrinti
 disarm Išjungti
+discovered Aptikti prietaisai
+discovered.count.f {count} prietaisai, kuriuos reikia pridėti
+discovered.count.o {count} prietaisas, kurį reikia pridėti
+discovered.count.x {count} prietaisų, kuriuos reikia pridėti
+discovered.none Nėra prietaisų, kuriuos būtų galima pridėti
 distribution.classes Visi subjektai turi turėti tą pačią prietaiso klasę. Rasta:
 distribution.domains Visi subjektai turi būti iš to paties domeno. Rasta:
 distribution.empty Pridėti subjektų, kurie bus rodomi paskirstymo diagramoje
@@ -371,6 +376,11 @@ range {y:1}-{mm:1}-{dd:1} – {y:2}-{mm:2}-{dd:2}
 range.month {y:1}-{mm:1}-{dd:1} – {y:2}-{mm:2}-{dd:2}
 range.year {y:1}-{mm:1}-{dd:1} – {y:2}-{mm:2}-{dd:2}
 remote.activity Dabartinė veikla
+repairs Remontai
+repairs.count.f {count} problemos
+repairs.count.o {count} problema
+repairs.count.x {count} problemų
+repairs.none Jokių problemų
 repeat Kartoti
 repeat.after Po
 repeat.count Pabaigti po
@@ -437,6 +447,45 @@ style.full {y} m. {M1} {d} d., {W}
 style.long {y} m. {M1} {d} d.
 style.medium {y}-{mm}-{dd}
 style.short {y}-{mm}-{dd}
+summary.alarms.count.f {count} atjungti
+summary.alarms.count.o {count} atjungtas
+summary.alarms.count.x {count} atjungta
+summary.alerts Įspėjimai
+summary.alerts.count.f {count} aktyvūs įspėjimai
+summary.alerts.count.o {count} aktyvus įspėjimas
+summary.alerts.count.x {count} aktyvūs įspėjimai
+summary.batteries.count.f {count} išsikrovusios baterijos
+summary.batteries.count.o {count} išsikrovusi baterija
+summary.batteries.count.x {count} išsikrovusių baterijų
+summary.energy Šiandienos energija
+summary.light.count.f {count} įjungtas
+summary.light.count.o {count} įjungtas
+summary.light.count.x {count} įjungtas
+summary.light.none Viskas išjungta
+summary.locks.count.f {count} atrakintas
+summary.locks.count.o {count} atrakintas
+summary.locks.count.x {count} atrakintas
+summary.maintenance.none Viskas gerai
+summary.media_players Medijos grotuvai
+summary.media_players.count.f {count} groja
+summary.media_players.count.o {count} groja
+summary.media_players.count.x {count} groja
+summary.media_players.none Nėra grojančios medijos
+summary.persons Buvimas
+summary.persons.count.f {count} žmonės namai
+summary.persons.count.o {count} asmuo namai
+summary.persons.count.x {count} žmonės namai
+summary.persons.none Nieko nėra namuose
+summary.problems.count.f {count} problemos
+summary.problems.count.o {count} problema
+summary.problems.count.x {count} problemos
+summary.security.none Visi saugūs
+summary.unavailable.count.f {count} nepasiekiami prietaisai
+summary.unavailable.count.o {count} nepasiekiamas prietaisas
+summary.unavailable.count.x {count} nepasiekiamų prietaisų
+summary.warnings.count.f {count} įspėjimai
+summary.warnings.count.o {count} įspėjimas
+summary.warnings.count.x {count} įspėjimai
 sun.azimuth Azimutas
 sun.elevation Aukštis
 sun.rising Kyla
@@ -460,6 +509,13 @@ timer.finish Baigti
 timer.pause Pauzė
 timer.set Nustatyti
 timer.start Paleisti
+timers.add Pridėti laikmatį
+timers.duration Trukmė
+timers.finished {name} (baigta)
+timers.name Vardas
+timers.none Nėra aktyvių laikmačių
+timers.paused {name} (pristabdyta)
+timers.start Pradėti
 today Šiandien
 todo.remove Pašalinti užbaigtus elementus?
 todo.remove.f {count} elementai bus visam laikui ištrinti iš darbų sąrašo.
@@ -473,6 +529,11 @@ todo_no_status Nėra būsenos
 todo_open Aktyvus
 todo_reorder Pertvarkyti elementus
 todo_reorder_end Išeikite iš pertvarkymo režimo
+toggle.all Viskas įjungta
+toggle.none Viskas išjungta
+toggle.some.f {on_count} iš {total_count} įjungta
+toggle.some.o {on_count} iš {total_count} įjungta
+toggle.some.x {on_count} iš {total_count} įjungta
 tomorrow Rytoj
 unavailable Nepasiekiamas
 unit.day.f {n} dienos
@@ -496,6 +557,8 @@ unit.week.x {n} savaičių
 unit.year.f {n} metai
 unit.year.o {n} metai
 unit.year.x {n} metų
+units.2 {1} ir {2}
+units.3 {1} {2} ir {3}
 unknown Nežinoma
 unlock Atrakinti
 update.announcement Skaitykite pranešimą apie išleidimą
@@ -506,6 +569,11 @@ update.install Atnaujinti
 update.keep_backup Išsaugokite paskutinės versijos atsarginę kopiją
 update.restore Kad būtų lengva atkurti versiją {version}
 update.skip Praleisti
+updates Atnaujinimai
+updates.count.f {count} atnaujinimai pasiekiami
+updates.count.o {count} atnaujinimas pasiekiamas
+updates.count.x {count} atnaujinimų pasiekiama
+updates.none Atnaujinta
 wind.e R
 wind.ene RŠR
 wind.ese RPR

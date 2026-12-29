@@ -69,6 +69,8 @@ pub struct App {
     /// What reaches beyond the window with the details.
     detail_above: Rc<VecModel<Item>>,
     page: Page,
+    /// Whether the window for a new timer leads back to that of its list.
+    nested: bool,
     /// Histories that nobody shows any more. Events may still be on their way.
     dropped: Vec<Feed>,
     question: Option<Effect>,
@@ -131,6 +133,11 @@ struct FirstTap {
 }
 
 /// How long a second tap may take, as in Home Assistant.
+/// Pages of Home Assistant itself. The path of an own dashboard has a hyphen.
+const BUILT_IN: [&str; 16] = [
+    "app", "calendar", "climate", "config", "energy", "history", "home", "light", "logbook", "maintenance", "map", "media-browser", "profile",
+    "security", "todo", "marketplace",
+];
 const DOUBLE_TAP: Duration = Duration::from_millis(250);
 /// The same for graphs, which do not wait for it.
 const DOUBLE_GRAPH_TAP: Duration = Duration::from_millis(400);
@@ -195,6 +202,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         graph: None,
         detail_above,
         page: Page::Main,
+        nested: false,
         dropped: vec![],
         question: None,
         menu: vec![],
@@ -390,7 +398,8 @@ impl App {
             Event::Registry(result, ids) => self.store.set_registry(&result, &ids),
             Event::Areas(areas) => self.store.areas = Some(areas),
             Event::Targets(targets) => self.store.targets = targets,
-            Event::User(id) => self.store.user = id,
+            Event::User(id, admin) => (self.store.user, self.store.admin) = (id, admin),
+            Event::Summaries(summaries) => self.store.summaries = summaries,
             Event::Zones(zones) => self.store.zones = zones,
             // The persons come first, and their names count.
             Event::People(people) => {
@@ -460,6 +469,9 @@ impl App {
                 self.store.logbook.clear();
                 self.store.targets = Default::default();
                 self.store.areas = None;
+                self.store.summaries = Default::default();
+                (self.store.repairs, self.store.discovered) = (None, None);
+                self.store.timers.clear();
                 self.store.links.clear();
                 self.store.zones.clear();
                 // The connection is new or has dropped them.
@@ -870,6 +882,20 @@ impl App {
                 let today = calendar::today(now());
                 self.store.shown.entry(card.clone()).or_insert_with(start).turn(turn, today);
             }
+            Press::Act(action) => self.perform(None, &action),
+            Press::NewTimer(list) => {
+                self.nested = self.details.is_some();
+                self.graph = None;
+                self.open_details(list);
+                self.page = Page::NewTimer;
+            }
+            Press::Done(command) => {
+                command.into_iter().for_each(|c| (self.send)(c));
+                self.page = Page::Main;
+                if !self.nested {
+                    self.details = None;
+                }
+            }
             Press::Note(text) => self.toast(text, 10),
             Press::Tell(text) => self.toast(&text, 10),
             Press::Backup(on) => self.store.typed.backup = Some(on),
@@ -1044,6 +1070,10 @@ impl App {
     fn navigate(&mut self, path: &str) {
         let path = path.split(['?', '#']).next().unwrap_or("");
         let parts: Vec<&str> = path.split('/').filter(|p| !p.is_empty()).collect();
+        if path.starts_with('/') && parts.first().is_some_and(|p| BUILT_IN.contains(p)) {
+            // Trying it would only close the dashboard.
+            return self.toast(format::text(&self.store, "no_page"), 4);
+        }
         let (dashboard, view) = match (path.starts_with('/'), parts.as_slice()) {
             (true, [dashboard, view @ ..]) => {
                 (Some(*dashboard).filter(|d| *d != "lovelace").map(str::to_string), view.first().copied())
@@ -1150,6 +1180,8 @@ impl App {
         let large = entity.is_some_and(|e| details::is_large(&e.id));
         window.set_details_wide(self.graph.is_some() || entity.is_some_and(|e| details::has_row(e) || self.page != Page::Main));
         window.set_details_full(self.graph.is_some());
+        let asks = self.page == Page::NewTimer && self.graph.is_none();
+        window.set_details_small(asks);
         let mut controls =
             entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.page));
         if let Some(card) = &self.graph {
@@ -1180,7 +1212,7 @@ impl App {
         self.wanted = view.pictures.clone();
         self.load_pictures(view.pictures, now);
         // Closing this view must not end what a card needs in another one.
-        let shared = |f: &Feed| matches!(f, Feed::Forecast { .. } | Feed::Todo { .. });
+        let shared = |f: &Feed| matches!(f, Feed::Forecast { .. } | Feed::Todo { .. } | Feed::Timers { .. });
         if view.feeds.iter().any(shared) {
             let own = crate::client::feeds_of(&self.dashboard);
             view.feeds.retain(|f| !shared(f) || !own.contains(f));
@@ -1294,7 +1326,7 @@ impl App {
                 (format::state_content(&self.store, entity, &Value::Null, now), format::relative_time(&self.store, entity.last_changed, now))
             });
             window.set_details(Details {
-                name: format::name(entity, &Value::Null).into(),
+                name: if asks { format::text(&self.store, "timers.add").into() } else { format::name(entity, &Value::Null).into() },
                 state: state.into(),
                 icon: format::icon(&self.store, entity, &Value::Null).into(),
                 color: slint::Color::from_argb_encoded(0xff00_0000 | rgb),
@@ -1303,8 +1335,9 @@ impl App {
                 toggle: if own.is_some() { 0 } else { switch.toggle },
                 two_buttons: switch.buttons,
                 chart: large && self.page == Page::Main && details::has_history(&entity.id),
-                back: self.page != Page::Main,
-                graph: false,
+                back: self.page != Page::Main && (!asks || self.nested),
+                // Nothing else is known about a new timer.
+                graph: asks,
                 page: if self.page == Page::Attributes { format::text(&self.store, "more.details") } else { "" }.into(),
             });
         }

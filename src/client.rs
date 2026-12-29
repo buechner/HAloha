@@ -17,6 +17,8 @@ use crate::pictures::{self, Pixels, Request};
 use crate::sparkline::Footer;
 use crate::statistic_card;
 use crate::statistics;
+use crate::summaries::{self, Summaries, Summary};
+use crate::timer_list;
 use crate::targets::{self, Targets};
 use crate::{plant_card, todo_card};
 use crate::store::{Feed, domain};
@@ -51,8 +53,10 @@ pub enum Event {
     Targets(Targets),
     /// The areas of the dashboard, by their ID.
     Areas(HashMap<String, Area>),
-    /// ID of the user who is logged in.
-    User(Option<String>),
+    /// ID of the user who is logged in, and whether this is an administrator.
+    User(Option<String>, bool),
+    /// What the summaries of the home count.
+    Summaries(Summaries),
     /// Zones that location conditions ask for.
     Zones(Zones),
     /// Names of users by their ID.
@@ -124,6 +128,9 @@ enum Pending {
     Options,
     Areas,
     Devices,
+    /// All states, to find what summaries count.
+    States,
+    Repairs,
     Panels,
     /// The views of another dashboard.
     Views(String),
@@ -333,6 +340,11 @@ impl Socket {
         Ok(())
     }
 
+    async fn ask_for_repairs(&mut self) -> Result<()> {
+        self.request(json!({"type": "repairs/list_issues"}), Pending::Repairs).await?;
+        Ok(())
+    }
+
     async fn subscribe_feed(&mut self, feed: Feed) -> Result<u64> {
         let message = match &feed {
             Feed::Forecast { entity, kind } => {
@@ -388,6 +400,13 @@ impl Socket {
             Feed::Scripts => json!({"type": "get_services"}),
             Feed::Candidates { .. } => json!({"type": "get_states"}),
             Feed::Places => json!({"type": "config/area_registry/list"}),
+            Feed::Timers { entity } => json!({"type": "timer_list/item/subscribe", "entity_id": entity}),
+            Feed::Repairs => {
+                // The event only says that something has changed.
+                self.ask_for_repairs().await?;
+                json!({"type": "subscribe_events", "event_type": "repairs_issue_registry_updated"})
+            }
+            Feed::Discovered => json!({"type": "config_entries/flow/subscribe"}),
             Feed::Logbook { entities, hours, .. } => {
                 self.ask_for_people().await?;
                 let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
@@ -467,6 +486,8 @@ struct Rooms {
     areas: Option<Value>,
     devices: Option<Value>,
     entities: Option<(Value, BTreeSet<String>)>,
+    summaries: BTreeSet<Summary>,
+    states: Option<Vec<summaries::Known>>,
 }
 
 /// Loads an image without holding up the connection.
@@ -522,7 +543,7 @@ async fn session(
         if answer["id"] == id {
             socket.user = answer["result"]["name"].clone();
             socket.admin = answer["result"]["is_admin"] == true;
-            emit(Event::User(answer["result"]["id"].as_str().map(str::to_string)));
+            emit(Event::User(answer["result"]["id"].as_str().map(str::to_string), socket.admin));
             break;
         }
     }
@@ -580,6 +601,20 @@ async fn session(
                             let entries = json!({"type": "config/entity_registry/get_entries", "entity_ids": &more});
                             socket.request(entries, Pending::Entries(more)).await?;
                         }
+                        for (entity, there) in timer_list::changed(&message["event"]) {
+                            let feed = Feed::Timers { entity };
+                            let known = feeds.iter().find(|(_, f)| **f == feed).map(|(id, _)| *id);
+                            if let (false, Some(id)) = (there, known) {
+                                // Home Assistant has already forgotten it.
+                                feeds.remove(&id);
+                                retry.push(feed);
+                            } else if there && retry.contains(&feed) {
+                                retry.retain(|f| *f != feed);
+                                feeds.insert(socket.subscribe_feed(feed.clone()).await?, feed);
+                            }
+                        }
+                    } else if let Some(Feed::Repairs) = feeds.get(&id) {
+                        socket.ask_for_repairs().await?;
                     } else if let Some(feed) = feeds.get(&id) {
                         emit(Event::Feed(feed.clone(), message["event"].clone()));
                     } else if id == profile {
@@ -618,6 +653,14 @@ async fn session(
                         }
                         rooms.iter_mut().for_each(|w| w.entities = Some((r.clone(), ids.clone())));
                         finish_rooms(&mut rooms, &links, &places, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                    }
+                    (Some(Pending::States), r) => {
+                        let states = summaries::known(&r.unwrap_or(Value::Null));
+                        rooms.iter_mut().for_each(|w| w.states = Some(states.clone()));
+                        finish_rooms(&mut rooms, &links, &places, &mut socket, &mut subscriptions, &options.language, emit).await?;
+                    }
+                    (Some(Pending::Repairs), Ok(r)) if feeds.values().any(|f| *f == Feed::Repairs) => {
+                        emit(Event::Feed(Feed::Repairs, json!({"count": summaries::problems(&r)})));
                     }
                     // Without the right to see them, the areas stay empty.
                     (Some(Pending::Areas), r) => {
@@ -674,6 +717,7 @@ async fn session(
                         let with_options = entities_with_options(&config);
                         let needed = areas::needed(&config);
                         let targets = targets::wanted(&config);
+                        let summed = summaries::wanted(&config);
                         links = links::wanted(&config);
                         places = Places::of(&config);
                         finds_lists = needs_lists(&config);
@@ -701,8 +745,19 @@ async fn session(
                             );
                         }
                         // Answers for the areas of the last dashboard no longer count.
-                        socket.pending.retain(|_, p| !matches!(p, Pending::Registry(_) | Pending::Entries(_) | Pending::Areas | Pending::Devices | Pending::Panels | Pending::Views(_)));
-                        rooms = (!needed.is_empty() || !targets.is_empty() || links.needs_rooms() || places.needs_areas()).then_some(Rooms { needed, targets, areas: None, devices: None, entities: None });
+                        socket.pending.retain(|_, p| !matches!(p, Pending::Registry(_) | Pending::Entries(_) | Pending::Areas | Pending::Devices | Pending::States | Pending::Panels | Pending::Views(_)));
+                        rooms = (!needed.is_empty() || !targets.is_empty() || links.needs_rooms() || places.needs_areas() || !summed.is_empty()).then_some(Rooms {
+                            needed,
+                            targets,
+                            areas: None,
+                            devices: None,
+                            entities: None,
+                            states: summaries::needs_states(&summed).then_some(None).unwrap_or(Some(vec![])),
+                            summaries: summed,
+                        });
+                        if rooms.as_ref().is_some_and(|r| r.states.is_none()) {
+                            socket.request(json!({"type": "get_states"}), Pending::States).await?;
+                        }
                         if rooms.is_some() {
                             socket.request(json!({"type": "config/area_registry/list"}), Pending::Areas).await?;
                             socket.request(json!({"type": "config/device_registry/list"}), Pending::Devices).await?;
@@ -730,7 +785,8 @@ async fn session(
                                 .request(json!({"type": "config/entity_registry/get_entries", "entity_ids": with_options}), Pending::Options)
                                 .await?;
                         }
-                        for feed in wanted {
+                        let allowed = |feed: &Feed| socket.admin || !matches!(feed, Feed::Repairs | Feed::Discovered);
+                        for feed in wanted.into_iter().filter(allowed).collect::<Vec<_>>() {
                             if let Some(after) = refresh_after(&feed) {
                                 periodic.push((feed.clone(), Instant::now() + after));
                                 socket.request_statistics_info(feed).await?;
@@ -780,7 +836,8 @@ async fn session(
                     (Some(Pending::Feed(feed)), Err(error)) => {
                         // Only if this is not left over from an earlier dashboard.
                         if feeds.remove(&id).is_some() {
-                            if error["code"] == "invalid_entity_id" {
+                            let waits = matches!(feed, Feed::Timers { .. }) && error["code"] != "unknown_command";
+                            if waits || error["code"] == "invalid_entity_id" {
                                 retry.push(feed.clone());
                             }
                             // An empty result ends the loading message.
@@ -926,7 +983,7 @@ async fn finish_rooms(
     language: &str,
     emit: &impl Fn(Event),
 ) -> Result<()> {
-    let Some(Rooms { needed, targets, areas: Some(list), devices: Some(devices), entities: Some(_) }) = rooms.as_ref() else {
+    let Some(Rooms { needed, targets, areas: Some(list), devices: Some(devices), entities: Some(_), summaries, states: Some(states) }) = rooms.as_ref() else {
         return Ok(());
     };
     let Some((registry, mut ids)) = rooms.as_ref().and_then(|r| r.entities.clone()) else { return Ok(()) };
@@ -934,6 +991,15 @@ async fn finish_rooms(
     let targets = targets::resolve(targets, list, devices, &registry);
     emit(Event::Links(links.rooms(list, devices, &registry)));
     find_places(places, &registry, list, &ids, socket, subscriptions, emit).await?;
+    if !summaries.is_empty() {
+        let found = Summaries::find(summaries, states, &registry, list);
+        // They are only counted, so they need no names and icons.
+        let more: Vec<String> = found.entities().into_iter().filter(|id| !ids.contains(id)).collect();
+        if !more.is_empty() {
+            subscriptions.push(socket.request(json!({"type": "subscribe_entities", "entity_ids": more}), Pending::Subscribe).await?);
+        }
+        emit(Event::Summaries(found));
+    }
     *rooms = None;
     let mut more = areas::entities(&areas);
     more.extend(targets.targets.values().flat_map(|t| t.entities.iter().cloned()));

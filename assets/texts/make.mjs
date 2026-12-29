@@ -110,6 +110,20 @@ function build(language) {
     ["log.devices_gone", "ui.card.logbook.device_not_found"],
     ["energy.other_devices", `${energy}.energy_devices_detail_graph.other_devices`],
     ["todo.remove", "ui.panel.lovelace.cards.todo-list.delete_confirm_text"],
+    ["toggle.some", "ui.card.toggle-group.some_on"],
+    ["repairs.count", "ui.card.repairs.count_issues"],
+    ["updates.count", "ui.card.updates.count_updates"],
+    ["discovered.count", "ui.card.discovered-devices.count_devices"],
+    ["summary.alerts.count", "ui.card.home-summary.count_active_alerts"],
+    ["summary.light.count", "ui.card.home-summary.count_lights_on"],
+    ["summary.locks.count", "ui.card.home-summary.count_locks_unlocked"],
+    ["summary.alarms.count", "ui.card.home-summary.count_alarms_disarmed"],
+    ["summary.warnings.count", "ui.card.home-summary.count_warnings"],
+    ["summary.media_players.count", "ui.card.home-summary.count_media_playing"],
+    ["summary.batteries.count", "ui.card.home-summary.count_maintenance_low_battery_issues"],
+    ["summary.problems.count", "ui.card.home-summary.count_maintenance_problem_issues"],
+    ["summary.unavailable.count", "ui.card.home-summary.count_maintenance_issues_unavailable_battery_entities"],
+    ["summary.persons.count", "ui.card.home-summary.count_persons_home"],
   ]) {
     if (!own[from]) continue;
     for (const [kind, text] of Object.entries(plurals(own[from], kinds))) put(`${key}.${LETTERS[kind]}`, text.replace("{number}", "{count}"));
@@ -246,6 +260,9 @@ function build(language) {
     const format = new Intl.NumberFormat(language, { style: "unit", unit, unitDisplay: "long" });
     for (const kind of kinds) out[`unit.${unit}.${LETTERS[kind]}`] = format.formatToParts(sample[kind]).map((p) => (p.type === "integer" ? "{n}" : p.value)).join("");
   }
+  const joined = new Intl.ListFormat(language, { type: "unit", style: "long" });
+  put("units.2", joined.format(["{1}", "{2}"]));
+  put("units.3", joined.format(["{1}", "{2}", "{3}"]));
 
   // Numbers.
   const number = (n) => new Intl.NumberFormat(language).formatToParts(n);

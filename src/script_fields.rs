@@ -352,6 +352,18 @@ pub(crate) fn catch(command: Command) -> Result<Command, Command> {
     if id.contains(FIELD) { Ok(command) } else { Err(command) }
 }
 
+/// The fields of a new timer in a list, which has a window of its own.
+pub(crate) const TIMER_TIME: &str = "duration.=duration";
+pub(crate) const TIMER_NAME: &str = "input_text.=name";
+
+/// Hours, minutes and seconds of a new timer as they are typed, and its name.
+pub(crate) fn new_timer(store: &Store) -> ([String; 3], String) {
+    let form = &store.typed.fields;
+    let known = |key: &str| form.data.as_ref().and_then(|d| d.get(key));
+    let parts = form.durations.get("duration").cloned().unwrap_or_else(|| duration(known("duration").unwrap_or(&json!({"minutes": 5}))));
+    (parts, known("name").and_then(Value::as_str).unwrap_or("").to_string())
+}
+
 pub(crate) fn is_field(id: &str) -> bool {
     id.contains(FIELD)
 }
@@ -461,6 +473,12 @@ pub(crate) fn prepare(store: &mut Store, open: Option<&str>) {
                 }
                 store.typed.stand_in = fresh;
             }
+        }
+        "timer_list" => {
+            let data = store.typed.fields.data.get_or_insert_with(|| Map::from_iter([("duration".to_string(), json!({"minutes": 5}))]));
+            let state = data.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+            let attributes = Map::from_iter([("mode".to_string(), json!("text"))]);
+            store.entities.insert(TIMER_NAME.into(), Entity { id: TIMER_NAME.into(), state, attributes, ..Default::default() });
         }
         "script" => {
             let Some(definition) = definition(store, &entity.id) else { return };

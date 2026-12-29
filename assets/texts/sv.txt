@@ -144,6 +144,10 @@ date.weekday_short {E} {d} {B}
 day Dag
 delete Radera
 disarm Larma av
+discovered Enheter upptäckta
+discovered.count.o {count} enhet att lägga till
+discovered.count.x {count} enheter att lägga till
+discovered.none Inga enheter att lägga till
 distribution.classes Alla entiteter måste ha samma enhetsklass. Hittade:
 distribution.domains Alla entiteter måste vara från samma domän. Hittade:
 distribution.empty Lägg till entiteter att visa i fördelningsdiagrammet
@@ -338,6 +342,10 @@ range {d:1} {B:1} {y:1}–{d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1}–{d:2} {B:2} {y:2}
 remote.activity Nuvarande aktivitet
+repairs Lagningar
+repairs.count.o {count} problem
+repairs.count.x {count} problem
+repairs.none Inga problem
 repeat Upprepa
 repeat.after Efter
 repeat.count Sluta efter
@@ -403,6 +411,35 @@ style.full {W} {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}
 style.short {y}-{mm}-{dd}
+summary.alarms.count.o {count} avlarmad
+summary.alarms.count.x {count} avlarmade
+summary.alerts Varningar
+summary.alerts.count.o {count} aktiv varning
+summary.alerts.count.x {count} aktiva varningar
+summary.batteries.count.o {count} låg batterinivå
+summary.batteries.count.x {count} låga batterinivåer
+summary.energy Dagens energi
+summary.light.count.o {count} på
+summary.light.count.x {count} på
+summary.light.none Allt avstängt
+summary.locks.count.o {count} olåst
+summary.locks.count.x {count} olåsta
+summary.maintenance.none Allt bra
+summary.media_players Mediaspelare
+summary.media_players.count.o {count} spelar
+summary.media_players.count.x {count} spelar
+summary.media_players.none Ingen media spelas upp
+summary.persons Närvaro
+summary.persons.count.o {count} person hemma
+summary.persons.count.x {count} personer hemma
+summary.persons.none Ingen hemma
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problem
+summary.security.none Allt säkert
+summary.unavailable.count.o {count} otillgänglig enhet
+summary.unavailable.count.x {count} otillgängliga enheter
+summary.warnings.count.o {count} varning
+summary.warnings.count.x {count} varningar
 sun.azimuth Azimut
 sun.elevation Solhöjd
 sun.rising Soluppgång
@@ -426,6 +463,13 @@ timer.finish Slutför
 timer.pause Pausa
 timer.set Ställ in
 timer.start Starta
+timers.add Lägg till timer
+timers.duration Varaktighet
+timers.finished {name} (färdig)
+timers.name Namn
+timers.none Inga aktiva timers
+timers.paused {name} (pausad)
+timers.start Starta
 today I dag
 todo.remove Ta bort slutförda uppgifter?
 todo.remove.o {count} uppgift kommer att tas bort permanent från att-göra-listan.
@@ -438,6 +482,10 @@ todo_no_status Ingen status
 todo_open Aktiva
 todo_reorder Ändra ordning på uppgifter
 todo_reorder_end Avsluta omordningsläge
+toggle.all Alla på
+toggle.none Alla av
+toggle.some.o {on_count} av {total_count} på
+toggle.some.x {on_count} av {total_count} på
 tomorrow I morgon
 unavailable Otillgänglig
 unit.day.o {n} dygn
@@ -454,6 +502,8 @@ unit.week.o {n} vecka
 unit.week.x {n} veckor
 unit.year.o {n} år
 unit.year.x {n} år
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Okänd
 unlock Lås upp
 update.announcement Läs versionsinformation
@@ -464,6 +514,10 @@ update.install Uppdatera
 update.keep_backup Spara säkerhetskopia av den senaste versionen
 update.restore För att enkelt återställa till version {version}
 update.skip Hoppa över
+updates Uppdateringar
+updates.count.o {count} uppdatering tillgänglig
+updates.count.x {count} uppdateringar tillgängliga
+updates.none Uppdaterad
 wind.e Ö
 wind.ene ÖNÖ
 wind.ese ÖSÖ

@@ -172,6 +172,11 @@ date.weekday_short {E}, {d} {B1}
 day День
 delete Удалить
 disarm Снять с охраны
+discovered Обнаружено
+discovered.count.f {count} устройства
+discovered.count.m {count} устройств
+discovered.count.o {count} устройство
+discovered.none Нет новых устройств
 distribution.classes Все объекты должны иметь один и тот же класс устройства. Найдено:
 distribution.domains Все объекты должны принадлежать к одному домену. Найдено:
 distribution.empty Добавьте объекты для отображения на графике распределения.
@@ -374,6 +379,11 @@ range {d:1} {B1:1} {y:1} г. – {d:2} {B1:2} {y:2} г.
 range.month {d:1}–{d:2} {B1:2} {y:2} г.
 range.year {d:1} {B1:1} – {d:2} {B1:2} {y:2} г.
 remote.activity Текущая активность
+repairs Устранение проблем
+repairs.count.f {count} проблемы
+repairs.count.m {count} проблем
+repairs.count.o {count} проблема
+repairs.none Проблем нет
 repeat Повторять
 repeat.after Указать количество повторений
 repeat.count Заканчивается после
@@ -441,6 +451,45 @@ style.full {W}, {d} {M1} {y} г.
 style.long {d} {M1} {y} г.
 style.medium {d} {B1} {y} г.
 style.short {dd}.{mm}.{y}
+summary.alarms.count.f {count} снято с охраны
+summary.alarms.count.m {count} снято с охраны
+summary.alarms.count.o {count} снято с охраны
+summary.alerts Предупреждения
+summary.alerts.count.f {count} активных оповещения
+summary.alerts.count.m {count} активных оповещений
+summary.alerts.count.o {count} активное оповещение
+summary.batteries.count.f {count} батареи разряжена
+summary.batteries.count.m {count} батарей разряжены
+summary.batteries.count.o {count} батарея разряжена
+summary.energy Энергия сегодня
+summary.light.count.f {count} включено
+summary.light.count.m {count} включено
+summary.light.count.o {count} включено
+summary.light.none Всё выключено
+summary.locks.count.f {count} разблокировано
+summary.locks.count.m {count} разблокировано
+summary.locks.count.o {count} разблокировано
+summary.maintenance.none Не требуется
+summary.media_players Медиаплееры
+summary.media_players.count.f {count} воспроизводят
+summary.media_players.count.m {count} воспроизводят
+summary.media_players.count.o {count} воспроизводит
+summary.media_players.none Не воспроизводят
+summary.persons Присутствие
+summary.persons.count.f {count} человека дома
+summary.persons.count.m {count} человек дома
+summary.persons.count.o {count} человек дома
+summary.persons.none Никого нет дома
+summary.problems.count.f {count} проблемы
+summary.problems.count.m {count} проблем
+summary.problems.count.o {count} проблема
+summary.security.none Всё безопасно
+summary.unavailable.count.f {count} устройства недоступно
+summary.unavailable.count.m {count} устройств недоступно
+summary.unavailable.count.o {count} устройство недоступно
+summary.warnings.count.f {count} предупреждения
+summary.warnings.count.m {count} предупреждений
+summary.warnings.count.o {count} предупреждение
 sun.azimuth Азимут
 sun.elevation Высота над горизонтом
 sun.rising Восход
@@ -464,6 +513,13 @@ timer.finish Готово
 timer.pause Пауза
 timer.set Установить
 timer.start Запуск
+timers.add Добавить таймер
+timers.duration Продолжительность
+timers.finished {name} (завершено)
+timers.name Название
+timers.none Нет активных таймеров
+timers.paused {name} (пауза)
+timers.start Запуск
 today Сегодня
 todo.remove Удалить завершенные элементы?
 todo.remove.f {count} элемента будут окончательно удалены из списка дел.
@@ -477,6 +533,11 @@ todo_no_status Нет статуса
 todo_open Активно
 todo_reorder Изменение порядка элементов
 todo_reorder_end Выйти из режима изменения порядка
+toggle.all Всё включено
+toggle.none Всё выключено
+toggle.some.f Включено {on_count} из {total_count}
+toggle.some.m Включено {on_count} из {total_count}
+toggle.some.o Включен {on_count} из {total_count}
 tomorrow Завтра
 unavailable Недоступно
 unit.day.f {n} дня
@@ -500,6 +561,8 @@ unit.week.o {n} неделя
 unit.year.f {n} года
 unit.year.m {n} лет
 unit.year.o {n} год
+units.2 {1} {2}
+units.3 {1} {2} {3}
 unknown Неизвестно
 unlock Разблокировать
 update.announcement Список изменений
@@ -510,6 +573,11 @@ update.install Обновить
 update.keep_backup Создать резервную копию
 update.restore Для простого восстановления до версии {version}
 update.skip Пропустить
+updates Обновления
+updates.count.f {count} обновления доступны
+updates.count.m {count} обновлений доступно
+updates.count.o {count} обновление доступно
+updates.none Обновлений нет
 wind.e В
 wind.ene ВСВ
 wind.ese ВЮВ

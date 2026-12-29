@@ -57,6 +57,8 @@ pub fn is_active(entity: &Entity) -> bool {
         "plant" => state == "problem",
         "group" => matches!(state, "on" | "home" | "open" | "locked" | "problem"),
         "timer" => state == "active",
+        // The state is the number of running timers.
+        "timer_list" => state != "0",
         "camera" => matches!(state, "streaming" | "recording"),
         _ => true,
     }
@@ -153,7 +155,7 @@ pub fn color_for(entity: &Entity, state: &str, unavailable: Rgb) -> Option<Rgb> 
             _ => AMBER,
         },
         "automation" | "calendar" | "camera" | "group" | "input_boolean" | "light" | "remote"
-        | "schedule" | "script" | "sun" | "switch" | "timer" => by_activity(AMBER),
+        | "schedule" | "script" | "sun" | "switch" | "timer" | "timer_list" => by_activity(AMBER),
         _ => return None,
     })
 }
@@ -285,6 +287,14 @@ mod tests {
             attributes: attributes.as_object().unwrap().clone(),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn a_list_of_timers_is_active_while_one_runs() {
+        let mut store = crate::store::Store::new("en");
+        store.apply_states(&serde_json::json!({"a": {"timer_list.a": {"s": "2", "a": {}}, "timer_list.b": {"s": "0", "a": {}}}}));
+        let color = |id: &str| state_color(&store.entities[id], GREY);
+        assert_eq!((color("timer_list.a"), color("timer_list.b")), (Some(AMBER), Some(GREY)));
     }
 
     #[test]

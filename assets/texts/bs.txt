@@ -155,6 +155,9 @@ date.weekday_short {E}, {d}. {B}
 day Dan
 delete Izbriši
 disarm deaktiviran
+discovered.count.f {count} devices to add
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 door_done Gotovo
@@ -253,6 +256,9 @@ range {d:1}. {B:1} {y:1} – {d:2}. {B:2} {y:2}.
 range.month {d:1}–{d:2}. {B:2} {y:2}.
 range.year {d:1}. {B:1} – {d:2}. {B:2} {y:2}.
 remote.activity Tekuća aktivnost
+repairs.count.f {count} issues
+repairs.count.o {count} issue
+repairs.count.x {count} issues
 repeat Ponovi
 repeat.daily Denně
 repeat.interval Interval opakování
@@ -294,6 +300,36 @@ style.full {W}, {d}. {M} {y}.
 style.long {d}. {M} {y}.
 style.medium {d}. {B} {y}.
 style.short {d}. {m}. {y}.
+summary.alarms.count.f {count} disarmed
+summary.alarms.count.o {count} disarmed
+summary.alarms.count.x {count} disarmed
+summary.alerts.count.f {count} active alerts
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.f {count} low batteries
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.light.count.f {count} on
+summary.light.count.o {count} on
+summary.light.count.x {count} on
+summary.locks.count.f {count} unlocked
+summary.locks.count.o {count} unlocked
+summary.locks.count.x {count} unlocked
+summary.media_players.count.f {count} playing
+summary.media_players.count.o {count} playing
+summary.media_players.count.x {count} playing
+summary.persons.count.f {count} people home
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.problems.count.f {count} problems
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.unavailable.count.f {count} unavailable devices
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.f {count} warnings
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
 sun.azimuth Azimut
 sun.elevation Nadmorska visina
 sun.rising Izlazak
@@ -316,6 +352,9 @@ todo.remove.o {count} item will be permanently removed from the to-do list.
 todo.remove.x {count} items will be permanently removed from the to-do list.
 todo_add Dodaj stavku
 todo_no_status Nema status
+toggle.some.f {on_count} of {total_count} on
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
 unavailable Nedostupan
 unit.day.f {n} dana
 unit.day.o {n} dan
@@ -338,12 +377,17 @@ unit.week.x {n} sedmica
 unit.year.f {n} godine
 unit.year.o {n} godina
 unit.year.x {n} godina
+units.2 {1} i {2}
+units.3 {1}, {2} i {3}
 unknown Nepoznat
 unlock Otključaj
 update.announcement Pročitaj najavu izdanja
 update.backup Kreiraj backup
 update.clear Ukloniti preskočeno
 update.skip Preskoči
+updates.count.f {count} updates available
+updates.count.o {count} update available
+updates.count.x {count} updates available
 wind.e I
 wind.ene ISI
 wind.ese IJI

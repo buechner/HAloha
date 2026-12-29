@@ -9,6 +9,7 @@ use crate::energy::Range;
 use crate::features::hue_color;
 use crate::pictures;
 use crate::store::Feed;
+use crate::summaries::{self, Summaries};
 use chrono::{Duration, Timelike, Utc};
 use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
@@ -24,6 +25,8 @@ pub struct Demo {
     tasks: RefCell<Vec<Value>>,
     /// The events, with their calendars.
     occasions: RefCell<Vec<(String, Value)>>,
+    /// The timers of the list of timers.
+    timers: RefCell<Vec<Value>>,
     /// What the open view asked for.
     feeds: RefCell<Vec<Feed>>,
 }
@@ -47,6 +50,9 @@ impl Demo {
             .collect();
         let needed = areas::needed(&data["dashboard"]);
         let rooms = areas::build(&needed, &data["areas"], &Value::Null, &json!({"entities": data["entities"]}));
+        let all: Vec<Value> = data["states"].as_object().into_iter().flatten().map(|(id, s)| json!({"entity_id": id, "attributes": s["a"]})).collect();
+        let summed = summaries::wanted(&data["dashboard"]);
+        let summaries = Summaries::find(&summed, &summaries::known(&all.into()), &json!({"entities": data["entities"]}), &data["areas"]);
         let wanted = targets::wanted(&data["dashboard"]);
         let targets = targets::resolve(&wanted, &data["areas"], &Value::Null, &json!({"entities": data["entities"]}));
         let mut links = links::wanted(&data["dashboard"]);
@@ -58,6 +64,8 @@ impl Demo {
             Event::Dashboard { url_path: None, config: data["dashboard"].clone() },
             Event::StatesReset,
             Event::Links(known),
+            Event::User(None, true),
+            Event::Summaries(summaries),
             Event::Areas(rooms),
             Event::Targets(targets),
             Event::States(json!({"a": data["states"]})),
@@ -68,7 +76,7 @@ impl Demo {
             events.push(Event::Feed(feed, event));
         }
         let position = data["states"][RADIO]["a"]["media_position"].as_f64().unwrap_or(0.0);
-        (Self { states: RefCell::new(states), position: Cell::new((position, now())), tasks: RefCell::new(tasks()), occasions: RefCell::new(occasions()), feeds: Default::default() }, events)
+        (Self { states: RefCell::new(states), position: Cell::new((position, now())), tasks: RefCell::new(tasks()), timers: RefCell::new(timers()), occasions: RefCell::new(occasions()), feeds: Default::default() }, events)
     }
 
     /// Answers a command the way Home Assistant would, with a state change.
@@ -98,9 +106,45 @@ impl Demo {
     fn feed(&self, feed: &Feed) -> Event {
         let event = match feed {
             Feed::Calendar { entity, .. } => occasions_of(&self.occasions.borrow(), entity),
+            Feed::Timers { .. } => json!({"type": "timers", "timers": *self.timers.borrow()}),
             _ => feed_event(feed),
         };
         Event::Feed(feed.clone(), event)
+    }
+
+    fn change_timers(&self, service: &str, data: &Value) {
+        let mut timers = self.timers.borrow_mut();
+        let now = now();
+        if service == "create_timer" {
+            let part = |key: &str| data["duration"][key].as_f64().unwrap_or(0.0);
+            let seconds = part("hours") * 3600.0 + part("minutes") * 60.0 + part("seconds");
+            let id = format!("{now}");
+            timers.push(timer(&id, data["name"].as_str(), seconds, seconds, true));
+            return;
+        }
+        let end = |timer: &Value| timer["finishes_at"].as_str().and_then(crate::format::parse_time).unwrap_or(now);
+        timers.retain_mut(|timer| {
+            if timer["timer_id"] != data["timer_id"] {
+                return true;
+            }
+            match service {
+                "pause_timer" => {
+                    timer["paused_remaining"] = (end(timer) - now).max(0.0).into();
+                    timer["status"] = "paused".into();
+                }
+                "unpause_timer" => {
+                    timer["finishes_at"] = moment(now + timer["paused_remaining"].as_f64().unwrap_or(0.0));
+                    timer["status"] = "active".into();
+                }
+                "add_time" => {
+                    timer["finishes_at"] = moment(end(timer) + 60.0);
+                    timer["paused_remaining"] = (timer["paused_remaining"].as_f64().unwrap_or(0.0) + 60.0).into();
+                    timer["total_duration"] = (timer["total_duration"].as_f64().unwrap_or(0.0) + 60.0).into();
+                }
+                _ => return false,
+            }
+            true
+        });
     }
 
     /// The demo shows an event that repeats only once.
@@ -167,6 +211,10 @@ impl Demo {
         };
         if let Some(entity) = data["entity_id"].as_str().filter(|id| id.starts_with("todo.")) {
             return Event::Feed(Feed::Todo { entity: entity.into() }, self.change_tasks(service, data));
+        }
+        if let Some(entity) = data["entity_id"].as_str().filter(|id| id.starts_with("timer_list.")) {
+            self.change_timers(service, data);
+            return self.feed(&Feed::Timers { entity: entity.into() });
         }
         let ids = target.as_ref().map_or(&data["entity_id"], |t| &t["entity_id"]);
         let ids: Vec<&str> = match ids {
@@ -329,6 +377,21 @@ fn occasions() -> Vec<(String, Value)> {
     }).collect()
 }
 
+fn moment(at: f64) -> Value {
+    chrono::DateTime::from_timestamp_millis((at * 1000.0) as i64).unwrap_or_default().to_rfc3339().into()
+}
+
+fn timer(id: &str, name: Option<&str>, total: f64, left: f64, active: bool) -> Value {
+    json!({
+        "timer_id": id, "name": name, "status": if active { "active" } else { "paused" }, "created_duration": total, "total_duration": total,
+        "finishes_at": moment(now() + left), "paused_remaining": left,
+    })
+}
+
+fn timers() -> Vec<Value> {
+    vec![timer("a", Some("Pasta"), 600.0, 420.0, true), timer("b", None, 3725.0, 2900.0, true), timer("c", Some("Tea"), 240.0, 90.0, false)]
+}
+
 fn occasions_of(all: &[(String, Value)], calendar: &str) -> Value {
     json!({"events": all.iter().filter(|(id, _)| id == calendar).map(|(_, event)| event).collect::<Vec<_>>()})
 }
@@ -338,6 +401,9 @@ fn feed_event(feed: &Feed) -> Value {
     let now = Utc::now();
     match feed {
         Feed::Condition { .. } => json!({"result": true}),
+        Feed::Timers { .. } => json!({"type": "timers", "timers": timers()}),
+        Feed::Repairs => json!({"count": 2}),
+        Feed::Discovered => json!([{"type": null, "flow_id": "a", "flow": {"flow_id": "a", "context": {"source": "zeroconf"}}}]),
         Feed::Forecast { kind, .. } if kind == "hourly" => {
             let forecast: Vec<Value> = (0..36)
                 .map(|hour| {

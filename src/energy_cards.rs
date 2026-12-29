@@ -114,7 +114,7 @@ impl<'a> Builder<'a> {
         self.ask_energy(&format!("power {key}"), self.energy_range(key).power_feed())
     }
 
-    fn ask_energy(&mut self, key: &str, feed: Feed) -> Result<Known<'a>, &'static str> {
+    pub(crate) fn ask_energy(&mut self, key: &str, feed: Feed) -> Result<Known<'a>, &'static str> {
         if !self.feeds.contains(&feed) {
             self.feeds.push(feed.clone());
         }

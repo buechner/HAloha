@@ -3,6 +3,8 @@
 use crate::condition::Zones;
 use crate::detail_rows::Typed;
 use crate::script_fields::{self, Candidate};
+use crate::summaries::{self, Summaries};
+use crate::timer_list::{self, ListedTimer};
 use crate::locale::Locale;
 use crate::links::Links;
 use crate::logbook::{self, Entry};
@@ -126,6 +128,12 @@ pub enum Feed {
     Candidates { domains: Vec<String> },
     /// Areas to choose from.
     Places,
+    /// The timers in a list of timers.
+    Timers { entity: String },
+    /// What needs to be repaired, only for administrators.
+    Repairs,
+    /// Devices that have been found, only for administrators.
+    Discovered,
     /// Whether a visibility condition is met, which is kept as JSON.
     Condition { condition: String },
 }
@@ -254,8 +262,17 @@ pub struct Store {
     pub areas: Option<HashMap<String, Area>>,
     /// What shortcuts and alerts show about their targets.
     pub links: Links,
-    /// Who is logged in.
+    /// Who is logged in, and whether this is an administrator.
     pub user: Option<String>,
+    pub admin: bool,
+    /// Which entities the summaries of the home count.
+    pub summaries: Summaries,
+    /// How many problems there are, once it is known.
+    pub repairs: Option<usize>,
+    /// The devices that have been found, once they are known.
+    pub discovered: Option<BTreeSet<String>>,
+    /// The timers of lists, once they are known.
+    pub timers: HashMap<String, Vec<ListedTimer>>,
     /// Zones that location conditions ask for.
     pub zones: Zones,
     pub translations: HashMap<String, String>,
@@ -471,6 +488,9 @@ impl Store {
                 self.places = event.as_array().into_iter().flatten().map(|a| (text(a, "area_id"), text(a, "name"))).collect();
                 self.places.sort_by_cached_key(|p| p.1.to_lowercase());
             }
+            Feed::Timers { entity } => timer_list::apply(&mut self.timers, entity, event),
+            Feed::Repairs => self.repairs = event["count"].as_u64().map(|n| n as usize),
+            Feed::Discovered => summaries::found_devices(&mut self.discovered, event),
             Feed::BackupSettings => {
                 let wanted = |key: &str| event[key] == true;
                 self.backups = Some((wanted("core_backup_before_update"), wanted("add_on_backup_before_update")));

@@ -139,6 +139,10 @@ date.weekday_short {E}, {B} {d}
 day Day
 delete Delete
 disarm Disarm
+discovered Devices discovered
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
+discovered.none No devices to add
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 distribution.empty Add entities to display in the distribution chart
@@ -309,6 +313,7 @@ no_history No state history found.
 no_join Players cannot be grouped here yet
 no_media_browser The media browser is not available here yet
 no_menu There is no side menu here
+no_page This page of Home Assistant cannot be opened here
 no_search There is no search here
 no_statistics No statistics found.
 no_websites Websites cannot be opened here
@@ -349,6 +354,10 @@ range {B:1} {d:1}, {y:1} – {B:2} {d:2}, {y:2}
 range.month {B:1} {d:1} – {d:2}, {y:2}
 range.year {B:1} {d:1} – {B:2} {d:2}, {y:2}
 remote.activity Current activity
+repairs Repairs
+repairs.count.o {count} issue
+repairs.count.x {count} issues
+repairs.none No issues
 repeat Repeat
 repeat.after After
 repeat.count End after
@@ -416,6 +425,35 @@ style.full {W}, {M} {d}, {y}
 style.long {M} {d}, {y}
 style.medium {B} {d}, {y}
 style.short {m}/{d}/{yy}
+summary.alarms.count.o {count} disarmed
+summary.alarms.count.x {count} disarmed
+summary.alerts Alerts
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.energy Today's energy
+summary.light.count.o {count} on
+summary.light.count.x {count} on
+summary.light.none All off
+summary.locks.count.o {count} unlocked
+summary.locks.count.x {count} unlocked
+summary.maintenance.none All good
+summary.media_players Media players
+summary.media_players.count.o {count} playing
+summary.media_players.count.x {count} playing
+summary.media_players.none No media playing
+summary.persons Presence
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.persons.none No one home
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.security.none All secure
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
 sun.azimuth Azimuth
 sun.elevation Elevation
 sun.rising Rising
@@ -440,6 +478,13 @@ timer.finish Finish
 timer.pause Pause
 timer.set Set
 timer.start Start
+timers.add Add timer
+timers.duration Duration
+timers.finished {name} (finished)
+timers.name Name
+timers.none No active timers
+timers.paused {name} (paused)
+timers.start Start
 today Today
 todo.remove Remove completed items?
 todo.remove.o {count} item will be permanently removed from the to-do list.
@@ -452,6 +497,10 @@ todo_no_status No status
 todo_open Active
 todo_reorder Reorder items
 todo_reorder_end Exit reorder mode
+toggle.all All on
+toggle.none All off
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
 tomorrow Tomorrow
 unavailable Unavailable
 unit.day.o {n} day
@@ -468,6 +517,8 @@ unit.week.o {n} week
 unit.week.x {n} weeks
 unit.year.o {n} year
 unit.year.x {n} years
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Unknown
 unlock Unlock
 update.announcement Read release announcement
@@ -478,6 +529,10 @@ update.install Update
 update.keep_backup Keep backup of the last version
 update.restore For easily restoring to version {version}
 update.skip Skip
+updates Updates
+updates.count.o {count} update available
+updates.count.x {count} updates available
+updates.none Up to date
 wind.e E
 wind.ene ENE
 wind.ese ESE

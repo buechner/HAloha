@@ -249,6 +249,14 @@ date.weekday_short {E1}, {d} {B1}
 day Dydd
 delete Dileu
 disarm Dadarfogi
+discovered Dyfeisiau...
+discovered.count.f {count} dyfais i'w hychwanegu
+discovered.count.m {count} dyfais i'w hychwanegu
+discovered.count.o {count} dyfais i'w hychwanegu
+discovered.count.t {count} dyfais i'w hychwanegu
+discovered.count.x {count} dyfais i'w hychwanegu
+discovered.count.z {count} dyfais i'w hychwanegu
+discovered.none Dim dyfeisiau i'w hychwanegu
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 distribution.empty Ychwanegu endidau i'w dangos yn y siart dosbarthu
@@ -345,6 +353,12 @@ range {d:1} {B1:1}, {y:1} – {d:2} {B1:2} {y:2}
 range.month {d:1}–{d:2} {B1:2} {y:2}
 range.year {d:1} {B1:1} – {d:2} {B1:2} {y:2}
 remote.activity Gweithgaredd cyfredol
+repairs.count.f {count} issues
+repairs.count.m {count} issues
+repairs.count.o {count} issue
+repairs.count.t {count} issues
+repairs.count.x {count} issues
+repairs.count.z {count} issues
 rule.in yn
 run rhedeg
 script.fields Rhedeg sgript
@@ -362,6 +376,69 @@ style.full {W}, {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B1} {y}
 style.short {dd}/{mm}/{yy}
+summary.alarms.count.f {count} disarmed
+summary.alarms.count.m {count} disarmed
+summary.alarms.count.o {count} disarmed
+summary.alarms.count.t {count} disarmed
+summary.alarms.count.x {count} disarmed
+summary.alarms.count.z {count} disarmed
+summary.alerts.count.f {count} active alerts
+summary.alerts.count.m {count} active alerts
+summary.alerts.count.o {count} active alert
+summary.alerts.count.t {count} active alerts
+summary.alerts.count.x {count} active alerts
+summary.alerts.count.z {count} active alerts
+summary.batteries.count.f {count} low batteries
+summary.batteries.count.m {count} low batteries
+summary.batteries.count.o {count} low battery
+summary.batteries.count.t {count} low batteries
+summary.batteries.count.x {count} low batteries
+summary.batteries.count.z {count} low batteries
+summary.light.count.f {count} on
+summary.light.count.m {count} on
+summary.light.count.o {count} on
+summary.light.count.t {count} on
+summary.light.count.x {count} on
+summary.light.count.z {count} on
+summary.locks.count.f {count} unlocked
+summary.locks.count.m {count} unlocked
+summary.locks.count.o {count} unlocked
+summary.locks.count.t {count} unlocked
+summary.locks.count.x {count} unlocked
+summary.locks.count.z {count} unlocked
+summary.maintenance.none Popeth yn iawn
+summary.media_players Chwaraewyr cyfryngau
+summary.media_players.count.f {count} yn chwarae
+summary.media_players.count.m {count} yn chwarae
+summary.media_players.count.o {count} yn chwarae
+summary.media_players.count.t {count} yn chwarae
+summary.media_players.count.x {count} yn chwarae
+summary.media_players.count.z {count} yn chwarae
+summary.media_players.none Dim cyfryngau yn chwarae
+summary.persons.count.f {count} people home
+summary.persons.count.m {count} people home
+summary.persons.count.o {count} person home
+summary.persons.count.t {count} people home
+summary.persons.count.x {count} people home
+summary.persons.count.z {count} people home
+summary.problems.count.f {count} problems
+summary.problems.count.m {count} problems
+summary.problems.count.o {count} problem
+summary.problems.count.t {count} problems
+summary.problems.count.x {count} problems
+summary.problems.count.z {count} problems
+summary.unavailable.count.f {count} unavailable devices
+summary.unavailable.count.m {count} unavailable devices
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.t {count} unavailable devices
+summary.unavailable.count.x {count} unavailable devices
+summary.unavailable.count.z {count} unavailable devices
+summary.warnings.count.f {count} warnings
+summary.warnings.count.m {count} warnings
+summary.warnings.count.o {count} warning
+summary.warnings.count.t {count} warnings
+summary.warnings.count.x {count} warnings
+summary.warnings.count.z {count} warnings
 sun.elevation Uchder
 sun.rising Codi
 sun.setting Machlud
@@ -384,6 +461,12 @@ todo.remove.x {count} items will be permanently removed from the to-do list.
 todo.remove.z {count} items will be permanently removed from the to-do list.
 todo_add Ychwanegu eitem
 todo_empty Does gennych chi ddim eitemau i'w gwneud!
+toggle.some.f {on_count} of {total_count} on
+toggle.some.m {on_count} of {total_count} on
+toggle.some.o {on_count} of {total_count} on
+toggle.some.t {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
+toggle.some.z {on_count} of {total_count} on
 unavailable Dim ar gael
 unit.day.f {n} diwrnod
 unit.day.m {n} diwrnod
@@ -427,6 +510,8 @@ unit.year.o {n} flwyddyn
 unit.year.t {n} flynedd
 unit.year.x {n} mlynedd
 unit.year.z {n} mlynedd
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Anhysbys
 unlock Datgloi
 update.announcement Darllenwch y cyhoeddiad rhyddhau
@@ -436,6 +521,13 @@ update.install Diweddariad
 update.keep_backup Cadwch gopi wrth gefn o'r fersiwn ddiwethaf
 update.restore Ar gyfer adfer i fersiwn {version} yn hawdd
 update.skip Hepgor
+updates Diweddariadau
+updates.count.f {count} updates available
+updates.count.m {count} updates available
+updates.count.o {count} update available
+updates.count.t {count} updates available
+updates.count.x {count} updates available
+updates.count.z {count} updates available
 wind.e D
 wind.ene DGDd
 wind.ese DDDd

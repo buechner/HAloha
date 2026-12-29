@@ -144,6 +144,10 @@ date.weekday_short {d} {B} {E}
 day Gün
 delete Sil
 disarm Etkisiz hale getir
+discovered Keşfedilen cihazlar
+discovered.count.o {count} eklemek için cihaz
+discovered.count.x {count} eklenecek cihazlar
+discovered.none Eklenecek cihaz yok
 distribution.classes Tüm varlıkların aynı aygıt sınıfına sahip olması gerekir. Bulundu:
 distribution.domains Tüm varlıklar aynı etki alanından olmalıdır. Bulundu:
 distribution.empty Dağıtım grafiğinde görüntülenecek varlıkları ekleyin
@@ -341,6 +345,10 @@ range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 remote.activity Şu anki aktivite
+repairs Onarımlar
+repairs.count.o {count} sorun
+repairs.count.x {count} sorun
+repairs.none Hiçbir sorun yok
 repeat Tekrarla
 repeat.after Sonra
 repeat.count Sonra bitir
@@ -408,6 +416,35 @@ style.full {d} {M} {y} {W}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}
 style.short {d}.{mm}.{y}
+summary.alarms.count.o {count}  silahsızlandırıldı
+summary.alarms.count.x {count}  silahsızlandırıldı
+summary.alerts Uyarılar
+summary.alerts.count.o {count} aktif uyarı
+summary.alerts.count.x {count} aktif uyarı
+summary.batteries.count.o {count} düşük pil seviyesi
+summary.batteries.count.x {count} düşük pil seviyesi
+summary.energy Bugünkü enerji
+summary.light.count.o {count}  üzerinde
+summary.light.count.x {count}  üzerinde
+summary.light.none Hepsi kapalı
+summary.locks.count.o {count}  kilidi açıldı
+summary.locks.count.x {count}  kilidi açıldı
+summary.maintenance.none Her şey yolunda
+summary.media_players Medya oynatıcılar
+summary.media_players.count.o {count}  oynuyor
+summary.media_players.count.x {count}  oynuyor
+summary.media_players.none Medya oynatılmıyor
+summary.persons Varlık
+summary.persons.count.o {count} kişi Ev
+summary.persons.count.x {count} kişi Ev
+summary.persons.none Evde kimse yok
+summary.problems.count.o {count} sorun
+summary.problems.count.x {count} sorun
+summary.security.none Hepsi güvenli
+summary.unavailable.count.o {count} kullanılamayan cihaz
+summary.unavailable.count.x {count} kullanılamayan cihaz
+summary.warnings.count.o {count} uyarı
+summary.warnings.count.x {count} uyarı
 sun.azimuth Azimut
 sun.elevation Yükseklik
 sun.rising Yükseliyor
@@ -431,6 +468,13 @@ timer.finish Bitir
 timer.pause Duraklat
 timer.set Ayarla
 timer.start Başlat
+timers.add Zamanlayıcı ekle
+timers.duration Süre
+timers.finished {name} (tamamlandı)
+timers.name İsim
+timers.none Aktif zamanlayıcı yok
+timers.paused {name} (durakladı)
+timers.start Başlat
 today Bugün
 todo.remove Tamamlanan öğeler kaldırılsın mı?
 todo.remove.o {count} öğe yapılacaklar listesinden kalıcı olarak silinecek.
@@ -443,6 +487,10 @@ todo_no_status Durum yok
 todo_open Etkin
 todo_reorder Öğeleri yeniden sıralayın
 todo_reorder_end Yeniden sıralama modundan çık
+toggle.all Hepsi açık
+toggle.none Hepsi kapalı
+toggle.some.o {on_count} ile ilgili {total_count} Açık
+toggle.some.x {on_count} ile ilgili {total_count} Açık
 tomorrow Yarın
 unavailable Kullanım dışı
 unit.day.o {n} gün
@@ -459,6 +507,8 @@ unit.week.o {n} hafta
 unit.week.x {n} hafta
 unit.year.o {n} yıl
 unit.year.x {n} yıl
+units.2 {1} {2}
+units.3 {1} {2} {3}
 unknown Bilinmeyen
 unlock Kilidi aç
 update.announcement Sürüm notlarını okuyun
@@ -469,6 +519,10 @@ update.install Güncelle
 update.keep_backup Son sürümün yedeğini saklayın
 update.restore {version} sürümüne kolayca geri yüklemek için
 update.skip Atla
+updates Güncellemeler
+updates.count.o {count} güncelleme mevcut
+updates.count.x {count} güncelleme mevcut
+updates.none Güncel
 wind.e D
 wind.ene DKD
 wind.ese DGD

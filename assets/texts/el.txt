@@ -133,6 +133,10 @@ date.weekday_short {E} {d} {B}
 day Ημέρα
 delete Διαγραφή
 disarm Αφοπλισμός
+discovered Συσκευές που ανακαλύφθηκαν
+discovered.count.o {count} συσκευή για προσθήκη
+discovered.count.x {count} συσκευές για προσθήκη
+discovered.none Δεν υπάρχουν συσκευές για προσθήκη
 distribution.classes Ολες οι οντότητες πρέπει να έχουν την ίδια κατηγορία συσκευής. Βρέθηκε:
 distribution.domains Ολες οι οντότητες πρέπει να ανήκουν στον ίδιο τομέα. Βρέθηκε:
 distribution.empty Προσθήκη οντοτήτων για εμφάνιση στο διάγραμμα κατανομής
@@ -321,6 +325,10 @@ range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 remote.activity Τρέχουσα δραστηριότητα
+repairs Επισκευές
+repairs.count.o {count} ζήτημα
+repairs.count.x {count} ζητήματα
+repairs.none Κανένα ζήτημα
 repeat Επανάληψη
 repeat.after Μετά
 repeat.count Τέλος Μετά
@@ -388,6 +396,35 @@ style.full {W} {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}
 style.short {d}/{m}/{yy}
+summary.alarms.count.o {count} αφοπλισμένο
+summary.alarms.count.x {count} αφοπλισμένα
+summary.alerts Προειδοποιήσεις
+summary.alerts.count.o {count} ενεργή προειδοποίηση
+summary.alerts.count.x {count} ενεργές προειδοποιήσεις
+summary.batteries.count.o {count} χαμηλή μπαταρία
+summary.batteries.count.x {count} χαμηλές μπαταρίες
+summary.energy Η σημερινή ενέργεια
+summary.light.count.o {count} ενεργό
+summary.light.count.x {count} ενεργά
+summary.light.none Απενεργοποίηση όλων
+summary.locks.count.o {count} ξεκλείδωτο
+summary.locks.count.x {count} ξεκλείδωτα
+summary.maintenance.none Ολα καλά
+summary.media_players Συσκευές αναπαραγωγής πολυμέσων
+summary.media_players.count.o {count} παίζει
+summary.media_players.count.x {count} παίζουν
+summary.media_players.none Χωρίς αναπαραγωγή πολυμέσων
+summary.persons Παρουσία
+summary.persons.count.o {count} άτομο σπίτι
+summary.persons.count.x {count} άτομα σπίτι
+summary.persons.none Δεν είναι κανείς στο σπίτι
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.security.none Ολα ασφαλή
+summary.unavailable.count.o {count} μη διαθέσιμη συσκευή
+summary.unavailable.count.x {count} μη διαθέσιμες συσκευές
+summary.warnings.count.o {count} προειδοποίηση
+summary.warnings.count.x {count} προειδοποιήσεις
 sun.azimuth Αζιμούθιο
 sun.elevation Υψόμετρο
 sun.rising Ανατολή
@@ -421,6 +458,10 @@ todo_no_status Χωρίς κατάσταση
 todo_open Σε εκκρεμότητα
 todo_reorder Αναδιάταξη στοιχείων
 todo_reorder_end Εξοδος από τη λειτουργία αναδιάταξης
+toggle.all Ενεργοποίηση όλων
+toggle.none Απενεργοποίηση όλων
+toggle.some.o {on_count} από {total_count} ενεργό
+toggle.some.x {on_count} από {total_count} ενεργά
 tomorrow Αύριο
 unavailable Μη διαθέσιμο
 unit.day.o {n} ημέρα
@@ -437,6 +478,8 @@ unit.week.o {n} εβδομάδα
 unit.week.x {n} εβδομάδες
 unit.year.o {n} έτος
 unit.year.x {n} έτη
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Άγνωστη
 unlock Ξεκλείδωμα
 update.announcement Διαβάστε την ανακοίνωση κυκλοφορίας
@@ -447,6 +490,10 @@ update.install Ενημέρωση
 update.keep_backup Διατήρηση αντιγράφου ασφαλείας της τελευταίας έκδοσης
 update.restore Για εύκολη επαναφορά στην έκδοση {version}
 update.skip Παράλειψη
+updates Ενημερώσεις
+updates.count.o {count} διαθέσιμη ενημέρωση
+updates.count.x {count} διαθέσιμες ενημερώσεις
+updates.none Ενημερωμένο
 wind.e Α
 wind.ene ΑΒΑ
 wind.ese ΑΝΑ

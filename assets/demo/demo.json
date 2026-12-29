@@ -448,7 +448,8 @@
        },
        {
         "type": "power-sources-graph",
-        "title": "Power"       },
+        "title": "Power"
+       },
        {
         "type": "energy-devices-detail-graph",
         "title": "Devices by hour"
@@ -894,6 +895,126 @@
           "binary_sensor.window"
          ]
         }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "House",
+    "path": "house",
+    "type": "sections",
+    "sections": [
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Summaries"
+       },
+       {
+        "type": "home-summary",
+        "summary": "light"
+       },
+       {
+        "type": "home-summary",
+        "summary": "climate"
+       },
+       {
+        "type": "home-summary",
+        "summary": "security",
+        "alert_entities": [
+         {
+          "entity": "cover.terrace"
+         }
+        ]
+       },
+       {
+        "type": "home-summary",
+        "summary": "media_players"
+       },
+       {
+        "type": "home-summary",
+        "summary": "maintenance"
+       },
+       {
+        "type": "home-summary",
+        "summary": "energy"
+       },
+       {
+        "type": "home-summary",
+        "summary": "persons"
+       },
+       {
+        "type": "home-summary",
+        "summary": "alerts",
+        "alert_entities": [
+         {
+          "entity": "lock.front"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "To do"
+       },
+       {
+        "type": "repairs"
+       },
+       {
+        "type": "updates",
+        "hide_empty": true
+       },
+       {
+        "type": "discovered-devices"
+       },
+       {
+        "type": "toggle-group",
+        "title": "All lights",
+        "entities": [
+         "light.sofa",
+         "light.ceiling"
+        ]
+       },
+       {
+        "type": "empty-state",
+        "icon": "mdi:sofa",
+        "title": "Nothing on TV",
+        "content": "How about some music?",
+        "buttons": [
+         {
+          "text": "Radio",
+          "icon": "mdi:radio",
+          "tap_action": {
+           "action": "more-info",
+           "entity": "media_player.radio"
+          }
+         },
+         {
+          "text": "Climate",
+          "appearance": "filled",
+          "tap_action": {
+           "action": "navigate",
+           "navigation_path": "/lovelace/climate"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "cards": [
+       {
+        "type": "heading",
+        "heading": "Timers"
+       },
+       {
+        "type": "timer-list",
+        "entity": "timer_list.kitchen",
+        "title": "Kitchen"
        }
       ]
      }
@@ -1678,9 +1799,35 @@
   ]
  },
  "states": {
-  "timer.eggs": {"s": "idle", "a": {"friendly_name": "Eggs", "icon": "mdi:egg", "duration": "0:06:00"}, "lc": 1798000000.0},
-  "script.announce": {"s": "off", "a": {"friendly_name": "Announcement", "mode": "single", "current": 0}, "lc": 1798000000.0},
-  "group.lamps": {"s": "on", "a": {"friendly_name": "All lamps", "entity_id": ["light.sofa", "light.ceiling"]}, "lc": 1798000000.0},
+  "timer.eggs": {
+   "s": "idle",
+   "a": {
+    "friendly_name": "Eggs",
+    "icon": "mdi:egg",
+    "duration": "0:06:00"
+   },
+   "lc": 1798000000.0
+  },
+  "script.announce": {
+   "s": "off",
+   "a": {
+    "friendly_name": "Announcement",
+    "mode": "single",
+    "current": 0
+   },
+   "lc": 1798000000.0
+  },
+  "group.lamps": {
+   "s": "on",
+   "a": {
+    "friendly_name": "All lamps",
+    "entity_id": [
+     "light.sofa",
+     "light.ceiling"
+    ]
+   },
+   "lc": 1798000000.0
+  },
   "light.sofa": {
    "s": "on",
    "a": {
@@ -2164,13 +2311,22 @@
     "state_class": "measurement"
    },
    "lc": 1798000000.0
+  },
+  "timer_list.kitchen": {
+   "s": "3",
+   "a": {
+    "friendly_name": "Kitchen timers",
+    "supported_features": 63
+   },
+   "lc": 1798000000.0
   }
  },
  "areas": [
   {
    "area_id": "living",
    "name": "Living room",
-   "icon": "mdi:sofa"
+   "icon": "mdi:sofa",
+   "temperature_entity_id": "sensor.temperature"
   }
  ],
  "entities": [

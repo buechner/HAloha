@@ -171,6 +171,11 @@ date.weekday_short {E} {d}. {m}.
 day Deň
 delete Odstrániť
 disarm Odistiť
+discovered Objavené zariadenia
+discovered.count.f {count} zariadenia, ktoré chcete pridať
+discovered.count.o {count} zariadenie, ktoré chcete pridať
+discovered.count.x {count} zariadení, ktoré chcete pridať
+discovered.none Žiadne zariadenia na pridanie
 distribution.classes Všetky entity musia mať rovnakú triedu zariadenia. Nájdené:
 distribution.domains Všetky entity musia byť z rovnakej domény. Nájdené:
 distribution.empty Pridanie entít na zobrazenie v distribučnom grafe
@@ -371,6 +376,11 @@ range {d:1}. {m:1}. {y:1} – {d:2}. {m:2}. {y:2}
 range.month {d:1}. {m:1}. {y:1} – {d:2}. {m:2}. {y:2}
 range.year {d:1}. {m:1}. {y:1} – {d:2}. {m:2}. {y:2}
 remote.activity Aktuálne entity
+repairs Opravy
+repairs.count.f {count} problémy
+repairs.count.o {count} problém
+repairs.count.x {count} problémov
+repairs.none Žiadne problémy
 repeat Opakovať
 repeat.after Po
 repeat.count Koniec po
@@ -435,6 +445,45 @@ style.full {W} {d}. {M1} {y}
 style.long {d}. {M1} {y}
 style.medium {d}. {m}. {y}
 style.short {d}. {m}. {y}
+summary.alarms.count.f {count} zabezpečené
+summary.alarms.count.o {count} zabezpečené
+summary.alarms.count.x {count} zabezpečených
+summary.alerts Upozornenia
+summary.alerts.count.f {count} aktívne upozornenia
+summary.alerts.count.o {count} aktívne upozornenie
+summary.alerts.count.x {count} aktívnych upozornení
+summary.batteries.count.f {count} slabé batérie
+summary.batteries.count.o {count} slabá batéria
+summary.batteries.count.x {count} slabých batérií
+summary.energy Dnešná energia
+summary.light.count.f {count} zapnuté
+summary.light.count.o {count} zapnuté
+summary.light.count.x {count} zapnutých
+summary.light.none Všetko vypnuté
+summary.locks.count.f {count} odomknuté
+summary.locks.count.o {count} odomknuté
+summary.locks.count.x {count} odomknutých
+summary.maintenance.none Všetko dobré
+summary.media_players Prehrávače médií
+summary.media_players.count.f {count} hrajú
+summary.media_players.count.o {count} hrá
+summary.media_players.count.x {count} hrá
+summary.media_players.none Žiadne prehrávanie médií
+summary.persons Prítomné
+summary.persons.count.f {count} osoby doma
+summary.persons.count.o {count} osoba doma
+summary.persons.count.x {count} osôb doma
+summary.persons.none Nikto nie je doma
+summary.problems.count.f {count} problémy
+summary.problems.count.o {count} problém
+summary.problems.count.x {count} problémov
+summary.security.none Všetko zabezpečené
+summary.unavailable.count.f {count} nedostupné zariadenia
+summary.unavailable.count.o {count} nedostupné zariadenie
+summary.unavailable.count.x {count} nedostupných zariadení
+summary.warnings.count.f {count} upozornenia
+summary.warnings.count.o {count} upozornenie
+summary.warnings.count.x {count} upozornení
 sun.azimuth Azimut
 sun.elevation Výška nad horizontom
 sun.rising Vychádzajúce
@@ -458,6 +507,13 @@ timer.finish Dokončiť
 timer.pause Pozastaviť
 timer.set Nastaviť
 timer.start Spustiť
+timers.add Pridať časovač
+timers.duration Trvanie
+timers.finished {name} (dokončené)
+timers.name Názov
+timers.none Žiadne aktívne časovače
+timers.paused {name} (pozastavené)
+timers.start Spustiť
 today Dnes
 todo.remove Odstrániť dokončené položky?
 todo.remove.f {count} položky sa natrvalo odstráni zo zoznamu úloh.
@@ -471,6 +527,11 @@ todo_no_status Bez stavu
 todo_open Aktívne
 todo_reorder Zmena poradia položiek
 todo_reorder_end Ukončenie režimu zmeny poradia
+toggle.all Všetko zapnuté
+toggle.none Všetko vypnuté
+toggle.some.f {on_count} of {total_count} zapnuté
+toggle.some.o {on_count} of {total_count} zapnuté
+toggle.some.x {on_count} of {total_count} zapnutých
 tomorrow Zajtra
 unavailable Nedostupný
 unit.day.f {n} dni
@@ -494,6 +555,8 @@ unit.week.x {n} týždňov
 unit.year.f {n} roky
 unit.year.o {n} rok
 unit.year.x {n} rokov
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
 unknown Neznámy
 unlock Odomknúť
 update.announcement Prečítať si oznámenie o vydaní
@@ -504,6 +567,11 @@ update.install Aktualizovať
 update.keep_backup Uchovávajte zálohu poslednej verzie
 update.restore Na jednoduché obnovenie verzie {version}
 update.skip Preskočiť
+updates Aktualizácie
+updates.count.f {count} aktualizácie k dispozícii
+updates.count.o {count} aktualizácia k dispozícii
+updates.count.x {count} aktualizácií k dispozícii
+updates.none Aktuálne
 wind.e V
 wind.ene VSV
 wind.ese VJV

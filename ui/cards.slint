@@ -382,17 +382,19 @@ component TimeField inherits Rectangle {
     function reveal() { Typing.field-end = root.absolute-position.y + root.height + Typing.lift; }
     // The duration of a timer also has seconds, and counts as soon as it is typed.
     property <bool> lasts: item.vertical;
+    // The parts share what is more than they need.
+    property <length> spare: lasts ? max(0px, (root.width - 191px) / 3) : 0px;
     // Taps between the parts do not reach the row.
     TouchArea { }
     hours := Digits {
-        x: 16px; y: 0; label: "hh"; known: item.value; highest: lasts ? 99 : halves ? 12 : 23; middle: 20px; enabled: !item.disabled;
+        x: 16px; y: 0; label: "hh"; known: item.value; highest: lasts ? 99 : halves ? 12 : 23; middle: 20px + spare / 2; enabled: !item.disabled;
         typed(text) => { root.type("h" + text); }
         left => { root.leave(); }
         cursor => { root.reveal(); }
     }
-    Text { x: 60px; height: 100%; vertical-alignment: center; text: ":"; color: Theme.secondary; }
+    Text { x: 60px + spare; height: 100%; vertical-alignment: center; text: ":"; color: Theme.secondary; }
     minutes := Digits {
-        x: 80px; y: 0; label: "mm"; known: item.secondary; highest: 59; middle: halves ? 14px : 8px; enabled: !item.disabled;
+        x: 80px + spare; y: 0; label: "mm"; known: item.secondary; highest: 59; middle: halves ? 14px : 8px + spare / 2; enabled: !item.disabled;
         typed(text) => { root.type("m" + text); }
         left => { root.leave(); }
         cursor => { root.reveal(); }
@@ -403,9 +405,9 @@ component TimeField inherits Rectangle {
         Icon { x: 45px; glyph: "\u{F035D}"; size: 24px; color: Theme.secondary; }
         half := TouchArea { enabled: !item.disabled; clicked => { root.turn(); } }
     }
-    if lasts: Text { x: 124px; height: 100%; vertical-alignment: center; text: ":"; color: Theme.secondary; }
+    if lasts: Text { x: 124px + 2 * spare; height: 100%; vertical-alignment: center; text: ":"; color: Theme.secondary; }
     seconds := Digits {
-        x: 144px; y: 0; visible: lasts; label: "ss"; known: item.primary; highest: 59; middle: 8px; enabled: lasts && !item.disabled;
+        x: 144px + 2 * spare; y: 0; visible: lasts; label: "ss"; known: item.primary; highest: 59; middle: 8px + spare / 2; enabled: lasts && !item.disabled;
         typed(text) => { root.type("s" + text); }
         left => { root.leave(); }
         cursor => { root.reveal(); }

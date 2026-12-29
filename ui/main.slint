@@ -54,7 +54,9 @@ export component MainWindow inherits Window {
     in property <bool> details-wide;
     // For a graph, which uses all the width that a screen has.
     in property <bool> details-full;
-    out property <length> details-width: min(root.width - 32px, root.details-full ? 1100px : root.details-wide ? 580px : 400px) - 48px;
+    // A small window that asks for something.
+    in property <bool> details-small;
+    out property <length> details-width: min(root.width - 32px, root.details-small ? 320px : root.details-full ? 1100px : root.details-wide ? 580px : 400px) - 48px;
     in property <bool> event-open;
     in property <EventDetails> event;
     in property <string> question;
@@ -142,8 +144,10 @@ export component MainWindow inherits Window {
     changed view-height => { root.resized(); }
     property <bool> writing: TextInputInterface.text-input-focused;
     // What to open when the field in use has sent its text, which happens a moment after the cursor leaves it:
-    // 1 closes the details, 2 and more are their pages, and 100 and more are the views.
+    // 1 closes the details, 2 and more are their pages, 10 is a button in them, and 100 and more are the views.
     property <int> next;
+    property <int> pressed-item;
+    property <int> pressed-part;
     function go(to: int) {
         nothing.focus();
         next = to;
@@ -153,6 +157,7 @@ export component MainWindow inherits Window {
     changed next => { now = next; }
     changed now => {
         if now >= 100 { root.select-view(now - 100); }
+        else if now == 10 { root.control(pressed-item, pressed-part); }
         else if now >= 2 { root.show-page(now - 2); }
         else if now == 1 { root.close-details(); }
         next = 0;
@@ -342,8 +347,14 @@ export component MainWindow inherits Window {
                             Touched.y = self.absolute-position.y;
                             Touched.width = self.width;
                             Touched.height = self.height;
-                            nothing.focus();
-                            root.control(root.details-start + index, part);
+                            // What is typed counts for the button that ends the typing.
+                            if root.writing {
+                                pressed-item = root.details-start + index;
+                                pressed-part = part;
+                                root.go(10);
+                            } else {
+                                root.control(root.details-start + index, part);
+                            }
                         }
                         typed-time(id, text) => { root.typed-time(id, text); }
                         entered(id, text) => { root.entered(id, text); }

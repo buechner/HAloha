@@ -144,6 +144,10 @@ date.weekday_short {E}, {d} {B1}
 day Dia
 delete Elimina
 disarm Desactiva
+discovered Dispositius descoberts
+discovered.count.o {count} dispositiu a afegir
+discovered.count.x {count} dispositius a afegir
+discovered.none No hi ha dispositius a afegir
 distribution.classes Totes les entitats han de tenir la mateixa classe de dispositiu. Trobades:
 distribution.domains Totes les entitats han de ser del mateix domini. Trobats:
 distribution.empty Afegeix entitats a mostrar al gràfic de distribució
@@ -338,6 +342,10 @@ range {d:1} {B1:1} {y:1} – {d:2} {B1:2} {y:2}
 range.month {d:1}–{d:2} {B1:2} {y:2}
 range.year {d:1} {B1:1} – {d:2} {B1:2} {y:2}
 remote.activity Activitat actual
+repairs Reparacions
+repairs.count.o {count} problema
+repairs.count.x {count} problemes
+repairs.none Sense problemes
 repeat Repeteix
 repeat.after Després de
 repeat.count Finalització després de
@@ -405,6 +413,35 @@ style.full {W}, {d} {M1} del {y}
 style.long {d} {M1} del {y}
 style.medium {d} {B1} {y}
 style.short {d}/{m}/{yy}
+summary.alarms.count.o {count} desactivada
+summary.alarms.count.x {count} desactivades
+summary.alerts Alertes
+summary.alerts.count.o {count} alerta activa
+summary.alerts.count.x {count} alertes actives
+summary.batteries.count.o {count} bateria baixa
+summary.batteries.count.x {count} bateria baixa
+summary.energy Energia, avui
+summary.light.count.o {count} encès
+summary.light.count.x {count} encesos
+summary.light.none Tot apagat
+summary.locks.count.o {count} desbloquejat
+summary.locks.count.x {count} desbloquejats
+summary.maintenance.none Tot correcte
+summary.media_players Reproductors multimèdia
+summary.media_players.count.o {count} reproduint
+summary.media_players.count.x {count} reproduint-se
+summary.media_players.none No s'està reproduint multimèdia
+summary.persons Presència
+summary.persons.count.o {count} persona a casa
+summary.persons.count.x {count} persones a casa
+summary.persons.none Ningú a casa
+summary.problems.count.o {count} problema
+summary.problems.count.x {count} problemes
+summary.security.none Tot segur
+summary.unavailable.count.o {count} dispositiu no disponible
+summary.unavailable.count.x {count} dispositius no disponibles
+summary.warnings.count.o {count} avís
+summary.warnings.count.x {count} avisos
 sun.azimuth Azimut
 sun.elevation Elevació
 sun.rising Sortida de sol
@@ -428,6 +465,13 @@ timer.finish Finalitza
 timer.pause Pausa
 timer.set Configura
 timer.start Inicia
+timers.add Afegeix temporitzador
+timers.duration Durada
+timers.finished {name} (finalitzat)
+timers.name Nom
+timers.none No hi ha temporitzadors actius
+timers.paused {name} (en pausa)
+timers.start Inicia
 today Avui
 todo.remove Vols eliminar els elements seleccionats?
 todo.remove.o {count} element s'eliminarà permanentment de la llista de tasques.
@@ -440,6 +484,10 @@ todo_no_status Sense estat
 todo_open Actius
 todo_reorder Reordena elements
 todo_reorder_end Surt del mode reordenació
+toggle.all Tot activat
+toggle.none Tot desactivat
+toggle.some.o {on_count} de {total_count} activat
+toggle.some.x {on_count} de {total_count} activats
 tomorrow Demà
 unavailable No disponible
 unit.day.o {n} dia
@@ -456,6 +504,8 @@ unit.week.o {n} setmana
 unit.week.x {n} setmanes
 unit.year.o {n} any
 unit.year.x {n} anys
+units.2 {1} i {2}
+units.3 {1}, {2} i {3}
 unknown Desconegut
 unlock Desbloqueja
 update.announcement Llegeix les notes de la versió
@@ -466,6 +516,10 @@ update.install Actualitza
 update.keep_backup Conserva una còpia de seguretat de l'última versió
 update.restore Per restaurar fàcilment a la versió {version}
 update.skip Omet
+updates Actualitzacions
+updates.count.o {count} actualització disponible
+updates.count.x {count} actualitzacions disponibles
+updates.none Actualitzat
 wind.nnw NNO
 wind.nw NO
 wind.ssw SSO

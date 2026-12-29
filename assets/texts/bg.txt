@@ -136,6 +136,10 @@ date.weekday_short {E}, {d}.{mm}
 day Ден
 delete Изтриване
 disarm Дезактивирaне
+discovered Открити устройства
+discovered.count.o {count} устройство за добавяне
+discovered.count.x {count} устройства за добавяне
+discovered.none Няма устройства за добавяне
 distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 distribution.no_data Няма данни за показване. Всички обекти са скрити или имат нулеви стойности.
@@ -292,6 +296,10 @@ range {d:1}.{mm:1}.{y:1} г. – {d:2}.{mm:2}.{y:2} г.
 range.month {d:1}.{mm:1} – {d:2}.{mm:2}.{y:2} г.
 range.year {d:1}.{mm:1} – {d:2}.{mm:2}.{y:2} г.
 remote.activity Текуща дейност
+repairs Ремонти
+repairs.count.o {count} проблем
+repairs.count.x {count} проблема
+repairs.none Няма проблеми
 repeat Повторение
 repeat.after След
 repeat.count Край след
@@ -353,6 +361,32 @@ style.full {W}, {d} {M} {y} г.
 style.long {d} {M} {y} г.
 style.medium {d}.{mm}.{y} г.
 style.short {d}.{mm}.{yy} г.
+summary.alarms.count.o {count} изключена
+summary.alarms.count.x {count} изключени
+summary.alerts Предупреждения
+summary.alerts.count.o {count} активно предупреждение
+summary.alerts.count.x {count} активни предупреждения
+summary.batteries.count.o {count} изтощена батерия
+summary.batteries.count.x {count} изтощени батерии
+summary.light.count.o {count} включена
+summary.light.count.x {count} включени
+summary.light.none Всички изключени
+summary.locks.count.o {count} отключена
+summary.locks.count.x {count} отключени
+summary.maintenance.none Всичко е наред
+summary.media_players Медийни плейъри
+summary.media_players.count.o {count} playing
+summary.media_players.count.x {count} playing
+summary.persons Присъствие
+summary.persons.count.o {count} човек вкъщи
+summary.persons.count.x {count} човека вкъщи
+summary.persons.none Няма никой вкъщи
+summary.problems.count.o {count} проблем
+summary.problems.count.x {count} проблема
+summary.unavailable.count.o {count} неналично устройство
+summary.unavailable.count.x {count} неналични устройства
+summary.warnings.count.o {count} предупреждение
+summary.warnings.count.x {count} предупреждения
 sun.azimuth Азимут
 sun.elevation Височина
 sun.rising Изгрев
@@ -374,6 +408,8 @@ time.24 {h}:{min}
 timer.finish Финал
 timer.pause Пауза
 timer.start Старт
+timers.duration Продължителност
+timers.name Име
 today Днес
 todo.remove Изчистване на отметнатите елементи?
 todo.remove.o {count} елемент ще бъде изтрит за постоянно от списъка със задачи.
@@ -385,6 +421,10 @@ todo_no_status Без статус
 todo_open Активни
 todo_reorder Пренареждане на артикулите
 todo_reorder_end Излизане от режима на пренареждане
+toggle.all Включване на всички
+toggle.none Изключване на всички
+toggle.some.o {on_count} от {total_count} on
+toggle.some.x {on_count} от {total_count} on
 tomorrow Утре
 unavailable Недостъпен
 unit.day.o {n} ден
@@ -401,6 +441,8 @@ unit.week.o {n} седмица
 unit.week.x {n} седмици
 unit.year.o {n} година
 unit.year.x {n} години
+units.2 {1} и {2}
+units.3 {1}, {2} и {3}
 unknown Неизвестно
 unlock Отключване
 update.announcement Прочетете бележките по версията
@@ -411,6 +453,10 @@ update.install Актуализация
 update.keep_backup Запазете резервно копие на последната версия
 update.restore За лесно възстановяване до версия {version}
 update.skip Пропускане
+updates Актуализации
+updates.count.o {count} налична актуализация
+updates.count.x {count} налични актуализации
+updates.none Актуално
 wind.e И
 wind.ene ИСИ
 wind.ese ИЮИ
