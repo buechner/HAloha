@@ -302,6 +302,8 @@ pub struct Store {
     pub notes: HashMap<String, String>,
     /// Whether there are backups before updates of Home Assistant and of apps.
     pub backups: Option<(bool, bool)>,
+    /// Cameras without moving pictures, and when to try those again.
+    pub stills: HashMap<String, f64>,
     /// The names of scripts as actions, by entity.
     pub unique_ids: HashMap<String, String>,
     /// For the window of a script: all scripts with their fields, and what can be chosen in those.

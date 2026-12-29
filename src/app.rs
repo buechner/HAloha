@@ -14,7 +14,7 @@ use crate::energy::Turn;
 use crate::config::{Display, Theme as ThemeChoice};
 use crate::logbook::{self, Entry};
 use crate::background::{self, Background};
-use crate::pictures::{Pixels, Place, Request};
+use crate::pictures::{CAMERA_STREAM, Pixels, Place, Request};
 use crate::script_fields;
 use crate::streams;
 use crate::store::{Entity, Feed, Picture, Store, domain};
@@ -134,6 +134,8 @@ struct FirstTap {
 }
 
 /// How long a second tap may take, as in Home Assistant.
+/// Seconds until a camera may try moving pictures again.
+const STILLS: f64 = 120.0;
 /// Pages of Home Assistant itself. The path of an own dashboard has a hyphen.
 const BUILT_IN: [&str; 16] = [
     "app", "calendar", "climate", "config", "energy", "history", "home", "light", "logbook", "maintenance", "map", "media-browser", "profile",
@@ -1014,6 +1016,9 @@ impl App {
         let live = result.as_ref().is_ok_and(|pixels| pixels.live);
         let page = result.as_ref().is_err_and(|error| error == streams::PAGE);
         let place = result.as_ref().map_or_else(|_| Place::default(), |pixels| pixels.place);
+        if result.is_err() && request.source.starts_with(CAMERA_STREAM) {
+            self.store.stills.insert(request.key.clone(), now() + STILLS);
+        }
         let image = result.ok().map(|pixels| pixels.buffer.into_image());
         // An entity keeps its last image if a newer one cannot be loaded.
         let image = image.or_else(|| self.store.pictures.get(&request.key).filter(|_| request.source.starts_with("/api/"))?.image.clone());
@@ -1230,7 +1235,7 @@ impl App {
         if let Some(controls) = &mut controls {
             for more in std::mem::take(&mut controls.pictures) {
                 match view.pictures.iter_mut().find(|p| p.key == more.key) {
-                    Some(known) => (known.width, known.every) = (known.width.max(more.width), known.every.max(more.every)),
+                    Some(known) => known.join(&more),
                     None => view.pictures.push(more),
                 }
             }

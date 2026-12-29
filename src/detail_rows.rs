@@ -13,7 +13,7 @@ use crate::features::{Choice, Press, call, supported, texts};
 use crate::format;
 use crate::grid::Rect;
 use crate::markdown::AS_WRITTEN;
-use crate::picture_cards::{CAMERA, Shown, silent};
+use crate::picture_cards::{Shown, silent};
 use crate::script_fields::{self, Filled};
 use crate::store::{Entity, Feed, Store, domain};
 use serde_json::{Value, json};
@@ -355,8 +355,8 @@ impl Builder<'_> {
         let (natural, ratio) = self.image_size(&key).unwrap_or((w, PICTURE / w));
         let wide = if camera { w } else { w.min(natural.max(1.0)) };
         let place = Rect { x: (w - wide) / 2.0, y, w: wide, h: wide * ratio };
-        let shown = Shown { key, source, every: if camera { CAMERA } else { 0 }, ..Default::default() };
-        self.image(Some(shown), place, 0, false, 0.0, 1.0, silent());
+        let shown = if camera { self.camera(&entity.id, true) } else { Some(Shown { key, source, ..Default::default() }) };
+        self.image(shown, place, 0, false, 0.0, 1.0, silent());
         y + place.h
     }
 

@@ -32,7 +32,8 @@ static AGENT: LazyLock<Agent> = LazyLock::new(|| {
     Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(15)))
         .timeout_recv_response(Some(PATIENCE))
-        .timeout_per_read(Some(Duration::from_secs(10)))
+        // A camera may be silent while nothing changes.
+        .timeout_per_read(Some(PATIENCE))
         .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
         .build()
         .into()

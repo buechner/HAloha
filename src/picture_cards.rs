@@ -8,7 +8,7 @@ use crate::condition;
 use crate::css::{self, Style};
 use crate::format;
 use crate::grid::Rect;
-use crate::pictures::{self, Request};
+use crate::pictures::{self, CAMERA_STREAM, Request};
 use crate::store::{Entity, domain};
 use crate::{Item, Kind};
 use serde_json::{Value, json};
@@ -139,6 +139,17 @@ impl Builder<'_> {
         Some((id.to_string(), source))
     }
 
+    /// The picture of a camera, which moves with `camera_view: live`.
+    pub(crate) fn camera(&self, id: &str, live: bool) -> Option<Shown> {
+        let store = self.context.store;
+        let (key, mut source) = self.entity_image(id)?;
+        // Not every camera can do that. Then it shows a new still image from time to time.
+        if live && store.stills.get(id).is_none_or(|until| self.now > *until) {
+            source = source.replacen("/api/camera_proxy/", CAMERA_STREAM, 1);
+        }
+        Some(Shown { key, source, every: CAMERA, ..Default::default() })
+    }
+
     /// The image of the card before states are considered.
     fn base_image(&self, card: &Value) -> Option<(String, String)> {
         let own = media(&card["image"]).map(|i| (i.to_string(), i.to_string()));
@@ -166,8 +177,11 @@ impl Builder<'_> {
         let fixed = |image: &str| (image.to_string(), image.to_string());
         let by_state = media(&card["state_image"][state]);
         let mut fallback = !card["state_image"].is_object();
+        let mut every = 0;
         let (key, source) = if let Some(camera) = camera {
-            self.entity_image(camera)?
+            let shown = self.camera(camera, card["camera_view"] == "live")?;
+            every = shown.every;
+            (shown.key, shown.source)
         } else if let Some(image) = by_state {
             fixed(image)
         } else if card["state_image"].is_object() {
@@ -189,7 +203,7 @@ impl Builder<'_> {
         if filter.is_empty() && entity.is_some() && off && fallback {
             filter = "grayscale(100%)".into();
         }
-        Some(Shown { key, source, filter, every: if camera.is_some() { CAMERA } else { 0 }, colors: false })
+        Some(Shown { key, source, filter, every, colors: false })
     }
 
     /// Height of an image divided by its width, once it has been loaded.
@@ -211,21 +225,10 @@ impl Builder<'_> {
     /// Notes that the view needs this image in the given width.
     pub(crate) fn want(&mut self, shown: &Shown, width: f32) {
         let width = (width * self.scale).round().max(1.0) as u32;
-        // One size is enough for all cards with the same image.
+        let request = Request { key: shown.key.clone(), source: shown.source.clone(), width, every: shown.every, colors: shown.colors, fit: None };
         match self.pictures.iter_mut().find(|p| p.key == shown.key) {
-            Some(known) => {
-                known.width = known.width.max(width);
-                known.every = known.every.max(shown.every);
-                known.colors |= shown.colors;
-            }
-            None => self.pictures.push(Request {
-                key: shown.key.clone(),
-                source: shown.source.clone(),
-                width,
-                every: shown.every,
-                colors: shown.colors,
-                fit: None,
-            }),
+            Some(known) => known.join(&request),
+            None => self.pictures.push(request),
         }
     }
 
@@ -255,6 +258,7 @@ impl Builder<'_> {
         let frame = self.frame;
         let mut image = None;
         let mut failed = shown.is_none();
+        let camera = actions.entity.as_deref().is_some_and(|id| domain(id) == "camera") || shown.as_ref().is_some_and(|s| s.every > 0);
         if let Some(shown) = &shown {
             // An image that covers a high area has to be wider than the area.
             let cover = self.aspect(&shown.key).filter(|_| matches!(mode, COVER | CORNER)).map_or(w, |a| w.max(h / a));
@@ -279,7 +283,8 @@ impl Builder<'_> {
         }, actions);
         if failed {
             let mut canvas = Canvas::default();
-            canvas.icon(&format::glyph("mdi:image-broken-variant"), area.w / 2.0, area.h / 2.0, 36.0f32.min(area.h), self.palette.secondary);
+            let (icon, size) = if camera { ("mdi:video-off-outline", 40.0f32) } else { ("mdi:image-broken-variant", 36.0) };
+            canvas.icon(&format::glyph(icon), area.w / 2.0, area.h / 2.0, size.min(area.h), self.palette.secondary);
             self.canvas(area, canvas, false, 0.0, silent());
         }
     }
@@ -799,8 +804,28 @@ mod tests {
         assert_eq!(base(json!({"image": {"media_content_id": "media-source://x"}})).0, "media-source://x");
         let camera = shown(json!({"type": "picture-entity", "entity": "camera.c"}));
         assert_eq!(camera, ("/api/camera_proxy/camera.c?token=tok".into(), String::new(), 10));
+        let live = json!({"type": "picture-entity", "entity": "camera.c", "camera_view": "live"});
+        assert_eq!(shown(live.clone()), ("/api/camera_proxy_stream/camera.c?token=tok".into(), String::new(), 10));
+        // A camera that cannot do that gets still images for a while.
+        let mut store = store();
+        store.stills.insert("camera.c".into(), 100.0);
+        for (now, path) in [(50.0, "camera_proxy"), (150.0, "camera_proxy_stream")] {
+            let ui = Builder::new(&store, 800.0, true, now);
+            assert_eq!(ui.shown(&live).unwrap().source, format!("/api/{path}/camera.c?token=tok"));
+        }
         let dark = shown(json!({"image": "/a.png", "dark_mode_image": "/d.png", "dark_mode_filter": "invert(1)"}));
         assert_eq!(dark, ("/d.png".into(), "invert(1)".into(), 0));
+    }
+
+    /// Two cards show the same camera, and only one of them live.
+    #[test]
+    fn one_connection_is_enough_for_a_camera() {
+        for views in [["live", "auto"], ["auto", "live"]] {
+            let cards = views.map(|view| json!({"type": "picture-glance", "camera_image": "camera.c", "camera_view": view, "entities": []}));
+            let view = build(json!(cards));
+            assert_eq!(view.pictures.len(), 1);
+            assert!(view.pictures[0].source.starts_with(CAMERA_STREAM));
+        }
     }
 
     #[test]

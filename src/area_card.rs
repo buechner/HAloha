@@ -13,7 +13,7 @@ use crate::css;
 use crate::features::{self, GAP, HEIGHT, Press};
 use crate::format;
 use crate::grid::Rect;
-use crate::picture_cards::{CAMERA, COVER, Shown, silent};
+use crate::picture_cards::{COVER, Shown, silent};
 use crate::store::{Entity, domain};
 use crate::Kind;
 use serde_json::{Value, json};
@@ -300,7 +300,7 @@ impl<'a> Builder<'a> {
             (true, None) => Actions { tap, ..silent() },
         };
         let shown = match &camera {
-            Some(id) => self.entity_image(id).map(|(key, source)| Shown { key, source, every: CAMERA, ..Default::default() }),
+            Some(id) => self.camera(id, card["camera_view"] == "live"),
             None => room.picture.clone().filter(|_| display(card) != "icon").map(|source| Shown { key: source.clone(), source, ..Default::default() }),
         };
         let radius = self.corner();

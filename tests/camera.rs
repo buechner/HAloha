@@ -69,4 +69,22 @@ fn a_stream_moves_while_it_is_visible() {
     window.invoke_select_view(1);
     show(frame(last, "red"));
     assert!(asked.borrow().is_empty());
+
+    // A camera of Home Assistant whose stream does not work shows still images.
+    let states = json!({"a": {"camera.a": {"s": "idle", "a": {"access_token": "t"}}}});
+    let card = json!({"type": "picture-entity", "entity": "camera.a", "camera_view": "live"});
+    app.borrow_mut().handle(Event::Dashboard { url_path: None, config: json!({"views": [{"cards": [card]}]}) });
+    app.borrow_mut().handle(Event::States(states));
+    window.invoke_select_view(0);
+    app.borrow_mut().refresh();
+    let live = next();
+    assert_eq!(live.source, "/api/camera_proxy_stream/camera.a?token=t");
+    show(Event::Image(live, Err("the server answered 502".into())));
+    let still = next();
+    assert_eq!(still.source, "/api/camera_proxy/camera.a?token=t");
+    let picture = pictures::decode(b"<svg xmlns='http://www.w3.org/2000/svg' width='64' height='36'/>".to_vec(), still.width, false, None);
+    show(Event::Image(still, Ok(picture.unwrap())));
+    // It does not ask again and again.
+    app.borrow_mut().refresh();
+    assert!(asked.borrow().is_empty());
 }

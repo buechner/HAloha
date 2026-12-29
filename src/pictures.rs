@@ -12,6 +12,9 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 /// Logos of integrations. Their address needs a token that changes.
 pub const BRANDS: &str = "/api/brands/";
 
+/// Moving pictures of a camera, which Home Assistant offers for each one.
+pub const CAMERA_STREAM: &str = "/api/camera_proxy_stream/";
+
 /// An image that a card wants to show.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Request {
@@ -27,6 +30,19 @@ pub struct Request {
     pub colors: bool,
     /// Where it is shown, if it is a background. It decides about the size.
     pub fit: Option<Fit>,
+}
+
+impl Request {
+    /// One picture is enough for everything that shows the same image. A
+    /// moving one also serves those that asked for a still one.
+    pub fn join(&mut self, other: &Request) {
+        self.width = self.width.max(other.width);
+        self.every = self.every.max(other.every);
+        self.colors |= other.colors;
+        if other.source.starts_with(CAMERA_STREAM) {
+            self.source.clone_from(&other.source);
+        }
+    }
 }
 
 /// The CSS property `background-size`: up to two lengths in pixels.

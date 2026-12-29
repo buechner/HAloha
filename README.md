@@ -102,8 +102,8 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Shortcut: Assist, websites and the pages of Home Assistant itself, such as the settings,
   cannot be opened here. An app of the supervisor is shown with its short name
 - Moving pictures: an animated GIF shows its first image, and camera streams (MJPEG) show up to five images
-  a second, fewer on slow devices. Cameras of Home Assistant show a new
-  still image every 10 seconds, also with `camera_view: live`
+  a second, fewer on slow devices. This also applies to cameras of Home Assistant with `camera_view: live`, without sound.
+  Other cameras show a new still image every 10 seconds
 - Styles of picture elements: position, size, colours, opacity, `translate` and
   `scale` work; rotation, blur, borders and shadows do not
 - Markdown: free CSS, `ha-qr-code`, opening websites, and folding `<details>`.
@@ -114,7 +114,7 @@ No rush, we are on island time. These are still missing or differ from the origi
   Of the badges, custom ones and the totals of the energy dashboard are missing. In a
   sidebar view on a small tablet, the width of the narrow column is estimated
 - Details window: settings, changing the presets of timers, the map of a person, and
-  websites with release notes. Cameras show a still image, and values of attributes end after 200 lines.
+  websites with release notes. Cameras show moving pictures without sound or buttons, and values of attributes end after 200 lines.
   Scripts: fields for lists of texts, objects, templates, devices, floors, labels, colours and
   other rare kinds cannot be filled in, texts have one line, times have no seconds, and entities are only
   filtered by domain, class and features. The button "Run" in lists starts a script at once, also
