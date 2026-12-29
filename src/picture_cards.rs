@@ -836,7 +836,7 @@ mod tests {
         let mut store = store();
         let config = json!({"cards": [{"type": "entities", "entities": ["person.p"]}]});
         let request = Builder::new(&store, 408.0, true, 0.0).view(&config).pictures[0].clone();
-        let failed = crate::store::Picture { image: None, request, natural: 0, at: 0.0, colors: None, place: Default::default() };
+        let failed = crate::store::Picture { image: None, request, natural: 0, at: 0.0, colors: None, place: Default::default(), live: false, page: false };
         store.pictures.insert("person.p".into(), failed);
         let view = Builder::new(&store, 408.0, true, 0.0).view(&config);
         assert!(view.items.iter().all(|i| !i.portrait));

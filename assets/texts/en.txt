@@ -316,6 +316,7 @@ no_menu There is no side menu here
 no_page This page of Home Assistant cannot be opened here
 no_search There is no search here
 no_statistics No statistics found.
+no_webpage Web pages cannot be shown here
 no_websites Websites cannot be opened here
 none None
 not_a_number Not a number

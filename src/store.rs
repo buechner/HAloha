@@ -199,6 +199,10 @@ pub struct Picture {
     /// Of a background.
     pub place: Place,
     pub at: f64,
+    /// Whether a camera sends more of them.
+    pub live: bool,
+    /// Whether there is a web page instead of an image.
+    pub page: bool,
 }
 
 /// A changed copy of an image.
@@ -325,6 +329,10 @@ impl Store {
         let result = pictures::filtered(image, filter)?;
         cache.insert(id, Filtered { at: picture.at, image: result.clone(), used: true });
         Some(result)
+    }
+
+    pub fn is_filtered(&self, key: &str) -> bool {
+        self.filtered.borrow().keys().any(|(known, _)| known == key)
     }
 
     /// Those of other domains stay.
@@ -639,7 +647,7 @@ mod tests {
         let request = |key: &str| Request { key: key.into(), source: key.into(), width: 1, every: 0, colors: false, fit: None };
         for key in ["a", "b"] {
             let image = slint::Image::from_rgb8(slint::SharedPixelBuffer::new(2, 2));
-            store.pictures.insert(key.into(), Picture { request: request(key), image: Some(image), natural: 2, colors: None, place: Place::default(), at: 1.0 });
+            store.pictures.insert(key.into(), Picture { request: request(key), image: Some(image), natural: 2, colors: None, place: Place::default(), at: 1.0, live: false, page: false });
             store.picture(key, "invert(1)").unwrap();
         }
         store.keep_pictures(&[request("a"), request("b")]);

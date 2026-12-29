@@ -39,6 +39,10 @@
   "en": "Not a number",
   "de": "Kein Zahlenwert"
  },
+ "no_webpage": {
+  "en": "Web pages cannot be shown here",
+  "de": "Webseiten lassen sich hier nicht anzeigen"
+ },
  "image_failed": {
   "en": "The image cannot be loaded",
   "de": "Bild kann nicht geladen werden"

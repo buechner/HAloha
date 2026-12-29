@@ -322,6 +322,7 @@ no_menu Ein Seitenmenü gibt es hier nicht
 no_page Diese Seite von Home Assistant lässt sich hier nicht öffnen
 no_search Eine Suche gibt es hier nicht
 no_statistics Keine Statistik gefunden.
+no_webpage Webseiten lassen sich hier nicht anzeigen
 no_websites Webseiten lassen sich hier nicht öffnen
 none Kein
 not_a_number Kein Zahlenwert

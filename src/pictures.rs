@@ -8,11 +8,6 @@ use slint::{Rgb8Pixel, Rgba8Pixel, SharedPixelBuffer};
 use std::collections::VecDeque;
 use std::io::Cursor;
 use std::sync::{LazyLock, Mutex, PoisonError};
-use std::time::Duration;
-use ureq::Agent;
-use ureq::tls::{RootCerts, TlsConfig};
-
-const MAX_BYTES: u64 = 30 * 1024 * 1024;
 
 /// Logos of integrations. Their address needs a token that changes.
 pub const BRANDS: &str = "/api/brands/";
@@ -160,6 +155,8 @@ pub struct Pixels {
     pub natural: u32,
     pub colors: Option<Colors>,
     pub place: Place,
+    /// Whether more will follow, from a camera.
+    pub live: bool,
 }
 
 /// Where a background picture is drawn, and in which directions it is repeated.
@@ -169,14 +166,6 @@ pub struct Place {
     pub tiled: [bool; 2],
 }
 
-static AGENT: LazyLock<Agent> = LazyLock::new(|| {
-    Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(30)))
-        .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
-        .build()
-        .into()
-});
-
 /// The address of an image. Paths belong to the Home Assistant server.
 ///
 /// The access token is never sent with it: images of entities carry their own
@@ -185,21 +174,14 @@ pub fn address(base: &str, source: &str) -> Result<String> {
     if source.starts_with("http://") || source.starts_with("https://") {
         return Ok(source.to_string());
     }
+    if source.starts_with("//") {
+        let scheme = base.split_once("://").map_or("http", |(scheme, _)| scheme);
+        return Ok(format!("{scheme}:{source}"));
+    }
     let Some(path) = source.strip_prefix('/') else { bail!("unsupported image address") };
     let host = base.split_once("://").map_or(0, |(scheme, _)| scheme.len() + 3);
     let end = base[host..].find('/').map_or(base.len(), |i| host + i);
     Ok(format!("{}/{path}", &base[..end]))
-}
-
-/// Blocks until the image is there. Call it on a thread of its own.
-pub fn load(address: &str, request: &Request) -> Result<Pixels> {
-    // The address may contain a token, so it does not appear in messages.
-    let mut response = AGENT.get(address).call().map_err(|error| match error {
-        ureq::Error::StatusCode(code) => anyhow::anyhow!("the server answered {code}"),
-        _ => anyhow::anyhow!("the server cannot be reached"),
-    })?;
-    let bytes = response.body_mut().with_config().limit(MAX_BYTES).read_to_vec().context("the image is too large or incomplete")?;
-    decode(bytes, request.width, request.colors, request.fit.as_ref())
 }
 
 fn is_svg(bytes: &[u8]) -> bool {
@@ -318,7 +300,7 @@ pub fn decode(bytes: Vec<u8>, width: u32, colors: bool, fit: Option<&Fit>) -> Re
             [c.red(), c.green(), c.blue(), c.alpha()]
         });
         let buffer = Buffer::new(width, height, transparent, pixels);
-        return Ok(Pixels { buffer, natural: own.0, colors, place: cut.place });
+        return Ok(Pixels { buffer, natural: own.0, colors, place: cut.place, live: false });
     }
     let mut reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format()?;
     let mut limits = image::Limits::default();
@@ -351,7 +333,7 @@ pub fn decode(bytes: Vec<u8>, width: u32, colors: bool, fit: Option<&Fit>) -> Re
         scale::<3>(image.as_raw(), from, buffer.make_mut_bytes(), cut.size);
         Buffer::Opaque(buffer)
     };
-    Ok(Pixels { buffer, natural, colors, place: cut.place })
+    Ok(Pixels { buffer, natural, colors, place: cut.place, live: false })
 }
 
 /// A copy of the image with a CSS filter.
@@ -373,6 +355,7 @@ mod tests {
         assert_eq!(address(base, "/local/a.png").unwrap(), "https://ha.example:8123/local/a.png");
         assert_eq!(address("http://ha", "/api/x?token=1").unwrap(), "http://ha/api/x?token=1");
         assert_eq!(address(base, "https://other/a.png").unwrap(), "https://other/a.png");
+        assert_eq!(address(base, "//other/a.png").unwrap(), "https://other/a.png");
         assert!(address(base, "file:///etc/passwd").is_err());
         assert!(address(base, "a.png").is_err());
     }

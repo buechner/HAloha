@@ -250,8 +250,10 @@ fn drain(app: &Shared, events: &mpsc::Receiver<Event>) {
     let mut app = app.borrow_mut();
     let mut changed = false;
     while let Ok(event) = events.try_recv() {
-        app.handle(event);
-        changed = true;
+        if let Some(event) = app.show_frame(event) {
+            app.handle(event);
+            changed = true;
+        }
     }
     if changed {
         app.refresh();
@@ -266,9 +268,13 @@ fn settle(headless: &Headless, app: &Shared, events: &mpsc::Receiver<Event>) {
     // A busy home may never be quiet, so there is a limit.
     while last.elapsed() < quiet && start.elapsed() < Duration::from_secs(20) {
         if let Ok(event) = events.recv_timeout(Duration::from_millis(50)) {
-            app.borrow_mut().handle(event);
-            app.borrow_mut().refresh();
-            last = Instant::now();
+            // A camera never comes to an end.
+            let more = app.borrow_mut().show_frame(event);
+            if let Some(event) = more {
+                app.borrow_mut().handle(event);
+                app.borrow_mut().refresh();
+                last = Instant::now();
+            }
         }
         headless.update();
     }

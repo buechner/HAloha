@@ -745,6 +745,65 @@ async fn logos_get_a_token_of_their_own() {
     wait_for(&mut events, |e| matches!(e, Event::Image(request, Err(_)) if !request.source.contains("token"))).await;
 }
 
+/// A camera sends pictures as long as somebody asks for them.
+#[tokio::test]
+async fn streams_go_on_while_they_are_asked() {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let mut last_id = 0;
+    serve_until(&mut socket, "subscribe_entities", &mut last_id).await;
+    let web = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = format!("http://{}/", web.local_addr().unwrap());
+    let (ended_tx, mut ended) = unbounded_channel();
+    let connections = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let count = connections.clone();
+    tokio::spawn(async move {
+        while let Ok((mut http, _)) = web.accept().await {
+            let (ended, count) = (ended_tx.clone(), count.clone());
+            tokio::spawn(async move {
+                let mut buffer = vec![0; 4096];
+                let length = http.read(&mut buffer).await.unwrap();
+                let request = String::from_utf8_lossy(&buffer[..length]).to_string();
+                assert!(!request.contains("secret"));
+                if request.starts_with("GET /page ") {
+                    // It is not read.
+                    let _ = http.write_all(b"HTTP/1.1 200 OK\r\ncontent-type: text/html\r\ncontent-length: 99999\r\n\r\n<html>").await;
+                    return;
+                }
+                let number = count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                http.write_all(b"HTTP/1.1 200 OK\r\ncontent-type: multipart/x-mixed-replace; boundary=f\r\n\r\n").await.unwrap();
+                for frame in 0.. {
+                    let svg = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"5\"/>", 10 + frame);
+                    let part = format!("--f\r\ncontent-type: image/svg+xml\r\ncontent-length: {}\r\n\r\n{svg}\r\n", svg.len());
+                    // The first connection breaks.
+                    if (number == 0 && frame == 10) || http.write_all(part.as_bytes()).await.is_err() {
+                        break;
+                    }
+                    tokio::time::sleep(Duration::from_millis(50)).await;
+                }
+                let _ = ended.send(());
+            });
+        }
+    });
+    let request = |path: &str| haloha::pictures::Request { key: path.into(), source: format!("{address}{path}"), width: 40, every: 0, colors: false, fit: None };
+    commands.send(Command::LoadImage(request("page"))).unwrap();
+    wait_for(&mut events, |e| matches!(e, Event::Image(r, Err(error)) if r.key == "page" && error == haloha::streams::PAGE)).await;
+    let begin = std::time::Instant::now();
+    for _ in 0..8 {
+        commands.send(Command::LoadImage(request("live"))).unwrap();
+        wait_for(&mut events, |e| matches!(e, Event::Image(r, Ok(pixels)) if r.key == "live" && pixels.live)).await;
+    }
+    // Not faster than five a second, over two connections.
+    assert!(begin.elapsed() > Duration::from_millis(1300), "{:?}", begin.elapsed());
+    assert_eq!(connections.load(std::sync::atomic::Ordering::SeqCst), 2);
+    ended.recv().await;
+    // Nobody asks any more, so it ends.
+    tokio::time::timeout(Duration::from_secs(9), ended.recv()).await.expect("the stream goes on");
+}
+
 #[tokio::test]
 async fn changes_of_a_list_are_answered() {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();

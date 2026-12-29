@@ -1015,6 +1015,11 @@
         "type": "timer-list",
         "entity": "timer_list.kitchen",
         "title": "Kitchen"
+       },
+       {
+        "type": "iframe",
+        "url": "/demo/floor",
+        "hide_background": true
        }
       ]
      }

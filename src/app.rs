@@ -16,6 +16,7 @@ use crate::logbook::{self, Entry};
 use crate::background::{self, Background};
 use crate::pictures::{Pixels, Place, Request};
 use crate::script_fields;
+use crate::streams;
 use crate::store::{Entity, Feed, Picture, Store, domain};
 use crate::todo_card::{self, Task};
 use crate::todo_edit::{Editor, Step};
@@ -980,15 +981,49 @@ impl App {
         }
     }
 
+    /// Shows the next picture of a camera without building the page again.
+    /// Hands back what needs more than that.
+    pub fn show_frame(&mut self, event: Event) -> Option<Event> {
+        let Event::Image(request, Ok(pixels)) = event else { return Some(event) };
+        let known = self.store.pictures.get(&request.key).filter(|p| p.live && p.request == request).and_then(|p| p.image.clone());
+        let Some(old) = known.filter(|_| pixels.live && !self.store.is_filtered(&request.key)) else { return Some(Event::Image(request, Ok(pixels))) };
+        let key = request.key.clone();
+        self.show_picture(request, Ok(pixels));
+        let picture = self.store.pictures.get(&key)?;
+        let new = picture.image.clone()?;
+        let same = new.size() == old.size();
+        let mut found = false;
+        for model in [&self.items, &self.above, &self.strip, &self.detail_items, &self.detail_above] {
+            for index in 0..model.row_count() {
+                if let Some(item) = model.row_data(index).filter(|item| item.picture == old) {
+                    model.set_row_data(index, Item { picture: new.clone(), ..item });
+                    found = true;
+                }
+            }
+        }
+        if !found || !same {
+            self.refresh();
+        }
+        None
+    }
+
     fn show_picture(&mut self, request: Request, result: Result<Pixels, String>) {
         self.loading.remove(&request.key);
         let natural = result.as_ref().map_or(0, |pixels| pixels.natural);
         let colors = result.as_ref().ok().and_then(|pixels| pixels.colors);
+        let live = result.as_ref().is_ok_and(|pixels| pixels.live);
+        let page = result.as_ref().is_err_and(|error| error == streams::PAGE);
         let place = result.as_ref().map_or_else(|_| Place::default(), |pixels| pixels.place);
         let image = result.ok().map(|pixels| pixels.buffer.into_image());
         // An entity keeps its last image if a newer one cannot be loaded.
         let image = image.or_else(|| self.store.pictures.get(&request.key).filter(|_| request.source.starts_with("/api/"))?.image.clone());
-        self.store.pictures.insert(request.key.clone(), Picture { request, image, natural, colors, place, at: now() });
+        let key = request.key.clone();
+        self.store.pictures.insert(key.clone(), Picture { request, image, natural, colors, place, at: now(), live, page });
+        if live && let Some(next) = self.wanted.iter().find(|w| w.key == key).cloned() {
+            // The stream answers when it is time for another one.
+            self.loading.insert(key, next.clone());
+            (self.send)(Command::LoadImage(next));
+        }
     }
 
     /// Ask for images that are missing, outdated or of the wrong size.
@@ -1001,6 +1036,8 @@ impl App {
                     && (p.request.colors || !request.colors)
                     && (p.image.is_none() || (0.95..1.5).contains(&near))
                     && match (p.image.is_some(), request.every) {
+                        _ if p.page => true,
+                        (true, _) if p.live => now - p.at < 2.0,
                         (true, 0) => true,
                         (false, 0) => now - p.at < 60.0,
                         (_, every) => now - p.at < f64::from(every) - 0.5,

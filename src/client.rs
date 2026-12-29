@@ -22,14 +22,14 @@ use crate::timer_list;
 use crate::targets::{self, Targets};
 use crate::{plant_card, todo_card};
 use crate::store::{Feed, domain};
+use crate::streams;
 use anyhow::{Context, Result, anyhow, bail};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use std::collections::{BTreeSet, HashMap};
 use std::time::Duration;
 use tokio::net::TcpStream;
-use tokio::sync::mpsc::UnboundedReceiver;
-use tokio::task::JoinSet;
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::time::{Instant, sleep, timeout};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, tungstenite::Message};
 
@@ -490,13 +490,40 @@ struct Rooms {
     states: Option<Vec<summaries::Known>>,
 }
 
-/// Loads an image without holding up the connection.
-fn fetch(images: &mut JoinSet<Event>, base: &str, source: &str, request: Request) {
-    let address = pictures::address(base, source);
-    images.spawn_blocking(move || {
-        let result = address.and_then(|a| pictures::load(&a, &request)).map_err(|e| e.to_string());
-        Event::Image(request, result)
-    });
+/// Loads images without holding up the connection.
+struct Images {
+    base: String,
+    done: UnboundedSender<Event>,
+    /// Streams go on when they are asked again. For other images, this is closed.
+    open: HashMap<String, (String, UnboundedSender<Request>)>,
+}
+
+impl Images {
+    fn fetch(&mut self, source: &str, request: Request) {
+        let address = match pictures::address(&self.base, source) {
+            Ok(address) => address,
+            Err(error) => {
+                let _ = self.done.send(Event::Image(request, Err(error.to_string())));
+                return;
+            }
+        };
+        self.open.retain(|_, (_, more)| !more.is_closed());
+        let request = match self.open.get(&request.key).filter(|(known, _)| *known == address) {
+            Some((_, more)) => match more.send(request) {
+                Ok(()) => return,
+                Err(unsent) => unsent.0,
+            },
+            None => request,
+        };
+        let (more, next) = unbounded_channel();
+        self.open.insert(request.key.clone(), (address.clone(), more));
+        let done = self.done.clone();
+        tokio::task::spawn_blocking(move || {
+            streams::load(&address, request, next, |request, result| {
+                let _ = done.send(Event::Image(request, result.map_err(|e| e.to_string())));
+            });
+        });
+    }
 }
 
 async fn session(
@@ -565,7 +592,8 @@ async fn session(
     let mut places = Places::default();
     // Whether a card has to find a to-do list by itself.
     let mut finds_lists = false;
-    let mut images: JoinSet<Event> = JoinSet::new();
+    let (done, mut loaded) = unbounded_channel();
+    let mut images = Images { base: options.url.clone(), done, open: HashMap::new() };
     let mut feeds: HashMap<u64, Feed> = HashMap::new();
     // Weather services may start later than Home Assistant itself.
     let mut retry: Vec<Feed> = Vec::new();
@@ -875,12 +903,12 @@ async fn session(
                     }
                     (Some(Pending::People), Ok(list)) => emit(Event::People(people(&list))),
                     (Some(Pending::Media(request)), Ok(media)) => {
-                        fetch(&mut images, &options.url, media["url"].as_str().unwrap_or(""), request);
+                        images.fetch(media["url"].as_str().unwrap_or(""), request);
                     }
                     (Some(Pending::Brand(request)), Ok(answer)) => {
                         let mark = if request.source.contains('?') { '&' } else { '?' };
                         let source = format!("{}{mark}token={}", request.source, answer["token"].as_str().unwrap_or(""));
-                        fetch(&mut images, &options.url, &source, request);
+                        images.fetch(&source, request);
                     }
                     (Some(Pending::Media(request) | Pending::Brand(request)), Err(error)) => {
                         emit(Event::Image(request, Err(error_text(&error))));
@@ -892,11 +920,7 @@ async fn session(
                     _ => {}
                 }
             }
-            Some(image) = images.join_next() => {
-                if let Ok(event) = image {
-                    emit(event);
-                }
-            }
+            Some(event) = loaded.recv() => emit(event),
             command = commands.recv() => match command {
                 None => return Err(End::Closed),
                 Some(Command::LoadImage(request)) => {
@@ -907,7 +931,7 @@ async fn session(
                         socket.request(json!({"type": "brands/access_token"}), Pending::Brand(request)).await?;
                     } else {
                         let source = request.source.clone();
-                        fetch(&mut images, &options.url, &source, request);
+                        images.fetch(&source, request);
                     }
                 }
                 Some(Command::Feeds(wanted)) => {

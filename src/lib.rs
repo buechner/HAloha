@@ -91,6 +91,8 @@ mod timer_list;
 pub mod sparkline;
 mod special_rows;
 mod stack_in_card;
+pub mod streams;
+mod webpage_card;
 pub mod statistic_card;
 mod tile_cards;
 pub mod todo_card;
