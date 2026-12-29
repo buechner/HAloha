@@ -36,6 +36,9 @@ impl Demo {
     pub fn start() -> (Self, Vec<Event>) {
         let mut data: Value = serde_json::from_str(include_str!("../assets/demo/demo.json")).expect("demo data");
         crate::button_templates::expand(&mut data["dashboard"]);
+        for (id, power) in demo_energy::SENSORS.iter().zip(demo_energy::power(Utc::now().timestamp())) {
+            data["states"][id]["s"] = format!("{power:.2}").into();
+        }
         let states = data["states"]
             .as_object()
             .into_iter()
@@ -394,6 +397,7 @@ fn feed_event(feed: &Feed) -> Value {
             json!({"states": {entity: list.collect::<Vec<_>>()}})
         }
         Feed::Energy { start, end } => Range::parse(start, end).map_or_else(|| json!({}), demo_energy::event),
+        Feed::Power { start, end } => Range::parse(start, end).map_or_else(|| json!({}), demo_energy::power_event),
         Feed::Todo { .. } => json!({"items": tasks()}),
         // All states are there from the start.
         Feed::Members { .. } | Feed::BackupSettings => json!({}),

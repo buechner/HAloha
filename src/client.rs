@@ -390,7 +390,7 @@ impl Socket {
                 let start = chrono::Utc::now() - chrono::Duration::seconds(seconds as i64);
                 json!({"type": "logbook/event_stream", "entity_ids": entities, "start_time": start.to_rfc3339()})
             }
-            Feed::Statistics { .. } | Feed::Statistic { .. } | Feed::Energy { .. } => bail!("statistics have no subscription"),
+            Feed::Statistics { .. } | Feed::Statistic { .. } | Feed::Energy { .. } | Feed::Power { .. } => bail!("statistics have no subscription"),
             Feed::History { entities, hours } => {
                 let seconds = hours.parse::<f64>().unwrap_or(24.0) * 3600.0;
                 let start = chrono::Utc::now() - chrono::Duration::seconds(seconds as i64);
@@ -859,7 +859,7 @@ async fn session(
                         socket.request(json!({"type": "unsubscribe_events", "subscription": id}), Pending::Ignore).await?;
                     }
                     for feed in &wanted {
-                        if matches!(feed, Feed::Energy { .. }) {
+                        if matches!(feed, Feed::Energy { .. } | Feed::Power { .. }) {
                             socket.request_energy(energy.want(feed)).await?;
                         } else if let Some(after) = refresh_after(feed) {
                             if !periodic.iter().any(|(f, _)| f == feed) {

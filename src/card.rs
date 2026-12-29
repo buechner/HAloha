@@ -8,7 +8,7 @@ use crate::grid::Rect;
 use crate::store::Feed;
 use crate::energy_cards::Gauge;
 use crate::energy_graph::Graph;
-use crate::{activity_card, button_card, clock_card, dials, distribution_card, energy_date, energy_devices, energy_flow, energy_table, entity_filter, mini_graph_card, mushroom, mushroom_chips, mushroom_devices, mushroom_template, plant_card, stack_in_card, tile_cards, todo_card, weather};
+use crate::{activity_card, button_card, clock_card, dials, distribution_card, energy_balance, energy_date, energy_devices, energy_flow, energy_table, entity_filter, mini_graph_card, mushroom, mushroom_chips, mushroom_devices, mushroom_template, plant_card, power_graph, stack_in_card, tile_cards, todo_card, weather};
 use serde_json::Value;
 
 /// Size of a card in a section, unless its configuration sets another one.
@@ -95,6 +95,7 @@ pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
         "energy-devices-graph" => &energy_devices::Devices,
         "energy-distribution" => &energy_flow::Distribution,
         "energy-gas-graph" => &Graph::Gas,
+        "energy-grid-balance" => &energy_balance::GridBalance,
         "energy-grid-neutrality-gauge" => &Gauge::Neutrality,
         "energy-self-sufficiency-gauge" => &Gauge::Sufficiency,
         "energy-solar-consumed-gauge" => &Gauge::Solar,
@@ -102,6 +103,7 @@ pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
         "energy-sources-table" => &energy_table::Table,
         "energy-usage-graph" => &Graph::Usage,
         "energy-water-graph" => &Graph::Water,
+        "power-sources-graph" => &power_graph::PowerSources,
         "entity-filter" => &entity_filter::EntityFilter,
         "gauge" => &dials::Gauge,
         "plant-status" => &plant_card::Plant,

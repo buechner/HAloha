@@ -1,7 +1,7 @@
 //! Made-up meters of a house with solar panels and a battery, for the demo.
 
 use crate::energy::{Period, Range, midnight, month_start};
-use chrono::{Datelike, Local, NaiveDate};
+use chrono::{Datelike, Local, NaiveDate, TimeZone, Timelike};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
@@ -43,6 +43,43 @@ fn day(date: NaiveDate) -> [[f64; 13]; 24] {
         ];
     }
     out
+}
+
+/// The sensors of the solar panels, the grid and the battery.
+pub const SENSORS: [&str; 3] = ["sensor.solar_power", "sensor.grid_power", "sensor.battery_power"];
+
+/// The power at a time in kW. It is on a line between the hours, with some noise.
+pub fn power(at: i64) -> [f64; 3] {
+    let hour = |at: i64| {
+        let time = Local.timestamp_opt(at, 0).single().unwrap_or_default();
+        let [bought, sold, _, _, roof, garage, into, from, ..] = day(time.date_naive())[time.hour() as usize];
+        [roof + garage, bought - sold, from - into]
+    };
+    let (before, after) = (hour(at - 1800), hour(at + 1800));
+    let part = (at - 1800).rem_euclid(3600) as f64 / 3600.0;
+    let noise = 1.0 + 0.12 * (at as f64 / 300.0 * 2.1).sin() * (at as f64 / 1900.0).cos();
+    std::array::from_fn(|i| (before[i] + (after[i] - before[i]) * part) * noise)
+}
+
+/// What a panel in the demo knows about the power in a period.
+pub fn power_event(range: Range) -> Value {
+    let step = match range.fine_period() {
+        "5minute" => 300,
+        "hour" => 3600,
+        _ => 86400,
+    };
+    let (start, end) = range.instants();
+    let times = (start.timestamp()..end.timestamp().min(Local::now().timestamp() - step)).step_by(step as usize);
+    let values: Vec<_> = times.map(|at| (at, power(at + step / 2))).collect();
+    let rows = |index: usize| -> Value { values.iter().map(|(at, v)| json!({"start": at * 1000, "end": (at + step) * 1000, "mean": v[index]})).collect() };
+    json!({
+        "preferences": {"energy_sources": [
+            {"type": "solar", "stat_energy_from": "demo:roof", "stat_rate": SENSORS[0]},
+            {"type": "grid", "stat_energy_from": "demo:grid_in", "stat_energy_to": "demo:grid_out", "stat_rate": SENSORS[1]},
+            {"type": "battery", "stat_energy_from": "demo:battery_out", "stat_energy_to": "demo:battery_in", "stat_rate": SENSORS[2]},
+        ]},
+        "power": {SENSORS[0]: rows(0), SENSORS[1]: rows(1), SENSORS[2]: rows(2)},
+    })
 }
 
 /// What a panel in the demo knows about a period.

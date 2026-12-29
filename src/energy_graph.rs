@@ -17,10 +17,11 @@ use crate::grid::Rect;
 use crate::history::{COLORS, local};
 use crate::legend::Entry;
 use crate::statistics::{Chart, Dashed, Plot, Points, Series, Span, TITLE};
+use crate::store::Store;
 use crate::time_axis::DAY;
-use slint::Color;
-use chrono::{Datelike, Duration, Local, TimeZone, Timelike};
+use chrono::{DateTime, Datelike, Duration, Local, TimeZone, Timelike};
 use serde_json::{Value, json};
+use slint::Color;
 use std::collections::BTreeMap;
 
 const HOUR: f64 = 3600.0;
@@ -81,6 +82,11 @@ fn shorten(sources: &mut [Values], unused: &Values, used: &Values) -> Values {
 
 pub(crate) fn named(text: &str, name: &str) -> String {
     text.replace("{name}", name)
+}
+
+pub(crate) fn day_title(store: &Store, day: &DateTime<Local>) -> String {
+    let comma = if format::is_german(store) { ".," } else { "," };
+    format!("{}{comma} {}", format::weekday(store, day.weekday()), format::short_date(store, day))
 }
 
 /// The time axis for a period.
@@ -447,10 +453,7 @@ impl Builder<'_> {
         let day = local(time);
         let title = match energy.range.period() {
             Period::Month => format::month(store, &day, true),
-            Period::Day => {
-                let comma = if format::is_german(store) { ".," } else { "," };
-                format!("{}{comma} {}", format::weekday(store, day.weekday()), format::short_date(store, &day))
-            }
+            Period::Day => day_title(store, &day),
             Period::Hour => {
                 let start = format::time(store, &local(time - HOUR / 2.0));
                 if sorted.is_empty() { start } else { format!("{start} – {}", format::time(store, &local(time + HOUR / 2.0))) }
@@ -485,9 +488,23 @@ impl Builder<'_> {
         Some(Tip { place: Place::Free, marks, lines })
     }
 
+    /// Says that a graph has nothing to show.
+    pub(crate) fn no_energy(&self, canvas: &mut Canvas, range: Range, area: Rect) {
+        let today = range.first == self.clock().date_naive();
+        let text = format::text(self.context.store, if today { "energy.no_data" } else { "energy.no_data_period" });
+        // The text leaves room for the labels of the axis.
+        let inner = area.w - BORDER - 34.0;
+        let lines = wrap(text, 14.0, inner * 0.6);
+        let left = 33.0 + (inner - lines.iter().map(|l| text_width(l, 14.0, false)).fold(0.0, f32::max)) / 2.0;
+        let first = (area.h - 22.4 * lines.len() as f32) / 2.0 + 11.2;
+        for (index, line) in lines.iter().enumerate() {
+            canvas.text(line, left, first + 22.4 * index as f32, 14.0, self.palette.text, false, Align::Left);
+        }
+    }
+
     /// The title of a card, with small values at the right. Those that do not
     /// fit are in a row of their own. Returns the room above the chart.
-    fn energy_title(&self, canvas: &mut Canvas, card: &Value, chips: &[String], width: f32) -> f32 {
+    pub(crate) fn energy_title(&self, canvas: &mut Canvas, card: &Value, chips: &[String], width: f32) -> f32 {
         let palette = self.palette;
         let Some(title) = card["title"].as_str() else { return PADDING };
         let wide = |chip: &String| text_width(chip, 14.0, true) + 16.0;
@@ -544,7 +561,6 @@ impl Card for Graph {
         // This card stays as high as its content, also in a fixed number of rows.
         let high = if *self == Self::Devices { self.height(ui, card, area.w).min(area.h) } else { area.h };
         let area = Rect { h: high, ..area };
-        let store = ui.context.store;
         let mut chart = ui.energy_chart(*self, card, energy);
         let empty = chart.series.iter().all(|s| s.points.is_empty());
         if let Some(span) = chart.span.as_mut().filter(|_| empty) {
@@ -561,16 +577,7 @@ impl Card for Graph {
         let plot = ui.statistics_plot(&mut canvas, &json!({"chart_type": "bar-stack", "period": period}), &chart, place);
         // The other graphs of the original stay empty without a word.
         if empty && *self == Graph::Usage {
-            let today = energy.range.first == ui.clock().date_naive();
-            let text = format::text(store, if today { "energy.no_data" } else { "energy.no_data_period" });
-            // The text leaves room for the labels of the axis.
-            let inner = area.w - BORDER - 34.0;
-            let lines = wrap(text, 14.0, inner * 0.6);
-            let left = 33.0 + (inner - lines.iter().map(|l| text_width(l, 14.0, false)).fold(0.0, f32::max)) / 2.0;
-            let first = (area.h - 22.4 * lines.len() as f32) / 2.0 + 11.2;
-            for (index, line) in lines.iter().enumerate() {
-                canvas.text(line, left, first + 22.4 * index as f32, 14.0, ui.palette.text, false, Align::Left);
-            }
+            ui.no_energy(&mut canvas, energy.range, area);
         }
         let tip = ui.probed(&key).and_then(|at| ui.energy_tip(*self, energy, &chart, &plot, at));
         ui.canvas(area, canvas, true, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });

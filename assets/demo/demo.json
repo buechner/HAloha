@@ -444,6 +444,12 @@
         }
        },
        {
+        "type": "energy-grid-balance"
+       },
+       {
+        "type": "power-sources-graph",
+        "title": "Power"       },
+       {
         "type": "energy-devices-detail-graph",
         "title": "Devices by hour"
        }
@@ -2033,6 +2039,36 @@
    "a": {
     "friendly_name": "Holiday",
     "icon": "mdi:beach"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.solar_power": {
+   "s": "0",
+   "a": {
+    "friendly_name": "Solar power",
+    "unit_of_measurement": "kW",
+    "device_class": "power",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.grid_power": {
+   "s": "0",
+   "a": {
+    "friendly_name": "Grid power",
+    "unit_of_measurement": "kW",
+    "device_class": "power",
+    "state_class": "measurement"
+   },
+   "lc": 1798000000.0
+  },
+  "sensor.battery_power": {
+   "s": "0",
+   "a": {
+    "friendly_name": "Battery power",
+    "unit_of_measurement": "kW",
+    "device_class": "power",
+    "state_class": "measurement"
    },
    "lc": 1798000000.0
   },

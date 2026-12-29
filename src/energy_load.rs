@@ -27,6 +27,8 @@ enum Part {
     Areas,
     Units,
     Statistics,
+    /// The power by the hour, for what has no finer values.
+    Hours,
     Fossil,
     Forecast,
 }
@@ -70,6 +72,8 @@ struct Job {
     feed: Feed,
     range: Range,
     run: u64,
+    /// Whether this is about the power and not about the energy.
+    power: bool,
     /// Answers that are still missing.
     open: usize,
     stage: u8,
@@ -80,6 +84,7 @@ struct Job {
     gas: String,
     water: String,
     statistics: Map<String, Value>,
+    hours: Map<String, Value>,
     fossil: Value,
     forecast: Value,
     due: Option<Instant>,
@@ -131,6 +136,21 @@ fn meters(preferences: &Value, costs: &Value, kinds: &[&str]) -> Vec<String> {
     ids
 }
 
+/// Puts the values by the hour before the first finer one. Home Assistant keeps
+/// the finer ones only for some days, and not all statistics have them.
+fn fill_up(fine: &mut Map<String, Value>, hours: Map<String, Value>) {
+    for (id, rows) in hours {
+        let Value::Array(mut rows) = rows else { continue };
+        let own = fine.remove(&id).and_then(|v| if let Value::Array(own) = v { Some(own) } else { None }).unwrap_or_default();
+        if let Some(first) = own.first().and_then(|r| r["start"].as_f64()) {
+            let before = rows.iter().position(|r| r["end"].as_f64().is_none_or(|end| end > first)).unwrap_or(rows.len());
+            rows.truncate(before);
+        }
+        rows.extend(own);
+        fine.insert(id, rows.into());
+    }
+}
+
 impl Job {
     fn request(&mut self, out: &mut Requests, message: Value, part: Part) {
         self.open += 1;
@@ -143,6 +163,9 @@ impl Job {
         (self.fossil, self.forecast) = (Value::Null, Value::Null);
         self.due = None;
         self.request(out, json!({"type": "energy/get_prefs"}), Part::Preferences);
+        if self.power {
+            return;
+        }
         self.request(out, json!({"type": "energy/info"}), Part::Costs);
         if !known {
             self.request(out, json!({"type": "config/entity_registry/list_for_display"}), Part::Registry);
@@ -220,14 +243,54 @@ impl Job {
         }
     }
 
+    /// Asks for the power of the sources.
+    fn ask_power(&mut self, reply: &mut Reply) {
+        let rates: BTreeSet<&str> = list(&self.preferences["energy_sources"]).filter_map(|s| text(&s["stat_rate"])).collect();
+        let ids: Vec<String> = rates.into_iter().map(str::to_string).collect();
+        if ids.is_empty() {
+            return;
+        }
+        let (start, end) = self.range.instants();
+        let message = |period: &str| {
+            json!({
+                "type": "recorder/statistics_during_period",
+                "start_time": start.to_rfc3339(), "end_time": end.to_rfc3339(),
+                "statistic_ids": ids, "period": period, "types": ["mean"], "units": {"power": "kW"},
+            })
+        };
+        let out = &mut reply.requests;
+        self.request(out, json!({"type": "recorder/get_statistics_metadata", "statistic_ids": ids}), Part::Units);
+        let period = self.range.fine_period();
+        self.request(out, message(period), Part::Statistics);
+        if period == "5minute" {
+            self.request(out, message("hour"), Part::Hours);
+        }
+        reply.entities = ids.iter().filter(|id| !id.contains(':')).cloned().collect();
+    }
+
+    fn names(&self) -> Map<String, Value> {
+        list(&self.units).filter_map(|m| Some((m["statistic_id"].as_str()?.to_string(), text(&m["name"])?.into()))).collect()
+    }
+
+    fn power_event(&mut self) -> Value {
+        let mut power = std::mem::take(&mut self.statistics);
+        fill_up(&mut power, std::mem::take(&mut self.hours));
+        json!({"preferences": self.preferences, "names": self.names(), "power": power})
+    }
+
+    /// When it is worth to load this again.
+    fn plan(&mut self, now: Instant) {
+        let clock = chrono::Local::now();
+        if self.range.instants().1 > clock {
+            self.due = Some(now + next_hour(clock.minute(), clock.second()));
+        }
+    }
+
     fn event(&mut self, known: &Known) -> Value {
-        let names: Map<String, Value> = list(&self.units)
-            .filter_map(|m| Some((m["statistic_id"].as_str()?.to_string(), text(&m["name"])?.into())))
-            .collect();
         json!({
             "preferences": self.preferences,
             "costs": self.costs,
-            "names": names,
+            "names": self.names(),
             "devices": known.names,
             "rooms": known.rooms(),
             "precision": known.precision,
@@ -289,7 +352,7 @@ impl Known {
 impl Loader {
     /// Starts to load a feed.
     pub fn want(&mut self, feed: &Feed) -> Requests {
-        let Feed::Energy { start, end } = feed else { return vec![] };
+        let (Feed::Energy { start, end } | Feed::Power { start, end }) = feed else { return vec![] };
         let Some(range) = Range::parse(start, end) else { return vec![] };
         if self.jobs.iter().any(|job| job.feed == *feed) {
             return vec![];
@@ -299,6 +362,7 @@ impl Loader {
             feed: feed.clone(),
             range,
             run: 0,
+            power: matches!(feed, Feed::Power { .. }),
             open: 0,
             stage: 0,
             preferences: Value::Null,
@@ -308,6 +372,7 @@ impl Loader {
             gas: String::new(),
             water: String::new(),
             statistics: Map::new(),
+            hours: Map::new(),
             fossil: Value::Null,
             forecast: Value::Null,
             due: None,
@@ -345,6 +410,11 @@ impl Loader {
                 reply.event = Some((job.feed.clone(), event));
                 return reply;
             }
+            (Part::Hours, answer) => {
+                if let Ok(Value::Object(hours)) = answer {
+                    job.hours = hours;
+                }
+            }
             (Part::Preferences | Part::Units | Part::Statistics, Err(error)) => {
                 job.open = 0;
                 job.due = Some(now + AGAIN);
@@ -372,6 +442,17 @@ impl Loader {
             (Part::Forecast, answer) => job.forecast = answer.unwrap_or_default(),
         }
         if job.open > 0 {
+            return reply;
+        }
+        if job.power {
+            if job.stage == 0 {
+                job.stage = 1;
+                job.ask_power(&mut reply);
+            }
+            if job.open == 0 {
+                job.plan(now);
+                reply.event = Some((job.feed.clone(), job.power_event()));
+            }
             return reply;
         }
         if job.stage == 0 {
@@ -409,10 +490,7 @@ impl Loader {
                 return reply;
             }
         }
-        let clock = chrono::Local::now();
-        if job.range.instants().1 > clock {
-            job.due = Some(now + next_hour(clock.minute(), clock.second()));
-        }
+        job.plan(now);
         reply.event = Some((job.feed.clone(), job.event(known)));
         reply
     }
@@ -525,6 +603,33 @@ mod tests {
         let event = run(&mut loader, requests, |_| Err(json!({"message": "no"}))).2.unwrap().1;
         assert_eq!(event, json!({"error": "no"}));
         assert!(!loader.refresh(Instant::now() + Duration::from_secs(61)).is_empty());
+    }
+
+    #[test]
+    fn power_has_finer_values() {
+        let mut loader = Loader::default();
+        let day = |first: &str| Feed::Power { start: first.into(), end: "2026-12-01".into() };
+        let requests = loader.want(&day("2026-12-01"));
+        let (asked, entities, event) = run(&mut loader, requests, |m| {
+            let row = |start: i64, end: i64, mean: f64| json!({"start": start, "end": end, "mean": mean});
+            Ok(match (m["type"].as_str().unwrap(), m["period"].as_str()) {
+                ("energy/get_prefs", _) => json!({"energy_sources": [
+                    {"type": "grid", "stat_energy_from": "test:in", "stat_rate": "sensor.grid"}, {"type": "solar", "stat_energy_from": "test:sun", "stat_rate": "test:sun_power"},
+                ]}),
+                (_, Some("5minute")) => json!({"sensor.grid": [row(65, 70, 3.0)]}),
+                (_, Some("hour")) => json!({"sensor.grid": [row(0, 60, 1.0), row(60, 120, 2.0)], "test:sun_power": [row(0, 60, 4.0)]}),
+                _ => json!([{"statistic_id": "test:sun_power", "name": "Roof"}]),
+            })
+        });
+        assert_eq!((asked.len(), &asked[2]["units"], entities), (4, &json!({"power": "kW"}), vec!["sensor.grid".to_string()]));
+        let event = event.unwrap().1;
+        let means = |id: &str| event["power"][id].as_array().unwrap().iter().map(|r| r["mean"].as_f64().unwrap()).collect::<Vec<_>>();
+        // The second hour would overlap the finer value.
+        assert_eq!((means("sensor.grid"), means("test:sun_power"), &event["names"]["test:sun_power"]), (vec![1.0, 3.0], vec![4.0], &json!("Roof")));
+        // Nothing is asked twice, and long periods have no finer values.
+        let requests = loader.want(&day("2026-10-01"));
+        let (asked, ..) = run(&mut loader, requests, |m| Ok(if m["type"] == "energy/get_prefs" { json!({"energy_sources": [{"type": "home", "stat_rate": "sensor.home"}]}) } else { json!({}) }));
+        assert_eq!((asked.len(), &asked[2]["period"]), (3, &json!("hour")));
     }
 
     #[test]

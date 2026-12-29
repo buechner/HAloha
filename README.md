@@ -52,7 +52,7 @@ display, create a separate user without administrator rights.
 
 | Area | Supported |
 | --- | --- |
-| Cards | tile, heading, button (also as `entity-button`), entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, activity (`logbook`), clock, date, entity filter, shortcut, alert, to-do list (also as `shopping-list`), distribution, plant status, energy (date selection, distribution, usage, solar, gas and water graph, sources table, the two devices graphs, the four gauges), grid, horizontal and vertical stack, conditional |
+| Cards | tile, heading, button (also as `entity-button`), entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, activity (`logbook`), clock, date, entity filter, shortcut, alert, to-do list (also as `shopping-list`), distribution, plant status, energy (date selection, distribution, usage, solar, gas and water graph, sources table, the two devices graphs, grid balance, the four gauges), power sources graph, grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; the arrow beside the title opens the graph in a large window |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge, trend graph, `date-set` and the forecasts of temperature and precipitation, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
@@ -69,9 +69,9 @@ A card that is not supported shows a notice in its place.
 
 No rush, we are on island time. These are still missing or differ from the original:
 
-- Standard cards: map, webpage (`iframe`), `toggle-group`, `timer-list`, the energy
-  cards for the balance of the grid, for flows of energy, water and gas (sankey) and for power, and those of
-  the automatic dashboards, such as `home-summary`, `repairs`, `updates` and `discovered-devices`.
+- Standard cards: map, webpage (`iframe`), `toggle-group`, `timer-list`, the
+  cards for flows of energy, power, water and gas (sankey), and those of the automatic
+  dashboards, such as `home-summary`, `repairs`, `updates` and `discovered-devices`.
 - Entities card: a `weblink` only opens pages of the dashboards, and nothing can be cast.
   On small screens, buttons in a row break into the next line instead of scrolling sideways
 - Energy: comparing with another period, downloading data, and a battery capacity
@@ -142,7 +142,10 @@ system: a build made on Trixie may not start on Bookworm.
 
 It even runs on a Raspberry Pi 1 B, where scrolling is slow. There,
 `SLINT_BACKEND_LINUXFB=1 ./haloha` worked best. The finished package does not fit
-its 32-bit processor, so it needs a build of your own.
+its 32-bit processor (ARMv6), and there is no script for one that does. The build that
+was tested was made on a PC for the target `arm-unknown-linux-gnueabihf`, with
+`--no-default-features --features slint/backend-linuxkms-noseat`. It needs the libraries
+of Raspberry Pi OS from the Pi itself, because those of Debian are for newer processors.
 
 It uses a changed copy of Slint's output, in `vendor/`, which draws only what moved instead
 of the whole screen. Look at `CHANGES-HALOHA.md` there before you update Slint.
@@ -150,7 +153,7 @@ of the whole screen. Look at `CHANGES-HALOHA.md` there before you update Slint.
 ### Install it on a Raspberry Pi
 
 The package is for 64-bit Raspberry Pi OS or Debian, from version 12 (Bookworm). It was tried on a
-Raspberry Pi 3; newer models should work too. 32-bit systems are not supported.
+Raspberry Pi 3; newer models should work too. There is no package for 32-bit systems.
 
 Download the `.tar.gz` file and the `.sha256` file of the same name from
 [Releases](https://github.com/buechner/HAloha/releases) to an empty folder on the device, and run there:

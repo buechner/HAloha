@@ -102,6 +102,8 @@ pub enum Feed {
     Calendar { entity: String, start: String, end: String },
     /// The energy of whole days, with the last one.
     Energy { start: String, end: String },
+    /// The power of the sources in whole days.
+    Power { start: String, end: String },
     /// The tasks of a to-do list.
     Todo { entity: String },
     /// What happened to entities. If there are `states`, only changes to them count.
@@ -415,7 +417,7 @@ impl Store {
                 let events = calendar::parse(entity, event);
                 self.calendars.insert(feed, events);
             }
-            Feed::Energy { start, end } => {
+            Feed::Energy { start, end } | Feed::Power { start, end } => {
                 let Some(range) = Range::parse(start, end) else { return };
                 let result = event["error"].as_str().map_or_else(|| Ok(Energy::parse(range, event)), |e| Err(e.to_string()));
                 // If loading it again fails, the last values stay.

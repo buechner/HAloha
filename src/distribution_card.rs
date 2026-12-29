@@ -21,7 +21,7 @@ use std::fmt::Write;
 /// Border and padding.
 const EDGE: f32 = 17.0;
 const BAR: f32 = 12.0;
-const ROUND: f32 = 4.0;
+pub(crate) const ROUND: f32 = 4.0;
 /// Between the entries of the legend and its rows, and above it.
 const SPACE: f32 = 12.0;
 const FONT: f32 = 12.0;
@@ -72,7 +72,7 @@ struct Entry {
 }
 
 /// What a unit with a prefix, such as kW, is worth in its basic unit.
-fn factor(unit: Option<&str>) -> f64 {
+pub(crate) fn factor(unit: Option<&str>) -> f64 {
     let mut letters = unit.unwrap_or("").chars();
     let (Some(prefix), Some(_)) = (letters.next(), letters.next()) else { return 1.0 };
     match prefix {
@@ -86,15 +86,15 @@ fn factor(unit: Option<&str>) -> f64 {
     }
 }
 
-/// The part of the bar from `from` to `to`. The bar has round corners.
-fn slice(bar: Rect, from: f32, to: f32) -> String {
+/// The part of the bar from `from` to `to`. The bar has round corners of this radius.
+pub(crate) fn slice(bar: Rect, round: f32, from: f32, to: f32) -> String {
     // How far the upper and the lower edge are away from the bar at a place.
     let inset = |x: f32| {
-        let aside = (ROUND - x).max(x - (bar.w - ROUND)).clamp(0.0, ROUND);
-        ROUND - (ROUND * ROUND - aside * aside).sqrt()
+        let aside = (round - x).max(x - (bar.w - round)).clamp(0.0, round);
+        round - (round * round - aside * aside).sqrt()
     };
-    let steps = (0..=8).map(|i| i as f32 * ROUND / 8.0);
-    let corners = steps.clone().chain(steps.map(|x| bar.w - ROUND + x));
+    let steps = (0..=(round * 2.0) as usize).map(|i| i as f32 / 2.0);
+    let corners = steps.clone().chain(steps.map(|x| bar.w - round + x));
     let places: Vec<f32> = std::iter::once(from).chain(corners.filter(|x| *x > from && *x < to)).chain([to]).collect();
     let mut out = String::new();
     for x in &places {
@@ -283,7 +283,7 @@ impl Card for Distribution {
 
         if parts.iter().any(|p| p.value.is_some()) {
             let bar = Rect { x: EDGE, y: start + 18.0, w: inner, h: BAR };
-            canvas.fill(slice(bar, 0.0, bar.w), palette.popover_head);
+            canvas.fill(slice(bar, ROUND, 0.0, bar.w), palette.popover_head);
             let shown = || parts.iter().filter(|p| !p.hidden).filter_map(|p| Some((p, p.value?)));
             let sum: f64 = shown().map(|(_, value)| value).sum();
             let mut before = 0.0;
@@ -292,7 +292,7 @@ impl Card for Distribution {
                 before += value;
                 let to = ((before / sum) as f32 * bar.w).min(bar.w);
                 // The next one covers the end, so that nothing shines through between them.
-                canvas.fill(slice(bar, from, (to + 1.0).min(bar.w)), part.color);
+                canvas.fill(slice(bar, ROUND, from, (to + 1.0).min(bar.w)), part.color);
                 // It is easier to touch than it looks.
                 let touch = Rect { x: bar.x + from, y: bar.y - 10.0, w: to - from, h: bar.h + 16.0 };
                 canvas.hit(touch, -1.0, Press::Details(part.entity.clone()));
@@ -464,8 +464,8 @@ mod tests {
     #[test]
     fn slices_keep_the_round_corners() {
         let bar = Rect { x: 0.0, y: 0.0, w: 100.0, h: BAR };
-        assert_eq!(slice(bar, 10.0, 20.0), "M 10.00 0.00 L 20.00 0.00 L 20.00 12.00 L 10.00 12.00 Z");
-        assert!(slice(bar, 0.0, 20.0).starts_with("M 0.00 4.00 L 0.50"));
-        assert!(slice(bar, 99.0, 100.0).contains("L 100.00 4.00 L 100.00 8.00"));
+        assert_eq!(slice(bar, ROUND, 10.0, 20.0), "M 10.00 0.00 L 20.00 0.00 L 20.00 12.00 L 10.00 12.00 Z");
+        assert!(slice(bar, ROUND, 0.0, 20.0).starts_with("M 0.00 4.00 L 0.50"));
+        assert!(slice(bar, ROUND, 99.0, 100.0).contains("L 100.00 4.00 L 100.00 8.00"));
     }
 }

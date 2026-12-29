@@ -12,6 +12,7 @@ use crate::energy::{self, Energy, Known, Range, Selection};
 use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
+use crate::store::Feed;
 use chrono::{DateTime, Local};
 use serde_json::Value;
 
@@ -104,7 +105,16 @@ impl<'a> Builder<'a> {
     /// What is known for a card. This also asks Home Assistant for it.
     pub(crate) fn energy(&mut self, card: &Value) -> Result<Known<'a>, &'static str> {
         let key = energy::key(card)?;
-        let feed = self.energy_range(key).feed();
+        self.ask_energy(key, self.energy_range(key).feed())
+    }
+
+    /// The same for the power of the sources.
+    pub(crate) fn power(&mut self, card: &Value) -> Result<Known<'a>, &'static str> {
+        let key = energy::key(card)?;
+        self.ask_energy(&format!("power {key}"), self.energy_range(key).power_feed())
+    }
+
+    fn ask_energy(&mut self, key: &str, feed: Feed) -> Result<Known<'a>, &'static str> {
         if !self.feeds.contains(&feed) {
             self.feeds.push(feed.clone());
         }
@@ -126,7 +136,12 @@ impl<'a> Builder<'a> {
 
     /// The energy to draw. Without it, the card says why it is missing.
     pub(crate) fn energy_or_notice(&mut self, card: &Value, area: Rect) -> Option<&'a Energy> {
-        match self.energy(card) {
+        let known = self.energy(card);
+        self.known_or_notice(known, area)
+    }
+
+    pub(crate) fn known_or_notice(&mut self, known: Result<Known<'a>, &'static str>, area: Rect) -> Option<&'a Energy> {
+        match known {
             Err(problem) => self.notice(area, problem),
             Ok(Known::Failed(error)) => self.notice(area, error),
             Ok(Known::There(energy)) => return Some(energy),
@@ -290,7 +305,7 @@ impl Card for Gauge {
 pub(crate) mod tests {
     use super::*;
     use crate::cards::{Builder, View};
-    use crate::store::{Feed, Store};
+    use crate::store::Store;
     use chrono::TimeZone;
     use serde_json::json;
 

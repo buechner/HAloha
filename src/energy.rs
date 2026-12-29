@@ -113,6 +113,19 @@ impl Range {
         Feed::Energy { start: self.first.to_string(), end: self.last.to_string() }
     }
 
+    pub fn power_feed(self) -> Feed {
+        Feed::Power { start: self.first.to_string(), end: self.last.to_string() }
+    }
+
+    /// The period of the statistics of power, which are finer.
+    pub fn fine_period(self) -> &'static str {
+        match self.days() {
+            65.. => "day",
+            9.. => "hour",
+            _ => "5minute",
+        }
+    }
+
     /// The start, and the last millisecond.
     pub fn instants(self) -> (DateTime<Local>, DateTime<Local>) {
         (midnight(self.first), midnight(add(self.last, 1)) - chrono::Duration::milliseconds(1))
@@ -320,6 +333,9 @@ pub fn key(card: &Value) -> Result<&str, &'static str> {
 /// Start in seconds and change of a statistic.
 type Changes = Vec<(f64, f64)>;
 
+/// Start and end in seconds, and the mean between them.
+pub type Means = Vec<(f64, f64, f64)>;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     Home,
@@ -344,6 +360,8 @@ pub struct Source {
     /// For a battery that knows where its energy comes from and goes to: grid to
     /// battery, solar to battery, battery to home, and battery to grid.
     pub ways: Option<[Option<String>; 4]>,
+    /// The statistic of the power. What comes in is positive.
+    pub rate: Option<String>,
     /// The sensor with the state of charge.
     pub charge: Option<String>,
     /// How much fits into a battery.
@@ -472,6 +490,8 @@ pub struct Energy {
     pub sources: Vec<Source>,
     pub devices: Vec<Device>,
     changes: HashMap<String, Changes>,
+    /// The power in kW, if it is what was asked for.
+    means: HashMap<String, Means>,
     /// Names of statistics that are no entities.
     names: HashMap<String, String>,
     /// Names of the devices that entities belong to.
@@ -493,6 +513,12 @@ pub struct Energy {
 
 fn texts(value: &Value) -> HashMap<String, String> {
     value.as_object().into_iter().flatten().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect()
+}
+
+fn means(power: &Value) -> HashMap<String, Means> {
+    let row = |r: &Value| Some((r["start"].as_f64()? / 1000.0, r["end"].as_f64()? / 1000.0, r["mean"].as_f64()?));
+    let lists = power.as_object().into_iter().flatten();
+    lists.map(|(id, rows)| (id.clone(), rows.as_array().into_iter().flatten().filter_map(row).collect())).collect()
 }
 
 fn sources(preferences: &Value, costs: &Value) -> Vec<Source> {
@@ -526,6 +552,7 @@ fn sources(preferences: &Value, costs: &Value) -> Vec<Source> {
             from,
             to,
             ways,
+            rate: text("stat_rate"),
             charge: text("stat_soc"),
             capacity: raw["capacity"].as_f64().filter(|c| *c > 0.0),
             forecasts: raw["config_entry_solar_forecast"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect(),
@@ -568,6 +595,7 @@ impl Energy {
                 .filter_map(|d| Some(Device { id: text(&d["stat_consumption"])?, name: text(&d["name"]), parent: text(&d["included_in_stat"]) }))
                 .collect(),
             changes,
+            means: means(&event["power"]),
             names: texts(&event["names"]),
             device_names: texts(&event["devices"]),
             rooms: texts(&event["rooms"]),
@@ -664,6 +692,10 @@ impl Energy {
 
     pub fn changes(&self, id: &str) -> &[(f64, f64)] {
         self.changes.get(id).map_or(&[], Vec::as_slice)
+    }
+
+    pub fn means(&self, id: &str) -> &[(f64, f64, f64)] {
+        self.means.get(id).map_or(&[], Vec::as_slice)
     }
 
     /// The sum of a statistic, if it has any value.

@@ -21,9 +21,12 @@ pub(crate) const TITLE: f32 = 48.8;
 /// Room above the plot, with the unit, and below it, with the times.
 const PLOT_TOP: f32 = 21.0;
 const PLOT_BOTTOM: f32 = 20.5;
+/// Smaller charts have no label at the start.
+const NARROW: f32 = 250.0;
 const LINE: f32 = 1.5;
 /// Lengths of the parts and the gaps of a broken line.
 const DASH: (f32, f32) = (7.0, 5.0);
+const SHORT: (f32, f32) = (7.0, 2.0);
 /// Bars of an axis with a fixed time are not wider.
 const WIDEST: f32 = 50.0;
 /// Colour of areas and of bars, as parts of the full colour.
@@ -133,6 +136,8 @@ pub fn parse(ids: &[String], event: &Value) -> Statistics {
 }
 
 pub(crate) type Points = Vec<(f64, Option<f64>)>;
+/// Lower and upper end at each time.
+type Ends = Vec<(f64, Option<(f64, f64)>)>;
 
 #[derive(Default)]
 pub(crate) struct Series {
@@ -182,9 +187,16 @@ pub(crate) struct Plot {
     /// Time at the left edge, and from there to the right one.
     from: f64,
     span: f64,
+    /// Values at the bottom and at the top.
+    low: f64,
+    high: f64,
 }
 
 impl Plot {
+    pub fn y(&self, value: f64) -> f32 {
+        self.bottom - ((value - self.low) / (self.high - self.low)) as f32 * (self.bottom - self.top)
+    }
+
     /// The time at a place, if that is inside of the chart.
     pub fn time(&self, (x, y): (f32, f32)) -> Option<f64> {
         let inside = (self.left..=self.right).contains(&x) && (self.top..=self.bottom).contains(&y);
@@ -206,6 +218,15 @@ pub(crate) struct Chart {
     /// Bars have a limited width and thin borders.
     pub slim: bool,
     pub lines: Vec<Dashed>,
+    pub layers: Option<Layers>,
+}
+
+/// Lines on top of each other, with areas whose colour fades towards zero.
+pub(crate) struct Layers {
+    /// The numbers of the series as they are drawn.
+    pub order: Vec<usize>,
+    /// The first series that is below zero. All series have the same times.
+    pub below: usize,
 }
 
 impl Chart {
@@ -406,7 +427,7 @@ fn legend_entries(card: &Value, store: &Store, data: &Statistics, chart: &Chart)
 
 /// Adds the values of the series below with the same sign. Returns the
 /// lower and upper ends of each series, all with the same times.
-fn stack(series: &[Series]) -> Vec<Vec<(f64, Option<(f64, f64)>)>> {
+fn stack(series: &[Series]) -> Vec<Ends> {
     let mut times: Vec<f64> = series.iter().flat_map(|s| s.points.iter().map(|p| p.0)).collect();
     times.sort_by(f64::total_cmp);
     times.dedup();
@@ -432,6 +453,23 @@ fn stack(series: &[Series]) -> Vec<Vec<(f64, Option<(f64, f64)>)>> {
                 .collect()
         })
         .collect()
+}
+
+/// Adds the values of the series below, separately above and below zero. Hidden
+/// series have no points.
+pub(crate) fn layered(series: &[Series], below: usize) -> Vec<Ends> {
+    let mut sums = [vec![], vec![]];
+    let mut layer = |(index, series): (usize, &Series)| -> Ends {
+        let sum = &mut sums[usize::from(index >= below)];
+        sum.resize(series.points.len().max(sum.len()), 0.0);
+        let add = |(point, sum): (&(f64, Option<f64>), &mut f64)| {
+            let from = *sum;
+            *sum += point.1.unwrap_or(0.0);
+            (point.0, Some((from, *sum)))
+        };
+        series.points.iter().zip(sum).map(add).collect()
+    };
+    series.iter().enumerate().map(&mut layer).collect()
 }
 
 /// Leaves the lowest and highest of each group of points, so that there are
@@ -544,8 +582,24 @@ fn area_path(upper: &[Curve], lower: Option<&[Curve]>, bottom: f32) -> String {
     out
 }
 
+/// A round line as short straight ones.
+fn corners(curve: &Curve) -> Vec<(f32, f32)> {
+    let mut out = vec![curve.start];
+    for [a, b, end] in &curve.parts {
+        let from = out[out.len() - 1];
+        let steps = ((end.0 - from.0).hypot(end.1 - from.1) / 3.0).ceil().clamp(1.0, 16.0) as usize;
+        for step in 1..=steps {
+            let t = step as f32 / steps as f32;
+            let s = 1.0 - t;
+            let axis = |from: f32, a: f32, b: f32, end: f32| s * s * s * from + 3.0 * s * s * t * a + 3.0 * s * t * t * b + t * t * t * end;
+            out.push((axis(from.0, a.0, b.0, end.0), axis(from.1, a.1, b.1, end.1)));
+        }
+    }
+    out
+}
+
 /// A broken line through points.
-fn dashes(points: &[(f32, f32)]) -> String {
+fn dashes(points: &[(f32, f32)], dash: (f32, f32)) -> String {
     let mut out = String::new();
     // How far the current dash or gap has come.
     let (mut drawn, mut done) = (true, 0.0);
@@ -555,7 +609,7 @@ fn dashes(points: &[(f32, f32)]) -> String {
         let point = |at: f32| (a.0 + (b.0 - a.0) * at / length, a.1 + (b.1 - a.1) * at / length);
         let mut at = 0.0;
         while at < length {
-            let size = if drawn { DASH.0 } else { DASH.1 };
+            let size = if drawn { dash.0 } else { dash.1 };
             let to = (at + size - done).min(length);
             if drawn {
                 let (from, end) = (point(at), point(to));
@@ -744,7 +798,9 @@ impl Builder<'_> {
         let (bars, stacked) = kind(card);
         let log = flag(&card["logarithmic_scale"], false);
         // Lower and upper end of each value.
-        let ends: Vec<Vec<(f64, Option<(f64, f64)>)>> = if stacked {
+        let ends: Vec<Ends> = if let Some(layers) = &chart.layers {
+            layered(&chart.series, layers.below)
+        } else if stacked {
             stack(&chart.series)
         } else {
             chart.series.iter().map(|s| s.points.iter().map(|p| (p.0, p.1.map(|v| (0.0, v)))).collect()).collect()
@@ -756,7 +812,7 @@ impl Builder<'_> {
             (low, high) = (if log { 1.0 } else { 0.0 }, 1.0);
         }
         // Bars stand on zero, unless the axis is chosen.
-        let from_zero = bars && !log && card["min_y_axis"].is_null() && card["max_y_axis"].is_null();
+        let from_zero = (bars || chart.layers.is_some()) && !log && card["min_y_axis"].is_null() && card["max_y_axis"].is_null();
         let axis = if log {
             log_axis(low, high, card)
         } else if from_zero {
@@ -794,6 +850,12 @@ impl Builder<'_> {
         if empty {
             // There are no numbers at the left that leave room for the first label.
             plot_left += ticks.first().map_or(0.0, |t| text_width(&t.text, FONT, t.bold) / 2.0 - 8.0).max(0.0);
+        } else if let Some(first) = ticks.first().filter(|t| chart.layers.is_some() && t.at == start) {
+            // Its label is below the edge, if there is room for it.
+            let label = area.x + text_width(&first.text, FONT, first.bold) / 2.0 + 4.0;
+            if area.w >= NARROW {
+                plot_left = plot_left.max(label);
+            }
         }
         // The smallest distance between bars is the room for each of them.
         let band = if bars { times.windows(2).map(|t| t[1] - t[0]).fold(f64::INFINITY, f64::min) } else { 0.0 };
@@ -814,7 +876,7 @@ impl Builder<'_> {
             }
         }
         let right = plot_left + plot_width;
-        let plot = Plot { left: plot_left - area.x, right: right - area.x, top: top - area.y, bottom: bottom - area.y, from, span };
+        let plot = Plot { left: plot_left - area.x, right: right - area.x, top: top - area.y, bottom: bottom - area.y, from, span, low: axis.min, high: axis.max };
         let x = |t: f64| plot_left + ((t - from) / span) as f32 * plot_width;
         let scale = |v: f64| {
             let part = |v: f64| if log { v.max(axis.min).log10() } else { v };
@@ -850,7 +912,14 @@ impl Builder<'_> {
             self.statistics_bars(canvas, chart, &ends, stacked, room, &x, &scale);
             for line in &chart.lines {
                 let points: Vec<_> = line.points.iter().map(|p| (x(p.0), scale(p.1))).collect();
-                canvas.stroke(dashes(&points), palette.text, LINE);
+                canvas.stroke(dashes(&points, DASH), palette.text, LINE);
+            }
+            return plot;
+        }
+        if let Some(layers) = &chart.layers {
+            self.shaded_lines(canvas, chart, layers, &ends, &x, &scale);
+            if !empty {
+                canvas.stroke(format!("M {plot_left:.1} {:.1} H {right:.1}", scale(0.0)), palette.secondary, LINE);
             }
             return plot;
         }
@@ -876,12 +945,43 @@ impl Builder<'_> {
         plot
     }
 
+    fn shaded_lines(
+        &self,
+        canvas: &mut Canvas,
+        chart: &Chart,
+        layers: &Layers,
+        ends: &[Ends],
+        x: &dyn Fn(f64) -> f32,
+        scale: &dyn Fn(f64) -> f32,
+    ) {
+        for index in &layers.order {
+            let line = |end: fn((f64, f64)) -> f64| -> Vec<_> { ends[*index].iter().map(|p| p.1.map(|v| (x(p.0), scale(end(v))))).collect() };
+            let (lower, upper) = (line(|v| v.0), line(|v| v.1));
+            let heights = || lower.iter().chain(&upper).flatten().map(|p| p.1);
+            let (top, bottom) = (heights().fold(f32::MAX, f32::min), heights().fold(f32::MIN, f32::max));
+            let (lower, upper) = (curves(&lower), curves(&upper));
+            let color = rgb(chart.series[*index].color);
+            let mut colors = [0.75, 0.625, 0.5, 0.375, 0.25].map(|a| color.with_alpha(0.7 * a));
+            if *index >= layers.below {
+                colors.reverse();
+            }
+            canvas.shade(area_path(&upper, Some(&lower), bottom), 0.0, (top, bottom), colors);
+            canvas.stroke(line_path(&upper), color, 1.0);
+        }
+        for line in &chart.lines {
+            let points: Vec<_> = line.points.iter().map(|p| Some((x(p.0), scale(p.1)))).collect();
+            for curve in curves(&points) {
+                canvas.stroke(dashes(&corners(&curve), SHORT), self.palette.text, LINE);
+            }
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn statistics_bars(
         &self,
         canvas: &mut Canvas,
         chart: &Chart,
-        ends: &[Vec<(f64, Option<(f64, f64)>)>],
+        ends: &[Ends],
         stacked: bool,
         room: f32,
         x: &dyn Fn(f64) -> f32,
@@ -956,7 +1056,7 @@ mod tests {
 
         let store = Store::new("en");
         let ui = Builder::new(&store, 400.0, true, 1e9);
-        let plot = Plot { left: 0.0, right: 100.0, top: 0.0, bottom: 100.0, from: 0.0, span: 10_000.0 };
+        let plot = Plot { left: 0.0, right: 100.0, top: 0.0, bottom: 100.0, from: 0.0, span: 10_000.0, low: 0.0, high: 1.0 };
         let tip = ui.statistics_tip(&card, &data, &chart, &plot, (50.0, 50.0)).unwrap();
         assert_eq!(tip.lines.len(), 2);
         assert!(tip.lines[0].text.contains(" – "));
