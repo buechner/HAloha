@@ -10,7 +10,8 @@ use crate::chart_touch::quiet;
 use crate::format;
 use crate::grid::Rect;
 use crate::store::{Entity, Store};
-use chrono::{DateTime, Local, NaiveDate, NaiveDateTime, TimeZone};
+use chrono::{DateTime, NaiveDate, NaiveDateTime, TimeZone};
+use crate::zones::Local;
 use serde_json::Value;
 use std::cmp::Ordering;
 

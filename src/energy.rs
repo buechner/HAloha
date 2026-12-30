@@ -6,7 +6,8 @@
 use crate::locale::days_into_week;
 use crate::format;
 use crate::store::{Feed, Store};
-use chrono::{DateTime, Datelike, Days, Local, Months, NaiveDate, NaiveTime, TimeZone, Timelike, Weekday};
+use chrono::{DateTime, Datelike, Days, Months, NaiveDate, NaiveTime, TimeZone, Timelike, Weekday};
+use crate::zones::Local;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 

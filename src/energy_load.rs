@@ -300,7 +300,7 @@ impl Job {
 
     /// When it is worth to load this again.
     fn plan(&mut self, now: Instant) {
-        let clock = chrono::Local::now();
+        let clock = crate::zones::Local::now();
         if self.range.instants().1 > clock {
             self.due = Some(now + next_hour(clock.minute(), clock.second()));
         }
@@ -623,7 +623,7 @@ mod tests {
     #[test]
     fn today_is_loaded_again() {
         let mut loader = Loader::default();
-        let requests = loader.want(&feed(&chrono::Local::now().date_naive().to_string()));
+        let requests = loader.want(&feed(&crate::zones::Local::now().date_naive().to_string()));
         assert!(run(&mut loader, requests, answer).2.is_some());
         assert!(loader.refresh(Instant::now()).is_empty());
         assert_eq!(loader.refresh(Instant::now() + Duration::from_secs(3700)).len(), 2);

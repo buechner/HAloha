@@ -447,7 +447,7 @@ mod tests {
             "sensor.grid": state("-0.5", "kW"), "sensor.sun": state("2000", "W"), "sensor.store": state("-300", "W"),
             "sensor.gas": state("1.2", "m³/h"), "sensor.gas2": state("10", "L/min"), "sensor.home": state("740", "W"),
         }}));
-        let day = Range::day(chrono::DateTime::from_timestamp(1e9 as i64, 0).unwrap().with_timezone(&chrono::Local).date_naive());
+        let day = Range::day(chrono::DateTime::from_timestamp(1e9 as i64, 0).unwrap().with_timezone(&crate::zones::Local).date_naive());
         let mut texts = |energy: Value| {
             let badges = ["power-total", "gas-total", "water-total"].map(|kind| json!({"type": kind, "collection_key": NOW}));
             let view = json!({"badges": badges, "cards": []});

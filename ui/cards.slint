@@ -8,7 +8,8 @@ import { Dial, DialView } from "dial.slint";
 export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, day, time, choice, input, flow, probe, legend, legends, zoom, grip }
 // A part of a long list, which only exists near the visible area. `first` is the number of its first touch area.
 export struct Page { y: float, end: float, first: int, shapes: [Shape], labels: [Label], hits: [Hit] }
-export struct Stop { y: float, text: string }
+// A heading in a list. If it has an end, it is that of a day in a calendar.
+export struct Stop { y: float, text: string, end: string }
 export struct Badge { icon: string, text: string, color: color, has-color: bool }
 // The background of a card that sets its own look.
 // The colours of a gradient go from `paint` over `middle` to `end`.
@@ -667,6 +668,18 @@ component Grip inherits Rectangle {
     callback moved-to(GripMove, length);
     property <bool> dragged;
     property <length> last;
+    // Where the area was at the last step.
+    property <length> place;
+    Timer {
+        interval: 24ms; running: dragged && Gesture.moving;
+        // What is below the finger scrolls away.
+        triggered => {
+            if root.absolute-position.y != place {
+                place = root.absolute-position.y;
+                root.moved-to(GripMove.move, Gesture.finger - place);
+            }
+        }
+    }
     TouchArea {
         mouse-cursor: grab;
         pointer-event(event) => {
@@ -674,17 +687,22 @@ component Grip inherits Rectangle {
                 dragged = true;
                 Gesture.dragging = true;
                 last = self.mouse-y;
+                place = root.absolute-position.y;
                 root.moved-to(GripMove.start, self.mouse-y);
             }
             if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) && dragged {
                 dragged = false;
                 Gesture.dragging = false;
+                Gesture.moving = false;
                 root.moved-to(event.kind == PointerEventKind.up ? GripMove.end : GripMove.cancel, self.mouse-y);
             }
         }
         moved => {
             if dragged && abs(self.mouse-y - last) >= 2px {
                 last = self.mouse-y;
+                place = root.absolute-position.y;
+                Gesture.finger = place + self.mouse-y;
+                Gesture.moving = true;
                 root.moved-to(GripMove.move, self.mouse-y);
             }
         }
@@ -759,16 +777,27 @@ export component ItemView inherits Rectangle {
                 }
             }
             for stop in item.stops: Rectangle {
-                y: -flick.content-y;
-                width: item.w * 1px; height: 38.4px;
-                visible: stop.y == 0 || -flick.content-y >= stop.y * 1px;
+                property <bool> day: stop.end != "";
+                // A day comes over the one before.
+                y: day ? max(stop.y * 1px, -flick.content-y) : -flick.content-y;
+                width: item.w * 1px; height: day ? 39.8px : 38.4px;
+                visible: day || stop.y == 0 || -flick.content-y >= stop.y * 1px;
                 background: Theme.card;
                 // A tap must not reach the row below.
                 TouchArea { }
-                Line { x: Theme.at(16px, self.width, parent.width); y: 8px; width: parent.width - 32px; height: 22.4px; text: stop.text; font-size: 14px; font-weight: 500; }
+                if !day: Line { x: Theme.at(16px, self.width, parent.width); y: 8px; width: parent.width - 32px; height: 22.4px; text: stop.text; font-size: 14px; font-weight: 500; }
+                if day: Rectangle { y: 0; height: 1px; background: Theme.divider; }
+                if day: Line { x: 12px; y: 8.4px; width: parent.width - 24px; height: 24px; text: stop.text; font-size: 16px; }
+                if day: Line { x: 12px; y: 8.4px; width: parent.width - 24px; height: 24px; text: stop.end; font-size: 16px; horizontal-alignment: Theme.end; }
             }
-            // Outside of the list, which would take a quick move.
+            // The handles are outside of the list, which would take a quick move.
             changed content-y => { root.scrolled = self.content-y; }
+            Timer {
+                interval: 24ms; running: Gesture.moving && item.grip-h > 0;
+                triggered => {
+                    flick.content-y = Gesture.scroll(flick.content-y, flick.absolute-position.y, flick.height, flick.content-height);
+                }
+            }
         }
         if item.grip-h > 0: Grip {
             property <length> top: item.grip-y * 1px + root.scrolled;

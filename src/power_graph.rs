@@ -114,7 +114,7 @@ impl<'a> Builder<'a> {
 
     fn power_chart(&self, energy: &Energy, groups: &[Group]) -> Chart {
         let (start, end) = energy.range.instants();
-        let seconds = |t: chrono::DateTime<chrono::Local>| t.timestamp_millis() as f64 / 1000.0;
+        let seconds = |t: chrono::DateTime<crate::zones::Local>| t.timestamp_millis() as f64 / 1000.0;
         let span = Span { start: seconds(start), end: seconds(end), band: 0.0, parts: 6.0 };
         // Today ends with what the sensors show now.
         let today = energy.range == energy::Range::day(self.clock().date_naive());

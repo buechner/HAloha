@@ -2,7 +2,8 @@
 
 use crate::format;
 use crate::store::Store;
-use chrono::{DateTime, Datelike, Local, NaiveDateTime, Timelike};
+use chrono::{DateTime, Datelike, NaiveDateTime, Timelike};
+use crate::zones::Local;
 use serde_json::Value;
 use std::cell::RefCell;
 use std::collections::HashMap;

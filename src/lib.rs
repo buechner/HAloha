@@ -113,5 +113,5 @@ pub mod time_axis;
 mod trust;
 mod views;
 pub mod weather;
-mod zones;
+pub mod zones;
 mod zoom;

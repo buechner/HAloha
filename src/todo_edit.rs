@@ -11,7 +11,8 @@ use crate::format;
 use crate::store::{Entity, Store};
 use crate::todo_card::{CREATE, DELETE, Task, UPDATE};
 use crate::{FormDay, PickerButton, TaskButton, TaskForm, TaskText};
-use chrono::{DateTime, Datelike, Local, NaiveDate, TimeZone};
+use chrono::{DateTime, Datelike, NaiveDate, TimeZone};
+use crate::zones::Local;
 use serde_json::{Value, json};
 
 const DUE_DATE: u64 = 16;

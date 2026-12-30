@@ -7,7 +7,8 @@ use crate::forecast::usual_kind;
 use crate::format;
 use crate::grid::Rect;
 use crate::store::{Entity, Feed, Store};
-use chrono::{DateTime, Datelike, Local, NaiveDate};
+use chrono::{DateTime, Datelike, NaiveDate};
+use crate::zones::Local;
 use serde_json::Value;
 
 /// Width of a forecast slot with its padding.

@@ -354,7 +354,7 @@ impl Demo {
 
 /// Made-up tasks around today.
 fn tasks() -> Vec<Value> {
-    let day = |days: i64| (chrono::Local::now().date_naive() + Duration::days(days)).to_string();
+    let day = |days: i64| (crate::zones::Local::now().date_naive() + Duration::days(days)).to_string();
     let list = json!([
         {"summary": "Water the plants", "due": day(0)},
         {"summary": "Pay the bill", "due": day(-2), "description": "Electricity and **water**"},
@@ -374,11 +374,11 @@ fn tasks() -> Vec<Value> {
 
 /// The events of both calendars.
 fn occasions() -> Vec<(String, Value)> {
-    let today = chrono::Local::now().date_naive();
+    let today = crate::zones::Local::now().date_naive();
     let day = |days: i64| (today + Duration::days(days)).to_string();
     let at = |days: i64, time: &str| {
         let at = (today + Duration::days(days)).and_time(time.parse().unwrap_or_default());
-        at.and_local_timezone(chrono::Local).earliest().map(|at| at.to_rfc3339())
+        at.and_local_timezone(crate::zones::Local).earliest().map(|at| at.to_rfc3339())
     };
     let family = [
         json!({"summary": "Paper bin", "start": day(-6), "end": day(-5), "rrule": "FREQ=WEEKLY;INTERVAL=2", "recurrence_id": "1"}),
@@ -431,7 +431,7 @@ fn feed_event(feed: &Feed) -> Value {
             let forecast: Vec<Value> = (0..36)
                 .map(|hour| {
                     let at = now + Duration::hours(hour);
-                    let day = f64::from(at.with_timezone(&chrono::Local).hour()) / 24.0 * std::f64::consts::TAU;
+                    let day = f64::from(at.with_timezone(&crate::zones::Local).hour()) / 24.0 * std::f64::consts::TAU;
                     let rain = (4.0 * (hour as f64 / 3.0).sin() - 1.0).max(0.0);
                     json!({"datetime": at.to_rfc3339(), "condition": "cloudy", "temperature": 7.0 - 5.0 * (day - 0.8).cos(), "precipitation": rain})
                 })
@@ -458,7 +458,7 @@ fn feed_event(feed: &Feed) -> Value {
             for id in ids {
                 let energy = id.contains("energy");
                 // Days start at midnight.
-                let midnight = chrono::Local::now().time().hour() as i64;
+                let midnight = crate::zones::Local::now().time().hour() as i64;
                 let end = if step == 24 { last - midnight } else { last - 1 };
                 let rows: Vec<Value> = (0..=hours / step)
                     .map(|i| {

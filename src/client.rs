@@ -326,7 +326,8 @@ impl Socket {
         Ok(())
     }
 
-    fn set_profile(&mut self, profile: &Value, periodic: &mut [(Feed, Instant)], emit: &impl Fn(Event)) {
+    /// Returns whether times are now in another zone.
+    fn set_profile(&mut self, profile: &Value, periodic: &mut [(Feed, Instant)], emit: &impl Fn(Event)) -> bool {
         let first = self.locale.first_weekday;
         self.locale = self.locale.with_profile(profile);
         if self.locale.first_weekday != first {
@@ -334,6 +335,7 @@ impl Socket {
             periodic.iter_mut().filter(|(feed, _)| matches!(feed, Feed::Statistic { .. })).for_each(|(_, due)| *due = Instant::now());
         }
         emit(Event::Profile(profile.clone()));
+        crate::zones::set_profile(profile)
     }
 
     async fn request_statistics(&mut self, feed: Feed, info: Value) -> Result<()> {
@@ -345,7 +347,7 @@ impl Socket {
         let Feed::Statistics { ids, days, period, types, unit } = &feed else { return Ok(()) };
         let selected = days.split_once('/').and_then(|(first, last)| Range::parse(first, last)).map(Range::instants);
         let hours = days.parse::<f64>().unwrap_or(30.0) * 24.0 + 1.0;
-        let recent = || chrono::Local::now() - chrono::Duration::seconds((hours * 3600.0) as i64);
+        let recent = || crate::zones::Local::now() - chrono::Duration::seconds((hours * 3600.0) as i64);
         let start = selected.map_or_else(recent, |s| s.0);
         let unit = statistics::unit(&info, ids, unit.as_deref());
         let mut message = json!({
@@ -723,7 +725,11 @@ async fn session(
                     } else if let Some(feed) = feeds.get(&id) {
                         emit(Event::Feed(feed.clone(), message["event"].clone()));
                     } else if id == profile {
-                        socket.set_profile(&message["event"]["value"], &mut periodic, emit);
+                        let moved = socket.set_profile(&message["event"]["value"], &mut periodic, emit);
+                        if moved && !(feeds.is_empty() && extra.is_empty()) {
+                            // Days begin at another time, so everything is loaded again.
+                            return Err(anyhow!("the time zone has changed").into());
+                        }
                     } else if socket.home_events.contains(&id) {
                         // Many changes can come at once, above all when Home Assistant starts.
                         if made.is_some() {
@@ -788,12 +794,13 @@ async fn session(
                 match (pending, result) {
                     (Some(Pending::Config), Ok(r)) => {
                         energy.metric = r["unit_system"]["length"] == "km";
+                        crate::zones::set_server(r["time_zone"].as_str().unwrap_or(""));
                         emit(Event::Config(r));
                     }
                     (Some(Pending::Profiles), Err(_)) => {
                         socket.request(json!({"type": "frontend/get_user_data", "key": "language"}), Pending::Profile).await?;
                     }
-                    (Some(Pending::Profile), Ok(r)) => socket.set_profile(&r["value"], &mut periodic, emit),
+                    (Some(Pending::Profile), Ok(r)) => _ = socket.set_profile(&r["value"], &mut periodic, emit),
                     // Areas come from three registries, and also decide which states are needed.
                     (Some(Pending::Registry(mut ids)), Ok(r)) if rooms.is_some() => {
                         if finds_lists {

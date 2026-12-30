@@ -62,6 +62,15 @@ export global Clock {
 // While a dial is dragged, the page must not scroll.
 export global Gesture {
     in-out property <bool> dragging;
+    // While an entry of a list is moved, and where the finger is in the window.
+    in-out property <bool> moving;
+    in-out property <length> finger;
+    // The next place of a page or list, which scrolls while the finger is near its edge.
+    public pure function scroll(at: length, top: length, height: length, content: length) -> length {
+        if finger < top + 30px { return min(0px, at + 20px); }
+        if finger > top + height - 30px { return min(at, max(at - 20px, height - content)); }
+        return at;
+    }
 }
 
 // A press is a tap, or a hold when it lasts 500 ms.

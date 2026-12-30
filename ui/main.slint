@@ -249,6 +249,12 @@ export component MainWindow inherits Window {
                 text: root.banner; color: Theme.text; wrap: word-wrap; horizontal-alignment: Theme.start; vertical-alignment: center;
             }
         }
+        Timer {
+            interval: 24ms; running: Gesture.moving;
+            triggered => {
+                flick.content-y = Gesture.scroll(flick.content-y, flick.absolute-position.y, flick.height, flick.content-height);
+            }
+        }
         flick := Flickable {
             content-width: self.width;
             interactive: !Gesture.dragging;

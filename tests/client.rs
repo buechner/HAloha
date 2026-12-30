@@ -925,6 +925,51 @@ async fn follows_the_profile_of_the_user() {
     wait_for(&mut events, shows("12")).await;
 }
 
+/// The days of statistics and calendars begin with those of the server if the user wants this.
+#[tokio::test]
+async fn follows_the_time_zone_of_the_server() {
+    async fn profile(socket: &mut Socket, last_id: &mut u64) -> Value {
+        serve_until(socket, "frontend/subscribe_user_data", last_id).await["id"].clone()
+    }
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let mut last_id;
+    let config = loop {
+        let request = receive(&mut socket).await;
+        last_id = request["id"].as_u64().unwrap();
+        if request["type"] == "get_config" {
+            break request["id"].clone();
+        }
+        send(&mut socket, json!({"id": last_id, "type": "result", "success": true, "result": {}})).await;
+    };
+    send(&mut socket, json!({"id": config, "type": "result", "success": true, "result": {"time_zone": "Asia/Kathmandu"}})).await;
+    let id = profile(&mut socket, &mut last_id).await;
+    send(&mut socket, json!({"id": id, "type": "event", "event": {"value": {"time_zone": "server"}}})).await;
+    serve_until(&mut socket, "config/entity_registry/list_for_display", &mut last_id).await;
+    let feed = Feed::Energy { start: "2026-07-01".into(), end: "2026-07-01".into() };
+    commands.send(Command::Feeds(vec![feed])).unwrap();
+    let request = loop {
+        let request = receive(&mut socket).await;
+        if !request["start_time"].is_null() {
+            break request;
+        }
+        let result = match request["type"].as_str().unwrap() {
+            "energy/get_prefs" => json!({"energy_sources": [{"type": "solar", "stat_energy_from": "sensor.a"}], "device_consumption": []}),
+            _ => json!({}),
+        };
+        send(&mut socket, json!({"id": request["id"], "type": "result", "success": true, "result": result})).await;
+    };
+    assert!(request["start_time"].as_str().unwrap().contains("T00:00:00+05:45"), "{request}");
+
+    // After a change, all of it is loaded again.
+    while events.try_recv().is_ok() {}
+    send(&mut socket, json!({"id": id, "type": "event", "event": {"value": {"time_zone": "local"}}})).await;
+    wait_for(&mut events, |e| matches!(e, Event::Disconnected(_))).await;
+    login(&listener).await;
+}
+
 /// The window with the details asks for what is not in the dashboard.
 #[tokio::test]
 async fn asks_for_members_and_release_notes() {

@@ -14,9 +14,10 @@ use crate::grid::Rect;
 use crate::history::{COLORS, luminance};
 use crate::occasion_edit::CREATE;
 use crate::store::{Feed, Store};
+use crate::Stop;
 use chrono::{Datelike, Days, NaiveDate};
 use serde_json::Value;
-use slint::Color;
+use slint::{Color, ModelRc, VecModel};
 use std::fmt::Write;
 use std::rc::Rc;
 
@@ -274,7 +275,7 @@ impl Builder<'_> {
             let text = format::text(self.context.store, "events_failed");
             self.notice(Rect { x: area.x + 9.0, y, w: body.w, h: NOTICE }, text);
         }
-        if let Some((mut canvas, height)) = list {
+        if let Some((mut canvas, height, days)) = list {
             let place = Rect { x: area.x + body.x, y: area.y + body.y, ..body };
             if height == 0.0 && content.loaded {
                 let text = self.palette.text;
@@ -284,6 +285,9 @@ impl Builder<'_> {
             }
             self.canvas(place, canvas, false, 0.0, passive());
             if height > body.h + 0.5 {
+                if let Some(item) = self.last_item() {
+                    item.stops = ModelRc::new(VecModel::from(days));
+                }
                 self.scrolls(height);
             }
         }
@@ -625,7 +629,7 @@ impl Builder<'_> {
         let store = self.context.store;
         let content = self.calendar_content(&serde_json::json!({"type": "calendar", "entities": [calendar], "initial_view": "listWeek"}));
         self.feeds.extend(content.feeds.iter().cloned());
-        let (mut canvas, mut height) = self.list(&content, area.w, true, true);
+        let (mut canvas, mut height, _) = self.list(&content, area.w, true, true);
         if height == 0.0 {
             height = NOTICE;
             if content.loaded {
@@ -638,8 +642,8 @@ impl Builder<'_> {
         height
     }
 
-    /// The events of seven days below each other. Also returns the height.
-    fn list(&self, content: &Content, w: f32, narrow: bool, brief: bool) -> (Canvas, f32) {
+    /// The events of seven days below each other. Also returns the height and the headings.
+    fn list(&self, content: &Content, w: f32, narrow: bool, brief: bool) -> (Canvas, f32, Vec<Stop>) {
         let store = self.context.store;
         let palette = self.palette;
         let mut canvas = Canvas::default();
@@ -647,6 +651,7 @@ impl Builder<'_> {
         let time_w = if narrow { (w - 24.0) / 4.0 } else { 200.0 };
         let title_x = 12.0 + time_w + 34.0;
         let mut y = 0.0;
+        let mut days = vec![];
         for index in 0..content.days {
             let day = content.day(index);
             let mut events = content.events.iter().filter(|e| content.columns(&e.0, index, 1).is_some()).peekable();
@@ -662,7 +667,9 @@ impl Builder<'_> {
             };
             canvas.text(&title, 12.0, y + 20.4, 16.0, palette.text, false, Align::Left);
             if !brief {
-                canvas.text(&format::long_date(store, day), w - 12.0, y + 20.4, 16.0, palette.text, false, Align::Right);
+                let date = format::long_date(store, day);
+                canvas.text(&date, w - 12.0, y + 20.4, 16.0, palette.text, false, Align::Right);
+                days.push(Stop { y, text: title.as_str().into(), end: date.into() });
             }
             y += 39.8;
             for (event, color) in events {
@@ -690,7 +697,7 @@ impl Builder<'_> {
             }
         }
         self.finish_fills(&mut canvas, fills);
-        (canvas, y)
+        (canvas, y, days)
     }
 
     /// A small window with all events of one day.
@@ -744,9 +751,11 @@ impl Builder<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use slint::Model;
     use crate::cards::View;
     use crate::store::Store;
-    use chrono::{Local, NaiveTime, TimeZone};
+    use chrono::{NaiveTime, TimeZone};
+    use crate::zones::Local;
     use serde_json::json;
 
     fn date(day: u32) -> NaiveDate {
@@ -821,7 +830,10 @@ mod tests {
         let view = view(&store, &card, 500.0);
         // An event is listed on each of its days.
         assert_eq!(titles(&view).len(), 1 + 2 + 3 + 4 + 5 + 6);
-        assert!(view.above.iter().any(|i| i.tall > i.h));
+        let list = view.above.iter().find(|i| i.tall > i.h).unwrap();
+        let days: Vec<_> = list.stops.iter().map(|s| (s.y, s.text.to_string(), s.end.to_string())).collect();
+        assert_eq!((days.len(), days[0].clone()), (6, (0.0, "Donnerstag".into(), "24. Dezember 2026".into())));
+        assert!((days[1].0 - 39.8 - 44.0).abs() < 0.01, "{days:?}");
     }
 
     #[test]

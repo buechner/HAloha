@@ -435,9 +435,11 @@ impl App {
                 let text = |key: &str| config[key].as_str().unwrap_or("").to_string();
                 (self.store.currency, self.store.home_name) = (text("currency"), text("location_name"));
                 self.store.imperial = config["unit_system"]["length"] == "mi";
+                crate::zones::set_server(&text("time_zone"));
             }
             Event::Profile(profile) => {
                 self.store.locale = self.store.locale.with_profile(&profile);
+                crate::zones::set_profile(&profile);
                 if let Some(window) = self.window.upgrade() {
                     show_digits(&window, &self.store);
                 }
@@ -1281,7 +1283,7 @@ impl App {
     fn select_energy(&mut self, key: String, turn: Turn) {
         let store = &mut self.store;
         let week = store.locale.first_weekday;
-        store.selections.entry(key).or_default().turn(&mut store.picker, turn, chrono::Local::now(), week);
+        store.selections.entry(key).or_default().turn(&mut store.picker, turn, crate::zones::Local::now(), week);
     }
 
     /// `/dashboard/view`, or a view of the open dashboard.
@@ -1339,7 +1341,7 @@ impl App {
     fn set_beat(&self, window: &MainWindow, beat: Option<u64>) {
         let Some(beat) = beat.map(Duration::from_millis) else { return self.beat.stop() };
         fn show(window: &MainWindow) {
-            let now = chrono::Local::now().time();
+            let now = crate::zones::Local::now().time();
             let seconds = now.num_seconds_from_midnight() as f32 + now.nanosecond() as f32 / 1e9;
             window.global::<Clock>().set_seconds(seconds);
         }

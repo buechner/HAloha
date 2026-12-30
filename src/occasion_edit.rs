@@ -10,7 +10,8 @@ use crate::format;
 use crate::repeat::{Ends, FREQUENCIES, Frequency, Monthly, Repeat};
 use crate::store::Store;
 use crate::{FormDay, MenuEntry, OccasionButton, OccasionForm, OccasionText, PickerButton, RangeForm};
-use chrono::{DateTime, Days, Duration, Local, NaiveDate, NaiveDateTime, NaiveTime, TimeZone, Timelike};
+use chrono::{DateTime, Days, Duration, NaiveDate, NaiveDateTime, NaiveTime, TimeZone, Timelike};
+use crate::zones::Local;
 use serde_json::{Value, json};
 use std::rc::Rc;
 

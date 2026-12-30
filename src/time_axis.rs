@@ -3,7 +3,8 @@
 use crate::canvas::text_width;
 use crate::format;
 use crate::store::Store;
-use chrono::{DateTime, Datelike, Duration, Local, Months, NaiveDate, NaiveDateTime, TimeZone, Timelike};
+use chrono::{DateTime, Datelike, Duration, Months, NaiveDate, NaiveDateTime, TimeZone, Timelike};
+use crate::zones::Local;
 
 pub const FONT: f32 = 12.0;
 const MINUTE: f64 = 60.0;

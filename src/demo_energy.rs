@@ -1,7 +1,8 @@
 //! Made-up meters of a house with solar panels and a battery, for the demo.
 
 use crate::energy::{Period, Range, midnight, month_start};
-use chrono::{Datelike, Local, NaiveDate, TimeZone, Timelike};
+use chrono::{Datelike, NaiveDate, TimeZone, Timelike};
+use crate::zones::Local;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 
@@ -51,7 +52,7 @@ pub const SENSORS: [&str; 3] = ["sensor.solar_power", "sensor.grid_power", "sens
 /// The power at a time in kW. It is on a line between the hours, with some noise.
 pub fn power(at: i64) -> [f64; 3] {
     let hour = |at: i64| {
-        let time = Local.timestamp_opt(at, 0).single().unwrap_or_default();
+        let time = Local.timestamp_opt(at, 0).single().unwrap_or_else(Local::now);
         let [bought, sold, _, _, roof, garage, into, from, ..] = day(time.date_naive())[time.hour() as usize];
         [roof + garage, bought - sold, from - into]
     };

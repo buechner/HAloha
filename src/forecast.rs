@@ -9,7 +9,8 @@ use crate::features::Spot;
 use crate::format;
 use crate::sparkline::{curve, limits};
 use crate::store::{Entity, Feed};
-use chrono::{DateTime, Local};
+use chrono::DateTime;
+use crate::zones::Local;
 use serde_json::Value;
 use slint::Color;
 

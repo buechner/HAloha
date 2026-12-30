@@ -15,7 +15,8 @@ use crate::grid::Rect;
 use crate::history::is_numeric;
 use crate::store::{Entity, Feed, Store, domain};
 use crate::targets::Detail;
-use chrono::{DateTime, Local};
+use chrono::DateTime;
+use crate::zones::Local;
 use serde_json::Value;
 use slint::{Color, Model, ModelRc, VecModel};
 use std::borrow::Cow;
@@ -474,7 +475,7 @@ impl Builder<'_> {
     /// Turns the last item into a list that scrolls, below the heading of the day.
     pub(crate) fn scroll_days(&mut self, days: Vec<(f32, String)>, height: f32) {
         if let Some(item) = self.last_item() {
-            let stops: Vec<Stop> = days.into_iter().map(|(y, text)| Stop { y, text: text.into() }).collect();
+            let stops: Vec<Stop> = days.into_iter().map(|(y, text)| Stop { y, text: text.into(), ..Default::default() }).collect();
             item.stops = ModelRc::new(VecModel::from(stops));
             item.pages = ModelRc::new(VecModel::from(pages(item, height)));
             (item.shapes, item.labels, item.hits) = Default::default();

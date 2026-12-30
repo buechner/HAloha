@@ -3,7 +3,8 @@
 use crate::color::is_timestamp_domain;
 use crate::locale::{Locale, Order, with_digits};
 use crate::store::{Entity, Store};
-use chrono::{DateTime, Datelike, Local, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
+use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
+use crate::zones::Local;
 use serde_json::Value;
 
 /// Lines of a name and a code point, sorted by name.
@@ -750,6 +751,15 @@ pub fn icon(store: &Store, entity: &Entity, configured: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn times_can_be_those_of_the_server() {
+        let store = Store::new("de");
+        crate::zones::set_server("Asia/Kathmandu");
+        crate::zones::set_profile(&serde_json::json!({"time_zone": "server"}));
+        let row = serde_json::json!("datetime");
+        assert_eq!(moment(&store, "2026-12-24T20:30:00+00:00", &row, 0.0).as_deref(), Some("25. Dezember 2026 um 02:15"));
+    }
 
     #[test]
     fn many_languages_have_their_own_forms() {

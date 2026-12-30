@@ -298,7 +298,7 @@ impl Builder<'_> {
         for (at, name) in turns {
             let when = format::due_time(store, at, self.now);
             let when = when.chars().take(1).flat_map(char::to_lowercase).chain(when.chars().skip(1)).collect::<String>();
-            let time = chrono::DateTime::from_timestamp(at as i64, 0).map(|t| format::time(store, &t.with_timezone(&chrono::Local)));
+            let time = chrono::DateTime::from_timestamp(at as i64, 0).map(|t| format::time(store, &t.with_timezone(&crate::zones::Local)));
             self.pair(&mut canvas, middle, w, &format!("{} {when}", format::text(store, name)), &time.unwrap_or_default());
             middle += LINE;
         }
