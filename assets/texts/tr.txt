@@ -254,6 +254,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Alan
 field.entity Bir varlık seçin
 first_weekday mon
+group.all Tümünü seç
+group.apply Uygula
+group.title Medya oynatıcılar
 half_days false
 high yüksek
 hour.12 {a} {i}
@@ -292,6 +295,41 @@ log.triggered Tetiklendi
 log.updated Güncellendi
 log.via Aracılığıyla {name}
 low düşük
+media.auto Otomatik
+media.class.album Albüm
+media.class.app Uygulama
+media.class.artist Sanatçı
+media.class.channel Kanal
+media.class.composer Besteci
+media.class.contributing_artist Katkıda bulunan sanatçı
+media.class.directory Kütüphane
+media.class.episode Bölüm
+media.class.game Oyun
+media.class.genre Tür
+media.class.image Resim
+media.class.movie Film
+media.class.music Müzik
+media.class.playlist Oynatma listesi
+media.class.season Sezon
+media.class.track Izlemek
+media.class.tv_show TV Programı
+media.empty Öğe yok
+media.error Medya tarama hatası
+media.filter_in Filtrele {name}
+media.grid Izgara
+media.list Liste
+media.message İleti
+media.no_folder Görünüşe göre henüz bir medya dizini oluşturmadın.
+media.no_matches Filtrenize uyan hiçbir sonuç bulunamadı
+media.no_results Sonuç bulunamadı
+media.not_shown.o {count}  item  şu anda seçili oyuncuyla uyumsuz  is  gizli
+media.not_shown.x {count}  items  şu anda seçili oyuncuyla uyumsuz  are  gizli
+media.play Oynamak
+media.say Söyle
+media.search Ara
+media.search_in Ara {name}
+media.title Medya
+media.unavailable Seçilen medya oynatıcı kullanılamıyor.
 mini.12 {d} {E} {a} {i}:{min}
 mini.24 {d} {E} {hh}:{min}
 more.aggregate 5 dakikalık toplam

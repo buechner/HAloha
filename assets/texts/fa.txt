@@ -155,6 +155,9 @@ exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
 field.entity یک موجودیت را انتخاب کنید
 first_weekday sat
+group.all انتخاب همه
+group.apply اعمال
+group.title پخش‌کننده‌های‌رسانه
 half_days false
 high inalt
 hour.12 {i} {a}
@@ -184,6 +187,10 @@ log.transcribed رونویسی‌شده
 log.triggered فعال شد
 log.updated به روز شد
 low کم
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play پخش
+media.search جستجو
 mini.12 {E} {d}م, {i}:{min} {a}
 mini.24 {E} {d}م, {hh}:{min}
 names.B فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند

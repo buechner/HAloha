@@ -250,6 +250,9 @@ field.area Area
 field.entity Select an entity
 field.unsupported This field cannot be filled in here yet
 first_weekday sun
+group.all Select all
+group.apply Apply
+group.title Media players
 half_days true
 high high
 hour.12 {i} {a}
@@ -291,6 +294,44 @@ log.triggered Triggered
 log.updated Updated
 log.via Via {name}
 low low
+media.auto Auto
+media.class.album Album
+media.class.app App
+media.class.artist Artist
+media.class.channel Channel
+media.class.composer Composer
+media.class.contributing_artist Contributing artist
+media.class.directory Library
+media.class.episode Episode
+media.class.game Game
+media.class.genre Genre
+media.class.image Image
+media.class.movie Movie
+media.class.music Music
+media.class.playlist Playlist
+media.class.podcast Podcast
+media.class.season Season
+media.class.track Track
+media.class.tv_show TV show
+media.class.url URL
+media.class.video Video
+media.empty No items
+media.error Media browsing error
+media.filter_in Filter {name}
+media.grid Grid
+media.list List
+media.message Message
+media.no_folder It looks like you have not yet created a media directory.
+media.no_matches No items match your filter
+media.no_results No results found
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play Play
+media.say Say
+media.search Search
+media.search_in Search {name}
+media.title Media
+media.unavailable The selected media player is unavailable.
 mini.12 {d} {E}, {i}:{min} {a}
 mini.24 {d} {E}, {hh}:{min}
 more.aggregate 5-minute aggregated
@@ -311,8 +352,6 @@ night Night
 no_dashboards There is no saved dashboard yet. Create one in Home Assistant under Settings > Dashboards and add cards. It will then appear here.
 no_forecast No forecast data available
 no_history No state history found.
-no_join Players cannot be grouped here yet
-no_media_browser The media browser is not available here yet
 no_menu There is no side menu here
 no_page This page of Home Assistant cannot be opened here
 no_search There is no search here

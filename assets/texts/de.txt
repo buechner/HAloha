@@ -254,6 +254,9 @@ field.area Bereich
 field.entity Entität auswählen
 field.unsupported Dieses Feld lässt sich hier noch nicht ausfüllen
 first_weekday mon
+group.all Alle auswählen
+group.apply Anwenden
+group.title Mediaplayer
 half_days false
 high hoch
 hour.12 {i} {a}
@@ -295,6 +298,36 @@ log.triggered Ausgelöst
 log.updated Aktualisiert
 log.via Über {name}
 low niedrig
+media.auto Automatisch
+media.class.artist Interpret
+media.class.channel Kanal
+media.class.composer Komponist
+media.class.contributing_artist Mitwirkender Interpret
+media.class.directory Mediathek
+media.class.game Spiel
+media.class.image Bild
+media.class.movie Film
+media.class.music Musik
+media.class.playlist Wiedergabeliste
+media.class.season Staffel
+media.class.track Titel
+media.class.tv_show Fernsehsendung
+media.empty Keine Objekte
+media.error Fehler beim Durchsuchen der Medien
+media.grid Raster
+media.list Liste
+media.message Nachricht
+media.no_folder Anscheinend hast du noch kein Medienverzeichnis erstellt.
+media.no_matches Keine Elemente entsprechen deinem Filter.
+media.no_results Es wurden keine Ergebnisse gefunden
+media.not_shown.o {count} Objekt ausgeblendet, das mit dem aktuell ausgewählten Player inkompatibel ist
+media.not_shown.x {count} Objekte ausgeblendet, die mit dem aktuell ausgewählten Player inkompatibel sind
+media.play Abspielen
+media.say Sagen
+media.search Durchsuchen
+media.search_in {name} durchsuchen
+media.title Medien
+media.unavailable Der ausgewählte Mediaplayer ist nicht verfügbar.
 mini.12 {E1}, {d}., {i}:{min} {a}
 mini.24 {E1}, {d}., {hh}:{min}
 more.aggregate 5-Minuten-Aggregation
@@ -317,8 +350,6 @@ no_dashboards Es gibt noch kein gespeichertes Dashboard. Lege in Home Assistant 
 no_events Keine Ereignisse anzuzeigen
 no_forecast Keine Vorhersagedaten verfügbar
 no_history Kein Zustandsverlauf gefunden.
-no_join Player können hier noch nicht gruppiert werden
-no_media_browser Der Medienbrowser ist hier noch nicht verfügbar
 no_menu Ein Seitenmenü gibt es hier nicht
 no_page Diese Seite von Home Assistant lässt sich hier nicht öffnen
 no_search Eine Suche gibt es hier nicht

@@ -284,6 +284,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Просторија
 field.entity Изабери ентитет
 first_weekday mon
+group.all Изабери све
+group.apply Примени
+group.title Медија плејери
 half_days false
 high висок
 hour.12 {i} {a}
@@ -323,6 +326,45 @@ log.triggered Покренуто
 log.updated Ажурирао
 log.via Путем {name}
 low низак
+media.auto Аутоматски
+media.class.album Албум
+media.class.app Апликација
+media.class.artist Извођач
+media.class.channel Канал
+media.class.composer Композитор
+media.class.contributing_artist Извођач сарадник
+media.class.directory Библиотека
+media.class.episode Епизода
+media.class.game Игра
+media.class.genre Жанр
+media.class.image Слика
+media.class.movie Филм
+media.class.music Музика
+media.class.playlist Плејлиста
+media.class.podcast Подкаст
+media.class.season Сезона
+media.class.track Нумера
+media.class.tv_show ТВ емисија
+media.class.url „URL“
+media.class.video Видео
+media.empty Нема ставки
+media.error Грешка при претраживању медија
+media.filter_in Филтрирај {name}
+media.grid Мрежа
+media.list Листа
+media.message Порука
+media.no_folder Изгледа да још нисте креирали медијски директоријум.
+media.no_matches Ниједна ставка не одговара вашем филтеру
+media.no_results Нема пронађених резултата
+media.not_shown.f {count} ставке некомпатибилне са тренутно изабраним плејером су сакривене
+media.not_shown.o {count} ставка некомпатибилна са тренутно изабраним плејером је сакривена
+media.not_shown.x {count} ставки некомпатибилних са тренутно изабраним плејером је сакривено
+media.play Репродукуј
+media.say Изговори
+media.search Претражи
+media.search_in Претражи „{name}“
+media.title Медији
+media.unavailable Изабрани медија плејер није доступан.
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
 more.aggregate Збирно за 5 минута

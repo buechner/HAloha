@@ -184,6 +184,7 @@ impl Builder<'_> {
             "group" => self.member_rows(entity, y, w) + PADDING / 2.0,
             "script" => self.run_script(entity, y, w),
             "timer" => self.timer(entity, y, w),
+            "media_player" => self.media_buttons(entity, y, w),
             _ => {
                 let end = self.member_tiles(entity, y, w);
                 if end > y { end + PADDING / 2.0 } else { y }

@@ -245,6 +245,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Pièce
 field.entity Sélectionner une entité
 first_weekday mon
+group.all Tout sélectionner
+group.apply Appliquer
+group.title Lecteurs multimédias
 half_days false
 high haute
 hour.12 {i} {a}
@@ -282,6 +285,35 @@ log.transcribed Transcrit
 log.triggered Déclenchée
 log.updated Mis à jour
 low basse
+media.class.app Application
+media.class.artist Artiste
+media.class.channel Chaîne
+media.class.composer Compositeur
+media.class.contributing_artist Artiste collaborateur
+media.class.directory Bibliothèque
+media.class.episode Épisode
+media.class.game Jeu
+media.class.movie Film
+media.class.music Musique
+media.class.playlist Liste de lecture
+media.class.season Saison
+media.class.track Piste
+media.class.tv_show Émission de télévision
+media.class.video Vidéo
+media.empty Aucun élément
+media.error Erreur de navigation multimédia
+media.grid Grille
+media.list Liste
+media.no_folder Il semble que vous n'avez pas encore créé de répertoire multimédia.
+media.no_results Aucun résultat trouvé
+media.not_shown.o {count} élément incompatible avec le lecteur sélectionné est caché
+media.not_shown.x {count} éléments incompatibles avec le lecteur sélectionné sont cachés
+media.play Lire
+media.say Dire
+media.search Rechercher
+media.search_in Rechercher {name}
+media.title Médias
+media.unavailable Le lecteur multimédia sélectionné n'est pas disponible.
 mini.12 {E} {d} {i}:{min} {a}
 mini.24 {E} {d} {hh}:{min}
 more.aggregate Agrégé sur 5 minutes

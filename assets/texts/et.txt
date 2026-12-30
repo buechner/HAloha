@@ -253,6 +253,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Ala
 field.entity Vali olem
 first_weekday mon
+group.all Vali kõik
+group.apply Rakenda
+group.title Meediamängijad
 half_days false
 high kiire
 hour.12 {i} {a}
@@ -291,6 +294,40 @@ log.triggered Käivitatud
 log.updated Uuendatud
 log.via {name} kaudu
 low aeglane
+media.auto Automaatne
+media.class.app Rakendus
+media.class.artist Esitaja
+media.class.channel Kanal
+media.class.composer Helilooja
+media.class.contributing_artist Kaasartist
+media.class.directory Teek
+media.class.episode Osa
+media.class.game Mäng
+media.class.genre Žanr
+media.class.image Pilt
+media.class.movie Film
+media.class.music Muusika
+media.class.playlist Esitusloend
+media.class.podcast Taskuhääling
+media.class.season Aastaaeg
+media.class.track Lugu
+media.class.tv_show Telesaade
+media.empty Sisu puudub
+media.error Sisu otsimise viga
+media.grid Ruudustik
+media.list Loetelu
+media.message Sõnum
+media.no_folder Paistab, et Te pole veel meediaikataloogi loonud.
+media.no_matches Ükski üksus ei vasta filtrile
+media.no_results Tulemusi ei leitud
+media.not_shown.o {count} element ei ühildu hetkel valitud mängijaga on peidetud
+media.not_shown.x {count} elementi ei ühildu hetkel valitud mängijaga on peidetud
+media.play Esita
+media.say Ütle
+media.search Otsing
+media.search_in Otsi {name}
+media.title Meediamängija
+media.unavailable Valitud meediamängija ei ole saadaval.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
 more.aggregate 5-minutiline koondtulemus

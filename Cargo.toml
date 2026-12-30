@@ -9,6 +9,8 @@ description = "A small native viewer for Home Assistant dashboards"
 anyhow = "1"
 chrono = "0.4"
 futures-util = "0.3"
+# The version that the text layout of Slint uses, to compare without accents.
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 # The version that Slint uses, with the words of languages without spaces.
 parley = { version = "0.12", default-features = false, features = ["complex-scripts"] }

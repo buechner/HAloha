@@ -290,6 +290,9 @@ exact.24 {hh}:{min}:{sec}
 field.area מרחב
 field.entity בחירת ישות
 first_weekday sun
+group.all בחירת הכל
+group.apply החלה
+group.title נגני מדיה
 half_days false
 high גבוה
 hour.12 ‏{i} {a}
@@ -329,6 +332,45 @@ log.triggered הופעל
 log.updated עודכן
 log.via באמצעות {name}
 low נמוך
+media.auto אוטומטי
+media.class.album אלבום
+media.class.app יישום
+media.class.artist אמן
+media.class.channel ערוץ
+media.class.composer מלחין
+media.class.contributing_artist אמן תורם
+media.class.directory ספריה
+media.class.episode פרק
+media.class.game משחק
+media.class.genre ז'אנר
+media.class.image תמונה
+media.class.movie סרט
+media.class.music מוזיקה
+media.class.playlist רשימת השמעה
+media.class.podcast פודקאסט
+media.class.season עונה
+media.class.track רצועה
+media.class.tv_show תוכנית טלוויזיה
+media.class.url כתובת אתר
+media.class.video וידאו
+media.empty אין פריטים
+media.error שגיאת בסיור המדיה
+media.filter_in סינון {name}
+media.grid רשת
+media.list רשימה
+media.message הודעה
+media.no_folder נראה שעדיין לא יצרת ספריית מדיה.
+media.no_matches אין פריטים התואמים את המסנן שלך
+media.no_results לא נמצאו תוצאות
+media.not_shown.o {count} פריט לא תואם לנגן הנוכחי שנבחר הוא במצב מוסתר
+media.not_shown.t {count} פריטים לא תואם לנגן הנוכחי שנבחר הם במצב מוסתר
+media.not_shown.x {count} פריטים לא תואם לנגן הנוכחי שנבחר הם במצב מוסתר
+media.play הפעל
+media.say אמור
+media.search חיפוש
+media.search_in חיפוש {name}
+media.title מדיה
+media.unavailable נגן המדיה שנבחר אינו זמין.
 mini.12 {E} ה-{d}, {i}:{min} {a}
 mini.24 {E} ה-{d}, {hh}:{min}
 more.aggregate 5 דקות מצטברות

@@ -274,6 +274,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Območje
 field.entity Izberi entiteto
 first_weekday mon
+group.all Izberi vse
+group.apply Uporabi
+group.title Medijski predvajalniki
 half_days false
 high visoka
 hour.12 {i} {a}
@@ -313,6 +316,40 @@ log.triggered Sprožen
 log.updated Posodobljen
 log.via Po {name}
 low nizka
+media.auto Samodejno
+media.class.app Aplikacija
+media.class.artist Avtor
+media.class.channel Kanal
+media.class.composer Skladatelj
+media.class.contributing_artist Sodelujoči umetnik
+media.class.directory Knjižnica
+media.class.episode Epizoda
+media.class.game Igra
+media.class.genre Zvrst
+media.class.image Slika
+media.class.movie Film
+media.class.music Glasba
+media.class.playlist Seznam predvajanja
+media.class.podcast Poddaja
+media.class.season Sezona
+media.class.track Vsebina
+media.class.tv_show Televizijska oddaja
+media.empty Ni predmetov
+media.error Napaka pri brskanju po vsebinah
+media.grid Mreža
+media.list Seznam
+media.message Sporočilo
+media.no_folder Videti je, da še niste ustvarili mape medijskih vsebin
+media.no_results Ni najdenih rezultatov
+media.not_shown.f {count} elementi so nezdružljivi z izbranim predvajalnikom so skriti
+media.not_shown.o {count} element je nezdružljiv z izbranim predvajalnikom je skrit
+media.not_shown.t {count} elementa sta nezdružljiva z izbranim predvajalnikom sta skrita
+media.not_shown.x {count} elementov je nezdružljivih z izbranim predvajalnikom je skritih
+media.play Predvajaj
+media.say Reci
+media.search Iskanje
+media.title Brskalnik za medijski predvajalnik
+media.unavailable Izbrani predvajalnik ni na voljo
 mini.12 {E}, {d}., {i}:{min} {a}
 mini.24 {E}, {d}., {hh}:{min}
 more.details Podrobnosti

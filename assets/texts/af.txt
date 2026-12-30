@@ -145,6 +145,18 @@ loading_history Laai tans toestandsgeskiedenis …
 lock Sluit toe
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
+media.class.composer Compositore
+media.class.directory Libreria
+media.class.episode Episodio
+media.class.game Gioco
+media.class.genre Genere
+media.class.image Immagine
+media.class.movie Film
+media.class.music Musica
+media.class.season Stagione
+media.class.track Traccia
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
 mini.12 {E} {d} {i}:{min} {a}
 mini.24 {E} {d} {hh}:{min}
 names.B Jan.|Feb.|Mrt.|Apr.|Mei|Jun.|Jul.|Aug.|Sep.|Okt.|Nov.|Des.

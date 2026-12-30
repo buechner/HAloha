@@ -69,7 +69,8 @@ function plurals(text, kinds) {
   }
   return Object.fromEntries(kinds.map((k) => {
     const part = (k === "one" ? options["=1"] : undefined) ?? options[k] ?? options.other;
-    return [k, text.slice(0, start) + part + text.slice(end)];
+    // A text can have several.
+    return [k, plurals(text.slice(0, start) + part + text.slice(end), [k])[k]];
   }));
 }
 
@@ -79,8 +80,9 @@ function build(language) {
   const out = {};
   const own = load(language);
   const english = language === "en";
+  // Some Vietnamese texts have accents as letters of their own, which not every font has.
   const put = (key, text) => {
-    if (typeof text === "string" && text.trim()) out[key] = text.replace(/\s*\n\s*/g, " ").trimEnd().replaceAll("''", "'");
+    if (typeof text === "string" && text.trim()) out[key] = (language === "vi" ? text.normalize("NFC") : text).replace(/\s*\n\s*/g, " ").trimEnd().replaceAll("''", "'");
   };
   const main = language.split("-")[0];
   for (const [key, from] of Object.entries(KEYS)) put(key, own[from]);
@@ -119,6 +121,7 @@ function build(language) {
     ["summary.locks.count", "ui.card.home-summary.count_locks_unlocked"],
     ["summary.alarms.count", "ui.card.home-summary.count_alarms_disarmed"],
     ["summary.warnings.count", "ui.card.home-summary.count_warnings"],
+    ["media.not_shown", "ui.components.media-browser.not_shown"],
     ["summary.media_players.count", "ui.card.home-summary.count_media_playing"],
     ["summary.batteries.count", "ui.card.home-summary.count_maintenance_low_battery_issues"],
     ["summary.problems.count", "ui.card.home-summary.count_maintenance_problem_issues"],

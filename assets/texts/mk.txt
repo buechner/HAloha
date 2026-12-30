@@ -253,6 +253,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Област
 field.entity Изберете ентитет
 first_weekday mon
+group.all Избери ги сите
+group.apply Примени
+group.title Медиумски плеери
 half_days false
 high високо
 hour.12 {i} {a}
@@ -291,6 +294,43 @@ log.triggered Активирано
 log.updated Ажурирано
 log.via Преку {name}
 low ниско
+media.auto Авто
+media.class.album Албум
+media.class.app Апликација
+media.class.artist Уметник
+media.class.channel Канал
+media.class.composer Композитор
+media.class.contributing_artist Уметник што придонесува
+media.class.directory Библиотека
+media.class.episode Епизода
+media.class.game Игра
+media.class.genre Жанр
+media.class.image Слика
+media.class.movie Филм
+media.class.music Музика
+media.class.playlist Плејлистата
+media.class.podcast Подкаст
+media.class.season Сезона
+media.class.track Песна
+media.class.tv_show ТВ-емисија
+media.class.video Видео
+media.empty Нема ставки
+media.error Грешка при прелистување медиуми
+media.filter_in Филтер {name}
+media.grid Мрежа
+media.list Листа
+media.message Порака
+media.no_folder Се чини дека сè уште не сте создале медиумски директориум.
+media.no_matches Нема ставки што одговараат на вашиот филтер
+media.no_results Не се пронајдени резултати
+media.not_shown.o {count} точка некомпатибилен со моментално избраниот играч е скриено
+media.not_shown.x {count} предмети некомпатибилен со моментално избраниот играч се скриено
+media.play Пушти
+media.say Кажи
+media.search Пребарајте
+media.search_in Барај {name}
+media.title Медиуми
+media.unavailable Избраниот медиа плеер е недостапен.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
 more.aggregate Агрегирани на 5 минути

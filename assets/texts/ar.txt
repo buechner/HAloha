@@ -394,6 +394,9 @@ exact.24 {hh}:{min}:{sec}
 field.area الغرفة
 field.entity اختر كياناً
 first_weekday sat
+group.all تحديد الكل
+group.apply تطبيق
+group.title مشغلات الوسائط
 half_days true
 high عالي
 hour.12 {i} {a}
@@ -435,6 +438,43 @@ log.triggered تم التفعيل
 log.updated تم التحديث
 log.via عبر {name}
 low منخفض
+media.auto تلقائي
+media.class.album البوم
+media.class.app التطبيق
+media.class.artist الفنان
+media.class.channel قناة
+media.class.composer الملحن
+media.class.contributing_artist الفنان المساهم
+media.class.directory المكتبة
+media.class.episode الحلقة
+media.class.game اللعبة
+media.class.genre النوع
+media.class.image صورة
+media.class.movie فيلم
+media.class.music موسيقى
+media.class.playlist قائمة التشغيل
+media.class.podcast بودكاست
+media.class.season موسم
+media.class.track المسار
+media.class.tv_show مسلسل
+media.class.video فيديو
+media.empty لا توجد عناصر
+media.error خطأ في استعراض الوسائط
+media.grid شبكة
+media.list قائمة
+media.message رسالة
+media.no_folder يبدو أنك لم تقم بعد بإنشاء دليل وسائط.
+media.not_shown.f {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
+media.not_shown.m {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
+media.not_shown.o {count} عنصر غير متوافقة مع المشغّل المحدد حاليًا مخفي
+media.not_shown.t {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
+media.not_shown.x {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
+media.not_shown.z {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
+media.play تشغيل
+media.say قل
+media.search بحث
+media.title الوسائط
+media.unavailable مشغّل الوسائط المحدد غير متاح.
 mini.12 {E}، {d}، {i}:{min} {a}
 mini.24 {E}، {d}، {hh}:{min}
 more.aggregate تجميع بيانات كل 5 دقائق

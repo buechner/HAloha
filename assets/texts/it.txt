@@ -252,6 +252,9 @@ exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
 field.entity Seleziona un'entità
 first_weekday mon
+group.all Seleziona tutto
+group.apply Applica
+group.title Lettori multimediali
 half_days false
 high alto
 hour.12 {i} {a}
@@ -289,6 +292,37 @@ log.transcribed Trascritto
 log.triggered Attivato
 log.updated Aggiornato
 low basso
+media.class.artist Artista
+media.class.channel Canale
+media.class.composer Compositore
+media.class.contributing_artist Artista collaboratore
+media.class.directory Raccolta
+media.class.episode Episodio
+media.class.game Gioco
+media.class.genre Genere
+media.class.image Immagine
+media.class.movie Film
+media.class.music Musica
+media.class.playlist Elenco di riproduzione
+media.class.season Stagione
+media.class.track Traccia dispositivo
+media.class.tv_show Programma televisivo
+media.empty Nessun elemento
+media.error Errore di navigazione multimediale
+media.filter_in Filtra {name}
+media.grid Rete
+media.list Lista
+media.message Messaggio
+media.no_folder Sembra che ancora non sia stata creata una cartella multimediale.
+media.no_matches Nessun elemento corrisponde al filtro
+media.no_results Nessun risultato trovato
+media.not_shown.o {count} elemento incompatibile con il lettore attualmente selezionato è nascosto
+media.not_shown.x {count} elementi incompatibili con il lettore attualmente selezionato sono nascosti
+media.play Riproduci
+media.say Parla
+media.search Ricerca
+media.search_in Cerca {name}
+media.unavailable Il lettore multimediale selezionato non è disponibile.
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
 more.aggregate Aggregato di 5 minuti

@@ -224,6 +224,9 @@ exact.24 {hh}:{min}:{sec}
 field.area エリア
 field.entity エンティティを選択
 first_weekday sun
+group.all すべて選択
+group.apply 適用
+group.title メディアプレーヤー
 half_days false
 high 強
 hour.12 {a}{i}時
@@ -260,6 +263,40 @@ log.triggered トリガーしました
 log.updated 更新しました
 log.via 経由 {name}
 low 弱
+media.auto 自動
+media.class.album アルバム
+media.class.app アプリ
+media.class.artist アーティスト
+media.class.channel チャネル
+media.class.composer 作曲者
+media.class.contributing_artist アーティスト
+media.class.directory ライブラリ
+media.class.episode エピソード
+media.class.game ゲーム
+media.class.genre ジャンル
+media.class.image 画像
+media.class.playlist プレイリスト
+media.class.podcast ポッドキャスト
+media.class.season シーズン
+media.class.track トラック
+media.class.tv_show テレビ番組
+media.class.video ビデオ
+media.empty アイテムなし
+media.error メディア参照エラー
+media.filter_in フィルター {name}
+media.grid グリッド
+media.list リスト
+media.message メッセージ
+media.no_folder メディアディレクトリをまだ作成していないようです。
+media.no_matches 指定した条件に一致するアイテムはありません
+media.no_results 結果が見つかりませんでした
+media.not_shown.x {count} 項目は現在選択されているプレーヤーと互換性がありませんは非表示
+media.play 再生
+media.say 発言
+media.search 検索
+media.search_in 検索 {name}
+media.title メディア
+media.unavailable 選択したメディア プレーヤーは使用できません。
 mini.12 {d}日({E}) {a}{i}:{min}
 mini.24 {d}日({E}) {hh}:{min}
 more.aggregate 5分間の集計

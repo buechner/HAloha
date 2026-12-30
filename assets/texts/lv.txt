@@ -233,6 +233,7 @@ exact.24 {hh}:{min}:{sec}
 field.area Apgabals
 field.entity Atlasīt vienību
 first_weekday mon
+group.apply Piemērot
 half_days false
 high augsts
 hour.12 {i} {a}
@@ -250,6 +251,34 @@ log.devices_gone.z {count} devices used by this card no longer exist.
 log.empty Aktivitātes notikumi nav atrasti.
 log.no_cause Šai aktivitātei nav reģistrēts cēlonis.
 low zems
+media.class.album Albums
+media.class.app Lietotne
+media.class.artist Izpildītājs
+media.class.channel Kanāls
+media.class.composer Komponists
+media.class.directory Bibliotēka
+media.class.episode Sērija
+media.class.game Spēle
+media.class.genre Žanrs
+media.class.image Attēls
+media.class.movie Filma
+media.class.music Mūzika
+media.class.playlist Atskaņošanas saraksts
+media.class.podcast Raidieraksts
+media.class.season Sezona
+media.class.track Celiņš
+media.empty Nav vienību
+media.error Multivides pārlūkošanas kļūda
+media.message Ziņa
+media.no_folder Šķiet, ka jūs vēl neesat izveidojis multivides direktoriju.
+media.not_shown.o {count} vienība, kas nav saderīga ar pašlaik izvēlēto atskaņotāju ir noslēpta
+media.not_shown.x {count} vienība, kas nav saderīgas ar pašlaik izvēlēto atskaņotāju ir noslēptas
+media.not_shown.z {count} vienība, kas nav saderīgas ar pašlaik izvēlēto atskaņotāju ir noslēptas
+media.play Atskaņot
+media.say Atskaņot
+media.search Meklēt
+media.title Mediji
+media.unavailable Atlasītais multivides atskaņotājs nav pieejams.
 mini.12 {E1}, {d}. {i}:{min} {a}
 mini.24 {E1}, {d}. {hh}:{min}
 more.attributes Atribūti

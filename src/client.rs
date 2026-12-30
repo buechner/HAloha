@@ -27,6 +27,7 @@ use anyhow::{Context, Result, anyhow, bail};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use std::collections::{BTreeSet, HashMap};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use tokio::net::TcpStream;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -86,6 +87,8 @@ pub enum Event {
     Feed(Feed, Value),
     Image(Request, Result<Pixels, String>),
     CallFailed(String),
+    /// The answer to `Command::Ask`. An error has its code and its text.
+    Answer { ticket: u64, result: Result<Value, (String, String)> },
     /// The answer to `Command::Change`.
     Change { moves: Option<String>, result: Result<(), String> },
 }
@@ -102,11 +105,19 @@ pub enum Command {
     /// Changes a to-do list, which is answered by `Event::Change`. `moves` is the
     /// list whose order changes.
     Change { message: Value, moves: Option<String> },
+    /// Asks for something once, which is answered by `Event::Answer`.
+    Ask { message: Value, ticket: u64 },
     /// Answered by `Event::Image`, or not at all if the connection is lost.
     LoadImage(Request),
     /// What the open view shows beside the feeds of its configuration, such as
     /// the days of a calendar. Earlier ones are no longer needed.
     Feeds(Vec<Feed>),
+}
+
+/// A number for a question, to find its answer.
+pub fn ticket() -> u64 {
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    LAST.fetch_add(1, Ordering::Relaxed) + 1
 }
 
 #[derive(Debug)]
@@ -153,6 +164,9 @@ enum Pending {
     /// Persons or users, for the logbook.
     People,
     Media(Request),
+    /// The address of a picture that needs a login.
+    Signed(Request),
+    Ask(u64),
     /// A change of a to-do list.
     Change(Option<String>),
     /// The token for the logo of an integration.
@@ -210,6 +224,9 @@ pub async fn run(
                     }
                     Some(Command::Change { moves, .. }) => {
                         emit(Event::Change { moves, result: Err("Not connected to Home Assistant".into()) });
+                    }
+                    Some(Command::Ask { ticket, .. }) => {
+                        emit(Event::Answer { ticket, result: Err((String::new(), "Not connected to Home Assistant".into())) });
                     }
                     None => return,
                 },
@@ -910,7 +927,14 @@ async fn session(
                         let source = format!("{}{mark}token={}", request.source, answer["token"].as_str().unwrap_or(""));
                         images.fetch(&source, request);
                     }
-                    (Some(Pending::Media(request) | Pending::Brand(request)), Err(error)) => {
+                    (Some(Pending::Signed(request)), Ok(answer)) => {
+                        images.fetch(answer["path"].as_str().unwrap_or(""), request);
+                    }
+                    (Some(Pending::Ask(ticket)), result) => {
+                        let text = |error: Value| (error["code"].as_str().unwrap_or("").to_string(), error_text(&error));
+                        emit(Event::Answer { ticket, result: result.map_err(text) });
+                    }
+                    (Some(Pending::Media(request) | Pending::Brand(request) | Pending::Signed(request)), Err(error)) => {
                         emit(Event::Image(request, Err(error_text(&error))));
                     }
                     (Some(Pending::Change(moves)), result) => {
@@ -927,6 +951,9 @@ async fn session(
                     if request.source.starts_with("media-source://") {
                         let message = json!({"type": "media_source/resolve_media", "media_content_id": request.source});
                         socket.request(message, Pending::Media(request)).await?;
+                    } else if let Some(path) = request.source.strip_prefix(pictures::SIGNED) {
+                        let message = json!({"type": "auth/sign_path", "path": path});
+                        socket.request(message, Pending::Signed(request)).await?;
                     } else if request.source.starts_with(pictures::BRANDS) {
                         socket.request(json!({"type": "brands/access_token"}), Pending::Brand(request)).await?;
                     } else {
@@ -934,6 +961,7 @@ async fn session(
                         images.fetch(&source, request);
                     }
                 }
+                Some(Command::Ask { message, ticket }) => _ = socket.request(message, Pending::Ask(ticket)).await?,
                 Some(Command::Feeds(wanted)) => {
                     let old = |feed: &Feed| extra.contains(feed) && !wanted.contains(feed);
                     periodic.retain(|(feed, _)| !old(feed));

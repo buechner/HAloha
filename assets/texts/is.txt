@@ -208,6 +208,31 @@ lock Læsa
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low lágt
+media.class.album Albúm
+media.class.app Forrit
+media.class.artist Listamaður
+media.class.channel Rás
+media.class.composer Tónskáld
+media.class.episode Þáttur
+media.class.game Leikur
+media.class.genre Tegund
+media.class.image Mynd
+media.class.movie Kvikmynd
+media.class.music Tónlist
+media.class.playlist Spilunarlisti
+media.class.podcast Hlaðvarp
+media.class.track Lag
+media.class.tv_show Sjónvarpsþáttur
+media.class.url Slóð
+media.class.video Myndband
+media.empty Engin atriði
+media.message Skilaboð
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play Spila
+media.say Segja
+media.search Leita
+media.title Efni
 mini.12 {E} {d}., {i}:{min} {a}
 mini.24 {E} {d}., {hh}:{min}
 more.details Upplýsingar

@@ -225,6 +225,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Област
 field.entity Изберете обект
 first_weekday mon
+group.all Изберете всички
+group.apply Приложете
+group.title Медийни плейъри
 half_days false
 high високо
 hour.12 {i} ч. {a}
@@ -245,6 +248,40 @@ log.manual_event Ръчно събитие
 log.no_cause Не е регистрирана причина за тази дейност.
 log.pressed Натиснат
 low ниско
+media.auto Автоматично
+media.class.album Албум
+media.class.app Приложение
+media.class.artist Изпълнител
+media.class.channel Канал
+media.class.composer Композитор
+media.class.contributing_artist Допринасящ артист
+media.class.directory Библиотека
+media.class.episode Епизод
+media.class.game Игра
+media.class.genre Жанр
+media.class.image Изображение
+media.class.movie Филм
+media.class.music Музика
+media.class.playlist Плейлист
+media.class.podcast Подкаст
+media.class.season Сезон
+media.class.tv_show ТВ предаване
+media.class.video Видео
+media.empty Няма елементи
+media.error Грешка в медийния браузър
+media.filter_in Филтър {name}
+media.grid Решетка
+media.list Списък
+media.message Съобщение
+media.no_folder Изглежда, че все още не сте създали медийна директория.
+media.no_results Няма намерени резултати
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play Възпроизвеждане
+media.say Кажи
+media.search Търсене
+media.title Медии
+media.unavailable Избраният медиен плейър е недостъпен.
 mini.12 {E}, {d}, {i}:{min} ч. {a}
 mini.24 {E}, {d}, {hh}:{min}
 more.aggregate 5-минутно обобщено

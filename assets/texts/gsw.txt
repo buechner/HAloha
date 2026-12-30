@@ -189,6 +189,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Bereich
 field.entity Wähl en Entität uus
 first_weekday mon
+group.all Alli uuswähle
+group.apply Aawende
+group.title Mediaplayer
 half_days false
 high höch
 hour.12 {i} {a}
@@ -201,6 +204,30 @@ lock Zuätuä
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low töif
+media.class.artist Künstler
+media.class.channel Kanau
+media.class.composer Komponist
+media.class.contributing_artist Mitspilende Künstler
+media.class.directory Bibliothek
+media.class.game Spiu
+media.class.genre Gattig
+media.class.image Biud
+media.class.movie Fium
+media.class.music Musig
+media.class.season Saison
+media.class.track Stück
+media.error Fähler bim Mediedürsueche
+media.grid Gitter
+media.list Lyschte
+media.message Nachricht
+media.no_folder Es gseht uus, aus hättisch no ke Medienordner erstellt.
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play Abspile
+media.say Säge
+media.search Suechi
+media.title Medie
+media.unavailable Der gwählt Mediespieler isch nid verfüegbar
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
 more.history Verlouf

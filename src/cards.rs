@@ -654,6 +654,11 @@ impl<'a> Builder<'a> {
         self.above.extend(self.items.pop().zip(self.actions.pop()));
     }
 
+    /// The last one that has been moved above the page.
+    pub(crate) fn above_item(&mut self) -> Option<&mut Item> {
+        self.above.last_mut().map(|(item, _)| item)
+    }
+
     pub(crate) fn last_item(&mut self) -> Option<&mut Item> {
         self.items.last_mut()
     }

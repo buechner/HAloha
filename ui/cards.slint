@@ -324,20 +324,27 @@ component Marquee inherits Rectangle {
 
 // The line of a to-do list where a new task is typed.
 component EntryField inherits Rectangle {
+    // Icon of a field to search or filter, which can be emptied instead of adding its text to a list.
+    in property <string> search;
+    property <bool> searches: search != "";
+    property <length> start: searches ? 32px : 16px;
     in property <string> hint;
     in property <string> known;
     callback typed(string);
     callback send();
-    border-top-left-radius: 4px; border-top-right-radius: 4px; background: Theme.field;
+    border-width: searches ? (input.has-focus ? 2px : 1px) : 0px; border-color: input.has-focus ? Theme.on-primary : Theme.outline;
+    border-top-left-radius: searches ? 8px : 4px; border-top-right-radius: self.border-top-left-radius;
+    border-bottom-left-radius: searches ? 8px : 0px; border-bottom-right-radius: self.border-bottom-left-radius; background: searches ? transparent : Theme.field;
+    if searches: Icon { x: Theme.at(9.5px, self.width, parent.width); glyph: root.search; size: 18px; color: Theme.text; }
     changed known => {
         if input.text != known { input.text = known; }
     }
     if input.text == "": Text {
-        x: Theme.at(16px, self.width, parent.width); width: parent.width - 80px; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
+        x: Theme.at(start, self.width, parent.width); width: parent.width - 64px - start; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
         text: root.hint; font-size: 14px; color: Theme.secondary;
     }
     input := TextInput {
-        x: Theme.at(16px, self.width, parent.width); width: parent.width - 80px; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center;
+        x: Theme.at(start, self.width, parent.width); width: parent.width - 64px - start; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center;
         font-size: 14px; color: Theme.text; single-line: true;
         init => { self.text = known; }
         edited => { root.typed(self.text); }
@@ -350,12 +357,14 @@ component EntryField inherits Rectangle {
             if self.has-focus { Typing.start(self.absolute-position.y + self.height + Typing.lift, false, self.text == ""); }
         }
     }
-    Rectangle { y: parent.height - self.height; height: input.has-focus ? 2px : 1px; background: input.has-focus ? Theme.on-primary : Theme.field-line; }
-    Rectangle {
-        x: Theme.at(parent.width - 48px, self.width, parent.width); width: 32px; height: 32px; border-radius: 16px;
+    if !searches: Rectangle { y: parent.height - self.height; height: input.has-focus ? 2px : 1px; background: input.has-focus ? Theme.on-primary : Theme.field-line; }
+    if !searches || input.text != "": Rectangle {
+        x: Theme.at(parent.width - (searches ? 38px : 48px), self.width, parent.width); width: 32px; height: 32px; border-radius: 16px;
         background: plus.pressed ? Theme.divider : transparent;
-        Icon { glyph: "\u{F0415}"; size: 24px; color: Theme.dark ? #cccccc : #5e5e5e; }
-        plus := TouchArea { clicked => { root.send(); } }
+        Icon { glyph: searches ? "\u{F0156}" : "\u{F0415}"; size: 24px; color: Theme.dark ? #cccccc : #5e5e5e; }
+        plus := TouchArea { clicked => {
+            if searches { input.text = ""; root.typed(""); } else { root.send(); }
+        } }
     }
 }
 
@@ -908,7 +917,7 @@ export component ItemView inherits Rectangle {
         Rectangle { y: parent.height - self.height; height: input.has-focus ? 2px : 1px; background: input.has-focus ? Theme.on-primary : Theme.field-line; }
     }
     if item.kind == Kind.entry: EntryField {
-        width: 100%; height: 100%; hint: item.secondary; known: item.value;
+        width: 100%; height: 100%; hint: item.secondary; known: item.value; search: item.vertical ? item.icon : "";
         typed(text) => { root.typed(text); }
         send => { root.control(0); }
     }

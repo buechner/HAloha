@@ -120,6 +120,8 @@ hour.24 {hh}H
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low malalta
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
 mini.12 {d}, {E} {i}:{min} {a}
 mini.24 {d}, {E} {hh}:{min}
 names.B Jan|Feb|Mar|Apr|Maj|Jun|Jul|Aŭg|Sep|Okt|Nov|Dec

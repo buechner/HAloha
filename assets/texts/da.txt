@@ -241,6 +241,9 @@ exact.24 {hh}.{min}.{sec}
 field.area Område
 field.entity Vælg en entitet
 first_weekday mon
+group.all Vælg alle
+group.apply Anvend
+group.title Medieafspillere
 half_days false
 high høj
 hour.12 {i} {a}
@@ -278,6 +281,35 @@ log.transcribed Transskriberet
 log.triggered Udløst
 log.updated Opdateret
 low lav
+media.class.artist Kunstner
+media.class.channel Kanal
+media.class.composer Komponist
+media.class.contributing_artist Bidragende kunstner
+media.class.directory Bibliotek
+media.class.game Spil
+media.class.image Billede
+media.class.movie Film
+media.class.music Musik
+media.class.playlist Playliste
+media.class.season Sæson
+media.class.track Spor
+media.class.tv_show Serie
+media.class.url Webadresse
+media.empty Ingen medier til afspilning
+media.error Fejl ved mediebrowsing
+media.grid Gitter
+media.list Liste
+media.message Besked
+media.no_folder Det ser ud til, at du endnu ikke har oprettet en mediemappe.
+media.no_results Ingen resultater fundet
+media.not_shown.o {count} element, der er ukompatibelt med den aktuelt valgte afspiller, er skjult
+media.not_shown.x {count} elementer der er ukompatible med den aktuelt valgte afspiller, er skjult
+media.play Afspil
+media.say Sig
+media.search Søg
+media.search_in Søg i {name}
+media.title Medier
+media.unavailable Den valgte medieafspiller er ikke tilgængelig.
 mini.12 {E} den {d}., {i}.{min} {a}
 mini.24 {E} den {d}., {hh}.{min}
 more.aggregate Samlet i 5-minutters intervaller

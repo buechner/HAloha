@@ -283,6 +283,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Prostorija
 field.entity Izaberi entitet
 first_weekday mon
+group.all Izaberi sve
+group.apply Primeni
+group.title Medija plejeri
 half_days false
 high visok
 hour.12 {i} {a}
@@ -322,6 +325,43 @@ log.triggered Pokrenuto
 log.updated Ažurirao
 log.via Putem {name}
 low nizak
+media.auto Automatski
+media.class.app Aplikacija
+media.class.artist Izvođač
+media.class.channel Kanal
+media.class.composer Kompozitor
+media.class.contributing_artist Izvođač saradnik
+media.class.directory Biblioteka
+media.class.episode Epizoda
+media.class.game Igra
+media.class.genre Žanr
+media.class.image Slika
+media.class.movie Film
+media.class.music Muzika
+media.class.playlist Plejlista
+media.class.podcast Podkast
+media.class.season Sezona
+media.class.track Numera
+media.class.tv_show TV emisija
+media.class.url URL adresa
+media.empty Nema stavki
+media.error Greška pri pregledanju medija
+media.filter_in Filtriraj {name}
+media.grid Mreža
+media.list Lista
+media.message Poruka
+media.no_folder Izgleda da još niste kreirali direktorijum za medijski sadržaj.
+media.no_matches Nijedna stavka ne odgovara vašem filteru
+media.no_results Nema pronađenih rezultata
+media.not_shown.f {count} stavke nekompatibilne sa trenutno izabranim plejerom su sakrivene
+media.not_shown.o {count} stavka nekompatibilna sa trenutno izabranim plejerom je sakrivena
+media.not_shown.x {count} stavki nekompatibilnih sa trenutno izabranim plejerom je sakriveno
+media.play Reprodukuj
+media.say Izgovori
+media.search Pretraži
+media.search_in Pretraži {name}
+media.title Mediji
+media.unavailable Izabrani medija plejer nije dostupan.
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
 more.aggregate Zbirno za 5 minuta

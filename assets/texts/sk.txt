@@ -283,6 +283,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Oblasť
 field.entity Výber entity
 first_weekday mon
+group.all Vybrať všetko
+group.apply Použiť
+group.title Prehrávače médií
 half_days false
 high vysoká
 hour.12 {i} {a}
@@ -322,6 +325,38 @@ log.triggered Spustené
 log.updated Aktualizované
 log.via Cez {name}
 low nízka
+media.class.artist Umelec
+media.class.channel Kanál
+media.class.composer Skladateľ
+media.class.contributing_artist Prispievajúci umelec
+media.class.directory Knižnica
+media.class.episode Epizóda
+media.class.game Hra
+media.class.genre Žáner
+media.class.image Obrázok
+media.class.movie Film
+media.class.music Hudba
+media.class.playlist Zoznam skladieb
+media.class.season Sezóna
+media.class.track Sledovať
+media.class.tv_show Televízna relácia
+media.empty Žiadne položky
+media.error Chyba prehľadávania médií
+media.grid Sieť
+media.list Zoznam
+media.message Správa
+media.no_folder Zdá sa, že ste ešte nevytvorili adresár médií.
+media.no_matches Žiadne položky nezodpovedajú vášmu filtru
+media.no_results Nenašli sa žiadne výsledky
+media.not_shown.f {count} položky nekompatibilné s aktuálne zvoleným prehrávačom sú skryté
+media.not_shown.o {count} položka nekompatibilná s aktuálne zvoleným prehrávačom je skrytá
+media.not_shown.x {count} položiek nekompatibilných s aktuálne zvoleným prehrávačom je skrytých
+media.play Prehrať
+media.say Povedať
+media.search Hľadať
+media.search_in Hľadať {name}
+media.title Médiá
+media.unavailable Vybraný prehrávač médií je nedostupný.
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
 more.aggregate 5-minútový súhrn

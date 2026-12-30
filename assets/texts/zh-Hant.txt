@@ -223,6 +223,9 @@ exact.24 {hh}:{min}:{sec}
 field.area 分區
 field.entity 選擇實體
 first_weekday sun
+group.all 全選
+group.apply 套用
+group.title 媒體播放器
 half_days true
 high 調高
 hour.12 {a}{i}時
@@ -260,6 +263,41 @@ log.triggered 已觸發
 log.updated 已更新
 log.via 透過 {name}
 low 調低
+media.auto 自動
+media.class.album 專輯
+media.class.artist 演唱者
+media.class.channel 頻道
+media.class.composer 作曲者
+media.class.contributing_artist 參與藝術家
+media.class.directory 媒體庫
+media.class.episode 集
+media.class.game 遊戲
+media.class.genre 類別
+media.class.image 影像
+media.class.movie 電影
+media.class.music 音樂
+media.class.playlist 播放列表
+media.class.season 季
+media.class.track 音軌
+media.class.tv_show 電視節目
+media.class.url 網址
+media.class.video 影片
+media.empty 沒有項目
+media.error 媒體瀏覽錯誤
+media.filter_in 篩選 {name}
+media.grid 圖像
+media.list 列表
+media.message 訊息
+media.no_folder 看起來您還沒有建立任何媒體資料夾。
+media.no_matches 沒有項目符合篩選條件
+media.no_results 找不到相符結果
+media.not_shown.x {count}  個與目前所選播放器不相容項目已隱藏
+media.play 播放
+media.say 語音
+media.search 搜尋
+media.search_in 搜尋 {name}
+media.title 媒體
+media.unavailable 所選擇之媒體播放器無法使用。
 mini.12 {d} {E} {a}{i}:{min}
 mini.24 {d} {E} {hh}:{min}
 more.aggregate 5 分鐘統計

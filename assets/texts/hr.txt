@@ -226,6 +226,8 @@ exact.12 {ii}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
 field.area Područje
 first_weekday mon
+group.all Odaberi sve
+group.apply Primijeni
 half_days false
 high visok
 hour.12 {i} {a}
@@ -239,6 +241,36 @@ log.devices_gone.f {count} devices used by this card no longer exist.
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low nizak
+media.auto Automatski
+media.class.app Aplikacija
+media.class.artist Umjetnik
+media.class.channel Kanal
+media.class.composer Skladatelj
+media.class.contributing_artist Umjetnik koji doprinosi
+media.class.directory Knjižnica
+media.class.episode Epizoda
+media.class.game Igra
+media.class.genre Žanr
+media.class.image Slika
+media.class.movie Film
+media.class.music Glazba
+media.class.playlist Popis pjesama
+media.class.season Sezona
+media.class.track Staza
+media.empty Nema stvari
+media.error Pogreška pregledavanja medija
+media.grid Mreža
+media.list Popis
+media.message Poruka
+media.no_folder Čini se da još niste stvorili medijski imenik.
+media.not_shown.f {count} items incompatible with the currently selected player are hidden
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play Reprodukcija
+media.say Reci
+media.search Pretraživanje
+media.title Mediji
+media.unavailable Odabrani media player nije dostupan.
 mini.12 {E}, {d}. {ii}:{min} {a}
 mini.24 {E}, {d}. {hh}:{min}
 more.details Pojedinosti

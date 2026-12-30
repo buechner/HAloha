@@ -253,6 +253,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Område
 field.entity Välj en entitet
 first_weekday mon
+group.all Välj alla
+group.apply Tillämpa
+group.title Mediaspelare
 half_days false
 high hög
 hour.12 {i} {a}
@@ -290,6 +293,34 @@ log.transcribed Transkriberad
 log.triggered Utlöst
 log.updated Uppdaterad
 low låg
+media.class.channel Kanal
+media.class.composer Kompositör
+media.class.contributing_artist Medverkande artist
+media.class.directory Bibliotek
+media.class.episode Avsnitt
+media.class.game Spel
+media.class.image Bild
+media.class.movie Film
+media.class.music Musik
+media.class.playlist Spellista
+media.class.season Säsong
+media.class.track Spår
+media.class.tv_show TV-program
+media.empty Inga objekt
+media.error Fel vid mediebläddring
+media.grid Rutnät
+media.list Lista
+media.message Meddelande
+media.no_folder Det verkar som att du ännu inte har skapat en mediekatalog.
+media.no_matches Inga objekt matchar ditt filter
+media.no_results Inga resultat hittades
+media.not_shown.o {count} fil som är inkompatibel med den aktuella mediaspelaren är dold
+media.not_shown.x {count} filer som är inkompatibla med den aktuella mediaspelaren är dolda
+media.play Spela
+media.say Säg
+media.search Sök
+media.search_in Sök {name}
+media.unavailable Den valda mediaspelaren är otillgänglig.
 mini.12 {E} {d} {i}:{min} {a}
 mini.24 {E} {d} {hh}:{min}
 more.aggregate Aggregerat per 5-minutersintervall

@@ -224,6 +224,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Khu vực
 field.entity Chọn một thực thể
 first_weekday mon
+group.all Chọn tất cả
+group.apply Áp dụng
+group.title Trình phát phương tiện
 half_days false
 high cao
 hour.12 {i} {a}
@@ -261,6 +264,39 @@ log.triggered Kích hoạt
 log.updated Đã cập nhật
 log.via Thông qua {name}
 low thấp
+media.auto Tự động
+media.class.app Ứng dụng
+media.class.artist Nghệ sĩ
+media.class.channel Kênh
+media.class.composer Soạn nhạc
+media.class.contributing_artist Nghệ sĩ đóng góp
+media.class.directory Thư viện
+media.class.episode Tập phim
+media.class.game Trò chơi
+media.class.genre Thể loại
+media.class.image Ảnh
+media.class.movie Phim
+media.class.music Âm nhạc
+media.class.playlist Danh sách phát
+media.class.season Mùa
+media.class.track Bài
+media.class.tv_show Phim truyền hình
+media.empty Không có mục nào
+media.error Lỗi duyệt phương tiện
+media.filter_in Lọc {name}
+media.grid Lưới
+media.list Danh sách
+media.message Thông điệp
+media.no_folder Có vẻ như bạn chưa tạo thư mục đa phương tiện.
+media.no_matches Không có mục nào phù hợp với bộ lọc của bạn
+media.no_results Không tìm thấy kết quả nào
+media.not_shown.x {count} mục không tương thích với bộ phát đang được chọn  đã bị ẩn
+media.play Phát
+media.say Nói
+media.search Tìm kiếm
+media.search_in Tìm kiếm {name}
+media.title Phương tiện
+media.unavailable Trình phát đa phương tiện đã chọn không khả dụng.
 mini.12 {i}:{min} {a} {E}, ngày {d}
 mini.24 {hh}:{min} {E}, ngày {d}
 more.aggregate Tổng hợp 5 phút

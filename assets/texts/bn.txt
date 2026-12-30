@@ -158,6 +158,31 @@ lock লক করুন
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low নিম্ন
+media.class.album অ্যালবাম
+media.class.app অ্যাপ
+media.class.artist শিল্পী
+media.class.channel চ্যানেল
+media.class.composer কম্পোজার
+media.class.directory লাইব্রেরি
+media.class.episode পর্ব
+media.class.game গেম
+media.class.genre ধরন
+media.class.image ছবি
+media.class.movie চলচ্চিত্র
+media.class.music সঙ্গীত
+media.class.playlist প্লেলিস্ট
+media.class.podcast পডকাস্ট
+media.class.season ঋতু
+media.class.track ট্র্যাক
+media.class.video ভিডিও
+media.empty কোনো আইটেম নেই
+media.no_folder মনে হচ্ছে আপনি এখনো কোনো মিডিয়া ডিরেক্টরি তৈরি করেননি।
+media.no_results কোনো ফলাফল পাওয়া যায়নি
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play চালান
+media.search অনুসন্ধান করুন
+media.search_in {name} অনুসন্ধান করুন
 mini.12 {d} {E}, {i}:{min} {a}
 mini.24 {d} {E}, {hh}:{min}
 more.details বিস্তারিত

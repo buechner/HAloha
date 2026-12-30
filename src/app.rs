@@ -15,6 +15,8 @@ use crate::config::{Display, Theme as ThemeChoice};
 use crate::locale::with_digits;
 use crate::logbook::{self, Entry};
 use crate::background::{self, Background};
+use crate::media_browser::{self, Browser};
+use crate::media_group::{Grouping, Next};
 use crate::pictures::{CAMERA_STREAM, Pixels, Place, Request};
 use crate::script_fields;
 use crate::streams;
@@ -68,6 +70,10 @@ pub struct App {
     details: Option<String>,
     /// The card whose graph is open in the same window.
     graph: Option<Value>,
+    /// What is open to choose something to play. It covers the details.
+    media: Option<Browser>,
+    /// The same for the players that play together.
+    grouping: Option<Grouping>,
     /// What reaches beyond the window with the details.
     detail_above: Rc<VecModel<Item>>,
     page: Page,
@@ -218,6 +224,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         actions: vec![],
         details: None,
         graph: None,
+        media: None,
+        grouping: None,
         detail_above,
         page: Page::Main,
         nested: false,
@@ -279,12 +287,17 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.open_view(index as usize);
     });
     connect!(on_resized, |app| ());
-    connect!(on_close_details, |app| {
+    connect!(on_close_details, |app| if !app.close_media() {
         app.store.probe = None;
         app.details = None;
         app.graph = None;
     });
-    connect!(on_show_page, |app, page| {
+    connect!(on_details_scrolled, |app, step| if let Some(browser) = &mut app.media {
+        browser.step = step;
+    });
+    connect!(on_show_page, |app, page| if app.media.is_some() {
+        app.browse(media_browser::Act::Back);
+    } else {
         app.store.probe = None;
         app.page = [Page::Main, Page::History, Page::Attributes].get(page as usize).copied().unwrap_or_default();
     });
@@ -312,7 +325,12 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.confirm(&question);
     });
     connect!(on_typed, |app, index, text| if let Some(card) = app.actions.get(index as usize).and_then(|a| a.code.clone()) {
+        // Without a text, everything is there again.
+        let ended = &*card == media_browser::TEXT && text.is_empty();
         app.store.codes.insert(card, text.into());
+        if ended {
+            app.browse(media_browser::Act::Search);
+        }
     });
     connect!(on_typed_time, |app, id, text| if id.starts_with("timer.") {
         let store = &mut app.store;
@@ -399,6 +417,12 @@ impl App {
                 // The answer will not arrive any more.
                 self.refused(&reason);
                 self.order = None;
+                if self.media.as_mut().is_some_and(Browser::lost) {
+                    self.close_media();
+                }
+                if let Some(grouping) = &mut self.grouping {
+                    grouping.lost(&reason);
+                }
                 self.offline = Some(format!("Not connected, values may be outdated: {reason}"));
             }
             Event::AuthFailed(reason) => {
@@ -510,6 +534,19 @@ impl App {
                     self.store.entities.insert(id, entity);
                 }
                 self.toast(&error, 4);
+            }
+            Event::Answer { ticket, result } => {
+                if let Some(grouping) = &mut self.grouping {
+                    let next = grouping.answer(ticket, result);
+                    self.regroup(next);
+                } else if let Some(browser) = &mut self.media
+                    && let Err((message, ended)) = browser.answer(&self.store, ticket, result)
+                {
+                    if ended {
+                        self.close_media();
+                    }
+                    self.toast(&message, 6);
+                }
             }
             Event::Change { moves: None, result: Ok(()) } => {
                 self.editor.take_if(|e| e.is_waiting());
@@ -693,6 +730,51 @@ impl App {
         }
     }
 
+    /// Closes the window for media, if it is open.
+    fn close_media(&mut self) -> bool {
+        self.store.codes.remove(media_browser::TEXT);
+        self.turn_details();
+        self.media.take().is_some() | self.grouping.take().is_some()
+    }
+
+    /// The window with the details shows something else, from its beginning.
+    fn turn_details(&self) {
+        if let Some(window) = self.window.upgrade() {
+            window.set_details_turn(window.get_details_turn().wrapping_add(1));
+        }
+    }
+
+    fn browse(&mut self, act: media_browser::Act) {
+        use media_browser::Act;
+        if let Act::Start(entity) = act {
+            self.close_media();
+            let (browser, command) = Browser::start(entity);
+            self.media = Some(browser);
+            return (self.send)(command);
+        }
+        let Some(browser) = &mut self.media else { return };
+        let leaves = matches!(&act, Act::Back | Act::Open(_));
+        let text = self.store.codes.get(media_browser::TEXT).cloned().unwrap_or_default();
+        let (command, turned) = browser.act(act, &text);
+        if turned {
+            if leaves {
+                self.store.codes.remove(media_browser::TEXT);
+            }
+            self.turn_details();
+        }
+        if let Some(command) = command {
+            (self.send)(command);
+        }
+    }
+
+    fn regroup(&mut self, next: Next) {
+        match next {
+            Next::Stay => {}
+            Next::Send(commands) => commands.into_iter().for_each(|c| (self.send)(c)),
+            Next::Close => _ = self.close_media(),
+        }
+    }
+
     fn toast(&mut self, message: &str, seconds: u64) {
         let Some(window) = self.window.upgrade() else { return };
         window.set_toast(message.into());
@@ -845,6 +927,13 @@ impl App {
         match press {
             Press::Call(command) => (self.send)(command),
             Press::Nothing | Press::Probe(_) => {}
+            Press::Media(act) => self.browse(act),
+            Press::Group(act) => {
+                if let Some(grouping) = &mut self.grouping {
+                    let next = grouping.act(act);
+                    self.regroup(next);
+                }
+            }
             Press::Zoom(chart) => _ = self.store.zooms.remove(&chart),
             Press::Hide { chart, id } => chart_touch::toggle(self.store.hidden.entry(chart).or_default(), &id),
             Press::Solo { chart, id, all } => chart_touch::solo(self.store.hidden.entry(chart).or_default(), &id, &all),
@@ -1104,6 +1193,13 @@ impl App {
                 }
             }
             Effect::Energy(key, turn) => self.select_energy(key, turn),
+            Effect::Media(act) => self.browse(act),
+            Effect::Group(entity) => {
+                self.close_media();
+                let (grouping, commands) = Grouping::start(&self.store, entity);
+                self.grouping = Some(grouping);
+                self.regroup(Next::Send(commands));
+            }
             Effect::Message(message) => self.toast(&message, 4),
             Effect::Navigate(path) => {
                 self.remember();
@@ -1240,14 +1336,24 @@ impl App {
         let scale = window.window().scale_factor();
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
         let large = entity.is_some_and(|e| details::is_large(&e.id));
-        window.set_details_wide(self.graph.is_some() || entity.is_some_and(|e| details::has_row(e) || self.page != Page::Main));
-        window.set_details_full(self.graph.is_some());
-        let asks = self.page == Page::NewTimer && self.graph.is_none();
+        let media = self.media.is_some() || self.grouping.is_some();
+        window.set_details_tall(self.media.is_some());
+        window.set_details_wide(media || self.graph.is_some() || entity.is_some_and(|e| details::has_row(e) || self.page != Page::Main));
+        window.set_details_full(self.graph.is_some() && !media);
+        let asks = self.page == Page::NewTimer && self.graph.is_none() && !media;
         window.set_details_small(asks);
         let mut controls =
             entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.page));
         if let Some(card) = &self.graph {
             controls = Some(Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).graph_page(card));
+        }
+        if media {
+            let builder = Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).height(window.window().size().height as f32 / scale);
+            controls = match (&self.media, &self.grouping) {
+                (Some(browser), _) => Some(builder.media_page(browser)),
+                (_, Some(grouping)) => Some(builder.group_page(grouping)),
+                _ => None,
+            };
         }
         let mut view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
         let background = self.background(&window, width, view.height, now);
@@ -1374,7 +1480,7 @@ impl App {
         }
         window.set_range_open(self.range.is_some());
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
-        window.set_details_open(entity.is_some() || self.graph.is_some());
+        window.set_details_open(entity.is_some() || self.graph.is_some() || media);
         if let Some(card) = &self.graph {
             window.set_details(Details { name: card["title"].as_str().unwrap_or("").into(), graph: true, ..Default::default() });
         }
@@ -1383,7 +1489,12 @@ impl App {
         update(&self.detail_above, above);
         self.actions.extend(actions);
         update(&self.detail_items, items);
-        if let Some(entity) = entity {
+        if let Some(browser) = &self.media {
+            let name = browser.title(&self.store).into();
+            window.set_details(Details { name, back: browser.is_nested(), graph: true, browse: true, ..Default::default() });
+        } else if self.grouping.is_some() {
+            window.set_details(Details { name: format::text(&self.store, "group.title").into(), graph: true, ..Default::default() });
+        } else if let Some(entity) = entity {
             let switch = if cards::can_switch(entity) { cards::switch_look(entity) } else { Default::default() };
             let rgb = color::icon_color(entity, None, 0x9e9e9e);
             let own = details::headline(&self.store, entity, now);
@@ -1404,6 +1515,7 @@ impl App {
                 // Nothing else is known about a new timer.
                 graph: asks,
                 page: if self.page == Page::Attributes { format::text(&self.store, "more.details") } else { "" }.into(),
+                browse: false,
             });
         }
     }

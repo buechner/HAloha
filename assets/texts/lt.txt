@@ -284,6 +284,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Sritis
 field.entity Pasirinkite subjektą
 first_weekday mon
+group.all Pasirinkti viską
+group.apply Taikyti
+group.title Medijos grotuvai
 half_days false
 high aukštas
 hour.12 {ii} {a}
@@ -322,6 +325,44 @@ log.triggered Suaktyvinta
 log.updated Atnaujinta
 log.via Per {name}
 low žemas
+media.auto Automatinis
+media.class.album Albumas
+media.class.app Programėlė
+media.class.artist Atlikėjas
+media.class.channel Kanalas
+media.class.composer Kompozitorius
+media.class.contributing_artist Prisidedantis atlikėjas
+media.class.directory Biblioteka
+media.class.episode Serija
+media.class.game Žaidimas
+media.class.genre Žanras
+media.class.image Vaizdas
+media.class.movie Filmas
+media.class.music Muzika
+media.class.playlist Grojaraštis
+media.class.podcast Podkastas
+media.class.season Sezonas
+media.class.track Media takelis
+media.class.tv_show TV laida
+media.class.video Vaizdo įrašas
+media.empty Nėra elementų
+media.error Medijos naršymo klaida
+media.filter_in Filtras {name}
+media.grid Tinklas
+media.list Sąrašas
+media.message Žinutė
+media.no_folder Atrodo, kad dar nesukūrėte medijos katalogo.
+media.no_matches Nėra elementų, atitinkančių jūsų filtrą
+media.no_results Nerasta jokių rezultatų
+media.not_shown.f {count} elementai, nesuredinami su šiuo metu pasirinktu grotuvu yra paslėpti
+media.not_shown.o {count} elementas, nesuderinamas su šiuo metu pasirinktu grotuvu yra paslėptas
+media.not_shown.x {count} elementų, nesuderinamų su šiuo metu pasirinktu grotuvu yra paslėpti
+media.play Paleisti
+media.say Pasakyti
+media.search Paieška
+media.search_in Paieška {name}
+media.title Medijos naršyklė
+media.unavailable Pasirinktas medijos grotuvas nepasiekiamas.
 mini.12 {d}, {E} {ii}:{min} {a}
 mini.24 {d}, {E} {hh}:{min}
 more.aggregate 5 minučių apibendrinta

@@ -148,6 +148,22 @@ lock Spären
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low niddreg
+media.class.channel Kanal
+media.class.composer Kompositeur
+media.class.directory Bibliothéik
+media.class.game Spill
+media.class.image Bild
+media.class.movie Film
+media.class.music Musek
+media.class.playlist Ofspilllëscht
+media.class.season Saison
+media.class.track Piste
+media.empty Keng Elementer
+media.no_folder Et gesäit sou aus wéi wann nach keen lokale Medie Dossier erstallt gouf.
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play Spill
+media.search Sichen
 mini.12 {E1}, {d}. {i}:{min} {a}
 mini.24 {E1}, {d}. {hh}:{min}
 more.details Detailler

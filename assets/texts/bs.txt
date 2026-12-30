@@ -203,6 +203,7 @@ exact.12 {ii}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
 field.area Područje
 first_weekday mon
+group.all Odaberi sve
 half_days false
 high visoko
 hour.12 {i} {a}
@@ -218,6 +219,35 @@ log.devices_gone.f {count} devices used by this card no longer exist.
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low nisko
+media.class.app Aplikacija
+media.class.artist Umjetnik
+media.class.channel Kanal
+media.class.composer Kompozitor
+media.class.contributing_artist Umjetnik koji doprinosi
+media.class.directory Biblioteka
+media.class.episode Epizoda
+media.class.game Igra
+media.class.genre Žanr
+media.class.image Slika
+media.class.movie Film
+media.class.music Muzika
+media.class.playlist Lista izvođenja
+media.class.season Sezone
+media.class.track Naslov
+media.empty Nema stavki
+media.error Greška pri pretraživanju medija
+media.grid Mreža
+media.list Lista
+media.message Poruka
+media.no_folder Izgleda da još uvijek niste kreirali medijski direktorij.
+media.not_shown.f {count} items incompatible with the currently selected player are hidden
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play Igraj
+media.say Reći
+media.search Traži
+media.title Medij
+media.unavailable Odabrani medijalni player je nedostupan.
 mini.12 {E}, {d}. u {ii}:{min} {a}
 mini.24 {E}, {d}. u {hh}:{min}
 more.details Detalji

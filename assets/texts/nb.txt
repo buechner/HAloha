@@ -252,6 +252,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Område
 field.entity Velg en entitet
 first_weekday mon
+group.all Velg alle
+group.apply Bruk
+group.title Mediespillere
 half_days false
 high høy
 hour.12 {i} {a}
@@ -289,6 +292,35 @@ log.transcribed Transkribert
 log.triggered Utløst
 log.updated Oppdatert
 low lav
+media.auto Automatisk
+media.class.channel Kanal
+media.class.composer Komponist
+media.class.contributing_artist Medvirkende artist
+media.class.directory Bibliotek
+media.class.game Spill
+media.class.genre Sjanger
+media.class.image Bilde
+media.class.movie Film
+media.class.music Musikk
+media.class.playlist Spilleliste
+media.class.season Sesong
+media.class.track Spor
+media.class.tv_show TV-serie
+media.empty Ingen elementer
+media.error Feil ved medievisning
+media.grid Rutenett
+media.list Liste
+media.message Beskjed
+media.no_folder Det ser ut til at du ennå ikke har opprettet en mediekatalog.
+media.no_matches Ingen elementer samsvarer med filteret ditt
+media.no_results Ingen resultater funnet
+media.not_shown.o {count} element er ikke kompatible med den nåværende valgte spilleren er skjult
+media.not_shown.x {count} elementer er ikke kompatible med den nåværende valgte spilleren er skjult
+media.play Spill av
+media.say Si
+media.search Søk
+media.search_in Søk {name}
+media.unavailable Den valgte mediespilleren er utilgjengelig.
 mini.12 {E} {d}., {i}:{min} {a}
 mini.24 {E} {d}., {hh}:{min}
 more.aggregate aggregert 5 minutter

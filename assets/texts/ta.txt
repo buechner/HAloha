@@ -126,6 +126,8 @@ hour.12 {i} {a}
 hour.24 {hh}
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
 mini.12 {d} {E}, {i}:{min} {a}
 mini.24 {d} {E}, {hh}:{min}
 names.B ஜன.|பிப்.|மார்.|ஏப்.|மே|ஜூன்|ஜூலை|ஆக.|செப்.|அக்.|நவ.|டிச.

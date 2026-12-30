@@ -127,6 +127,17 @@ last_triggered การทำงานครั้งล่าสุด
 loading_history กำลังโหลดประวัติการทำงาน…
 lock ล็อค
 log.devices_gone.x {count} devices used by this card no longer exist.
+media.class.album อัลบั้ม
+media.class.episode ตอน
+media.class.game เกม
+media.class.genre ประเภท
+media.class.image รูปภาพ
+media.class.movie ภาพยนตร์
+media.class.music เพลง
+media.class.playlist เพลย์ลิสต์
+media.class.video วิดีโอ
+media.no_folder ดูเหมือนว่าคุณยังไม่ได้สร้างไดเร็กทอรีสื่อ
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
 mini.12 {E} {d} {i}:{min} {a}
 mini.24 {E} {d} {hh}:{min}
 more.details รายละเอียด

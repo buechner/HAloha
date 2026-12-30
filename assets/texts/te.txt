@@ -225,6 +225,9 @@ exact.24 {hh}:{min}:{sec}
 field.area ui::components::area-picker::area
 field.entity ui::components::entity::entity-picker::placeholder
 first_weekday sun
+group.all ui::card::media_player::select_all
+group.apply ui::common::apply
+group.title ui::card::media_player::media_players
 half_days true
 high ui::card::climate::high
 hour.12 {i} {a}
@@ -240,6 +243,40 @@ log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 log.empty ui::components::logbook::entries_not_found
 low ui::card::climate::low
+media.auto ui::components::media-browser::auto
+media.class.album ui::components::media-browser::class::album
+media.class.app ui::components::media-browser::class::app
+media.class.artist ui::components::media-browser::class::artist
+media.class.channel ui::components::media-browser::class::channel
+media.class.composer ui::components::media-browser::class::composer
+media.class.contributing_artist ui::components::media-browser::class::contributing_artist
+media.class.directory ui::components::media-browser::class::directory
+media.class.episode ui::components::media-browser::class::episode
+media.class.game ui::components::media-browser::class::game
+media.class.genre ui::components::media-browser::class::genre
+media.class.image ui::components::media-browser::class::image
+media.class.movie ui::components::media-browser::class::movie
+media.class.music ui::components::media-browser::class::music
+media.class.playlist ui::components::media-browser::class::playlist
+media.class.podcast ui::components::media-browser::class::podcast
+media.class.season ui::components::media-browser::class::season
+media.class.track ui::components::media-browser::class::track
+media.class.tv_show ui::components::media-browser::class::tv_show
+media.class.url ui::components::media-browser::class::url
+media.class.video ui::components::media-browser::class::video
+media.empty ui::components::media-browser::no_items
+media.error ui::components::media-browser::media_browsing_error
+media.grid ui::components::media-browser::grid
+media.list ui::components::media-browser::list
+media.message ui::components::media-browser::tts::message
+media.no_folder ui::components::media-browser::no_media_folder
+media.not_shown.o ui::components::media-browser::not_shown
+media.not_shown.x ui::components::media-browser::not_shown
+media.play ui::components::media-browser::play
+media.say ui::components::media-browser::tts::action_play
+media.search ui::common::search
+media.title ui::components::media-browser::media-player-browser
+media.unavailable ui::components::media-browser::media_player_unavailable
 mini.12 {d}, {E} {i}:{min} {a}
 mini.24 {d}, {E} {hh}:{min}
 more.aggregate ui::dialogs::more_info_control::aggregate

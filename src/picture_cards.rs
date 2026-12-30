@@ -113,7 +113,7 @@ pub(crate) fn picture_radius(entity: &Entity, side: f32) -> f32 {
 }
 
 /// Logos have a variant for dark backgrounds.
-fn dark_brand(source: &str) -> String {
+pub(crate) fn dark_brand(source: &str) -> String {
     let is_brand = source.starts_with(pictures::BRANDS) || source.starts_with("https://brands.home-assistant.io/");
     let (path, query) = source.split_at(source.find(['?', '#']).unwrap_or(source.len()));
     match path.rsplit_once('/') {

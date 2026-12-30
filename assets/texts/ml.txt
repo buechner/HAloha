@@ -211,6 +211,8 @@ exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
 field.area ഇടം
 first_weekday sun
+group.apply ചെലുത്തുക
+group.title മാധ്യമ വാദ്യക്കരുവികൾ
 half_days true
 high ഉയർന്നത്
 hour.12 {i} {a}
@@ -237,6 +239,36 @@ log.starting ഹോം അസിസ്റ്റന്റ് തുടങ്ങ�
 log.stopping ഹോം അസിസ്റ്റന്റ് നിർത്തുന്നു
 log.transcribed എഴുത്താക്കി
 low താഴ്ന്നത്
+media.class.album ആൽബം
+media.class.app ആപ്പ്
+media.class.artist കലാകാരൻ
+media.class.channel ചാനൽ
+media.class.composer കമ്പോസർ
+media.class.contributing_artist സംഭാവന ചെയ്യുന്ന കലാകാരൻ
+media.class.directory ലൈബ്രറി
+media.class.episode എപ്പിസോഡ്
+media.class.game ഗെയിം
+media.class.genre ഴ്യാനർ
+media.class.image ചിത്രം
+media.class.movie ചലച്ചിത്രം
+media.class.music സംഗീതം
+media.class.playlist പ്ലേലിസ്റ്റ്
+media.class.podcast പോഡ്കാസ്റ്റ്
+media.class.season സീസൺ
+media.class.track ട്രാക്ക്
+media.class.tv_show ടിവി ഷോ
+media.class.video വീഡിയോ
+media.empty ഇനങ്ങളില്ല
+media.error മാധ്യമ ബ്രൗസിംഗ് പിശക്
+media.message സന്ദേശം
+media.no_folder നിങ്ങൾ ഇതുവരെ ഒരു മാധ്യമ ഡയറക്‌ടറി ഉണ്ടാക്കിയിട്ടില്ലെന്ന് തോന്നുന്നു.
+media.not_shown.o {count} ഇനം നിലവിൽ തിരഞ്ഞെടുത്ത പ്ലെയറുമായി പൊരുത്തപ്പെടുന്നില്ല എണ്ണം മറച്ചിരിക്കുന്നു
+media.not_shown.x {count} ഇനങ്ങൾ നിലവിൽ തിരഞ്ഞെടുത്ത പ്ലെയറുമായി പൊരുത്തപ്പെടുന്നില്ല എണ്ണങ്ങൾ മറച്ചിരിക്കുന്നു
+media.play പ്ലേ ചെയ്യുക
+media.say പറയൂ
+media.search തിരയുക
+media.title മാധ്യമം
+media.unavailable തിരഞ്ഞെടുത്ത മാധ്യമവാദ്യക്കരുവി ലഭ്യമല്ല.
 mini.12 {d}, {E}, {i}:{min} {a}
 mini.24 {d}, {E}, {hh}:{min}
 more.aggregate 5 മിനിറ്റ് മൊത്തത്തിൽ

@@ -221,6 +221,9 @@ exact.12 {i}.{min}.{sec} {a}
 exact.24 {hh}.{min}.{sec}
 field.entity Pilih entitas
 first_weekday sun
+group.all Pilih semua
+group.apply Terapkan
+group.title Pemutar media
 half_days false
 high tinggi
 hour.12 {i} {a}
@@ -258,6 +261,33 @@ log.triggered Terpicu
 log.updated Diperbarui
 log.via Melalui {name}
 low rendah
+media.auto Otomatis
+media.class.artist Artis
+media.class.channel Kanal
+media.class.composer Komposer
+media.class.contributing_artist Artis yang berkontribusi
+media.class.directory Perpustakaan
+media.class.image Gambar
+media.class.movie Film
+media.class.music Musik
+media.class.playlist Daftar Putar
+media.class.season Musim
+media.class.track Lacak
+media.class.tv_show Acara TV
+media.empty Tidak ada item
+media.error Kesalahan browser media
+media.grid Kisi
+media.list Daftar
+media.message Pesan
+media.no_folder Sepertinya Anda belum membuat direktori media.
+media.no_matches Tidak ada item yang sesuai dengan filter Anda
+media.no_results Tidak ditemukan hasil
+media.not_shown.x {count} item yang tidak kompatibel dengan pemutar yang dipilih telah disembunyikan
+media.play Putar
+media.say Ucapkan
+media.search Cari
+media.search_in Cari {name}
+media.unavailable Pemutar media yang dipilih tidak tersedia.
 mini.12 {E}, {d}, {i}.{min} {a}
 mini.24 {E}, {d}, {hh}.{min}
 more.aggregate Agregat 5 menit

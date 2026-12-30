@@ -224,6 +224,9 @@ exact.24 {hh}:{min}:{sec}
 field.area 区域
 field.entity 选择一个实体
 first_weekday mon
+group.all 全选
+group.apply 应用
+group.title 媒体播放器
 half_days false
 high 高
 hour.12 {a}{i}时
@@ -261,6 +264,43 @@ log.triggered 被触发
 log.updated 已更新
 log.via 通过 {name}
 low 低
+media.auto 自动
+media.class.album 专辑
+media.class.app 应用
+media.class.artist 艺术家
+media.class.channel 频道
+media.class.composer 作曲家
+media.class.contributing_artist 参与创作者
+media.class.directory 媒体库
+media.class.episode 分集
+media.class.game 游戏
+media.class.genre 流派
+media.class.image 图像
+media.class.movie 电影
+media.class.music 音乐
+media.class.playlist 播放列表
+media.class.podcast 播客
+media.class.season 播出季
+media.class.track 音轨
+media.class.tv_show 电视节目
+media.class.url 网址
+media.class.video 视频
+media.empty 没有项目
+media.error 媒体浏览错误
+media.filter_in 筛选 {name}
+media.grid 网格
+media.list 列表
+media.message 消息
+media.no_folder 您还没有创建媒体目录。
+media.no_matches 没有匹配筛选条件的项目
+media.no_results 未找到结果
+media.not_shown.x {count} 个项目与当前选定的播放器不兼容，且已隐藏
+media.play 播放
+media.say 朗读
+media.search 搜索
+media.search_in 搜索 {name}
+media.title 媒体
+media.unavailable 所选的媒体播放器不可用。
 mini.12 {d}日{E} {a}{i}:{min}
 mini.24 {d}日{E} {hh}:{min}
 more.aggregate 5 分钟汇总

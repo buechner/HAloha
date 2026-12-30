@@ -3,10 +3,11 @@
 //! Sizes, colours and rules follow the Home Assistant frontend (Apache-2.0),
 //! see NOTICE.md.
 
-use crate::canvas::{Align, Canvas, fit, rgb, text_width, wrap};
+use crate::canvas::{Align, Canvas, block, fit, rgb, text_width, wrap};
 use crate::cards::{Actions, BORDER, Builder, supports};
 use crate::color;
 use crate::dials::{DialSpec, Field};
+use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
 use crate::picture_cards::{Shown, silent};
@@ -187,7 +188,47 @@ thread_local! {
         .unwrap_or_default();
 }
 
+/// Buttons that open a window: the feature for each, its icon and its action.
+const DIALOGS: [(u64, &str, &str); 2] = [(524_288, "mdi:speaker-multiple", "join"), (131_072, "mdi:play-box-multiple", "browse-media")];
+
 impl Builder<'_> {
+    /// How many players play together, at the corner of a button that ends at `right`.
+    fn members_badge(&mut self, entity: &Entity, right: f32, y: f32) {
+        let members = entity.attr("group_members").and_then(Value::as_array).map_or(0, Vec::len);
+        if members < 2 {
+            return;
+        }
+        let text = members.to_string();
+        let w = (text_width(&text, 10.0, false) + 8.0).max(16.0);
+        let mut badge = Canvas::default();
+        badge.fill(format!("M 8 0 H {:.1} A 8 8 0 0 1 {:.1} 16 H 8 A 8 8 0 0 1 8 0 Z", w - 8.0, w - 8.0), rgb(ACCENT));
+        badge.text(&text, w / 2.0, 8.0, 10.0, rgb(0xffffff), false, Align::Center);
+        self.canvas(Rect { x: right - w, y, w, h: 16.0 }, badge, false, 0.0, silent());
+    }
+
+    /// The buttons in the window with the details of a player. Returns where they end.
+    pub(crate) fn media_buttons(&mut self, entity: &Entity, y: f32, w: f32) -> f32 {
+        const SIZE: f32 = 48.0;
+        let shown: Vec<_> = DIALOGS.iter().rev().filter(|(feature, ..)| entity.state != "unavailable" && supports(entity, *feature)).collect();
+        if shown.is_empty() {
+            return y;
+        }
+        let y = y + 24.0;
+        let part = w / shown.len() as f32;
+        for (index, (_, icon, dialog)) in shown.into_iter().enumerate() {
+            let mut canvas = Canvas::default();
+            canvas.fill(block(0.0, 0.0, SIZE, SIZE, SIZE / 2.0, SIZE / 2.0), rgb(if self.dark { 0x202020 } else { 0xf3f3f3 }));
+            canvas.icon(&format::glyph(icon), SIZE / 2.0, SIZE / 2.0, 24.0, self.palette.secondary);
+            canvas.hit(Rect { x: 0.0, y: 0.0, w: SIZE, h: SIZE }, SIZE / 2.0, Press::Act(json!({"action": dialog, "entity": entity.id})));
+            let x = part * (index as f32 + 0.5) - SIZE / 2.0;
+            self.canvas(Rect { x, y, w: SIZE, h: SIZE }, canvas, false, 0.0, silent());
+            if *dialog == "join" {
+                self.members_badge(entity, x + SIZE, y - 2.0);
+            }
+        }
+        y + SIZE + 24.0
+    }
+
     fn media_layout(&self, card: &Value, entity: &Entity, w: f32) -> Layout {
         let state = entity.state.as_str();
         let off = !color::is_active(entity) && !entity.is_missing_value();
@@ -292,24 +333,17 @@ impl Builder<'_> {
                 self.media_button(place, icon, glyph, ink, Actions { tap: call, ..silent() });
                 x += size;
             }
-            // These open dialogs of the original, which do not exist here.
             let (size, _) = layout.button("");
             let mut x = area.x + area.w - left - if layout.picture { 8.0 } else { 0.0 };
-            for (feature, icon, dialog) in [(524_288, "mdi:speaker-multiple", "join"), (131_072, "mdi:play-box-multiple", "browse-media")] {
+            for (feature, icon, dialog) in DIALOGS {
                 if !supports(entity, feature) {
                     continue;
                 }
                 x -= size;
                 let place = Rect { x, y: middle - size / 2.0, w: size, h: size };
-                self.media_button(place, icon, 24.0, ink, Actions { tap: json!({"action": dialog}), ..silent() });
-                let members = entity.attr("group_members").and_then(Value::as_array).map_or(0, Vec::len);
-                if dialog == "join" && members > 1 {
-                    let text = members.to_string();
-                    let w = (text_width(&text, 10.0, false) + 8.0).max(16.0);
-                    let mut badge = Canvas::default();
-                    badge.fill(format!("M 8 0 H {:.1} A 8 8 0 0 1 {:.1} 16 H 8 A 8 8 0 0 1 8 0 Z", w - 8.0, w - 8.0), rgb(ACCENT));
-                    badge.text(&text, w / 2.0, 8.0, 10.0, rgb(0xffffff), false, Align::Center);
-                    self.canvas(Rect { x: x + size - w, y: place.y, w, h: 16.0 }, badge, false, 0.0, silent());
+                self.media_button(place, icon, 24.0, ink, Actions { tap: json!({"action": dialog, "entity": entity.id}), ..silent() });
+                if dialog == "join" {
+                    self.members_badge(entity, x + size, place.y);
                 }
             }
             self.steady = outer;

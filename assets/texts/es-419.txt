@@ -250,6 +250,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Área
 field.entity Selecciona una entidad
 first_weekday mon
+group.all Seleccionar todos
+group.apply Aplicar
+group.title Reproductores multimedia
 half_days true
 high alto
 hour.12 {i} {a}
@@ -288,6 +291,40 @@ log.triggered Disparado
 log.updated Actualizado
 log.via A través de {name}
 low bajo
+media.class.album Álbum
+media.class.app Aplicación
+media.class.artist Artista
+media.class.channel Canal
+media.class.composer Compositor
+media.class.contributing_artist Artista colaborador
+media.class.directory Biblioteca
+media.class.episode Episodio
+media.class.game Juego
+media.class.genre Género
+media.class.image Imagen
+media.class.movie Película
+media.class.music Música
+media.class.playlist Lista de reproducción
+media.class.season Temporada
+media.class.track Pista
+media.class.tv_show Programa de TV
+media.empty No hay elementos
+media.error Error de navegación de medios
+media.filter_in Filtrar {name}
+media.grid Rejilla
+media.list Lista
+media.message Mensaje
+media.no_folder Parece que aún no ha creado un directorio multimedia.
+media.no_matches Ningún elemento coincide con el filtro
+media.no_results No se encontraron resultados
+media.not_shown.o {count} elemento incompatible con el reproductor seleccionado actualmente está oculto
+media.not_shown.x {count} elementos incompatible con el reproductor seleccionado actualmente están ocultos
+media.play Reproducir
+media.say Decir
+media.search Buscar
+media.search_in Buscar {name}
+media.title Medios
+media.unavailable El reproductor multimedia seleccionado no está disponible.
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
 more.aggregate Agregado de 5 minutos

@@ -183,6 +183,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Område
 field.entity Vel ei oppføring
 first_weekday mon
+group.all Vel alle
+group.apply Bruk
+group.title Mediaspelarar
 half_days false
 high høg
 hour.12 {i} {a}
@@ -195,6 +198,29 @@ lock Lås
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low lav
+media.class.channel Kanal
+media.class.composer Komponist
+media.class.directory Bibliotek
+media.class.game Spel
+media.class.genre Sjanger
+media.class.image Bilde
+media.class.movie Film
+media.class.music Musikk
+media.class.playlist Speleliste
+media.class.podcast Podkast
+media.class.season Sesong
+media.class.track Spor
+media.empty Ingen element
+media.grid Rutenett
+media.list Liste
+media.message Melding
+media.no_folder Det ser ut til at du endå ikkje har oppretta ein mediekatalog.
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play Spel av
+media.say Sei
+media.search Søk
+media.unavailable Den valde mediaspelaren er ikkje tilgjengeleg.
 mini.12 {E1} {d}., {i}:{min} {a}
 mini.24 {E1} {d}., {hh}:{min}
 more.details Detaljar

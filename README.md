@@ -58,6 +58,7 @@ display, create a separate user without administrator rights.
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; a double tap zooms into the time around it, with a slider below to move on, and a second one shows all again; the arrow beside the title opens the graph in a large window |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge, trend graph, `date-set` and the forecasts of temperature and precipitation, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; fields to change numbers, dates, times, selections and texts; running automations, and scripts with their fields, counting, starting timers for a typed duration or with their presets, installing and skipping updates with their release notes and a backup; the members of groups and scenes, with a slider for a whole group, the next events of a calendar, the times of the sun, and the picture of a camera or image; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
+| Media | browsing what a player or Home Assistant offers, as a grid or a list, with search or a filter; playing it; text that is read aloud; grouping players of the same system. Buttons on the media control card and in the details window open it |
 | To-do lists | checking off, adding, changing and deleting items, with description, due date and time; moving items by their handles, after choosing "Reorder items" in the menu |
 | Calendars | adding events with `show_add_event`, changing and deleting them from their details, with place, description, whole days and repetitions; "only this event" or all future ones |
 | Views | sections, masonry, panel and sidebar, with badges, headers, footers, backgrounds of views and sections, tabs, subviews and `visibility` |
@@ -88,7 +89,8 @@ No rush, we are on island time. These are still missing or differ from the origi
   are reported as missing
 - Calendar: in a list, the headings of the days scroll away with the events
 - To-do list: while an item is moved, a long list does not scroll by itself
-- Media control: browsing media and grouping players. The buttons are shown and say so
+- Media browser: uploading and managing files, and choosing a language or voice for text that is read aloud.
+  The sources and sound modes of a player can only be chosen on tiles, not in its details window
 - Features of custom cards
 - A few texts that only the viewer has are translated to German alone. The demo has English names in every language
 - The keyboard on the screen has no letters for Chinese and Japanese. Typing them needs an input method, which a device

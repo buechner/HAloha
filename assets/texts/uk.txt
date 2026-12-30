@@ -284,6 +284,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Приміщення
 field.entity Виберіть сутність
 first_weekday mon
+group.all Вибрати все
+group.apply Застосувати
+group.title Медіа плеєри
 half_days false
 high високий
 hour.12 {i} {a}
@@ -323,6 +326,45 @@ log.triggered Спрацьовано
 log.updated Оновлено
 log.via Через {name}
 low низький
+media.auto Автоматично
+media.class.album Альбом
+media.class.app Додаток
+media.class.artist Виконавець
+media.class.channel Канал
+media.class.composer Композитор
+media.class.contributing_artist Співвиконавець
+media.class.directory Бібліотека
+media.class.episode Епізод
+media.class.game Гра
+media.class.genre Жанр
+media.class.image Зображення
+media.class.movie Фільм
+media.class.music Музика
+media.class.playlist Список відтворення
+media.class.podcast Подкаст
+media.class.season Сезон
+media.class.track Трек
+media.class.tv_show Серіали
+media.class.url URL-адреса
+media.class.video Відео
+media.empty Немає елементів
+media.error Помилка перегляду мультимедіа
+media.filter_in Фільтрувати {name}
+media.grid Сітка
+media.list Список
+media.message Повідомлення
+media.no_folder Схоже, що Ви ще не створили каталог мультимедіа.
+media.no_matches Немає елементів, що відповідають вашому фільтру
+media.no_results Результатів не знайдено
+media.not_shown.f {count} файли несумісні з поточним програвачем приховано
+media.not_shown.m {count} файлів несумісних з поточним програвачем приховано
+media.not_shown.o {count} файл несумісний з поточним програвачем прихований
+media.play Відтворити
+media.say Сказати
+media.search Пошук
+media.search_in Пошук {name}
+media.title Медіа
+media.unavailable Вибраний медіаплеєр недоступний.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
 more.aggregate Агреговані за 5 хвилин

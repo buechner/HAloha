@@ -12,6 +12,9 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 /// Logos of integrations. Their address needs a token that changes.
 pub const BRANDS: &str = "/api/brands/";
 
+/// Comes before the address of a picture that Home Assistant only gives to those who are logged in.
+pub const SIGNED: &str = "signed:";
+
 /// Moving pictures of a camera, which Home Assistant offers for each one.
 pub const CAMERA_STREAM: &str = "/api/camera_proxy_stream/";
 

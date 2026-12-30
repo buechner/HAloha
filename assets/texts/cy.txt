@@ -293,6 +293,8 @@ exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
 field.area Ardal
 first_weekday mon
+group.all Dewis y cyfan
+group.title Cyfryngau...
 half_days false
 high uchel
 hour.12 {i} {a}
@@ -311,6 +313,36 @@ log.devices_gone.z {count} devices used by this card no longer exist.
 log.empty Heb ganfod gweithgaredd
 log.stopping Home Assistant yn stopio
 low isel
+media.class.album Albwm
+media.class.app Ap
+media.class.channel Sianel
+media.class.composer Cyfansoddwr
+media.class.contributing_artist Artist sy'n cyfrannu
+media.class.directory Llyfrgell
+media.class.episode Pennod
+media.class.game Gêm
+media.class.image Delwedd
+media.class.movie Ffilm
+media.class.music Cerddoriaeth
+media.class.playlist Rhestr chwarae
+media.class.podcast Podlediad
+media.class.season Tymor
+media.class.track Trac
+media.class.video Fideo
+media.empty Dim eitemau
+media.error Gwall pori'r cyfryngau
+media.message Neges
+media.no_folder Mae'n ymddangos nad ydych chi wedi creu cyfeiriadur cyfryngau eto.
+media.not_shown.f {count} items incompatible with the currently selected player are hidden
+media.not_shown.m {count} items incompatible with the currently selected player are hidden
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.t {count} items incompatible with the currently selected player are hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.not_shown.z {count} items incompatible with the currently selected player are hidden
+media.play Chwarae
+media.say Dweud
+media.search Chwilio
+media.title Cyfryngau
 mini.12 {d}, {E1}, {i}:{min} {a}
 mini.24 {d}, {E1}, {hh}:{min}
 more.details Manylion

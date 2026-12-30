@@ -251,6 +251,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Área
 field.entity Selecione uma entidade
 first_weekday sun
+group.all Selecionar tudo
+group.apply Aplicar
+group.title Leitores multimédia
 half_days false
 high alta
 hour.12 {i} {a}
@@ -288,6 +291,41 @@ log.transcribed Transcrito
 log.triggered Acionada
 log.updated Atualizado
 low baixa
+media.auto Automático
+media.class.album Álbum
+media.class.artist Artista
+media.class.channel Canal
+media.class.composer Compositor
+media.class.contributing_artist Artista contribuidor
+media.class.directory Biblioteca
+media.class.episode Episódio
+media.class.game Jogos
+media.class.genre Género
+media.class.image Imagem
+media.class.movie Filme
+media.class.music Música
+media.class.playlist Lista de reprodução
+media.class.season Temporada
+media.class.track Faixa
+media.class.tv_show Programa de TV
+media.class.video Vídeo
+media.empty Sem itens
+media.error Erro na navegação multimédia
+media.filter_in Filtro {name}
+media.grid Grelha
+media.list Lista
+media.message Mensagem
+media.no_folder Parece que ainda não criou um diretório de multimédia.
+media.no_matches Não há artigos que correspondam ao seu filtro
+media.no_results Não foram encontrados resultados
+media.not_shown.o {count} item incompatíveis com o leitor atualmente selecionado é oculto
+media.not_shown.x {count} itens incompatíveis com o leitor atualmente selecionado são ocultos
+media.play Reproduzir
+media.say Dizer
+media.search Procurar
+media.search_in Pesquisar {name}
+media.title Multimédia
+media.unavailable O leitor de multimédia selecionado não está disponível.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
 more.aggregate Agregado de 5 minutos

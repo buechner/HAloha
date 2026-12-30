@@ -273,6 +273,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Obszar
 field.entity Wybierz encję
 first_weekday mon
+group.all Wybierz wszystko
+group.apply Zastosuj
+group.title Odtwarzacze multimedialne
 half_days false
 high wysoka
 hour.12 {i} {a}
@@ -311,6 +314,41 @@ log.triggered Wyzwolony
 log.updated Zaktualizowano
 log.via Przez {name}
 low niska
+media.auto Automatyczny
+media.class.app Aplikacja
+media.class.artist Artysta
+media.class.channel Kanał
+media.class.composer Kompozytor
+media.class.contributing_artist Współtwórca
+media.class.directory Biblioteka
+media.class.episode Odcinek
+media.class.game Gra
+media.class.genre Gatunek
+media.class.image Obraz
+media.class.movie Film
+media.class.music Muzyka
+media.class.playlist Playlista
+media.class.season Sezon
+media.class.track Ścieżka
+media.class.tv_show Program telewizyjny
+media.class.video Wideo
+media.empty Brak elementów
+media.error Błąd przeglądania multimediów
+media.filter_in Filtruj {name}
+media.grid Siatka
+media.list Lista
+media.message Komunikat
+media.no_folder Wygląda na to, że nie utworzyłeś jeszcze folderu multimediów.
+media.no_matches Brak wyników
+media.no_results Nie znaleziono wyników
+media.not_shown.f {count} elementy niekompatybilne z aktualnie wybranym odtwarzaczem są ukryte
+media.not_shown.m {count} elementów niekompatybilnych z aktualnie wybranym odtwarzaczem są ukryte
+media.not_shown.o {count} element niekompatybilny z aktualnie wybranym odtwarzaczem jest ukryty
+media.play Odtwarzaj
+media.say Powiedz
+media.search Szukaj
+media.search_in Szukaj {name}
+media.unavailable Wybrany odtwarzacz multimedialny jest niedostępny.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
 more.aggregate Agregacja 5-minutowa

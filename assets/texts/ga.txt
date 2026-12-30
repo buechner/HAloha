@@ -321,6 +321,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Achar
 field.entity Roghnaigh eintiteas
 first_weekday mon
+group.all Roghnaigh gach rud
+group.apply Cuir isteach
+group.title Imreoirí meán
 half_days false
 high ard
 hour.12 {i} {a}
@@ -360,6 +363,44 @@ log.triggered Spreagtha
 log.updated Nuashonraithe
 log.via Trí {name}
 low íseal
+media.class.album Albam
+media.class.app Aip
+media.class.artist Ealaíontóir
+media.class.channel Cainéal
+media.class.composer Cumadóir
+media.class.contributing_artist Ealaíontóir ranníocach
+media.class.directory Leabharlann
+media.class.episode Eipeasóid
+media.class.game Cluiche
+media.class.genre Seánra
+media.class.image Íomhá
+media.class.movie Scannán
+media.class.music Ceol
+media.class.playlist Seinmliosta
+media.class.podcast Podchraoladh
+media.class.season Séasúr
+media.class.track Traic
+media.class.video Físeán
+media.empty Uimh míreanna
+media.error Earráid brabhsála meán
+media.filter_in Scag {name}
+media.grid Greille
+media.list Liosta
+media.message Teachtaireacht
+media.no_folder Tá an chuma ar an scéal nach bhfuil eolaire meán cruthaithe agat fós.
+media.no_matches Níl aon mhír ann a mheaitseálann do scagaire
+media.no_results Níor aimsíodh aon torthaí
+media.not_shown.f {count} míreanna nach luíonn leis an imreoir atá roghnaithe faoi láthair atá i bhfolach
+media.not_shown.m {count} míreanna nach luíonn leis an imreoir atá roghnaithe faoi láthair atá i bhfolach
+media.not_shown.o {count} míre nach luíonn leis an imreoir atá roghnaithe faoi láthair is i bhfolach
+media.not_shown.t {count} míreanna nach luíonn leis an imreoir atá roghnaithe faoi láthair atá i bhfolach
+media.not_shown.x {count} míreanna nach luíonn leis an imreoir atá roghnaithe faoi láthair atá i bhfolach
+media.play Imirt
+media.say Abair
+media.search Cuardach
+media.search_in Cuardaigh {name}
+media.title Meáin
+media.unavailable Níl an seinnteoir meáin roghnaithe ar fáil.
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
 more.aggregate Comhiomlán 5 nóiméad

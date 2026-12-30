@@ -284,6 +284,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Oblast
 field.entity Vyberte entitu
 first_weekday mon
+group.all Vybrat vše
+group.apply Použít
+group.title Přehrávače médií
 half_days false
 high vysoká
 hour.12 {i} {a}
@@ -323,6 +326,40 @@ log.triggered Spuštěno
 log.updated Aktualizováno
 log.via Prostřednictvím {name}
 low nízká
+media.class.app Aplikace
+media.class.artist Umělec
+media.class.channel Kanál
+media.class.composer Skladatel
+media.class.contributing_artist Přispívající umělec
+media.class.directory Knihovna
+media.class.episode Díl
+media.class.game Hra
+media.class.genre Žánr
+media.class.image Obrázek
+media.class.movie Film
+media.class.music Hudba
+media.class.playlist Seznam skladeb
+media.class.season Řada
+media.class.track Stopa
+media.class.tv_show Seriál
+media.empty Žádné položky
+media.error Chyba při procházení médií
+media.filter_in Filtr {name}
+media.grid Mřížka
+media.list Seznam
+media.message Zpráva
+media.no_folder Vypadá to, že jste dosud nevytvořili adresář médií.
+media.no_matches Vašemu hledání neodpovídají žádné filtry
+media.no_results Nebyly nalezeny žádné výsledky
+media.not_shown.f {count} nekompatibilních položek s aktuálně vybraným přehrávačem je skryto
+media.not_shown.o {count} nekompatibilní položka s aktuálně vybraným přehrávačem je skrytá
+media.not_shown.x {count} nekompatibilních položek s aktuálně vybraným přehrávačem je skryto
+media.play Přehrát
+media.say Říci
+media.search Hledat
+media.search_in Hledat {name}
+media.title Média
+media.unavailable Vybraný přehrávač médií je nedostupný.
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
 more.aggregate 5minutový souhrn

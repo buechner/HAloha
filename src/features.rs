@@ -67,6 +67,10 @@ pub enum Press {
     Probe(Rc<str>),
     /// Shows all of a graph again.
     Zoom(Rc<str>),
+    /// Something in the window to choose what a player plays.
+    Media(crate::media_browser::Act),
+    /// Something in the window to group players.
+    Group(crate::media_group::Act),
     /// Hides an entry of the legend of a chart, or shows it again.
     Hide { chart: Rc<str>, id: String },
     /// Hides all other entries, or shows them again.

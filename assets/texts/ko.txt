@@ -224,6 +224,9 @@ exact.24 {hh}:{min}:{sec}
 field.area 영역
 field.entity 엔티티를 선택하세요
 first_weekday sun
+group.all 모두 선택
+group.apply 적용
+group.title 미디어 플레이어
 half_days true
 high 높음
 hour.12 {a} {i}시
@@ -261,6 +264,42 @@ log.triggered 트리거됨
 log.updated 업데이트됨
 log.via {name}을 통해
 low 낮음
+media.auto 자동
+media.class.album 앨범
+media.class.app 앱
+media.class.artist 아티스트
+media.class.channel 채널
+media.class.composer 작곡가
+media.class.contributing_artist 참여 아티스트
+media.class.directory 라이브러리
+media.class.episode 에피소드
+media.class.game 게임
+media.class.genre 장르
+media.class.image 이미지
+media.class.movie 영화
+media.class.music 음악
+media.class.playlist 재생 목록
+media.class.podcast 팟캐스트
+media.class.season 시즌
+media.class.track 트랙
+media.class.tv_show TV 쇼
+media.class.video 비디오
+media.empty 항목 없음
+media.error 미디어 탐색 오류
+media.filter_in {name} 필터링
+media.grid 그리드
+media.list 목록
+media.message 메시지
+media.no_folder 아직 미디어 디렉터리를 만들지 않은 것 같습니다.
+media.no_matches 필터와 일치하는 항목 없음
+media.no_results 결과를 찾을 수 없습니다
+media.not_shown.x {count}개 항목이 현재 선택된 플레이어와 호환되지 않아 숨겨졌습니다
+media.play 재생
+media.say 말하기
+media.search 검색
+media.search_in {name} 검색
+media.title 미디어
+media.unavailable 선택한 미디어 플레이어를 사용할 수 없습니다.
 mini.12 {d}일 ({E}) {a} {i}:{min}
 mini.24 {d}일 ({E}) {hh}:{min}
 more.aggregate 5분 단위 집계

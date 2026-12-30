@@ -250,6 +250,9 @@ exact.24 {hh}.{min}.{sec}
 field.area Huone
 field.entity Valitse entiteetti
 first_weekday mon
+group.all Valitse kaikki
+group.apply Käytä
+group.title Mediasoittimet
 half_days false
 high korkea
 hour.12 {i} {a}
@@ -288,6 +291,38 @@ log.triggered Laukaistu
 log.updated Päivitetty
 log.via {name}:n kautta
 low matala
+media.auto Automaattinen
+media.class.album Albumi
+media.class.app Sovellus
+media.class.artist Artisti
+media.class.channel Kanava
+media.class.composer Säveltäjä
+media.class.contributing_artist Osallistuva artisti
+media.class.directory Kirjasto
+media.class.episode Jakso
+media.class.game Peli
+media.class.image Kuva
+media.class.movie Elokuva
+media.class.music Musiikki
+media.class.playlist Soittolista
+media.class.season Kausi
+media.class.track Raita
+media.class.tv_show TV-ohjelma
+media.empty Ei kohteita
+media.error Median selausvirhe
+media.grid Ruudukko
+media.list Lista
+media.message Viesti
+media.no_folder Vaikuttaa siltä, että et ole vielä luonut mediahakemistoa.
+media.no_results Ei tuloksia
+media.not_shown.o {count} kohde yhteensopimaton valitun toistimen kanssa on piilotettuja
+media.not_shown.x {count} kohdetta yhteensopimaton valitun toistimen kanssa ovat piilotettuja
+media.play Toista
+media.say Sano
+media.search Hae
+media.search_in Hae {name}
+media.title Mediatoistimen selain
+media.unavailable Valittu mediasoitin ei ole saatavilla.
 mini.12 {E} {d}. klo {i}.{min} {a}
 mini.24 {E} {d}. klo {hh}.{min}
 more.aggregate 5 minuutin aggregoitu

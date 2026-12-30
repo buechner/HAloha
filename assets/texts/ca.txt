@@ -249,6 +249,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Àrea
 field.entity Selecciona una entitat
 first_weekday mon
+group.all Selecciona-ho tot
+group.apply Aplica
+group.title Reproductors multimèdia
 half_days false
 high alt
 hour.12 {i} {a}
@@ -286,6 +289,42 @@ log.transcribed Transcrit
 log.triggered Disparat
 log.updated Actualitzat
 low baix
+media.auto Automàtic
+media.class.album Àlbum
+media.class.app Aplicació
+media.class.artist Artista
+media.class.channel Canal
+media.class.composer Compositor
+media.class.contributing_artist Artista col·laborador
+media.class.directory Biblioteca
+media.class.episode Episodi
+media.class.game Joc
+media.class.genre Gènere
+media.class.image Imatge
+media.class.movie Pel·lícula
+media.class.music Música
+media.class.playlist Llista de reproducció
+media.class.season Temporada
+media.class.track Pista
+media.class.tv_show Programa de televisió
+media.class.video Vídeo
+media.empty Sense elements
+media.error Error de navegació multimèdia
+media.filter_in Filtra {name}
+media.grid Quadrícula
+media.list Llista
+media.message Missatge
+media.no_folder Sembla que encara no has creat cap directori multimèdia.
+media.no_matches No hi ha elements coincidents amb el filtre
+media.no_results No s'han trobat resultats
+media.not_shown.o {count} element incompatible amb el reproductor seleccionat està amagat
+media.not_shown.x {count} elements incompatibles amb el reproductor seleccionat estan amagats
+media.play Reprodueix
+media.say Dir-ho
+media.search Cerca
+media.search_in Cerca {name}
+media.title Multimèdia
+media.unavailable El reproductor multimèdia seleccionat no està disponible.
 mini.12 {E} {d} {i}:{min} {a}
 mini.24 {E} {d} {hh}:{min}
 more.aggregate 5 minuts agregats

@@ -250,6 +250,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Ruimte
 field.entity Selecteer een entiteit
 first_weekday mon
+group.all Selecteer alles
+group.apply Toepassen
+group.title Mediaspelers
 half_days false
 high hoog
 hour.12 {i} {a}
@@ -287,6 +290,36 @@ log.transcribed Getranscribeerd
 log.triggered Getriggerd
 log.updated Bijgewerkt
 low laag
+media.auto Automatisch
+media.class.artist Artiest
+media.class.channel Kanaal
+media.class.composer Componist
+media.class.contributing_artist Bijdragende artiest
+media.class.directory Bibliotheek
+media.class.episode Aflevering
+media.class.game Spel
+media.class.image Afbeelding
+media.class.movie Film
+media.class.music Muziek
+media.class.playlist Afspeellijst
+media.class.season Seizoen
+media.class.track Nummer
+media.class.tv_show Tv-programma
+media.empty Niets gevonden
+media.error Fout bij bladeren door media
+media.grid Raster
+media.list Lijst
+media.message Bericht
+media.no_folder Het lijkt erop dat je nog geen mediamap hebt aangemaakt.
+media.no_matches Er zijn geen items die aan je filter voldoen
+media.no_results Geen resultaten gevonden
+media.not_shown.o Niet compatibel met de geselecteerde speler: {count} item is verborgen
+media.not_shown.x Niet compatibel met de geselecteerde speler: {count} items zijn verborgen
+media.play Afspelen
+media.say Zeg
+media.search Zoek
+media.search_in Doorzoek {name}
+media.unavailable De geselecteerde mediaspeler is niet beschikbaar
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
 more.aggregate 5-minuten-aggregatie

@@ -254,6 +254,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Terület
 field.entity Válasszon entitást
 first_weekday mon
+group.all Összes kijelölése
+group.apply Alkalmaz
+group.title Médialejátszók
 half_days false
 high magas
 hour.12 {a} {i}
@@ -292,6 +295,40 @@ log.triggered Aktiválva
 log.updated Frissítve
 log.via {name} útján
 low alacsony
+media.auto Automatikus
+media.class.artist Előadó
+media.class.channel Csatorna
+media.class.composer Zeneszerző
+media.class.contributing_artist Közreműködő előadó
+media.class.directory Könyvtár
+media.class.episode Epizód
+media.class.game Játék
+media.class.genre Műfaj
+media.class.image Kép
+media.class.movie Film
+media.class.music Zene
+media.class.playlist Lejátszási lista
+media.class.season Évad
+media.class.track Szám
+media.class.tv_show TV-műsor
+media.class.video Videó
+media.empty Nincsenek elemek
+media.error Média böngészési hiba
+media.filter_in {name} szűrése
+media.grid Rács
+media.list Lista
+media.message Üzenet
+media.no_folder Úgy tűnik, még nem hozott létre médiakönyvtárat.
+media.no_matches Egy elem sem felel meg a szűrőnek
+media.no_results Nincs találat
+media.not_shown.o {count} elem nem kompatibilis a jelenleg kiválasztott lejátszóval, ezért rejtve van
+media.not_shown.x {count} elem nem kompatibilis a jelenleg kiválasztott lejátszóval, ezért rejtve van
+media.play Lejátszás
+media.say Kimondás
+media.search Keresés
+media.search_in {name} keresése
+media.title Média
+media.unavailable A kiválasztott médialejátszó nem elérhető.
 mini.12 {d}., {E} {a} {i}:{min}
 mini.24 {d}., {E} {hh}:{min}
 more.aggregate 5 perces összesített

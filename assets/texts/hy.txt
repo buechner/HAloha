@@ -247,6 +247,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Տարածք
 field.entity Ընտրեք տարր
 first_weekday mon
+group.all Ընտրել բոլորը
+group.apply Կիրառել
+group.title Մեդիա նվագարկիչներ
 half_days false
 high վերին
 hour.12 {i} {a}
@@ -285,6 +288,41 @@ log.triggered Գործարկվեց
 log.updated Թարմացվեց
 log.via Միջոցով՝ {name}
 low ստորին
+media.auto Ավտոմատ
+media.class.album Ալբոմ
+media.class.app Հավելված
+media.class.artist Կատարող
+media.class.channel Ալիք
+media.class.composer Կոմպոզիտոր
+media.class.contributing_artist Մասնակից կատարող
+media.class.directory Գրադարան
+media.class.episode Սերիա
+media.class.game Խաղ
+media.class.genre Ժանր
+media.class.image Պատկեր
+media.class.movie Ֆիլմ
+media.class.music Երաժշտություն
+media.class.playlist Երգացանկ
+media.class.podcast Փոդքաստ
+media.class.season Եթերաշրջան
+media.class.track Երգ
+media.class.tv_show Հեռուստահաղորդում
+media.class.video Տեսանյութ
+media.empty Նյութեր չկան
+media.error Մեդիայի դիտման սխալ
+media.grid Ցանց
+media.list Ցուցակ
+media.message Հաղորդագրություն
+media.no_folder Թվում է՝ դեռ media պանակ չեք ստեղծել։
+media.no_results Արդյունքներ չեն գտնվել
+media.not_shown.o Ընտրված նվագարկչի հետ անհամատեղելի {count} նյութ թաքցված է
+media.not_shown.x Ընտրված նվագարկչի հետ անհամատեղելի {count} նյութ թաքցված են
+media.play Նվագարկել
+media.say Արտասանել
+media.search Որոնում
+media.search_in Որոնել՝ {name}
+media.title Մեդիա
+media.unavailable Ընտրված մեդիա նվագարկիչն անհասանելի է։
 mini.12 {d}, {E}, {i}:{min} {a}
 mini.24 {d}, {E}, {hh}:{min}
 more.aggregate Միջինացված՝ 5 րոպեով

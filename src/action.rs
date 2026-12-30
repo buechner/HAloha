@@ -3,6 +3,7 @@
 use crate::client::Command;
 use crate::energy::Turn;
 use crate::format;
+use crate::media_browser;
 use crate::store::{Store, domain};
 use serde_json::{Value, json};
 use std::rc::Rc;
@@ -16,6 +17,10 @@ pub enum Effect {
     Message(String),
     /// To the view that was open before.
     Back,
+    /// Something in the window to choose what a player plays.
+    Media(media_browser::Act),
+    /// Opens the window to group a player with others.
+    Group(String),
     /// Changes the period of energy cards.
     Energy(String, Turn),
     /// Starts or ends to move the tasks of a to-do list card.
@@ -91,13 +96,14 @@ pub fn confirmation(store: &Store, action: &Value) -> Option<String> {
 
 pub fn effect(store: &Store, entity: Option<&str>, action: &Value) -> Effect {
     let missing = |what: &str| Effect::Message(format!("The action has no {what}"));
+    let player = || action["entity"].as_str().or(entity);
     match action["action"].as_str().unwrap_or("more-info") {
         "none" => Effect::None,
         "back" => Effect::Back,
         "menu" => Effect::Message(format::text(store, "no_menu").into()),
         "quickbar" => Effect::Message(format::text(store, "no_search").into()),
-        "browse-media" => Effect::Message(format::text(store, "no_media_browser").into()),
-        "join" => Effect::Message(format::text(store, "no_join").into()),
+        "browse-media" => player().map_or_else(|| missing("entity"), |id| Effect::Media(media_browser::Act::Start(id.into()))),
+        "join" => player().map_or_else(|| missing("entity"), |id| Effect::Group(id.into())),
         "more-info" => action["entity"]
             .as_str()
             .or(entity)

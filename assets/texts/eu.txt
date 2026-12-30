@@ -254,6 +254,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Gunea
 field.entity Hautatuta entitate bat
 first_weekday mon
+group.all Guztiak hautatu
+group.apply Aplikatu
+group.title Multimedia erreproduzitzaileak
 half_days false
 high altua
 hour.12 {i} {a}
@@ -292,6 +295,44 @@ log.triggered Abiarazita
 log.updated Eguneratua
 log.via {name} bidez
 low baxua
+media.auto Automatikoa
+media.class.album Albuma
+media.class.app Aplikazioa
+media.class.artist Artista
+media.class.channel Kanala
+media.class.composer Konpositorea
+media.class.contributing_artist Artista laguntzailea
+media.class.directory Liburutegia
+media.class.episode Atala
+media.class.game Jokoa
+media.class.genre Generoa
+media.class.image Irudia
+media.class.movie Filma
+media.class.music Musika
+media.class.playlist Erreprodukzio-zerrenda
+media.class.podcast Podcasta
+media.class.season Denboraldia
+media.class.track Jarraipena egin
+media.class.tv_show Erakutsi TB
+media.class.url URLa
+media.class.video Bideoa
+media.empty Elementurik ez
+media.error Multimedia arakatzeko errorea
+media.filter_in {name} iragazi
+media.grid Sareta
+media.list Zerrenda
+media.message Mezua
+media.no_folder Oraindik multimedia direktoriorik sortu ez duzula dirudi.
+media.no_matches Ez dago zure iragazkiarekin bat datorren elementurik
+media.no_results Ez da emaitzarik aurkitu
+media.not_shown.o Une honetan hautatutako erreproduzitzailearekin bateraezina den elementua ezkutatu da
+media.not_shown.x Une honetan hautatutako erreproduzitzailearekin bateraezinak diren {count} elementu ezkutatu dira
+media.play Erreproduzitu
+media.say Esan
+media.search Bilatu
+media.search_in {name} bilatu
+media.title Multimedia
+media.unavailable Hautatutako multimedia erreproduzitzailea ez dago erabilgarri.
 mini.12 {d}, {E} ({i}:{min} {a})
 mini.24 {d}, {E} ({hh}:{min})
 more.aggregate 5 minutuko guztirakoak

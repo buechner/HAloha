@@ -243,6 +243,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Romte
 field.entity Selektearje in entiteit
 first_weekday mon
+group.all Alles selektearje
+group.apply Tapasse
+group.title Mediaspilers
 half_days false
 high heech
 hour.12 {i} {a}
@@ -281,6 +284,36 @@ log.triggered Triggere
 log.updated Bywurke
 log.via Fia {name}
 low leech
+media.auto Automatysk
+media.class.artist Artyst
+media.class.channel Kanaal
+media.class.composer Komponist
+media.class.contributing_artist Bydragende artyst
+media.class.directory Biblioteek
+media.class.episode Oflevering
+media.class.game Spul
+media.class.genre Sjenre
+media.class.image Ofbylding
+media.class.movie Film
+media.class.music Muzyk
+media.class.playlist Ofspyllist
+media.class.season Seizoen
+media.class.track Nûmer
+media.class.tv_show Tv-programma
+media.class.video Fideo
+media.empty Neat fûn
+media.error Flater by blêdzjen troch media
+media.grid Raster
+media.message Berjocht
+media.no_folder It liket derop datsto noch gjin mediamap oanmakke hast.
+media.no_results Gjin resultaten fûn
+media.not_shown.o {count} ynkompatibel item mei de aktuele selektearre spiler  is ferburgen
+media.not_shown.x {count} ynkompatibel items mei de aktuele selektearre spiler  binne ferburgen
+media.play Ofspylje
+media.say Sis
+media.search Sykje
+media.search_in {name} trochsykje
+media.unavailable De selektearre mediaspler is net beskikber
 mini.12 {d}, {E} {i}:{min} {a}
 mini.24 {d}, {E} {hh}:{min}
 more.aggregate 5-minuten-aggregaasje

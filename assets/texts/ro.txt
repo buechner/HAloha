@@ -259,6 +259,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Spațiu
 field.entity Selectează o entitate
 first_weekday mon
+group.all Selectează tot
+group.apply Aplică
+group.title Playere media
 half_days false
 high ridicat
 hour.12 {i} {a}
@@ -278,6 +281,36 @@ log.no_cause Nu a fost înregistrată nicio cauză pentru această activitate.
 log.starting Home Assistant pornește
 log.stopping Home Assistant se oprește
 low scăzut
+media.auto Automat
+media.class.app Aplicație
+media.class.channel Canal
+media.class.composer Compozitor
+media.class.contributing_artist Artist contribuitor
+media.class.directory Bibliotecă
+media.class.episode Episod
+media.class.game Joc
+media.class.genre Gen
+media.class.image Imagine
+media.class.movie Film
+media.class.music Muzică
+media.class.season Sezon
+media.class.track Pistă
+media.empty Niciun element
+media.error Eroare la răsfoirea media
+media.filter_in Filtrează {name}
+media.grid Caroiaj
+media.list Listă
+media.message Mesaj
+media.no_folder Se pare că nu ai creat încă niciun director pentru fișiere media.
+media.no_matches Niciun element nu corespunde filtrului
+media.no_results Nu s-au găsit rezultate
+media.not_shown.f {count} items incompatible with the currently selected player are hidden
+media.not_shown.o {count} item incompatible with the currently selected player is hidden
+media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.play Redă
+media.say Spune
+media.search Căutare
+media.unavailable Playerul media selectat nu este disponibil.
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
 more.aggregate Agregare pe intervale de 5 minute

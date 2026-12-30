@@ -284,6 +284,9 @@ exact.24 {hh}:{min}:{sec}
 field.area Пространство
 field.entity Выберите объект
 first_weekday mon
+group.all Выбрать все
+group.apply Применить
+group.title Медиаплееры
 half_days false
 high высокий
 hour.12 {i} {a}
@@ -323,6 +326,45 @@ log.triggered Триггер активирован
 log.updated Обновлено
 log.via С помощью: {name}
 low низкий
+media.auto Автоматически
+media.class.album Альбом
+media.class.app Приложение
+media.class.artist Исполнитель
+media.class.channel Канал
+media.class.composer Композитор
+media.class.contributing_artist Соисполнитель
+media.class.directory Библиотека
+media.class.episode Эпизод
+media.class.game Игра
+media.class.genre Жанр
+media.class.image Изображение
+media.class.movie Фильм
+media.class.music Музыка
+media.class.playlist Плейлист
+media.class.podcast Подкаст
+media.class.season Сезон
+media.class.track Трек
+media.class.tv_show Сериалы
+media.class.url URL-адрес
+media.class.video Видео
+media.empty Нет элементов
+media.error Ошибка просмотра мультимедиа
+media.filter_in Применить фильтр: {name}
+media.grid Сетка
+media.list Список
+media.message Сообщение
+media.no_folder Похоже, что вы еще не создали каталог мультимедиа.
+media.no_matches Нет элементов, соответствующих вашему фильтру
+media.no_results Ничего не найдено
+media.not_shown.f {count} элемента скрыто, так как они не совместимы с выбранным медиаплеером
+media.not_shown.m {count} элементов скрыто, так как они не совместимы с выбранным медиаплеером
+media.not_shown.o {count} элемент скрыт, так как он не совместим с выбранным медиаплеером
+media.play Воспроизведение
+media.say Воспроизвести
+media.search Поиск
+media.search_in Поиск {name}
+media.title Мультимедиа
+media.unavailable Выбранный медиаплеер недоступен.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
 more.aggregate Агрегировано по 5 минут

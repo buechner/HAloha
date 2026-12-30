@@ -4,6 +4,7 @@ use crate::links;
 use crate::areas;
 use crate::client::{Command, Event};
 use crate::demo_energy;
+use crate::demo_media;
 use crate::targets;
 use crate::energy::Range;
 use crate::features::hue_color;
@@ -99,6 +100,20 @@ impl Demo {
             let entity = data["entity_id"].as_str().unwrap_or("").to_string();
             let change = Event::Feed(Feed::Todo { entity }, self.change_tasks(service, data));
             return vec![change, Event::Change { moves: moves.clone(), result: Ok(()) }];
+        }
+        if let Command::Ask { message, ticket } = command {
+            if message["type"] != "call_service" {
+                return vec![Event::Answer { ticket: *ticket, result: Ok(demo_media::answer(message)) }];
+            }
+            let mut events = vec![Event::Answer { ticket: *ticket, result: Ok(Value::Null) }];
+            if message["service"] == "join" {
+                let mut group = message["service_data"]["group_members"].clone();
+                if let Some(group) = group.as_array_mut().filter(|g| !g.is_empty()) {
+                    group.insert(0, message["target"]["entity_id"].clone());
+                }
+                events.push(Event::States(json!({"c": {RADIO: {"+": {"a": {"group_members": group}}}}})));
+            }
+            return events;
         }
         vec![self.answer_one(command)]
     }
@@ -197,7 +212,7 @@ impl Demo {
 
     fn answer_one(&self, command: &Command) -> Event {
         if let Command::LoadImage(request) = command {
-            let picture: &[u8] = match request.source.as_str() {
+            let picture: &[u8] = match request.source.trim_start_matches(pictures::SIGNED) {
                 "/demo/cover" => include_bytes!("../assets/demo/cover.svg"),
                 "/demo/anna" => include_bytes!("../assets/demo/anna.svg"),
                 "/demo/plant" => include_bytes!("../assets/demo/plant.svg"),
@@ -261,11 +276,14 @@ impl Demo {
             if let Some(muted) = data.get("is_volume_muted") {
                 value["is_volume_muted"] = muted.clone();
             }
+            if id == RADIO && service == "play_media" {
+                value = demo_media::played(data["media_content_id"].as_str().unwrap_or(""));
+            }
             if id == RADIO {
                 let (position, at) = self.position.get();
                 let position = match service.as_str() {
                     "media_seek" => data["seek_position"].as_f64().unwrap_or(position),
-                    "media_previous_track" | "media_next_track" | "turn_on" => 0.0,
+                    "media_previous_track" | "media_next_track" | "turn_on" | "play_media" => 0.0,
                     _ if state == "playing" => position + now() - at,
                     _ => position,
                 };
@@ -296,7 +314,7 @@ impl Demo {
             *state = match (service.as_str(), state.as_str()) {
                 ("install" | "skip", _) => "off",
                 ("clear_skipped", _) => "on",
-                ("media_play" | "turn_on", _) if id == RADIO => "playing",
+                ("media_play" | "turn_on" | "play_media", _) if id == RADIO => "playing",
                 ("media_pause", _) => "paused",
                 ("media_seek" | "media_next_track" | "media_previous_track" | "volume_set" | "volume_mute", state) => state,
                 ("set_temperature" | "set_humidity" | "set_hvac_mode" | "set_percentage" | "set_cover_position" | "set_value", state) => state,
