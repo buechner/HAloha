@@ -1,7 +1,7 @@
 # Changes by HAloha
 
 This is `i-slint-backend-linuxkms` 1.19.1 from crates.io (https://github.com/slint-ui/slint,
-commit `5d235f5`), changed on 2026-12-26. Slint is by SixtyFPS GmbH. HAloha uses this copy
+commit `5d235f5`), changed on 2026-12-26 and 2026-12-30. Slint is by SixtyFPS GmbH. HAloha uses this copy
 under GPL-3.0-only. Only the kiosk build contains it.
 
 ## Why
@@ -18,6 +18,8 @@ memory that is slow to read, which soft edges and transparent colours have to do
 - `renderer/sw.rs`: if the memory of the display is slow to read, it draws only what
   changed into that copy. The buffer of the display then gets what changed since it was
   on the screen last. With `SLINT_BACKEND_LINUXFB`, all is as before.
+- `calloop_backend.rs`: opens `/dev/fb0` itself instead of asking `seatd`, which refuses it.
+  So `SLINT_BACKEND_LINUXFB` also works with `seatd`, if the user is in the group `video`.
 - `renderer/sw/tests.rs`: also tests three buffers, turned and not.
 - Removed: `Cargo.lock`, `Cargo.toml.orig`.
 

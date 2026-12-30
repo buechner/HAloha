@@ -3,12 +3,10 @@
 
 // cSpell: ignore CLOEXEC GETFL NOCTTY NONBLOCK dlm dlmclient
 use std::cell::RefCell;
-#[cfg(not(feature = "libseat"))]
 use std::fs::OpenOptions;
 use std::os::fd::{AsFd, OwnedFd};
 #[cfg(feature = "libseat")]
 use std::os::fd::{AsRawFd, FromRawFd};
-#[cfg(not(feature = "libseat"))]
 use std::os::unix::fs::OpenOptionsExt;
 use std::rc::Rc;
 use std::sync::atomic::AtomicBool;
@@ -287,8 +285,25 @@ impl i_slint_core::platform::Platform for Backend {
     fn create_window_adapter(
         &self,
     ) -> Result<std::rc::Rc<dyn i_slint_core::window::WindowAdapter>, PlatformError> {
+        let open_directly = |device: &std::path::Path| -> Result<Rc<OwnedFd>, PlatformError> {
+            let device = OpenOptions::new()
+                .custom_flags((nix::fcntl::OFlag::O_NOCTTY | nix::fcntl::OFlag::O_CLOEXEC).bits())
+                .read(true)
+                .write(true)
+                .open(device)
+                .map(|file| file.into())
+                .map_err(|e| format!("Error opening device {}: {e}", device.display()))?;
+
+            Ok(Rc::new(device))
+        };
+
         #[cfg(feature = "libseat")]
         let device_accessor = |device: &std::path::Path| -> Result<Rc<OwnedFd>, PlatformError> {
+            // HAloha: seatd only opens DRM and input devices, and refuses legacy framebuffers.
+            if device.as_os_str().as_encoded_bytes().starts_with(b"/dev/fb") {
+                return open_directly(device);
+            }
+
             let device = self
                 .seat
                 .borrow_mut()
@@ -304,17 +319,7 @@ impl i_slint_core::platform::Platform for Backend {
         };
 
         #[cfg(not(feature = "libseat"))]
-        let device_accessor = |device: &std::path::Path| -> Result<Rc<OwnedFd>, PlatformError> {
-            let device = OpenOptions::new()
-                .custom_flags((nix::fcntl::OFlag::O_NOCTTY | nix::fcntl::OFlag::O_CLOEXEC).bits())
-                .read(true)
-                .write(true)
-                .open(device)
-                .map(|file| file.into())
-                .map_err(|e| format!("Error opening device {}: {e}", device.display()))?;
-
-            Ok(Rc::new(device))
-        };
+        let device_accessor = open_directly;
 
         // This could be per-screen, once we support multiple outputs
         let rotation =

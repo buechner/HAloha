@@ -24,7 +24,8 @@ case "${1:-}" in
 "") ;;
 --uninstall)
     systemctl disable --now haloha.service 2>/dev/null || true
-    rm -f "$PROGRAM" "$SERVICE"
+    rm -f "$PROGRAM" "$SERVICE" "$SERVICE.d/framebuffer.conf"
+    rmdir "$SERVICE.d" 2>/dev/null || true
     rm -rf /var/cache/haloha
     systemctl daemon-reload
     if id haloha >/dev/null 2>&1; then userdel haloha; fi
@@ -39,6 +40,17 @@ esac
 cd "$(dirname "$(readlink -f "$0")")"
 [ -f haloha ] && [ -f haloha.service ] || fail "haloha and haloha.service have to be next to this script"
 command -v apt-get >/dev/null || fail "this script needs Debian or Raspberry Pi OS"
+system=$(dpkg --print-architecture)
+case "$system" in
+arm64 | armhf) ;;
+*) fail "there is no package for this kind of system ($system)" ;;
+esac
+# The fifth byte of a program tells whether it is for 32 (1) or 64 bits (2).
+bits=$(od -An -tu1 -j4 -N1 haloha | tr -d ' ')
+case "$system$bits" in
+arm642 | armhf1) ;;
+*) fail "this package is for another system. Take the one that ends in linux-$system.tar.gz" ;;
+esac
 
 # Only one program can use the screen. Turning off a desktop is up to the user.
 if [ "$(systemctl get-default)" = graphical.target ] && systemctl cat display-manager.service >/dev/null 2>&1; then
@@ -63,7 +75,7 @@ apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
     seatd libinput10 libxkbcommon0 libseat1 libfontconfig1 ca-certificates >/dev/null
 chmod +x haloha
-./haloha --help >/dev/null || fail "the program does not run here. It needs a 64-bit system that is not older than the one it was built on"
+./haloha --help >/dev/null || fail "the program does not run here. It needs Raspberry Pi OS or Debian 12 (Bookworm) or newer"
 systemctl enable --quiet --now seatd.service
 
 id haloha >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin haloha
@@ -134,6 +146,14 @@ done
 
 install -m 755 haloha "$PROGRAM"
 install -m 644 haloha.service "$SERVICE"
+# The processor of the Raspberry Pi 1 and Zero is faster with the simple way to the screen.
+if [ "$(uname -m)" = armv6l ] && [ -e /dev/fb0 ] && [ ! -e "$SERVICE.d/framebuffer.conf" ]; then
+    install -d -m 755 "$SERVICE.d"
+    install -m 644 /dev/stdin "$SERVICE.d/framebuffer.conf" <<'TEXT'
+[Service]
+Environment=SLINT_BACKEND_LINUXFB=1
+TEXT
+fi
 systemctl daemon-reload
 systemctl enable --quiet haloha.service
 systemctl restart haloha.service

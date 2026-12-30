@@ -1,4 +1,4 @@
-# Runs the tests for every change, and builds the package for the Raspberry Pi.
+# Runs the tests for every change, and builds the packages for the Raspberry Pi.
 # A tag such as v0.1.0 also creates a draft of a release, which is only public
 # after someone has looked at it and published it.
 name: Build
@@ -31,6 +31,28 @@ jobs:
   package:
     needs: test
     runs-on: ubuntu-24.04-arm
+    strategy:
+      matrix:
+        # For 64-bit and 32-bit systems.
+        arch: [arm64, armhf]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: pi/build.sh ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.arch }}
+          path: |
+            build/*.tar.gz
+            build/*.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -38,18 +60,24 @@ jobs:
         with:
           persist-credentials: false
       - name: Compare the tag with the version, and take its notes from the changelog
-        if: github.ref_type == 'tag'
         run: |
           version=${GITHUB_REF_NAME#v}
           grep -qx "version = \"$version\"" Cargo.toml
           awk -v heading="## $version" '/^## /{found = $0 == heading; next} found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           grep -q . "$RUNNER_TEMP/notes.md"
-      - run: pi/build.sh
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          path: build
+          merge-multiple: true
       - name: Create a draft of the release
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          for arch in arm64 armhf; do
+            test -s "build/haloha-${GITHUB_REF_NAME#v}-linux-$arch.tar.gz"
+          done
+          (cd build && sha256sum --check ./*.sha256)
           gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "HAloha ${GITHUB_REF_NAME#v}" \
             --notes-file "$RUNNER_TEMP/notes.md" build/*.tar.gz build/*.sha256

@@ -2,6 +2,30 @@
 
 The text below the heading of a version becomes the notes of its release on GitHub.
 
+## 0.2.0
+
+HAloha now speaks all 64 languages of Home Assistant, plays and groups media, and also
+runs on 32-bit systems.
+
+- A second package for 32-bit systems (`armhf`), for all models from the Raspberry Pi 1 and
+  Zero on. An earlier version ran on a Raspberry Pi 1 B; this package itself was only tried on an emulated processor.
+- All languages of Home Assistant, also those written from right to left, with matching
+  layouts of the keyboard on the screen
+- Media: browse and search what a player offers, play it, have a text read aloud, group
+  players, and choose the source and sound mode
+- New cards: webpage (pictures and camera streams only), timer list, toggle group, home
+  summary, repairs, updates, discovered devices, empty state, grid balance, power sources,
+  the second graph per device, and the flow cards for energy, power, water and gas
+- Moving pictures of cameras with `camera_view: live`
+- Graphs: zooming with a double tap, and long legends scroll
+- Details windows: fields of scripts, presets of timers, and a slider for old groups
+- `SLINT_BACKEND_LINUXFB=1`, which is faster on a Raspberry Pi 1, also works with the installed service.
+
+Download the `.tar.gz` file for your system: `arm64` for 64-bit, `armhf` for 32-bit. The command
+`dpkg --print-architecture` shows which one it is. Then follow
+[Install it on a Raspberry Pi](https://github.com/buechner/HAloha#install-it-on-a-raspberry-pi).
+To update, do the same; your settings stay.
+
 ## 0.1.0
 
 The first version, for trying out. HAloha shows and controls the dashboards you

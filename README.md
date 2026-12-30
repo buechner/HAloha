@@ -30,8 +30,8 @@ cargo run --release -- --demo
 
 ## Download 🥥
 
-For a Raspberry Pi or a similar device with a 64-bit system and no desktop, there is a
-finished package under [Releases](https://github.com/buechner/HAloha/releases).
+For a Raspberry Pi or a similar device without a desktop, there are finished packages for
+64-bit and 32-bit systems under [Releases](https://github.com/buechner/HAloha/releases).
 See [Install it on a Raspberry Pi](#install-it-on-a-raspberry-pi). For other
 computers, build HAloha with Rust, as in the commands here.
 
@@ -151,28 +151,29 @@ Raspberry Pi 3 with Raspberry Pi OS Bookworm (64-bit). The device needs `seatd`,
 and no desktop may be running. Build on the same or an older release of the
 system: a build made on Trixie may not start on Bookworm.
 
-It even runs on a Raspberry Pi 1 B, where scrolling is slow. There,
-`SLINT_BACKEND_LINUXFB=1 ./haloha` worked best. The finished package does not fit
-its 32-bit processor (ARMv6), and there is no script for one that does. The build that
-was tested was made on a PC for the target `arm-unknown-linux-gnueabihf`, with
-`--no-default-features --features slint/backend-linuxkms-noseat`. It needs the libraries
-of Raspberry Pi OS from the Pi itself, because those of Debian are for newer processors.
+It even runs on a Raspberry Pi 1 B, where scrolling is slow. There, `SLINT_BACKEND_LINUXFB=1 ./haloha`
+worked best. Building on such a device takes very long; `pi/build.sh armhf` makes the program on another computer.
 
 It uses a changed copy of Slint's output, in `vendor/`, which draws only what moved instead
 of the whole screen. Look at `CHANGES-HALOHA.md` there before you update Slint.
 
 ### Install it on a Raspberry Pi
 
-The package is for 64-bit Raspberry Pi OS or Debian, from version 12 (Bookworm). It was tried on a
-Raspberry Pi 3; newer models should work too. There is no package for 32-bit systems.
+The packages are for Raspberry Pi OS or Debian, from version 12 (Bookworm). `dpkg --print-architecture`
+shows which one your system needs:
+
+| | |
+| --- | --- |
+| `arm64` | 64-bit systems. Tried on a Raspberry Pi 3; newer models should work too |
+| `armhf` | 32-bit systems on all models, also the Raspberry Pi 1 and Zero. An earlier version ran on a Raspberry Pi 1 B; the package itself was only tried on an emulated processor. On the 1 and Zero, the installer sets `SLINT_BACKEND_LINUXFB=1` in `/etc/systemd/system/haloha.service.d/framebuffer.conf` |
 
 Download the `.tar.gz` file and the `.sha256` file of the same name from
 [Releases](https://github.com/buechner/HAloha/releases) to an empty folder on the device, and run there:
 
 ```sh
 sha256sum --check haloha-*.sha256
-tar xzf haloha-*-linux-arm64.tar.gz
-cd haloha-*-linux-arm64
+tar xzf haloha-*.tar.gz
+cd haloha-*/
 sudo ./install.sh
 ```
 
@@ -191,7 +192,7 @@ first console is off meanwhile; Ctrl+Alt+F2 opens another one.
 | Update | run `sudo ./install.sh` again with the new program; the settings stay |
 | Remove | `sudo ./install.sh --uninstall`; the settings stay in `/etc/haloha` |
 
-To make the package yourself, run `pi/build.sh` on any computer with Docker. The result is in `build/`.
+To make a package yourself, run `pi/build.sh` or, for 32-bit systems, `pi/build.sh armhf` on any computer with Docker. The result is in `build/`.
 
 In this build, a keyboard opens on the screen when a text field is touched, for
 new to-do items, events and codes with letters. It has the layout that is usual for `language`, with a second page for
@@ -236,7 +237,7 @@ Assistant 2026.12. On Debian and Ubuntu, building needs `cmake`, `clang`, `pkg-c
 `libfontconfig-dev` and `libxkbcommon-dev`.
 
 For a release, raise the version in `Cargo.toml`, describe it in `CHANGELOG.md` and push a tag such as
-`v0.1.0`. GitHub then runs the tests, builds the package and creates a draft of the release, with
+`v0.2.0`. GitHub then runs the tests, builds both packages and creates a draft of the release, with
 the text from the changelog.
 
 ## License 📜
