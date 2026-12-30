@@ -50,6 +50,8 @@ pub enum Press {
     Side(bool),
     /// Opens a list to choose from.
     Menu(Vec<Choice>),
+    /// The same in a small menu next to the button.
+    Pick(Vec<Choice>),
     /// Shows the other one of two sliders in full width.
     Expand(String),
     /// Shows another slider of a light card.

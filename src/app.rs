@@ -922,6 +922,20 @@ impl App {
         window.set_menu_h(item.h);
     }
 
+    /// Opens a menu below the item, or a small one next to it.
+    fn choose(&mut self, window: &MainWindow, index: usize, choices: Vec<features::Choice>, small: bool) {
+        let entries: Vec<MenuEntry> = choices
+            .iter()
+            .map(|c| MenuEntry { label: c.label.as_str().into(), icon: c.icon.as_str().into(), selected: c.selected, danger: false })
+            .collect();
+        window.set_menu(ModelRc::new(VecModel::from(entries)));
+        self.anchor(window, index);
+        window.set_menu_small(small);
+        // In the small one, what is selected stays as it is.
+        let effect = |c: features::Choice| if small && c.selected { Effect::None } else { Effect::Send(c.command) };
+        self.menu = choices.into_iter().map(|c| (effect(c), None)).collect();
+    }
+
     fn press(&mut self, index: usize, press: Press) {
         let Some(window) = self.window.upgrade() else { return };
         match press {
@@ -941,16 +955,8 @@ impl App {
                 self.store.side = side;
                 window.set_scroll_y(0.0);
             }
-            Press::Menu(choices) => {
-                let entries: Vec<MenuEntry> = choices
-                    .iter()
-                    .map(|c| MenuEntry { label: c.label.as_str().into(), icon: c.icon.as_str().into(), selected: c.selected, danger: false })
-                    .collect();
-                window.set_menu(ModelRc::new(VecModel::from(entries)));
-                self.anchor(&window, index);
-                window.set_menu_small(false);
-                self.menu = choices.into_iter().map(|c| (Effect::Send(c.command), None)).collect();
-            }
+            Press::Menu(choices) => self.choose(&window, index, choices, false),
+            Press::Pick(choices) => self.choose(&window, index, choices, true),
             Press::More(entries) => {
                 let lines: Vec<MenuEntry> = entries
                     .iter()

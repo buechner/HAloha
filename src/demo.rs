@@ -273,6 +273,11 @@ impl Demo {
             if let Some(volume) = data.get("volume_level") {
                 value["volume_level"] = volume.clone();
             }
+            for key in ["source", "sound_mode"] {
+                if let Some(chosen) = data.get(key) {
+                    value[key] = chosen.clone();
+                }
+            }
             if let Some(muted) = data.get("is_volume_muted") {
                 value["is_volume_muted"] = muted.clone();
             }
@@ -316,7 +321,7 @@ impl Demo {
                 ("clear_skipped", _) => "on",
                 ("media_play" | "turn_on" | "play_media", _) if id == RADIO => "playing",
                 ("media_pause", _) => "paused",
-                ("media_seek" | "media_next_track" | "media_previous_track" | "volume_set" | "volume_mute", state) => state,
+                ("media_seek" | "media_next_track" | "media_previous_track" | "volume_set" | "volume_mute" | "select_source" | "select_sound_mode", state) => state,
                 ("set_temperature" | "set_humidity" | "set_hvac_mode" | "set_percentage" | "set_cover_position" | "set_value", state) => state,
                 ("turn_on", _) | ("toggle", "off") => "on",
                 ("turn_off", _) | ("toggle", "on") => "off",

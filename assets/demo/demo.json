@@ -2061,7 +2061,11 @@
     "entity_picture": "/demo/cover",
     "volume_level": 0.4,
     "is_volume_muted": false,
-    "supported_features": 672703
+    "source": "Radio",
+    "source_list": ["Radio", "Bluetooth", "Line in"],
+    "sound_mode": "Music",
+    "sound_mode_list": ["Music", "Speech", "Night"],
+    "supported_features": 740287
    },
    "lc": 1798000000.0
   },

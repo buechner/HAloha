@@ -7,12 +7,12 @@ use crate::canvas::{Align, Canvas, block, fit, rgb, text_width, wrap};
 use crate::cards::{Actions, BORDER, Builder, supports};
 use crate::color;
 use crate::dials::{DialSpec, Field};
-use crate::features::Press;
+use crate::features::{Choice, Press, call, texts};
 use crate::format;
 use crate::grid::Rect;
 use crate::picture_cards::{Shown, silent};
 use crate::pictures;
-use crate::store::Entity;
+use crate::store::{Entity, Store};
 use crate::{Kind, Slide};
 use serde_json::{Value, json};
 use slint::Color;
@@ -191,6 +191,17 @@ thread_local! {
 /// Buttons that open a window: the feature for each, its icon and its action.
 const DIALOGS: [(u64, &str, &str); 2] = [(524_288, "mdi:speaker-multiple", "join"), (131_072, "mdi:play-box-multiple", "browse-media")];
 
+/// What can be chosen for `source` or `sound_mode`.
+fn choices(store: &Store, entity: &Entity, key: &str) -> Vec<Choice> {
+    let choice = |value: &str| Choice {
+        label: format::attribute_value(store, entity, key, value),
+        icon: String::new(),
+        selected: entity.attr_str(key) == Some(value),
+        command: call(&entity.id, &format!("select_{key}"), json!({key: value})),
+    };
+    texts(entity, &format!("{key}_list")).into_iter().map(choice).collect()
+}
+
 impl Builder<'_> {
     /// How many players play together, at the corner of a button that ends at `right`.
     fn members_badge(&mut self, entity: &Entity, right: f32, y: f32) {
@@ -209,20 +220,32 @@ impl Builder<'_> {
     /// The buttons in the window with the details of a player. Returns where they end.
     pub(crate) fn media_buttons(&mut self, entity: &Entity, y: f32, w: f32) -> f32 {
         const SIZE: f32 = 48.0;
-        let shown: Vec<_> = DIALOGS.iter().rev().filter(|(feature, ..)| entity.state != "unavailable" && supports(entity, *feature)).collect();
+        const ROW: f32 = 320.0;
+        if entity.state == "unavailable" {
+            return y;
+        }
+        let dialogs = DIALOGS.iter().rev().filter(|(feature, ..)| supports(entity, *feature));
+        let mut shown: Vec<_> = dialogs.map(|(_, icon, dialog)| (*icon, Press::Act(json!({"action": dialog, "entity": entity.id})), *dialog == "join")).collect();
+        for (feature, icon, key) in [(2048, "mdi:login-variant", "source"), (65536, "mdi:music-note-eighth", "sound_mode")] {
+            let choices = choices(self.context.store, entity, key);
+            if supports(entity, feature) && !choices.is_empty() {
+                shown.push((icon, Press::Pick(choices), false));
+            }
+        }
         if shown.is_empty() {
             return y;
         }
         let y = y + 24.0;
-        let part = w / shown.len() as f32;
-        for (index, (_, icon, dialog)) in shown.into_iter().enumerate() {
+        let row = w.min(ROW);
+        let part = row / shown.len() as f32;
+        for (index, (icon, press, joins)) in shown.into_iter().enumerate() {
             let mut canvas = Canvas::default();
             canvas.fill(block(0.0, 0.0, SIZE, SIZE, SIZE / 2.0, SIZE / 2.0), rgb(if self.dark { 0x202020 } else { 0xf3f3f3 }));
             canvas.icon(&format::glyph(icon), SIZE / 2.0, SIZE / 2.0, 24.0, self.palette.secondary);
-            canvas.hit(Rect { x: 0.0, y: 0.0, w: SIZE, h: SIZE }, SIZE / 2.0, Press::Act(json!({"action": dialog, "entity": entity.id})));
-            let x = part * (index as f32 + 0.5) - SIZE / 2.0;
+            canvas.hit(Rect { x: 0.0, y: 0.0, w: SIZE, h: SIZE }, SIZE / 2.0, press);
+            let x = (w - row) / 2.0 + part * (index as f32 + 0.5) - SIZE / 2.0;
             self.canvas(Rect { x, y, w: SIZE, h: SIZE }, canvas, false, 0.0, silent());
-            if *dialog == "join" {
+            if joins {
                 self.members_badge(entity, x + SIZE, y - 2.0);
             }
         }
@@ -385,7 +408,6 @@ impl Builder<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::store::Store;
 
     const ALL: u64 = 1 | 2 | 16 | 32 | 128 | 256 | 4096 | 16384;
 
@@ -394,6 +416,30 @@ mod tests {
         entity.attributes = more.as_object().cloned().unwrap_or_default();
         entity.attributes.entry("supported_features").or_insert(ALL.into());
         entity
+    }
+
+    #[test]
+    fn chooses_source_and_sound_mode_in_the_details() {
+        let store = Store::new("en");
+        let show = |state: &str, more: Value| {
+            let mut ui = Builder::new(&store, 352.0, true, 0.0);
+            let end = ui.media_buttons(&player(state, more), 100.0, 352.0);
+            let view = ui.finish(end);
+            let menus: Vec<Vec<Choice>> = view.actions.iter().flat_map(|a| &a.presses).filter_map(|p| if let Press::Pick(c) = p { Some(c.clone()) } else { None }).collect();
+            (view.items.len(), end, menus)
+        };
+        let lists = json!({
+            "supported_features": 2048 | 65536 | 131_072, "source": "Radio", "source_list": ["TV", "Radio"], "sound_mode": "Movie", "sound_mode_list": ["Music", "Movie"],
+        });
+        let (buttons, end, menus) = show("playing", lists.clone());
+        assert_eq!((buttons, end), (3, 196.0));
+        let named: Vec<Vec<_>> = menus.iter().map(|m| m.iter().map(|c| (c.label.as_str(), c.selected)).collect()).collect();
+        assert_eq!(named, [[("TV", false), ("Radio", true)], [("Music", false), ("Movie", true)]]);
+        assert_eq!(menus[0][0].command, call("media_player.a", "select_source", json!({"source": "TV"})));
+        assert_eq!(menus[1][0].command, call("media_player.a", "select_sound_mode", json!({"sound_mode": "Music"})));
+        // Without a list, there is nothing to choose, and without the player neither.
+        assert_eq!(show("playing", json!({"supported_features": 2048 | 65536})).0, 0);
+        assert_eq!(show("unavailable", lists), (0, 100.0, vec![]));
     }
 
     #[test]
