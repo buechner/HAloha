@@ -20,6 +20,7 @@ use crate::features::{self, Press};
 use crate::format;
 use crate::grid::{self, Cell, Rect};
 use crate::media_card;
+use crate::mirror;
 use crate::media_row::{self, MediaRow};
 use crate::picture_cards::{Portrait, picture_radius};
 use crate::pictures::Request;
@@ -141,6 +142,8 @@ pub struct Builder<'a> {
     pub(crate) strip: Option<Strip>,
     /// Alignment of texts in the heading of a view: 0 for the left, 0.5 for the middle.
     pub(crate) align: f32,
+    /// Items pushed now are not turned around if the language is written from right to left.
+    pub(crate) steady: Option<Rect>,
 }
 
 /// Line heights of the texts in a button card.
@@ -240,6 +243,7 @@ impl<'a> Builder<'a> {
             tips: Vec::new(),
             strip: None,
             align: 0.0,
+            steady: None,
         }
     }
 
@@ -270,12 +274,22 @@ impl<'a> Builder<'a> {
             self.rise();
         }
         self.raise_tips();
-        let (above, actions): (Vec<Item>, Vec<Actions>) = self.above.into_iter().unzip();
+        let mirrored = self.mirrored();
+        let (mut above, actions): (Vec<Item>, Vec<Actions>) = self.above.into_iter().unzip();
         self.actions.extend(actions);
-        let strip = self.strip.take().map(|mut strip| {
+        let mut strip = self.strip.take().map(|mut strip| {
             self.actions.append(&mut strip.actions);
             strip
         });
+        if mirrored {
+            let width = self.context.width;
+            mirror::items(&mut self.items, width);
+            mirror::items(&mut above, width);
+            if let Some(strip) = &mut strip {
+                strip.area.x = width - strip.area.x - strip.area.w;
+                mirror::items(&mut strip.items, strip.width);
+            }
+        }
         View { strip, items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, beat: self.beat, feeds: self.feeds, energies: self.energies }
     }
 
@@ -552,6 +566,7 @@ impl<'a> Builder<'a> {
         let window = canvas.window.take();
         self.fill_last(canvas);
         if let Some((seen, inner)) = window.map(|w| *w) {
+            let seen = if self.mirrored() && self.steady.is_none() { inner.window_in(seen) } else { seen };
             let mut clip = Rect { x: area.x + seen.x, y: area.y + seen.y, ..seen };
             let outer = self.clip;
             if let Some(o) = outer {
@@ -566,7 +581,9 @@ impl<'a> Builder<'a> {
     }
 
     /// Puts a drawing into the last item.
-    pub(crate) fn fill_last(&mut self, canvas: Canvas) {
+    pub(crate) fn fill_last(&mut self, mut canvas: Canvas) {
+        let width = self.items.last().map_or(0.0, |item| if item.scroll > 0.0 { item.scroll } else { item.w });
+        self.turn(&mut canvas, width);
         if let Some(item) = self.items.last_mut() {
             item.key = canvas.key().into();
             item.shapes = ModelRc::new(VecModel::from(canvas.shapes));
@@ -594,6 +611,11 @@ impl<'a> Builder<'a> {
             (item.clip_x, item.clip_y, item.clip_w, item.clip_h) = (clip.x, clip.y, clip.w, clip.h);
         }
         fill(&mut item);
+        // This is turned around once more with the rest of the view.
+        if let Some(area) = self.steady.filter(|_| self.mirrored()) {
+            item.x = 2.0 * area.x + area.w - item.x - item.w;
+            item.clip_x = 2.0 * area.x + area.w - item.clip_x - item.clip_w;
+        }
         self.items.push(item);
         self.actions.push(actions);
     }
@@ -708,7 +730,7 @@ impl<'a> Builder<'a> {
             item.has_color = true;
             item.color = rgb(color);
             item.primary = format::name(entity, &card["name"]).into();
-            item.secondary = secondary.into();
+            item.secondary = store.locale.isolated_value(secondary).into();
             item.vertical = flag(&card["vertical"], false);
             item.fixed = fixed;
             item.offset = below;
@@ -786,7 +808,7 @@ impl<'a> Builder<'a> {
             item.primary = card["heading"].as_str().unwrap_or("").into();
             item.icon = card["icon"].as_str().map(format::glyph).unwrap_or_default().into();
             item.vertical = card["heading_style"] == "subtitle";
-            item.button = if next { format::glyph("mdi:chevron-right").into() } else { "".into() };
+            item.button = if next { format::glyph(store.locale.forth()).into() } else { "".into() };
             item.key = badges.iter().map(|b| format!("{b:?}")).collect::<String>().into();
             item.badges = ModelRc::new(VecModel::from(badges));
         }, actions);
@@ -1112,6 +1134,7 @@ impl<'a> Builder<'a> {
                 let number = entity.domain() != "fan";
                 let words = if number { number_state(store, entity) } else { format::state(store, entity) };
                 let mut layout = FanSlider::new(area.w, &words);
+                layout.state = std::mem::take(&mut layout.state).into_iter().map(|line| store.locale.isolated(line)).collect();
                 if window {
                     layout.x += 8.0;
                 }
@@ -1154,6 +1177,7 @@ impl<'a> Builder<'a> {
             }
             "humidifier" | "climate" | "water_heater" if !entity.is_missing_value() => {
                 let (label, target, current) = climate_texts(store, entity);
+                let (target, current) = (store.locale.isolated(target), current.map(|c| store.locale.isolated(c)));
                 let label_w = styled_width(&label, 14.0, Face::Bold);
                 let first_w = label_w + text_width(&target, 14.0, false);
                 let second_w = current.as_ref().map_or(0.0, |c| text_width(c, 14.0, false));
@@ -1227,6 +1251,8 @@ impl<'a> Builder<'a> {
             secondary.clear();
         }
         let place = Rect { h: player.as_ref().map_or(area.h, |p| p.first), ..area };
+        // Too long texts reach to the edge of the card.
+        self.turn(&mut texts, area.w + 15.0);
         self.push(Kind::Row, place, |item| {
             Portrait::put(portrait, item, picture_radius(entity, 40.0));
             // The weather is drawn with the texts.
@@ -1236,7 +1262,7 @@ impl<'a> Builder<'a> {
             item.color = rgb(color);
             item.primary = if both { "" } else { name.as_str() }.into();
             item.secondary = secondary.into();
-            item.value = value.into();
+            item.value = store.locale.isolated(value).into();
             item.toggle = switch.toggle;
             item.two_buttons = switch.buttons;
             item.disabled = switch.disabled;
@@ -1604,6 +1630,33 @@ mod tests {
 
     fn build(view: Value, width: f32) -> View {
         Builder::new(&store(), width, true, 0.0).view(&view)
+    }
+
+    /// Everything changes sides, except for what the original leaves where it is.
+    #[test]
+    fn a_language_from_right_to_left_mirrors_the_page() {
+        let page = json!({"sections": [{"cards": [
+            {"type": "tile", "entity": "light.a"},
+            {"type": "tile", "entity": "switch.b"},
+            {"type": "picture-elements", "image": "/a.png", "elements": [
+                {"type": "icon", "icon": "mdi:home", "style": {"left": "10%", "top": "50%"}},
+            ]},
+        ]}]});
+        let shown = |language: &str| {
+            let mut store = store();
+            store.locale = crate::locale::Locale::new(language);
+            Builder::new(&store, 500.0, true, 0.0).view(&page).items
+        };
+        let (left, right) = (shown("en"), shown("he"));
+        assert_eq!(left.len(), right.len());
+        let near = |a: f32, b: f32| (a - b).abs() < 0.01;
+        for (a, b) in left.iter().zip(&right).filter(|(a, _)| a.kind != Kind::Canvas) {
+            assert!(near(b.x, 500.0 - a.x - a.w) && b.y == a.y && b.w == a.w);
+        }
+        // An icon stays at its place on a plan.
+        let icons = [&left, &right].map(|items| items.iter().find(|i| i.kind == Kind::Canvas).unwrap().x);
+        let plans = [&left, &right].map(|items| items.iter().find(|i| i.kind == Kind::Picture).unwrap().x);
+        assert!(near(icons[0] - plans[0], icons[1] - plans[1]));
     }
 
     #[test]

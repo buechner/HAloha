@@ -70,6 +70,7 @@ pub mod targets;
 mod media_card;
 mod media_row;
 mod mini_graph_card;
+mod mirror;
 mod mushroom;
 mod mushroom_chips;
 mod mushroom_devices;

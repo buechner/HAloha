@@ -68,17 +68,17 @@ export component Field inherits Rectangle {
     border-top-left-radius: 4px; border-top-right-radius: 4px; background: Theme.field;
     opacity: enabled ? 1 : 0.6;
     changed known => { if input.text != known { input.text = known; last = known; } }
-    if root.suffix != "": Text { x: parent.width - self.width - 16px; height: 100%; vertical-alignment: center; text: root.suffix; color: Theme.text; }
+    if root.suffix != "": Text { x: Theme.at(parent.width - self.width - 16px, self.width, parent.width); height: 100%; vertical-alignment: center; text: root.suffix; color: Theme.text; }
     Text {
-        x: 16px; y: root.raised ? 9px : root.several ? 16px : 0px; height: root.raised ? 16px : root.several ? 24px : parent.height;
+        x: Theme.at(16px, self.width, parent.width); y: root.raised ? 9px : root.several ? 16px : 0px; height: root.raised ? 16px : root.several ? 24px : parent.height;
         vertical-alignment: center; text: root.label; font-size: root.raised ? 11px : 14px;
         color: input.has-focus ? Theme.on-primary : Theme.secondary;
     }
     // A tap beside the text also starts typing.
     TouchArea { enabled: root.enabled; clicked => { input.focus(); input.set-selection-offsets(99999, 99999); } }
     input := TextInput {
-        x: 16px; y: 24px; width: parent.width - (root.suffix != "" ? 116px : 32px); height: root.several ? max(20px, self.preferred-height) : 21px;
-        vertical-alignment: root.several ? top : center; wrap: root.several ? word-wrap : no-wrap;
+        x: Theme.at(16px, self.width, parent.width); y: 24px; width: parent.width - (root.suffix != "" ? 116px : 32px); height: root.several ? max(20px, self.preferred-height) : 21px;
+        horizontal-alignment: Theme.start; vertical-alignment: root.several ? top : center; wrap: root.several ? word-wrap : no-wrap;
         font-size: 14px; color: Theme.text; single-line: !root.several; read-only: !root.enabled; enabled: root.enabled;
         init => {
             self.text = known;
@@ -185,21 +185,21 @@ export component DatePicker inherits Rectangle {
         border-radius: 24px; background: Theme.card;
         drop-shadow-blur: 16px; drop-shadow-color: #00000060;
         TouchArea { }
-        RoundButton { x: 8px; y: top / 2 - 32px; glyph: "\u{F0156}"; clicked => { root.press(PickerButton.cancel, 0); } }
-        if root.view.year != "": Text { x: 60px; y: top / 2 - 28px; height: 16px; vertical-alignment: center; text: root.view.year; color: Theme.secondary; }
+        RoundButton { x: Theme.at(8px, self.width, parent.width); y: top / 2 - 32px; glyph: "\u{F0156}"; clicked => { root.press(PickerButton.cancel, 0); } }
+        if root.view.year != "": Text { x: Theme.at(60px, self.width, parent.width); y: top / 2 - 28px; height: 16px; vertical-alignment: center; text: root.view.year; color: Theme.secondary; }
         Text {
-            x: 60px; y: root.view.year != "" ? top / 2 - 10px : top / 2 - 20px; width: parent.width - 116px; height: 26px; vertical-alignment: center;
+            x: Theme.at(60px, self.width, parent.width); y: root.view.year != "" ? top / 2 - 10px : top / 2 - 20px; width: parent.width - 116px; height: 26px; horizontal-alignment: Theme.start; vertical-alignment: center;
             text: root.view.picked; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide;
         }
-        if root.view.clears: RoundButton { x: parent.width - 56px; y: top / 2 - 32px; glyph: "\u{F006E}"; clicked => { root.press(PickerButton.clear, 0); } }
+        if root.view.clears: RoundButton { x: Theme.at(parent.width - 56px, self.width, parent.width); y: top / 2 - 32px; glyph: "\u{F006E}"; clicked => { root.press(PickerButton.clear, 0); } }
         Rectangle { x: 0; y: top; height: 1px; background: Theme.divider; }
-        RoundButton { x: 0px; y: head - 24px; glyph: "\u{F0141}"; clicked => { root.press(PickerButton.previous, 0); } }
-        Text { x: 48px; y: head - 12px; width: 161px; height: 24px; horizontal-alignment: right; vertical-alignment: center; text: root.view.month; font-weight: 500; color: Theme.text; }
-        RoundButton { x: 224px; y: head - 24px; glyph: "\u{F00F6}"; clicked => { root.press(PickerButton.today, 0); } }
-        RoundButton { x: parent.width - 48px; y: head - 24px; glyph: "\u{F0142}"; clicked => { root.press(PickerButton.next, 0); } }
+        RoundButton { x: Theme.at(0px, self.width, parent.width); y: head - 24px; glyph: Theme.back; clicked => { root.press(PickerButton.previous, 0); } }
+        Text { x: Theme.at(48px, self.width, parent.width); y: head - 12px; width: 161px; height: 24px; horizontal-alignment: Theme.end; vertical-alignment: center; text: root.view.month; font-weight: 500; color: Theme.text; }
+        RoundButton { x: Theme.at(224px, self.width, parent.width); y: head - 24px; glyph: "\u{F00F6}"; clicked => { root.press(PickerButton.today, 0); } }
+        RoundButton { x: Theme.at(parent.width - 48px, self.width, parent.width); y: head - 24px; glyph: Theme.forth; clicked => { root.press(PickerButton.next, 0); } }
         for day[index] in root.days: Rectangle {
             property <bool> name: index < 7;
-            x: 20px + mod(index, 7) * 40px; width: 40px; height: name ? 24px : min(week, 40px);
+            x: Theme.at(20px + mod(index, 7) * 40px, self.width, parent.width); width: 40px; height: name ? 24px : min(week, 40px);
             y: (name ? names : names + 37px + (floor(index / 7) - 1) * week) - self.height / 2;
             Rectangle {
                 width: self.height; border-radius: self.height / 2;
@@ -208,8 +208,8 @@ export component DatePicker inherits Rectangle {
             Text { text: day.text; font-weight: name ? 500 : 400; color: name ? Theme.secondary : day.chosen ? white : day.off ? Theme.disabled : day.today ? Theme.primary : Theme.text; }
             touch := TouchArea { enabled: !name && day.text != "" && !day.off; clicked => { root.press(PickerButton.day, index - 7); } }
         }
-        ok := MainButton { x: parent.width - self.width - 16px; y: parent.height - 56px; text: "OK"; clicked => { root.press(PickerButton.choose, 0); } }
-        TextButton { x: ok.x - self.width - 8px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.press(PickerButton.cancel, 0); } }
+        ok := MainButton { x: Theme.at(parent.width - self.width - 16px, self.width, parent.width); y: parent.height - 56px; text: "OK"; clicked => { root.press(PickerButton.choose, 0); } }
+        TextButton { x: Theme.at(parent.width - ok.width - 24px - self.width, self.width, parent.width); y: parent.height - 56px; text: root.cancel-text; clicked => { root.press(PickerButton.cancel, 0); } }
     }
 }
 
@@ -231,17 +231,17 @@ export component When inherits Rectangle {
     callback cursor(length);
     property <length> time-width: !has-time ? 0px : half != "" ? 204px : 124px;
     height: 72px; opacity: enabled ? 1 : 0.6;
-    Text { x: 0; y: 0; height: 16px; vertical-alignment: center; text: root.label; font-size: 12px; font-weight: 500; color: Theme.secondary; }
+    Text { x: Theme.at(0, self.width, parent.width); y: 0; height: 16px; vertical-alignment: center; text: root.label; font-size: 12px; font-weight: 500; color: Theme.secondary; }
     Rectangle {
-        x: 0; y: 16px; width: parent.width - (root.has-time ? time-width + 16px : 0px); height: 56px;
+        x: Theme.at(0, self.width, parent.width); y: 16px; width: parent.width - (root.has-time ? time-width + 16px : 0px); height: 56px;
         border-top-left-radius: 4px; border-top-right-radius: 4px; background: day.pressed ? Theme.divider : Theme.field;
-        Text { x: 16px; width: parent.width - 64px; height: 100%; vertical-alignment: center; text: root.date; color: Theme.text; overflow: elide; }
-        Icon { x: parent.width - 40px; glyph: "\u{F00ED}"; size: 24px; color: Theme.secondary; }
+        Text { x: Theme.at(16px, self.width, parent.width); width: parent.width - 64px; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center; text: root.date; color: Theme.text; overflow: elide; }
+        Icon { x: Theme.at(parent.width - 40px, self.width, parent.width); glyph: "\u{F00ED}"; size: 24px; color: Theme.secondary; }
         Line { y: parent.height - self.height; }
         day := TouchArea { enabled: root.enabled; clicked => { root.pick(); } }
     }
     if root.has-time: Rectangle {
-        x: parent.width - self.width; y: 16px; width: time-width; height: 56px;
+        x: Theme.at(parent.width - self.width, self.width, parent.width); y: 16px; width: time-width; height: 56px;
         border-top-left-radius: 4px; border-top-right-radius: 4px; background: Theme.field;
         hours := Digits {
             x: 16px; y: 0; label: "hh"; known: root.hour; highest: root.half != "" ? 12 : 23; enabled: root.enabled;
@@ -276,13 +276,14 @@ export component Select inherits Rectangle {
     callback open();
     height: 56px; opacity: enabled ? 1 : 0.5;
     border-top-left-radius: 4px; border-top-right-radius: 4px; background: touch.pressed ? Theme.divider : Theme.field;
-    if root.label != "": Text { x: 16px; y: 8px; width: parent.width - 64px; height: 16px; vertical-alignment: center; text: root.label; font-size: 11px; color: Theme.secondary; overflow: elide; }
-    if root.glyph != "": Icon { x: 20px; glyph: root.glyph; size: 24px; color: Theme.secondary; }
+    if root.label != "": Text { x: Theme.at(16px, self.width, parent.width); y: 8px; width: parent.width - 64px; height: 16px; horizontal-alignment: Theme.start; vertical-alignment: center; text: root.label; font-size: 11px; color: Theme.secondary; overflow: elide; }
+    if root.glyph != "": Icon { x: Theme.at(20px, self.width, parent.width); glyph: root.glyph; size: 24px; color: Theme.secondary; }
     Text {
-        x: root.glyph != "" ? 56px : 16px; y: root.label != "" ? 26px : 0px; width: parent.width - self.x - 48px; height: root.label != "" ? 20px : parent.height;
-        vertical-alignment: center; text: root.value; color: Theme.text; overflow: elide;
+        property <length> before: root.glyph != "" ? 56px : 16px;
+        x: Theme.at(before, self.width, parent.width); y: root.label != "" ? 26px : 0px; width: parent.width - before - 48px; height: root.label != "" ? 20px : parent.height;
+        horizontal-alignment: Theme.start; vertical-alignment: center; text: root.value; color: Theme.text; overflow: elide;
     }
-    Icon { x: parent.width - (root.date ? 40px : 36px); glyph: root.date ? "\u{F00ED}" : "\u{F035D}"; size: 24px; color: Theme.secondary; }
+    Icon { x: Theme.at(parent.width - (root.date ? 40px : 36px), self.width, parent.width); glyph: root.date ? "\u{F00ED}" : "\u{F035D}"; size: 24px; color: Theme.secondary; }
     Line { y: parent.height - self.height; }
     touch := TouchArea { enabled: root.enabled; clicked => { root.open(); } }
 }
@@ -293,9 +294,9 @@ export component Alert inherits Rectangle {
     in property <bool> info;
     callback clicked();
     height: max(40px, message.preferred-height + 16px); border-radius: 4px; background: info ? #039be51f : #db44371f;
-    Icon { x: 8px; glyph: root.info ? "\u{F02FD}" : "\u{F05D6}"; size: 24px; color: root.info ? #039be5 : #db4437; }
-    message := Text { x: 40px; width: parent.width - (root.info ? 88px : 52px); height: 100%; vertical-alignment: center; wrap: word-wrap; text: root.text; color: Theme.text; }
-    if root.info: Icon { x: parent.width - 32px; glyph: "\u{F0156}"; size: 20px; color: Theme.text; }
+    Icon { x: Theme.at(8px, self.width, parent.width); glyph: root.info ? "\u{F02FD}" : "\u{F05D6}"; size: 24px; color: root.info ? #039be5 : #db4437; }
+    message := Text { x: Theme.at(40px, self.width, parent.width); width: parent.width - (root.info ? 88px : 52px); height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center; wrap: word-wrap; text: root.text; color: Theme.text; }
+    if root.info: Icon { x: Theme.at(parent.width - 32px, self.width, parent.width); glyph: "\u{F0156}"; size: 20px; color: Theme.text; }
     if root.info: TouchArea { clicked => { root.clicked(); } }
 }
 
@@ -341,9 +342,9 @@ export component FormWindow inherits Rectangle {
         width: min(parent.width - 32px, 580px); height: min(room - 16px, 160px + root.content); y: (room - self.height) / 2;
         border-radius: 24px; background: Theme.card; clip: true;
         TouchArea { }
-        RoundButton { x: 8px; y: 10px; glyph: "\u{F0156}"; clicked => { root.rest(); root.closed(); } }
-        Text { x: 60px; y: root.subtitle != "" ? 11px : 21px; width: parent.width - 76px; height: 26px; vertical-alignment: center; text: root.title; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide; }
-        if root.subtitle != "": Text { x: 60px; y: 37px; width: parent.width - 76px; height: 20px; vertical-alignment: center; text: root.subtitle; color: Theme.secondary; overflow: elide; }
+        RoundButton { x: Theme.at(8px, self.width, parent.width); y: 10px; glyph: "\u{F0156}"; clicked => { root.rest(); root.closed(); } }
+        Text { x: Theme.at(60px, self.width, parent.width); y: root.subtitle != "" ? 11px : 21px; width: parent.width - 76px; height: 26px; horizontal-alignment: Theme.start; vertical-alignment: center; text: root.title; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide; }
+        if root.subtitle != "": Text { x: Theme.at(60px, self.width, parent.width); y: 37px; width: parent.width - 76px; height: 20px; horizontal-alignment: Theme.start; vertical-alignment: center; text: root.subtitle; color: Theme.secondary; overflow: elide; }
         Rectangle {
             y: 68px; height: parent.height - 68px; clip: true;
             flick := Flickable {
@@ -355,8 +356,8 @@ export component FormWindow inherits Rectangle {
             }
             Rectangle {
                 y: low ? root.content + flick.content-y : parent.height - 92px; height: 92px;
-                main := MainButton { x: parent.width - self.width - 16px; y: 36px; text: root.save; enabled: root.can-save; clicked => { root.rest(); root.saved(); } }
-                if root.delete != "": DangerButton { x: main.x - self.width - 12px; y: 36px; text: root.delete; clicked => { root.rest(); root.deleted(); } }
+                main := MainButton { x: Theme.at(parent.width - self.width - 16px, self.width, parent.width); y: 36px; text: root.save; enabled: root.can-save; clicked => { root.rest(); root.saved(); } }
+                if root.delete != "": DangerButton { x: Theme.at(parent.width - main.width - 28px - self.width, self.width, parent.width); y: 36px; text: root.delete; clicked => { root.rest(); root.deleted(); } }
             }
         }
     }

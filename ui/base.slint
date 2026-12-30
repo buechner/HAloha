@@ -3,6 +3,15 @@ export global Theme {
     in property <bool> dark: true;
     /// The language has digits of its own.
     in property <bool> own-digits;
+    // The language is written from right to left, and the page is mirrored.
+    in property <bool> rtl;
+    out property <TextHorizontalAlignment> start: rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+    out property <TextHorizontalAlignment> end: rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right;
+    // The left edge of something that is `x` away from where lines begin.
+    public pure function at(x: length, width: length, whole: length) -> length { return rtl ? whole - x - width : x; }
+    // The arrow that points to what comes next, and the one that leads back.
+    out property <string> forth: rtl ? "\u{F0141}" : "\u{F0142}";
+    out property <string> back: rtl ? "\u{F0142}" : "\u{F0141}";
     pure callback in-digits(text: string) -> string;
     public pure function digits(text: string) -> string { return own-digits ? in-digits(text) : text; }
     out property <color> background: dark ? #111111 : #fafafa;
@@ -89,7 +98,7 @@ export component Switch inherits Rectangle {
         animate background { duration: 100ms; }
         Rectangle {
             width: thumb; height: thumb; border-radius: self.height / 2; background: root.on ? Theme.on-primary : Theme.switch-off-thumb;
-            x: root.on ? track-w - thumb - (track-h - thumb) / 2 : (track-h - thumb) / 2;
+            x: root.on != Theme.rtl ? track-w - thumb - (track-h - thumb) / 2 : (track-h - thumb) / 2;
             animate x { duration: 100ms; }
         }
     }
@@ -110,14 +119,14 @@ export component Slider inherits Rectangle {
     property <float> shown: dragged ? position : clamp(value, least, most);
     property <float> part: most > least ? (shown - least) / (most - least) : 0;
     pure function value-at(x: length) -> float {
-        return clamp(least + round(clamp(x / root.width, 0, 1) * (most - least) / root.step) * root.step, least, most);
+        return clamp(least + round(clamp((Theme.rtl ? root.width - x : x) / root.width, 0, 1) * (most - least) / root.step) * root.step, least, most);
     }
     opacity: enabled ? 1 : 0.5;
     Rectangle { height: 4px; border-radius: 2px; background: Theme.disabled; }
-    Rectangle { x: 0; height: 4px; width: root.width * part; border-radius: 2px; background: Theme.primary; }
-    Rectangle { x: !dragged && value < least ? 0px : root.width * part - 8px; width: 16px; height: 16px; border-radius: 8px; background: Theme.primary; }
+    Rectangle { x: Theme.at(0, self.width, parent.width); height: 4px; width: root.width * part; border-radius: 2px; background: Theme.primary; }
+    Rectangle { x: Theme.at(!dragged && value < least ? 0px : root.width * part - 8px, self.width, parent.width); width: 16px; height: 16px; border-radius: 8px; background: Theme.primary; }
     if dragged: Rectangle {
-        x: root.width * part - self.width / 2; y: -20px; width: tip.preferred-width + 12px; height: 20px;
+        x: Theme.at(root.width * part - self.width / 2, self.width, parent.width); y: -20px; width: tip.preferred-width + 12px; height: 20px;
         border-radius: 4px; background: Theme.tooltip;
         tip := Text { text: step < 1 ? round(shown * 1000) / 1000 : round(shown); font-size: 12px; color: Theme.text; }
     }
@@ -161,11 +170,11 @@ export component OnOffButtons inherits Rectangle {
     callback clicked(int);
     width: 2 * size;
     FlashButton {
-        x: 0; y: (parent.height - size) / 2; width: size; height: size;
+        x: Theme.at(0, self.width, parent.width); y: (parent.height - size) / 2; width: size; height: size;
         glyph: "\u{F0243}"; active: root.state == 1; enabled: root.enabled; clicked => { root.clicked(0); }
     }
     FlashButton {
-        x: size; y: (parent.height - size) / 2; width: size; height: size;
+        x: Theme.at(size, self.width, parent.width); y: (parent.height - size) / 2; width: size; height: size;
         glyph: "\u{F0241}"; active: root.state == 2; enabled: root.enabled; clicked => { root.clicked(1); }
     }
 }

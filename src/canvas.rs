@@ -4,6 +4,7 @@ use crate::color::Rgb;
 use crate::letters;
 use crate::features::Press;
 use crate::grid::Rect;
+use crate::mirror::Kept;
 use crate::{Hit, Label, Picture, Shades, Shape};
 use slint::Color;
 use std::fmt::Write;
@@ -101,7 +102,7 @@ pub fn styled_width(text: &str, size: f32, face: Face) -> f32 {
         .map(|c| match face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g)) {
             Some(advance) => f32::from(advance),
             // Joiners and variants of emoji take no space, emoji are wide.
-            None if matches!(c, '\u{200b}'..='\u{200d}' | '\u{fe00}'..='\u{fe0f}') => 0.0,
+            None if matches!(c, '\u{200b}'..='\u{200f}' | '\u{fe00}'..='\u{fe0f}') => 0.0,
             None if c >= '\u{2600}' => em,
             None => 0.54 * em,
         })
@@ -160,19 +161,21 @@ fn shape(commands: String, area: Option<Rect>) -> Shape {
     Shape { commands: commands.into(), x, y, w, h, ..Default::default() }
 }
 
+/// Takes a number from the start of what is left of a path.
+pub(crate) fn number(rest: &mut &str) -> Option<f32> {
+    *rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == ',');
+    let sign = usize::from(rest.starts_with('-'));
+    let end = rest[sign..].find(|c: char| !c.is_ascii_digit() && c != '.').map_or(rest.len(), |at| at + sign);
+    let (value, left) = rest.split_at(end);
+    *rest = left;
+    value.parse().ok()
+}
+
 /// The area that a path needs, in whole pixels. Slint fills all of the area of a
 /// path, so that a small one draws faster. `None` if there is a command that
 /// this does not know.
 fn bounds(commands: &str, around: f32) -> Option<Rect> {
     let mut rest = commands;
-    let number = |rest: &mut &str| -> Option<f32> {
-        *rest = rest.trim_start_matches(|c: char| c.is_whitespace() || c == ',');
-        let sign = usize::from(rest.starts_with('-'));
-        let end = rest[sign..].find(|c: char| !c.is_ascii_digit() && c != '.').map_or(rest.len(), |at| at + sign);
-        let (value, left) = rest.split_at(end);
-        *rest = left;
-        value.parse().ok()
-    };
     let (mut x, mut y) = (0.0f32, 0.0f32);
     let mut start = (x, y);
     let (mut low, mut high) = ((f32::MAX, f32::MAX), (f32::MIN, f32::MIN));
@@ -254,6 +257,8 @@ pub struct Canvas {
     pub presses: Vec<Press>,
     /// What is only seen in a part of the drawing.
     pub window: Option<Box<(Rect, Canvas)>>,
+    /// Parts that are not turned around if the language is written from right to left.
+    pub kept: Vec<Kept>,
 }
 
 impl Canvas {

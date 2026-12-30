@@ -1,0 +1,335 @@
+activate فعال سازی
+ago.day.-1 دیروز
+ago.day.-2 پریروز
+ago.day.0 امروز
+ago.day.1 فردا
+ago.day.2 پس‌فردا
+ago.day.next.o {n} روز دیگر
+ago.day.next.x {n} روز دیگر
+ago.day.past.o {n} روز پیش
+ago.day.past.x {n} روز پیش
+ago.hour.0 همین ساعت
+ago.hour.next.o {n} ساعت بعد
+ago.hour.next.x {n} ساعت بعد
+ago.hour.past.o {n} ساعت پیش
+ago.hour.past.x {n} ساعت پیش
+ago.minute.0 همین دقیقه
+ago.minute.next.o {n} دقیقه بعد
+ago.minute.next.x {n} دقیقه بعد
+ago.minute.past.o {n} دقیقه پیش
+ago.minute.past.x {n} دقیقه پیش
+ago.month.-1 ماه گذشته
+ago.month.0 این ماه
+ago.month.1 ماه آینده
+ago.month.next.o {n} ماه بعد
+ago.month.next.x {n} ماه بعد
+ago.month.past.o {n} ماه پیش
+ago.month.past.x {n} ماه پیش
+ago.second.0 اکنون
+ago.second.next.o {n} ثانیه بعد
+ago.second.next.x {n} ثانیه بعد
+ago.second.past.o {n} ثانیه پیش
+ago.second.past.x {n} ثانیه پیش
+ago.week.-1 هفتهٔ گذشته
+ago.week.0 این هفته
+ago.week.1 هفتهٔ آینده
+ago.week.next.o {n} هفته بعد
+ago.week.next.x {n} هفته بعد
+ago.week.past.o {n} هفته پیش
+ago.week.past.x {n} هفته پیش
+ago.year.-1 سال گذشته
+ago.year.0 امسال
+ago.year.1 سال آینده
+ago.year.next.o {n} سال بعد
+ago.year.next.x {n} سال بعد
+ago.year.past.o {n} سال پیش
+ago.year.past.x {n} سال پیش
+ago_short.day.-1 دیروز
+ago_short.day.-2 پریروز
+ago_short.day.0 امروز
+ago_short.day.1 فردا
+ago_short.day.2 پس‌فردا
+ago_short.day.next.o {n} روز دیگر
+ago_short.day.next.x {n} روز دیگر
+ago_short.day.past.o {n} روز پیش
+ago_short.day.past.x {n} روز پیش
+ago_short.hour.0 همین ساعت
+ago_short.hour.next.o {n} ساعت بعد
+ago_short.hour.next.x {n} ساعت بعد
+ago_short.hour.past.o {n} ساعت پیش
+ago_short.hour.past.x {n} ساعت پیش
+ago_short.minute.0 همین دقیقه
+ago_short.minute.next.o {n} دقیقه بعد
+ago_short.minute.next.x {n} دقیقه بعد
+ago_short.minute.past.o {n} دقیقه پیش
+ago_short.minute.past.x {n} دقیقه پیش
+ago_short.month.-1 ماه گذشته
+ago_short.month.0 این ماه
+ago_short.month.1 ماه آینده
+ago_short.month.next.o {n} ماه بعد
+ago_short.month.next.x {n} ماه بعد
+ago_short.month.past.o {n} ماه پیش
+ago_short.month.past.x {n} ماه پیش
+ago_short.second.0 اکنون
+ago_short.second.next.o {n} ثانیه بعد
+ago_short.second.next.x {n} ثانیه بعد
+ago_short.second.past.o {n} ثانیه پیش
+ago_short.second.past.x {n} ثانیه پیش
+ago_short.week.-1 هفتهٔ گذشته
+ago_short.week.0 این هفته
+ago_short.week.1 هفتهٔ آینده
+ago_short.week.next.o {n} هفته بعد
+ago_short.week.next.x {n} هفته بعد
+ago_short.week.past.o {n} هفته پیش
+ago_short.week.past.x {n} هفته پیش
+ago_short.year.-1 سال گذشته
+ago_short.year.0 امسال
+ago_short.year.1 سال آینده
+ago_short.year.next.o {n} سال بعد
+ago_short.year.next.x {n} سال بعد
+ago_short.year.past.o {n} سال پیش
+ago_short.year.past.x {n} سال پیش
+all_day تمام روز
+am ق.ظ.
+arm_away حفاظت بیرون
+arm_custom_bypass بایگانی سفارشی
+arm_home حفاظت خانه
+arm_night نوبت شب
+automation.trigger اجرای عملیات
+badge.armed مصلح شده
+badge.arming در حال مسلح کردن
+badge.disarmed غیر مسلح
+badge.home خانه
+badge.not_home بیرون
+badge.pending در انتظار
+badge.triggered راه انداخته شده
+badge.unavailable غیرقابل دسترس
+badge.unknown نامشخص
+both.long {date} ساعت {time}
+both.short {date}، {time}
+calendar persian
+calendar.more +{count} بیشتر
+cancel لغو
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code کد
+current_temperature {name} دمای فعلی
+currently در حال حاضر
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {y} {M}
+date.numeric {y}/{m}/{d}
+date.short {d} {B}
+date.weekday {W} {d} {M}
+date.weekday_short {E} {d} {B}
+date.year {y}
+day روز
+delete حذف
+digits ۰
+disarm دزدگیر خاموش
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
+distribution.classes All entities must have the same device class. Found:
+distribution.domains All entities must be from the same domain. Found:
+effect افکت
+energy.balance تعادل انرژی شبکه
+energy.energy انرژی
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.over_reported مصرف بیش‌ازحد گزارش‌شده
+energy.this_week این هفته
+energy.total_produced Total produced {num}
+energy.total_used Total {num}
+energy.untracked ردیابی نشده
+energy.usage انرژی
+energy.yesterday دیروز
+error خطا
+event.adjusted پایان روداد جوری تنظیم شده تا مدت منفی نشود
+event.calendar تقویم
+event.delete_one آیا میخواهید این رویداد را پاک کنید؟
+event.duration طول مدت رویداد درست نیست. لطفا تاریخ شروع و پایان را بازبینی کنید.
+event.end پایان:
+event.start شروع:
+event.title خلاصه
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+field.entity یک موجودیت را انتخاب کنید
+first_weekday sat
+half_days false
+high inalt
+hour.12 {i} {a}
+hour.24 {hh}
+last_triggered آخرین راه اندازی
+legend.less کمتر
+legend.more بیشتر
+loading_history در حال بارگیری تاریخ وضعیت…
+lock قفل
+log.activated فعال شد
+log.by توسط {name}
+log.by_automation توسط اتوماسیون: {name}
+log.by_script توسط اسکریپت: {name}
+log.by_state بر اساس تغییر وضعیت: {name}
+log.command_sent دستور ارسال شد
+log.detected شناسایی شد
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+log.pressed فشرده شد
+log.ran اجرا شد
+log.responded پاسخ داد
+log.scanned اسکن شد
+log.scheduled زمان‌بندی شده
+log.sent ارسال شد
+log.spoke صحبت کرد
+log.transcribed رونویسی‌شده
+log.triggered فعال شد
+log.updated به روز شد
+low کم
+mini.12 {E} {d}م, {i}:{min} {a}
+mini.24 {E} {d}م, {hh}:{min}
+names.B فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند
+names.E دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه|یکشنبه
+names.M فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند
+names.N د|س|چ|پ|ج|ش|ی
+names.W دوشنبه|سه‌شنبه|چهارشنبه|پنجشنبه|جمعه|شنبه|یکشنبه
+never هرگز
+night شب
+no_events هیچ رویدادی برای نمایش یافت نشد
+no_history هیچ تاریخ وضعیتی پیدا نشد.
+number.decimal ٫
+number.from 4
+number.group ٬
+number.minus ‎−
+overview نمای کلی
+panel.calendar تقویم
+panel.config پیکربندی
+panel.energy انرژی
+panel.history تاریخچه
+panel.home نمای کلی
+panel.logbook فعالیت
+panel.map نقشه
+panel.profile مشخصات
+panel.states نمای کلی
+plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm ب.ظ.
+range {d:1} {B:1} {y:1} تا {d:2} {B:2} {y:2}
+range.month {d:1} تا {d:2} {B:2} {y:2}
+range.year {d:1} {B:1} تا {d:2} {B:2} {y:2}
+repairs.count.o {count} issue
+repairs.count.x {count} issues
+repeat تکرار
+repeat.daily روزانه
+repeat.days روزانه
+repeat.interval بازه تکرار
+repeat.monthly ماهانه
+repeat.months ماهانه
+repeat.none بدون تکرار
+repeat.weekly هفتگی
+repeat.weeks هفتگی
+repeat.yearly سالاته
+rule.and و
+rule.day روز
+rule.days روزها
+rule.every هر
+rule.for برای
+rule.in درون
+rule.last آخرین
+rule.month ماه
+rule.months ماه ها
+rule.on روی
+rule.on_the بر روی
+rule.time زمان
+rule.times زمان ها
+rule.until واحد
+rule.week هفته
+rule.weekday روز کاری هفته
+rule.weekdays روزهای کاری هفته
+rule.weeks هفته ها
+rule.year سال
+rule.years سال ها
+seconds.24 {h}:{min}:{sec}
+set_date تنظیم تاریخ
+settings.automation اتوماسیون
+settings.devices دستگاهها
+settings.entities نهاد ها
+settings.integrations یکپارچگی
+settings.scene Scene
+settings.script اسکریپت ها
+settings.tools ابزارها
+sound_mode حالت صدا
+source منبع
+style.full {y} {M} {d}, {W}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {y}/{m}/{d}
+summary.alarms.count.o {count} غیرفعال
+summary.alarms.count.x {count} غیرفعال
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.light.count.o {count} on
+summary.light.count.x {count} on
+summary.light.none همه خاموش
+summary.locks.count.o {count} unlocked
+summary.locks.count.x {count} unlocked
+summary.media_players پخش‌کننده‌های رسانه
+summary.media_players.count.o {count} در حال پخش
+summary.media_players.count.x {count} در حال پخش
+summary.media_players.none هیچ رسانه’ای در حال پخش نیست
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.security.none همه چیز امن است
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
+sun.elevation ارتفاع
+sun.rising افزایش
+sun.setting تنظیمات
+target_temperature {name} دمای هدف
+task.due Due date:
+time.24 {h}:{min}
+timer.set تنظیم
+todo.remove Remove completed items?
+todo.remove.o {count} item will be permanently removed from the to-do list.
+todo.remove.x {count} items will be permanently removed from the to-do list.
+todo_no_status بدون وضعیت
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
+unavailable غیرقابل دسترس
+unit.day.o {n} روز
+unit.day.x {n} روز
+unit.hour.o {n} ساعت
+unit.hour.x {n} ساعت
+unit.minute.o {n} دقیقه
+unit.minute.x {n} دقیقه
+unit.month.o {n} ماه
+unit.month.x {n} ماه
+unit.second.o {n} ثانیه
+unit.second.x {n} ثانیه
+unit.week.o {n} هفته
+unit.week.x {n} هفته
+unit.year.o {n} سال
+unit.year.x {n} سال
+units.2 {1} و {2}
+units.3 {1}،‏ {2}، و {3}
+unknown نامشخص
+unlock باز کردن
+update.backup ایجاد نسخه پشتیبان
+updates.count.o {count} update available
+updates.count.x {count} updates available
+wind.e شرق
+wind.n شمال
+wind.ne شمال شرقی
+wind.nne شمال شرقی
+wind.nnw شمال غربی
+wind.nw شمال غربی
+wind.s جنوب
+wind.se جنوب شرقی
+wind.ssw جنوب غربی
+wind.sw جنوب غربی
+wind.w شرق
+wind.wnw شمال شرقی
+wind.wsw جنوب غربی

@@ -83,7 +83,7 @@ impl Card for DateSelection {
             question: None,
             effect: Effect::Energy(key.clone(), turn),
         };
-        let arrows = [("energy.previous", "mdi:chevron-left", Turn::Previous), ("energy.next", "mdi:chevron-right", Turn::Next)];
+        let arrows = [("energy.previous", store.locale.back(), Turn::Previous), ("energy.next", store.locale.forth(), Turn::Next)];
         if tiny {
             entries.extend(arrows.iter().map(|(label, icon, turn)| entry(label, icon, turn.clone())));
         }
@@ -174,9 +174,9 @@ impl Builder<'_> {
             canvas.icon(&format::glyph(icon), x, head, 24.0, palette.text);
             canvas.hit(Rect { x: x - 22.0, y: head - 22.0, w: 44.0, h: 44.0 }, 22.0, press(turn));
         };
-        round(&mut canvas, "mdi:chevron-left", left - 6.0, Turn::Month(-1));
+        round(&mut canvas, store.locale.back(), left - 6.0, Turn::Month(-1));
         round(&mut canvas, "mdi:calendar-today", left + 200.0, Turn::ThisMonth);
-        round(&mut canvas, "mdi:chevron-right", left + 246.0, Turn::Month(1));
+        round(&mut canvas, store.locale.forth(), left + 246.0, Turn::Month(1));
         let month = format::month(store, picker.month, true);
         canvas.text(&month, left + 171.0, head, 14.0, palette.text, true, Align::Right);
         let first = picker.month - chrono::Days::new(u64::from(store.locale.days_into_week(picker.month)));
@@ -210,7 +210,7 @@ impl Builder<'_> {
                 day if day.month() != picker.month.month() => palette.disabled,
                 _ => palette.text,
             };
-            canvas.text(&format::part_of_date(store, day.day()), x, y, 14.0, color, false, Align::Center);
+            canvas.text(&format::day_number(store, day), x, y, 14.0, color, false, Align::Center);
             canvas.hit(Rect { x: x - 18.0, y: y - 18.0, w: 36.0, h: 36.0 }, 18.0, press(Turn::Day(day)));
         }
 

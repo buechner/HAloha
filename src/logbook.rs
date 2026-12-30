@@ -443,7 +443,7 @@ impl Builder<'_> {
                 }
             }
             canvas.text(&time, right, center, SMALL, palette.secondary, false, Align::Right);
-            canvas.icon(&format::glyph("mdi:chevron-right"), edge - 12.0, end + (height - line) / 2.0, 24.0, palette.secondary);
+            canvas.icon(&format::glyph(self.context.store.locale.forth()), edge - 12.0, end + (height - line) / 2.0, 24.0, palette.secondary);
             if let Some(name) = user {
                 canvas.fill(circle(badge, center, BADGE / 2.0), rgb(0xb3e5fc));
                 canvas.text(&initials(name), badge, center, 9.0, rgb(0x212121), false, Align::Center);

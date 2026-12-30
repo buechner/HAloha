@@ -120,7 +120,7 @@ impl DayPicker {
             if day.month() != self.month.month() {
                 return FormDay::default();
             }
-            FormDay { text: format::part_of_date(store, day.day()).into(), today: day == today, chosen: self.day == Some(day), off: !self.allows(day) }
+            FormDay { text: format::day_number(store, day).into(), today: day == today, chosen: self.day == Some(day), off: !self.allows(day) }
         });
         names.chain(days).collect()
     }

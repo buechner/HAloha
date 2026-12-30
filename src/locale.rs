@@ -4,7 +4,7 @@
 //! follow the Home Assistant frontend (Apache-2.0), see NOTICE.md.
 
 use crate::texts;
-use chrono::{NaiveDate, Weekday};
+use chrono::{Datelike, NaiveDate, Weekday};
 use serde_json::Value;
 
 /// Order of day, month and year in a date of digits.
@@ -29,6 +29,7 @@ pub struct Locale {
     pub pairs: bool,
     /// The zero of the digits in numbers. The others follow it.
     pub digits: char,
+    pub right_to_left: bool,
     pub minus: &'static str,
     pub first_weekday: Weekday,
     /// The file with its texts, or the English one.
@@ -46,13 +47,10 @@ impl Default for Locale {
 impl Locale {
     /// All settings as is usual in a language.
     pub fn new(language: &str) -> Self {
-        // Those that are written from right to left have no files yet.
         let main = language.split('-').next().unwrap_or("en");
         let is = |list: &[&str]| list.contains(&main);
-        let half_days = is(&["ar", "en", "ur"]);
-        let first_weekday = if is(&["ar", "fa"]) { Weekday::Sat } else if is(&["en", "he", "ur"]) { Weekday::Sun } else { Weekday::Mon };
         let mut out = Self {
-            language: language.into(), half_days, group: ",", decimal: ".", group_from: 4, pairs: false, digits: '0', minus: "-", first_weekday, order: None,
+            language: language.into(), half_days: false, group: ",", decimal: ".", group_from: 4, pairs: false, digits: '0', right_to_left: is(&["ar", "fa", "he", "ur"]), minus: "-", first_weekday: Weekday::Mon, order: None,
             texts: texts::of(language).unwrap_or(texts::english()),
         };
         if texts::of(language).is_some() {
@@ -111,6 +109,25 @@ impl Locale {
         texts::find(self.texts, key)
     }
 
+    /// Icons that point to what comes next, and to what was before.
+    pub fn forth(&self) -> &'static str {
+        if self.right_to_left { "mdi:chevron-left" } else { "mdi:chevron-right" }
+    }
+
+    pub fn back(&self) -> &'static str {
+        if self.right_to_left { "mdi:chevron-right" } else { "mdi:chevron-left" }
+    }
+
+    /// A value that is written from left to right, also on a page that is not.
+    pub fn isolated(&self, text: String) -> String {
+        if self.right_to_left && !text.is_empty() { format!("{}{text}", crate::mirror::ALL_LEFT_TO_RIGHT) } else { text }
+    }
+
+    /// The same, unless there are words that are written from right to left.
+    pub fn isolated_value(&self, text: String) -> String {
+        if crate::mirror::has_own_letters(&text) { text } else { self.isolated(text) }
+    }
+
     fn own_zero(&self) -> char {
         self.own("digits").and_then(|d| d.chars().next()).unwrap_or('0')
     }
@@ -120,9 +137,13 @@ impl Locale {
         with_digits(text, self.own_zero())
     }
 
-    /// What is added to a year in the calendar of the language.
-    pub fn year(&self, year: i32) -> i32 {
-        year + self.own("year.shift").and_then(|y| y.parse().ok()).unwrap_or(0)
+    /// Year, month and day in the calendar of the language.
+    pub fn date(&self, day: NaiveDate) -> (i32, u32, u32) {
+        if self.own("calendar") == Some("persian") {
+            return persian(day);
+        }
+        let shift = self.own("year.shift").and_then(|y| y.parse().ok()).unwrap_or(0);
+        (day.year() + shift, day.month(), day.day())
     }
 
     /// The text for a number of things.
@@ -141,6 +162,17 @@ impl Locale {
     }
 }
 
+/// The calendar of Iran, whose years start in spring. The leap years are those of ICU.
+fn persian(day: NaiveDate) -> (i32, u32, u32) {
+    // Days since the start of the first year.
+    let days = day.num_days_from_ce() - 226_895;
+    let year = 1 + (33 * days + 3).div_euclid(12_053);
+    let left = (days - 365 * (year - 1) - (8 * year + 21).div_euclid(33)) as u32;
+    // The first six months have 31 days, the others 30.
+    let month = if left < 186 { left / 31 } else { 6 + (left - 186) / 30 };
+    (year, month + 1, left - 30 * month - month.min(6) + 1)
+}
+
 pub fn with_digits(text: String, zero: char) -> String {
     if zero == '0' {
         return text;
@@ -150,7 +182,6 @@ pub fn with_digits(text: String, zero: char) -> String {
 }
 
 pub fn days_into_week(day: NaiveDate, first: Weekday) -> u32 {
-    use chrono::Datelike;
     day.weekday().days_since(first)
 }
 
@@ -172,7 +203,17 @@ mod tests {
         assert_eq!(look("fr"), (false, Weekday::Mon, "\u{202f}", ","));
         assert_eq!(look("ja"), (false, Weekday::Sun, ",", "."));
         assert_eq!(look("ko"), (true, Weekday::Sun, ",", "."));
-        assert_eq!(look("fa"), (false, Weekday::Sat, ",", "."));
+        assert_eq!(look("fa"), (false, Weekday::Sat, "٬", "٫"));
+        assert_eq!(look("ar"), (true, Weekday::Sat, ",", "."));
+    }
+
+    /// The dates of `Intl.DateTimeFormat`.
+    #[test]
+    fn a_language_has_its_calendar() {
+        let date = |language, y, m, d| Locale::new(language).date(NaiveDate::from_ymd_opt(y, m, d).unwrap());
+        assert_eq!((date("en", 2026, 12, 30), date("th", 2026, 12, 30)), ((2026, 12, 30), (2569, 12, 30)));
+        assert_eq!((date("fa", 2026, 12, 30), date("fa", 2026, 3, 21), date("fa", 2025, 3, 20)), ((1405, 10, 9), (1405, 1, 1), (1403, 12, 30)));
+        assert_eq!((date("fa", 2026, 9, 22), date("fa", 2026, 9, 23), date("fa", 2027, 3, 20)), ((1405, 6, 31), (1405, 7, 1), (1405, 12, 29)));
     }
 
     #[test]

@@ -10,10 +10,12 @@ use crate::css;
 use crate::format;
 use crate::grid::Rect;
 use crate::letters;
+use crate::mirror;
 use crate::store::Feed;
 use pulldown_cmark::{Alignment, BlockQuoteKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 use serde_json::{Value, json};
 use slint::Color;
+use std::ops::Range;
 
 /// Size and line height of normal text.
 const TEXT: f32 = 14.0;
@@ -394,6 +396,8 @@ struct Layout<'a, 'b> {
     /// How many lines are still shown, if not all of them.
     left: Option<usize>,
     end: Option<End>,
+    /// Inside something that is written from the left in all languages.
+    kept: bool,
 }
 
 fn own_margin(tag: &str) -> f32 {
@@ -634,6 +638,10 @@ impl Layout<'_, '_> {
         let look = Look { line: ABOVE + BELOW, ..look.clone() };
         let left = x + 40.0;
         let room = (w - 56.0).max(20.0);
+        // As in the original, only the title decides about the direction.
+        let kept = !self.kept && self.builder.mirrored() && !title.is_some_and(mirror::from_right);
+        let before = (self.page.canvas.mark(), self.page.links.len(), self.page.images.len());
+        self.kept |= kept;
         // The background is below the text, but its height is known only later.
         let slot = self.page.canvas.shapes.len();
         let start = self.page.canvas.labels.len();
@@ -658,6 +666,13 @@ impl Layout<'_, '_> {
         }
         let middle = if title.is_some() { y + 20.0 } else { y + h / 2.0 };
         self.page.canvas.icon(&format::glyph(icon), x + 20.0, middle, 24.0, color);
+        if kept {
+            self.kept = false;
+            self.page.canvas.keep(before.0, Rect { x, y, w, h });
+            let turn = |place: &mut Rect| place.x = 2.0 * x + w - place.x - place.w;
+            self.page.links[before.1..].iter_mut().for_each(|l| turn(&mut l.0));
+            self.page.images[before.2..].iter_mut().for_each(|i| turn(&mut i.0));
+        }
         y + h
     }
 
@@ -877,6 +892,10 @@ impl Layout<'_, '_> {
             .collect();
         let total: f32 = widths.iter().sum();
         let mut at = x + ((w - total) * base.align).max(0.0);
+        if self.builder.mirrored() {
+            self.ordered(&pieces, &widths, at, baseline);
+            return self.line_end(baseline + below);
+        }
         let mut index = 0;
         while index < pieces.len() {
             let look = match &pieces[index] {
@@ -921,7 +940,70 @@ impl Layout<'_, '_> {
             self.run(&text, at, baseline, width, &look);
             at += width;
         }
-        let y = baseline + below;
+        self.line_end(baseline + below)
+    }
+
+    /// The parts of a line on a page that will be turned around, where texts can have both directions.
+    fn ordered(&mut self, pieces: &[Piece], widths: &[f32], mut at: f32, baseline: f32) {
+        let texts: Vec<Option<&str>> = pieces
+            .iter()
+            .map(|p| match p {
+                Piece::Word(text, _) => Some(text.as_str()),
+                Piece::Space(_) => Some(" "),
+                _ => None,
+            })
+            .collect();
+        let mut parts = mirror::order(&texts, !self.kept);
+        // The first place is the right one, because all of this will be turned around.
+        if !self.kept {
+            parts.reverse();
+        }
+        let look_of = |index: usize| match &pieces[index] {
+            Piece::Word(_, look) | Piece::Space(look) => Some(look),
+            _ => None,
+        };
+        let mut next = 0;
+        while let Some((index, _, back)) = parts.get(next).cloned() {
+            let Some(look) = look_of(index) else {
+                match &pieces[index] {
+                    Piece::Icon(name, look) => self.page.canvas.icon(&format::glyph(name), at + 12.0, baseline - 3.7, 24.0, look.color),
+                    Piece::Check(done) => self.check(at, baseline - 11.5, *done),
+                    Piece::Image { source, w, h, link } => self.page.images.push((Rect { x: at, y: baseline - h, w: *w, h: *h }, source.clone(), link.clone())),
+                    _ => {}
+                }
+                at += widths[index];
+                next += 1;
+                continue;
+            };
+            // Neighbours with the same look and direction become one text.
+            let same = |p: &&(usize, Range<usize>, bool)| p.2 == back && look_of(p.0) == Some(look);
+            let count = parts[next..].iter().take_while(same).count();
+            let run = &parts[next..next + count];
+            let width_of = |(index, range, _): &(usize, Range<usize>, bool)| {
+                let whole = texts[*index].unwrap_or_default();
+                if range.len() == whole.len() { widths[*index] } else { look.width(&whole[range.clone()]) }
+            };
+            // Spaces at the ends would be left out of the place of the text.
+            let blank = |p: &&(usize, Range<usize>, bool)| texts[p.0].unwrap_or_default()[p.1.clone()].trim().is_empty();
+            let before = run.iter().take_while(blank).count();
+            let after = run[before..].iter().rev().take_while(blank).count();
+            for part in &run[..before] {
+                at += width_of(part);
+            }
+            let mut words = run[before..count - after].to_vec();
+            let width: f32 = words.iter().map(width_of).sum();
+            words.sort_by_key(|(index, range, _)| (*index, range.start));
+            let text: String = words.iter().map(|(index, range, _)| &texts[*index].unwrap_or_default()[range.clone()]).collect();
+            if !text.is_empty() {
+                self.run(&if back { text } else { self.builder.context.store.locale.isolated(text) }, at, baseline, width, look);
+            }
+            at += width + run[count - after..].iter().map(width_of).sum::<f32>();
+            next += count;
+        }
+    }
+
+    /// Whether something is left out below this line.
+    fn line_end(&mut self, y: f32) -> f32 {
         match (&mut self.end, &mut self.left) {
             (Some(end), _) => end.more = true,
             (None, Some(left)) => {
@@ -1070,7 +1152,7 @@ impl Builder<'_> {
             link: None,
             align: self.align,
         };
-        let mut layout = Layout { builder: self, page: Page::default(), left: None, end: None };
+        let mut layout = Layout { builder: self, page: Page::default(), left: None, end: None, kept: false };
         let mut parts = parse(self.markdown_text(card).unwrap_or(""));
         let end = layout.flow(&parts, side, above, w - 2.0 * side, &look, true, 0);
         // The page can be large, and the tree is no longer needed.
@@ -1092,7 +1174,7 @@ impl Builder<'_> {
             link: None,
             align: 0.0,
         };
-        let mut layout = Layout { builder: self, page: Page::default(), left: Some(lines), end: None };
+        let mut layout = Layout { builder: self, page: Page::default(), left: Some(lines), end: None, kept: false };
         let mut y = layout.flow(&parse_lines(text, false), area.x, area.y, area.w, &look, true, 0);
         let mut canvas = layout.page.canvas;
         if let Some(end) = layout.end.filter(|end| end.more) {

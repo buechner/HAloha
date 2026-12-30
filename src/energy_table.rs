@@ -220,8 +220,9 @@ impl Card for Table {
         let mut canvas = Canvas::default();
         let line = |canvas: &mut Canvas, y: f32, name: &str, values: (&str, &str), medium: bool| {
             canvas.text(&fit(name, FONT, medium, names - 2.0 * PADDING), MARK + PADDING, y, FONT, palette.text, medium, Align::Left);
-            canvas.text(values.0, MARK + names + amounts - PADDING, y, FONT, palette.text, medium, Align::Right);
-            canvas.text(values.1, width - PADDING, y, FONT, palette.text, medium, Align::Right);
+            let values = [values.0, values.1].map(|v| store.locale.isolated_value(v.to_string()));
+            canvas.text(&values[0], MARK + names + amounts - PADDING, y, FONT, palette.text, medium, Align::Right);
+            canvas.text(&values[1], width - PADDING, y, FONT, palette.text, medium, Align::Right);
         };
         line(&mut canvas, HEAD / 2.0, format::text(store, "energy.source"), (amount, if with_costs { cost } else { "" }), true);
         canvas.fill(bar(0.0, HEAD - 1.0, width, 1.0, [0.0; 2]), palette.divider);

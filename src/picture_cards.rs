@@ -9,6 +9,7 @@ use crate::css::{self, Style};
 use crate::format;
 use crate::grid::Rect;
 use crate::letters;
+use crate::mirror;
 use crate::pictures::{self, CAMERA_STREAM, Request};
 use crate::store::{Entity, domain};
 use crate::{Item, Kind};
@@ -521,7 +522,7 @@ impl Builder<'_> {
         if title > 0.0 {
             self.square_top();
         }
-        self.elements(&card["elements"], picture);
+        self.still(picture, |ui| ui.elements(&card["elements"], picture));
         self.clip = outer;
     }
 
@@ -602,6 +603,7 @@ impl Builder<'_> {
                     None => format::state(store, entity),
                 };
                 let text = format!("{}{value}{}", plain(&config["prefix"]), plain(&config["suffix"]));
+                let text = if self.mirrored() { mirror::directed(&text).unwrap_or(text) } else { text };
                 self.text_element(&text, style.color.unwrap_or(self.palette.text), style, picture, actions);
             }
             ("state-badge", Some(entity)) => self.badge_element(config, entity, style, picture, actions),

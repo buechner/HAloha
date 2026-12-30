@@ -1,0 +1,757 @@
+activate تفعيل
+ago.day.-1 أمس
+ago.day.-2 أول أمس
+ago.day.0 اليوم
+ago.day.1 غدًا
+ago.day.2 بعد الغد
+ago.day.next.f خلال {n} أيام
+ago.day.next.m خلال {n} يومًا
+ago.day.next.o خلال يوم واحد
+ago.day.next.t خلال يومين
+ago.day.next.x خلال {n} يوم
+ago.day.next.z خلال {n} يوم
+ago.day.past.f قبل {n} أيام
+ago.day.past.m قبل {n} يومًا
+ago.day.past.o قبل يوم واحد
+ago.day.past.t قبل يومين
+ago.day.past.x قبل {n} يوم
+ago.day.past.z قبل {n} يوم
+ago.hour.-1 قبل ساعة واحدة
+ago.hour.-2 قبل ساعتين
+ago.hour.0 الساعة الحالية
+ago.hour.1 خلال ساعة واحدة
+ago.hour.2 خلال ساعتين
+ago.hour.next.f خلال {n} ساعات
+ago.hour.next.m خلال {n} ساعة
+ago.hour.next.o خلال ساعة واحدة
+ago.hour.next.t خلال ساعتين
+ago.hour.next.x خلال {n} ساعة
+ago.hour.next.z خلال {n} ساعة
+ago.hour.past.f قبل {n} ساعات
+ago.hour.past.m قبل {n} ساعة
+ago.hour.past.o قبل ساعة واحدة
+ago.hour.past.t قبل ساعتين
+ago.hour.past.x قبل {n} ساعة
+ago.hour.past.z قبل {n} ساعة
+ago.minute.-1 قبل دقيقة واحدة
+ago.minute.-2 قبل دقيقتين
+ago.minute.0 هذه الدقيقة
+ago.minute.1 خلال دقيقة واحدة
+ago.minute.2 خلال دقيقتين
+ago.minute.next.f خلال {n} دقائق
+ago.minute.next.m خلال {n} دقيقة
+ago.minute.next.o خلال دقيقة واحدة
+ago.minute.next.t خلال دقيقتين
+ago.minute.next.x خلال {n} دقيقة
+ago.minute.next.z خلال {n} دقيقة
+ago.minute.past.f قبل {n} دقائق
+ago.minute.past.m قبل {n} دقيقة
+ago.minute.past.o قبل دقيقة واحدة
+ago.minute.past.t قبل دقيقتين
+ago.minute.past.x قبل {n} دقيقة
+ago.minute.past.z قبل {n} دقيقة
+ago.month.-1 الشهر الماضي
+ago.month.-2 قبل شهرين
+ago.month.0 هذا الشهر
+ago.month.1 الشهر القادم
+ago.month.2 خلال شهرين
+ago.month.next.f خلال {n} أشهر
+ago.month.next.m خلال {n} شهرًا
+ago.month.next.o خلال شهر واحد
+ago.month.next.t خلال شهرين
+ago.month.next.x خلال {n} شهر
+ago.month.next.z خلال {n} شهر
+ago.month.past.f قبل {n} أشهر
+ago.month.past.m قبل {n} شهرًا
+ago.month.past.o قبل شهر واحد
+ago.month.past.t قبل شهرين
+ago.month.past.x قبل {n} شهر
+ago.month.past.z قبل {n} شهر
+ago.second.-1 قبل ثانية واحدة
+ago.second.-2 قبل ثانيتين
+ago.second.0 الآن
+ago.second.1 خلال ثانية واحدة
+ago.second.2 خلال ثانيتين
+ago.second.next.f خلال {n} ثوانٍ
+ago.second.next.m خلال {n} ثانية
+ago.second.next.o خلال ثانية واحدة
+ago.second.next.t خلال ثانيتين
+ago.second.next.x خلال {n} ثانية
+ago.second.next.z خلال {n} ثانية
+ago.second.past.f قبل {n} ثوانِ
+ago.second.past.m قبل {n} ثانية
+ago.second.past.o قبل ثانية واحدة
+ago.second.past.t قبل ثانيتين
+ago.second.past.x قبل {n} ثانية
+ago.second.past.z قبل {n} ثانية
+ago.week.-1 الأسبوع الماضي
+ago.week.-2 قبل أسبوعين
+ago.week.0 هذا الأسبوع
+ago.week.1 الأسبوع القادم
+ago.week.2 خلال أسبوعين
+ago.week.next.f خلال {n} أسابيع
+ago.week.next.m خلال {n} أسبوعًا
+ago.week.next.o خلال أسبوع واحد
+ago.week.next.t خلال أسبوعين
+ago.week.next.x خلال {n} أسبوع
+ago.week.next.z خلال {n} أسبوع
+ago.week.past.f قبل {n} أسابيع
+ago.week.past.m قبل {n} أسبوعًا
+ago.week.past.o قبل أسبوع واحد
+ago.week.past.t قبل أسبوعين
+ago.week.past.x قبل {n} أسبوع
+ago.week.past.z قبل {n} أسبوع
+ago.year.-1 السنة الماضية
+ago.year.-2 قبل سنتين
+ago.year.0 السنة الحالية
+ago.year.1 السنة القادمة
+ago.year.2 خلال سنتين
+ago.year.next.f خلال {n} سنوات
+ago.year.next.m خلال {n} سنة
+ago.year.next.o خلال سنة واحدة
+ago.year.next.t خلال سنتين
+ago.year.next.x خلال {n} سنة
+ago.year.next.z خلال {n} سنة
+ago.year.past.f قبل {n} سنوات
+ago.year.past.m قبل {n} سنة
+ago.year.past.o قبل سنة واحدة
+ago.year.past.t قبل سنتين
+ago.year.past.x قبل {n} سنة
+ago.year.past.z قبل {n} سنة
+ago_short.day.-1 أمس
+ago_short.day.-2 أول أمس
+ago_short.day.0 اليوم
+ago_short.day.1 غدًا
+ago_short.day.2 بعد الغد
+ago_short.day.next.f خلال {n} أيام
+ago_short.day.next.m خلال {n} يومًا
+ago_short.day.next.o خلال يوم واحد
+ago_short.day.next.t خلال يومين
+ago_short.day.next.x خلال {n} يوم
+ago_short.day.next.z خلال {n} يوم
+ago_short.day.past.f قبل {n} أيام
+ago_short.day.past.m قبل {n} يومًا
+ago_short.day.past.o قبل يوم واحد
+ago_short.day.past.t قبل يومين
+ago_short.day.past.x قبل {n} يوم
+ago_short.day.past.z قبل {n} يوم
+ago_short.hour.-1 قبل ساعة واحدة
+ago_short.hour.-2 قبل ساعتين
+ago_short.hour.0 الساعة الحالية
+ago_short.hour.1 خلال ساعة واحدة
+ago_short.hour.2 خلال ساعتين
+ago_short.hour.next.f خلال {n} ساعات
+ago_short.hour.next.m خلال {n} ساعة
+ago_short.hour.next.o خلال ساعة واحدة
+ago_short.hour.next.t خلال ساعتين
+ago_short.hour.next.x خلال {n} ساعة
+ago_short.hour.next.z خلال {n} ساعة
+ago_short.hour.past.f قبل {n} ساعات
+ago_short.hour.past.m قبل {n} ساعة
+ago_short.hour.past.o قبل ساعة واحدة
+ago_short.hour.past.t قبل ساعتين
+ago_short.hour.past.x قبل {n} ساعة
+ago_short.hour.past.z قبل {n} ساعة
+ago_short.minute.-1 قبل دقيقة واحدة
+ago_short.minute.-2 قبل دقيقتين
+ago_short.minute.0 هذه الدقيقة
+ago_short.minute.1 خلال دقيقة واحدة
+ago_short.minute.2 خلال دقيقتين
+ago_short.minute.next.f خلال {n} دقائق
+ago_short.minute.next.m خلال {n} دقيقة
+ago_short.minute.next.o خلال دقيقة واحدة
+ago_short.minute.next.t خلال دقيقتين
+ago_short.minute.next.x خلال {n} دقيقة
+ago_short.minute.next.z خلال {n} دقيقة
+ago_short.minute.past.f قبل {n} دقائق
+ago_short.minute.past.m قبل {n} دقيقة
+ago_short.minute.past.o قبل دقيقة واحدة
+ago_short.minute.past.t قبل دقيقتين
+ago_short.minute.past.x قبل {n} دقيقة
+ago_short.minute.past.z قبل {n} دقيقة
+ago_short.month.-1 الشهر الماضي
+ago_short.month.-2 قبل شهرين
+ago_short.month.0 هذا الشهر
+ago_short.month.1 الشهر القادم
+ago_short.month.2 خلال شهرين
+ago_short.month.next.f خلال {n} أشهر
+ago_short.month.next.m خلال {n} شهرًا
+ago_short.month.next.o خلال شهر واحد
+ago_short.month.next.t خلال شهرين
+ago_short.month.next.x خلال {n} شهر
+ago_short.month.next.z خلال {n} شهر
+ago_short.month.past.f خلال {n} أشهر
+ago_short.month.past.m قبل {n} شهرًا
+ago_short.month.past.o قبل شهر واحد
+ago_short.month.past.t قبل شهرين
+ago_short.month.past.x قبل {n} شهر
+ago_short.month.past.z قبل {n} شهر
+ago_short.second.-1 قبل ثانية واحدة
+ago_short.second.-2 قبل ثانيتين
+ago_short.second.0 الآن
+ago_short.second.1 خلال ثانية واحدة
+ago_short.second.2 خلال ثانيتين
+ago_short.second.next.f خلال {n} ثوانٍ
+ago_short.second.next.m خلال {n} ثانية
+ago_short.second.next.o خلال ثانية واحدة
+ago_short.second.next.t خلال ثانيتين
+ago_short.second.next.x خلال {n} ثانية
+ago_short.second.next.z خلال {n} ثانية
+ago_short.second.past.f قبل {n} ثوانٍ
+ago_short.second.past.m قبل {n} ثانية
+ago_short.second.past.o قبل ثانية واحدة
+ago_short.second.past.t قبل ثانيتين
+ago_short.second.past.x قبل {n} ثانية
+ago_short.second.past.z قبل {n} ثانية
+ago_short.week.-1 الأسبوع الماضي
+ago_short.week.-2 قبل أسبوعين
+ago_short.week.0 هذا الأسبوع
+ago_short.week.1 الأسبوع القادم
+ago_short.week.next.f خلال {n} أسابيع
+ago_short.week.next.m خلال {n} أسبوعًا
+ago_short.week.next.o خلال أسبوع واحد
+ago_short.week.next.t خلال {n} أسبوعين
+ago_short.week.next.x خلال {n} أسبوع
+ago_short.week.next.z خلال {n} أسبوع
+ago_short.week.past.f قبل {n} أسابيع
+ago_short.week.past.m قبل {n} أسبوعًا
+ago_short.week.past.o قبل أسبوع واحد
+ago_short.week.past.t قبل أسبوعين
+ago_short.week.past.x قبل {n} أسبوع
+ago_short.week.past.z قبل {n} أسبوع
+ago_short.year.-1 السنة الماضية
+ago_short.year.-2 قبل سنتين
+ago_short.year.0 السنة الحالية
+ago_short.year.1 السنة القادمة
+ago_short.year.2 خلال سنتين
+ago_short.year.next.f خلال {n} سنوات
+ago_short.year.next.m خلال {n} سنة
+ago_short.year.next.o خلال سنة واحدة
+ago_short.year.next.t خلال سنتين
+ago_short.year.next.x خلال {n} سنة
+ago_short.year.next.z خلال {n} سنة
+ago_short.year.past.f قبل {n} سنوات
+ago_short.year.past.m قبل {n} سنة
+ago_short.year.past.o قبل سنة واحدة
+ago_short.year.past.t قبل سنتين
+ago_short.year.past.x قبل {n} سنة
+ago_short.year.past.z قبل {n} سنة
+all_day اليوم كله
+am ص
+area_not_found الغرفة غير موجودة.
+arm ذراع
+arm_away تفعيل (وضع المغادرة)
+arm_custom_bypass تجاوز مخصص
+arm_home تفعيل (وضع المنزل)
+arm_night تفعيل بالليل
+automation.trigger تشغيل الإجراءات
+badge.armed مفعل
+badge.arming جاري التفعيل
+badge.disarmed تعطيل
+badge.home المنزل
+badge.not_home خارج المنزل
+badge.pending معلق
+badge.triggered تشغيل
+badge.unavailable غير متوفر
+badge.unknown غير معروف
+both.long {date} في {time}
+both.short {date}، {time}
+calendar.more +{count} أخرى
+cancel إلغاء
+cancel_all إلغاء الكل
+choose_dashboard اختر لوحة تحكم
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code الرمز
+counter.decrement انقاص
+counter.increment زيادة
+counter.reset اعاده تعيين
+current_humidity {name} الرطوبة الحالية
+current_temperature {name} درجة الحرارة الحالية
+currently حاليا
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M} {y}
+date.numeric {d}‏/{m}‏/{y}
+date.short {d} {B}
+date.weekday {W}، {d} {M}
+date.weekday_short {E}، {d} {B}
+date.year {y}
+day يوم
+delete حذف
+disarm تعطيل
+discovered الأجهزة المكتشفة
+discovered.count.f {count} جهاز للإضافة
+discovered.count.m {count} جهاز للإضافة
+discovered.count.o {count} جهاز للإضافة
+discovered.count.t {count} جهاز للإضافة
+discovered.count.x {count} جهاز للإضافة
+discovered.count.z {count} جهاز للإضافة
+discovered.none لا توجد أجهزة لإضافتها
+distribution.classes يجب أن يكون لجميع الكيانات نفس فئة الجهاز. تم العثور على:
+distribution.domains يجب أن تكون جميع الكيانات من نفس النطاق. تم العثور على:
+distribution.empty أضف الكيانات لعرضها في مخطط التوزيع
+distribution.no_data لا توجد بيانات لعرضها. جميع الكيانات مخفية أو لها قيمة صفر.
+door_confirm هل تريد فعلاً الفتح؟
+door_done أُنجز
+door_open افتح الباب
+duration المدة
+effect مؤثرات
+empty_value (قيمة فارغة)
+energy.all_exported إجمالي الطاقة المصدَّرة: {value} كيلوواط ساعة
+energy.all_imported إجمالي الطاقة المستوردة: {value} كيلوواط ساعة
+energy.balance موازنة طاقة الشبكة
+energy.battery بطارية
+energy.battery_total إجمالي البطارية
+energy.carbon الكهرباء منخفضة الكربون المستهلكة
+energy.carbon_info تُشير هذه البطاقة إلى نسبة الكهرباء التي استهلكها منزلك والتي تم توليدها باستخدام مصادر طاقة غير أحفورية، كالطاقة الشمسية وطاقة الرياح والطاقة النووية. كلما ارتفعت النسبة، كان ذلك أفضل!
+energy.carbon_unknown لم يكن من الممكن حساب كمية الكهرباء منخفضة الكربون المستهلكة
+energy.charged {name} تم شحنه
+energy.consumed تم استهلاك {name}
+energy.cost التكلفة
+energy.discharged {name} تم التفريغ
+energy.energy الاستخدام
+energy.exported تم تصدير {name}
+energy.forecast التوقعات {name}
+energy.gas غاز
+energy.gas_total إجمالي الغاز
+energy.go_to_dashboard انتقل إلى لوحة معلومات الطاقة
+energy.grid شبكة
+energy.grid_total إجمالي الشبكة
+energy.imported {name} تم استيرادها
+energy.last_12_months الأشهر الـ 12 الماضية
+energy.last_30 آخر 30 يوماً
+energy.last_365 آخر 365 يومًا
+energy.last_7 آخر 7 أيام
+energy.loading جار التحميل…
+energy.low_carbon منخفض الكربون
+energy.net_exported صافي الطاقة المُصدَّرة: {value} كيلوواط ساعة
+energy.net_from_grid صافي المستورد من الشبكة
+energy.net_imported صافي الطاقة المستوردة: {value} كيلوواط ساعة
+energy.net_to_grid صافي الصادرات إلى الشبكة
+energy.neutral_info تشير هذه البطاقة إلى استهلاكك للطاقة من الشبكة.
+energy.next التالى
+energy.no_data لا توجد بيانات معروضة. قد يستغرق وصول البيانات الجديدة ما يصل إلى ساعتين بعد تهيئة لوحة معلومات الطاقة الخاصة بك.
+energy.no_data_period لا توجد بيانات لهذه الفترة.
+energy.no_solar لم تقم بإنتاج أي طاقة شمسية
+energy.now الآن
+energy.other أخرى
+energy.other_devices.f {count} other devices
+energy.other_devices.m {count} other devices
+energy.other_devices.o {count} other device
+energy.other_devices.t {count} other devices
+energy.other_devices.x {count} other devices
+energy.other_devices.z {count} other devices
+energy.over_reported استهلاك مُبالغ فيه
+energy.power_used استهلاك
+energy.previous السابق
+energy.production الإنتاج {name}
+energy.select اختر
+energy.solar الطاقة الشمسية
+energy.solar_total مجموع الألواح الشمسية
+energy.solar_used الطاقة الشمسية المستهلكة ذاتيًا
+energy.solar_used_info تشير هذه البطاقة إلى مقدار الطاقة الشمسية التي أنتجتها واستهلكها منزلك بدلاً من تصديرها إلى الشبكة.
+energy.solar_used_unknown تعذَّر احتساب كمية الطاقة الشمسية المستهلكة ذاتيًا
+energy.source مصدر
+energy.sufficiency الاكتفاء الذاتي
+energy.sufficiency_info تشير هذه البطاقة إلى مقدار الكهرباء التي استهلكها منزلك والتي جاءت من مصادر محلية (مثل الألواح الشمسية أو البطاريات).
+energy.sufficiency_unknown تعذَّر حساب مستوى الاكتفاء الذاتي
+energy.sum المجموع
+energy.this_month هذا الشهر
+energy.this_quarter هذا الربع
+energy.this_week هذا الاسبوع
+energy.this_year هذه السنة
+energy.total_costs إجمالي التكاليف
+energy.total_produced إجمالي المنتج {num} كيلوواط/ساعة
+energy.total_used إجمالي المستهلك {num}
+energy.untracked غير متتبع
+energy.untracked_use الاستهلاك غير المتتبع
+energy.usage استخدام الطاقة
+energy.water مياه
+energy.water_total مجموع المياه
+energy.yesterday أمس
+error خطأ
+event.add أضف حدث
+event.adjusted تم تعديل نهاية الحدث لمنع المدة السلبية
+event.all_day طوال اليوم
+event.calendar تقويم
+event.confirm تحديث
+event.delete حذف الحدث
+event.delete_one هل تريد حذف هذا الحدث؟
+event.delete_which هل تريد حذف هذا الحدث فقط ، أم هذا الحدث وجميع الأحداث المستقبلية للحدث؟
+event.duration مدة الحدث غير صالحة. يرجى التحقق من تاريخ البدء والانتهاء.
+event.edit تحرير الحدث
+event.end نهاية:
+event.location الموقع
+event.save حفظ الحدث
+event.start بداية:
+event.title ملخص
+event.update تحديث الحدث
+event.update_which هل تريد تحديث هذا الحدث فقط ، أم هذا الحدث وكل الأحداث المستقبلية للحدث؟
+events_failed تعذر استرداد الأحداث الخاصة بالتقويمات
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+field.area الغرفة
+field.entity اختر كياناً
+first_weekday sat
+half_days true
+high عالي
+hour.12 {i} {a}
+hour.24 {hh}
+installing التثبيت
+last_triggered آخر تشغيل
+legend.less أقل
+legend.more أكثر
+loading_history جارٍ تحميل سجل الحالات…
+loading_statistics جارٍ تحميل الإحصاءات…
+lock قفل
+log.activated تم التفعيل
+log.by بواسطة {name}
+log.by_automation عن طريق الأتمتة: {name}
+log.by_script بواسطة نص برمجي: {name}
+log.by_state حسب تغير الحالة: {name}
+log.command_sent تم إرسال الأمر
+log.detected تم الكشف
+log.devices_gone.f {count} devices used by this card no longer exist.
+log.devices_gone.m {count} devices used by this card no longer exist.
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.t {count} devices used by this card no longer exist.
+log.devices_gone.x {count} devices used by this card no longer exist.
+log.devices_gone.z {count} devices used by this card no longer exist.
+log.empty لم يتم العثور على إدخالات في دفتر السجلات.
+log.event_detected تم رصد حدث
+log.manual_event تم استلام حدث يدوي
+log.pressed تم ضغطه
+log.ran تم تشغيله
+log.responded تم الرد
+log.scanned تم مسحه ضوئيًا
+log.scheduled مُجدول
+log.sent تم الإرسال
+log.spoke تكلم
+log.starting جاري تشغيل Home Assistant
+log.stopping جاري ايقاف Home Assistant
+log.transcribed تم تحويله الى نص
+log.triggered تم التفعيل
+log.updated تم التحديث
+log.via عبر {name}
+low منخفض
+mini.12 {E}، {d}، {i}:{min} {a}
+mini.24 {E}، {d}، {hh}:{min}
+more.aggregate تجميع بيانات كل 5 دقائق
+more.attributes السمات
+more.details التفاصيل
+more.history السجل التاريخي
+more.last_changed وقت آخر تغيير
+more.last_updated وقت آخر تحديث
+more.logbook السجل
+names.B يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر
+names.E الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد
+names.M يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر
+names.N ن|ث|ر|خ|ج|س|ح
+names.W الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت|الأحد
+never أبداً
+night الليل
+no_events أي أحداث لعرض
+no_forecast لا تتوفر بيانات التوقعات
+no_history لم يتم العثور على سجل الحالات.
+no_statistics لم يتم العثور على إحصائيات.
+none لا يوجد
+not_found لم يتم العثور على الكيان
+number.decimal .
+number.from 4
+number.group ,
+number.minus ‎-
+open مفتوح
+overview نظرة عامة
+panel.apps التطبيقات
+panel.calendar تقويم
+panel.climate التكييف
+panel.config إعدادات
+panel.demo عرض توضيحي
+panel.energy طاقة
+panel.history السجل التاريخي
+panel.home نظرة عامة
+panel.light إنارة
+panel.logbook النشاط
+panel.maintenance الصيانة
+panel.map الخريطة
+panel.media_browser الوسائط
+panel.profile الملف الشخصي
+panel.security الأمان
+panel.states نظرة عامة
+panel.todo قوائم المهام
+plural zotffffffffmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmxxxffffffffmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+pm م
+press اضغط
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity النشاط الحالي
+repairs التصليحات
+repairs.count.f {count} مشكلات
+repairs.count.m {count} مشكلات
+repairs.count.o {count} مشكلة
+repairs.count.t {count} مشكلات
+repairs.count.x {count} مشكلات
+repairs.count.z {count} مشكلات
+repairs.none لا توجد مشاكل
+repeat تكرر
+repeat.after بعد
+repeat.count ينتهي بعد
+repeat.daily يومي
+repeat.days أيام
+repeat.end نهاية
+repeat.interval تكرار الفاصل الزمني
+repeat.last انهاء تشغيل
+repeat.monthly شهريا
+repeat.months الشهور
+repeat.never أبداً
+repeat.none لا تكرار
+repeat.on تكرر شهريا
+repeat.times تكرارات
+repeat.until تشغيل
+repeat.weekly أسبوعي
+repeat.weeks أسابيع
+repeat.yearly سنوي
+rule.and و
+rule.day يوم
+rule.days أيام
+rule.every كل
+rule.for ل
+rule.in في
+rule.last الاخير
+rule.month شهر
+rule.months الشهور
+rule.on على
+rule.on_the على الـ
+rule.time الوقت
+rule.times الأوقات
+rule.until حتى
+rule.week أسبوع
+rule.weekday يوم من أيام الأسبوع
+rule.weekdays أيام الأسبوع
+rule.weeks أسابيع
+rule.year عام
+rule.years سنين
+run شغل
+script.fields تشغيل البرنامج النصي
+script.idle خامل
+script.parallel {active} قيد التشغيل...
+script.queued {queued} في قائمة الانتظار
+script.running قيد التشغيل...
+seconds.24 {hh}:{min}:{sec}
+set_date تحديد التاريخ
+settings.automation الأتمتة
+settings.devices الأجهزة
+settings.entities الكيانات
+settings.integrations تكاملات
+settings.scene مشاهد
+settings.script النصوص البرمجية
+sound_mode وضع الصوت
+source مصدر
+source_history المصدر: التاريخ
+source_stats المصدر: الإحصاءات الطويلة الأجل.
+statistic.change تغيير
+statistic.max الحد الأقصى
+statistic.mean المتوسط
+statistic.min د
+statistic.state الحالة
+statistic.sum مجموع
+style.full {W}، {d} {M} {y}
+style.long {d} {M} {y}
+style.medium {dd}‏/{mm}‏/{y}
+style.short {d}‏/{m}‏/{y}
+summary.alarms.count.f {count} غير مؤمنة
+summary.alarms.count.m {count} غير مؤمنة
+summary.alarms.count.o {count} غير مؤمن
+summary.alarms.count.t {count} غير مؤمنة
+summary.alarms.count.x {count} غير مؤمنة
+summary.alarms.count.z {count} غير مؤمنة
+summary.alerts.count.f {count} active alerts
+summary.alerts.count.m {count} active alerts
+summary.alerts.count.o {count} active alert
+summary.alerts.count.t {count} active alerts
+summary.alerts.count.x {count} active alerts
+summary.alerts.count.z {count} active alerts
+summary.batteries.count.f {count} بطاريات منخفضة
+summary.batteries.count.m {count} بطاريات منخفضة
+summary.batteries.count.o {count} بطارية منخفضة
+summary.batteries.count.t {count} بطاريات منخفضة
+summary.batteries.count.x {count} بطاريات منخفضة
+summary.batteries.count.z {count} بطاريات منخفضة
+summary.energy طاقة اليوم
+summary.light.count.f {count} مضاءة
+summary.light.count.m {count} مضاءة
+summary.light.count.o {count} مضاء
+summary.light.count.t {count} مضاءة
+summary.light.count.x {count} مضاءة
+summary.light.count.z {count} مضاءة
+summary.light.none إطفاء الكل
+summary.locks.count.f {count} مفتوحة
+summary.locks.count.m {count} مفتوحة
+summary.locks.count.o {count} مفتوح
+summary.locks.count.t {count} مفتوحة
+summary.locks.count.x {count} مفتوحة
+summary.locks.count.z {count} مفتوحة
+summary.maintenance.none كل شيء على ما يرام
+summary.media_players مشغلات الوسائط
+summary.media_players.count.f {count} قيد التشغيل
+summary.media_players.count.m {count} قيد التشغيل
+summary.media_players.count.o {count} قيد التشغيل
+summary.media_players.count.t {count} قيد التشغيل
+summary.media_players.count.x {count} قيد التشغيل
+summary.media_players.count.z {count} قيد التشغيل
+summary.media_players.none لا يوجد وسائط قيد التشغيل
+summary.persons التواجد
+summary.persons.count.f {count} أشخاص منزل
+summary.persons.count.m {count} أشخاص منزل
+summary.persons.count.o {count} شخص منزل
+summary.persons.count.t {count} أشخاص منزل
+summary.persons.count.x {count} أشخاص منزل
+summary.persons.count.z {count} أشخاص منزل
+summary.persons.none لا أحد في المنزل
+summary.problems.count.f {count} problems
+summary.problems.count.m {count} problems
+summary.problems.count.o {count} problem
+summary.problems.count.t {count} problems
+summary.problems.count.x {count} problems
+summary.problems.count.z {count} problems
+summary.security.none كل شيء آمن
+summary.unavailable.count.f {count} أجهزة غير متاحة
+summary.unavailable.count.m {count} أجهزة غير متاحة
+summary.unavailable.count.o {count} جهاز غير متاح
+summary.unavailable.count.t {count} أجهزة غير متاحة
+summary.unavailable.count.x {count} أجهزة غير متاحة
+summary.unavailable.count.z {count} أجهزة غير متاحة
+summary.warnings.count.f {count} warnings
+summary.warnings.count.m {count} warnings
+summary.warnings.count.o {count} warning
+summary.warnings.count.t {count} warnings
+summary.warnings.count.x {count} warnings
+summary.warnings.count.z {count} warnings
+sun.azimuth زاوية الشمس
+sun.elevation ارتفاع
+sun.rising تشرق
+sun.setting ضبط
+target الهدف
+target_humidity {name} الرطوبة المستهدفة
+target_temperature {name} درجة الحرارة المستهدفة
+target_temperature_mode {name} درجة الحرارة المستهدفة {mode}
+task.delete حذف العنصر
+task.description وصف
+task.due تاريخ الاستحقاق:
+task.edit تعديل العناصر
+task.name اسم المهمة
+task.pick حدد التاريخ
+task.question هل تريد حذف هذا العنصر؟
+task.required لم يتم ملء جميع الحقول المطلوبة
+task.save حفظ العنصر
+time.24 {hh}:{min}
+timer.finish انتهى
+timer.pause إيقاف مؤقت
+timer.set تعيين
+timer.start بداية
+today اليوم
+todo.remove إزالة العناصر المكتملة؟
+todo.remove.f سيتم إزالة{count} عناصر بشكل نهائي من قائمة المهام.
+todo.remove.m سيتم إزالة{count} عناصر بشكل نهائي من قائمة المهام.
+todo.remove.o سيتم إزالة{count} عنصر بشكل نهائي من قائمة المهام.
+todo.remove.t سيتم إزالة{count} عناصر بشكل نهائي من قائمة المهام.
+todo.remove.x سيتم إزالة{count} عناصر بشكل نهائي من قائمة المهام.
+todo.remove.z سيتم إزالة{count} عناصر بشكل نهائي من قائمة المهام.
+todo_add إضافة عنصر
+todo_clear إزالة العناصر المكتملة
+todo_empty ليس لديك أي مهام عليك القيام بها!
+todo_no_status لا توجد حالة
+todo_open نشط
+todo_reorder إعادة ترتيب العناصر
+todo_reorder_end الخروج من وضع إعادة الترتيب
+toggle.all تشغيل الكل
+toggle.none إيقاف الكل
+toggle.some.f {on_count} من {total_count} في
+toggle.some.m {on_count} من {total_count} في
+toggle.some.o {on_count} من {total_count} في
+toggle.some.t {on_count} من {total_count} في
+toggle.some.x {on_count} من {total_count} في
+toggle.some.z {on_count} من {total_count} في
+tomorrow غداً
+unavailable غير متوفر
+unit.day.f {n} أيام
+unit.day.m {n} يومًا
+unit.day.o يوم
+unit.day.t يومان
+unit.day.x {n} يوم
+unit.day.z {n} يوم
+unit.hour.f {n} ساعات
+unit.hour.m {n} ساعة
+unit.hour.o ساعة
+unit.hour.t ساعتان
+unit.hour.x {n} ساعة
+unit.hour.z {n} ساعة
+unit.minute.f {n} دقائق
+unit.minute.m {n} دقيقة
+unit.minute.o دقيقة
+unit.minute.t دقيقتان
+unit.minute.x {n} دقيقة
+unit.minute.z {n} دقيقة
+unit.month.f {n} أشهر
+unit.month.m {n} شهرًا
+unit.month.o شهر
+unit.month.t شهران
+unit.month.x {n} شهر
+unit.month.z {n} شهر
+unit.second.f {n} ثوان
+unit.second.m {n} ثانية
+unit.second.o ثانية
+unit.second.t ثانيتان
+unit.second.x {n} ثانية
+unit.second.z {n} ثانية
+unit.week.f {n} أسابيع
+unit.week.m {n} أسبوعًا
+unit.week.o أسبوع
+unit.week.t أسبوعان
+unit.week.x {n} أسبوع
+unit.week.z {n} أسبوع
+unit.year.f {n} سنوات
+unit.year.m {n} سنة
+unit.year.o سنة
+unit.year.t سنتان
+unit.year.x {n} سنة
+unit.year.z {n} سنة
+units.2 {1} و{2}
+units.3 {1}، و{2}، و{3}
+unknown غير معروف
+unlock فتح
+update.announcement اقرأ إعلان الإصدار
+update.automatic تم تفعيل التحديثات التلقائية لهذا العنصر؛ لذا لا يمكنك تخطيها. يمكنك تثبيت هذا التحديث الآن أو الانتظار حتى يقوم Home Assistant بتثبيته تلقائيًا.
+update.backup انشاء نسخة احتياطية
+update.clear مسح تم التخطي
+update.install تحديث
+update.keep_backup احتفظ بنسخة احتياطية من الإصدار الأخير
+update.restore لاستعادة إصدار رقم {version} بسهولة
+update.skip تخطي
+updates تحديثات
+updates.count.f {count} تتوفر تحديثات
+updates.count.m {count} تتوفر تحديثات
+updates.count.o {count} يتوفر تحديث
+updates.count.t {count} تتوفر تحديثات
+updates.count.x {count} تتوفر تحديثات
+updates.count.z {count} تتوفر تحديثات
+updates.none لا يوجد تحديثات
+wind.e شرق
+wind.ene شرق شمال شرقي
+wind.ese شرق جنوب شرقي
+wind.n شمال
+wind.ne شمال شرق
+wind.nne شمال شمال شرقي
+wind.nnw شمال شمال غربي
+wind.nw شمال غرب
+wind.s جنوب
+wind.se جنوب شرق
+wind.sse جنوب جنوب شرقي
+wind.ssw جنوب جنوب غربي
+wind.sw جنوب غرب
+wind.w غرب
+wind.wnw غرب شمال غربي
+wind.wsw غرب جنوب غربي
+yesterday أمس

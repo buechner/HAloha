@@ -901,7 +901,8 @@ impl Builder<'_> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn press(&mut self, area: Rect, back: Color, ink: Color, icon: &str, size: f32, labels: Canvas, press: Option<Press>, dial: Option<DialSpec>) {
+    pub(crate) fn press(&mut self, area: Rect, back: Color, ink: Color, icon: &str, size: f32, mut labels: Canvas, press: Option<Press>, dial: Option<DialSpec>) {
+        self.turn(&mut labels, area.w);
         let tappable = press.is_some();
         let actions = Actions { tap: none(), hold: none(), icon_tap: none(), icon_hold: none(), press, dial, ..Default::default() };
         self.push(Kind::Option, area, |item| {
@@ -1169,6 +1170,7 @@ impl Builder<'_> {
         let mut labels = Canvas::default();
         labels.text(&text, area.w / 2.0, area.h / 2.0, 14.0, color, true, Align::Center);
         let track = self.track();
+        self.turn(&mut labels, area.w);
         self.passive(Kind::Pill, area, |item| {
             item.color = track;
             item.key = labels.key().into();

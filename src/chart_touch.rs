@@ -168,6 +168,8 @@ impl Builder<'_> {
     pub(crate) fn probe(&mut self, chart: &Key, area: Rect, tip: Option<Tip>) {
         self.push(Kind::Probe, area, |_| {}, Actions { press: Some(Press::Probe(chart.clone())), ..quiet() });
         if let (Some(at), Some(tip)) = (self.probed(chart), tip) {
+            // The window is placed as if the page were not turned around yet.
+            let (area, at) = if self.mirrored() { (self.steadied(area), (area.w - at.0, at.1)) } else { (area, at) };
             self.tip(area, at, tip);
         }
     }
@@ -177,7 +179,7 @@ impl Builder<'_> {
     }
 
     /// Shows a small window with values, above everything else.
-    fn tip(&mut self, chart: Rect, at: (f32, f32), Tip { place, marks, lines }: Tip) {
+    fn tip(&mut self, chart: Rect, at: (f32, f32), Tip { place, mut marks, lines }: Tip) {
         if lines.is_empty() {
             return;
         }
@@ -201,6 +203,7 @@ impl Builder<'_> {
             let left = if line.centered { EDGE + (inner - width) / 2.0 } else { EDGE + line.indent() };
             canvas.styled(text, left, middle, FONT, palette.text, line.face());
         }
+        marks.keep(Default::default(), Rect { x: 0.0, ..chart });
         self.tips.push((chart, marks));
         self.tips.push((Rect { x, y, w, h }, canvas));
     }

@@ -54,7 +54,7 @@ display, create a separate user without administrator rights.
 | --- | --- |
 | Cards | tile, heading, button (also as `entity-button`), entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, activity (`logbook`), clock, date, entity filter, shortcut, alert, to-do list (also as `shopping-list`), timer list, webpage (pictures and camera streams only), toggle group, home summary, repairs, updates, discovered devices, empty state, distribution, plant status, energy (date selection, distribution, usage, solar, gas and water graph, sources table, the two devices graphs, grid balance, sankey, the four gauges), power sources graph, power, water and gas sankey, water and gas flow sankey, grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
-| Languages | texts, dates, numbers and plurals in 60 languages of Home Assistant, which are all but those written from right to left, with `language` in the configuration or `--language fr`. Where its translation has gaps, the text is in English |
+| Languages | texts, dates, numbers and plurals in all 64 languages of Home Assistant, with `language` in the configuration or `--language fr`. Where its translation has gaps, the text is in English. In Arabic, Hebrew, Persian and Urdu the pages are mirrored as in the original, and Persian has its own calendar |
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; a double tap zooms into the time around it, with a slider below to move on, and a second one shows all again; the arrow beside the title opens the graph in a large window |
 | Features of tiles and thermostats | all sliders, mode rows, menus, buttons, favourites, bar gauge, trend graph, `date-set` and the forecasts of temperature and precipitation, and `area-controls` on area cards; lock and alarm codes; below the text or beside it |
 | Details window | state and switch; brightness, colour, position, temperature, modes, volume and similar for lights, covers, valves, fans, thermostats, water heaters, humidifiers, media players and numbers; fields to change numbers, dates, times, selections and texts; running automations, and scripts with their fields, counting, starting timers for a typed duration or with their presets, installing and skipping updates with their release notes and a backup; the members of groups and scenes, with a slider for a whole group, the next events of a calendar, the times of the sun, and the picture of a camera or image; the history of the last day, for sensors at once and for others by a button at the top; below it the activity of that day, where a tap shows who or what caused it; the ID, times and all attributes by the other button |
@@ -90,11 +90,9 @@ No rush, we are on island time. These are still missing or differ from the origi
 - To-do list: while an item is moved, a long list does not scroll by itself
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features of custom cards
-- Languages that are written from right to left (Arabic, Hebrew, Persian and Urdu): names appear, but the texts of the
-  viewer itself and dates are in English, and the pages are not mirrored. A few texts
-  that only the viewer has are translated to German alone. The demo has English names in every language
-- The keyboard on the screen has no letters for Asian languages, Armenian and Georgian. Typing Chinese,
-  Japanese or Korean needs an input method, which a device without a desktop does not have
+- A few texts that only the viewer has are translated to German alone. The demo has English names in every language
+- The keyboard on the screen has no letters for Asian languages, Armenian, Georgian,
+  Arabic, Hebrew, Persian and Urdu. Typing Chinese, Japanese or Korean needs an input method, which a device without a desktop does not have
 - Times are those of the time zone of
   this computer, also if the profile in Home Assistant is set to the time zone of the server
 - History and statistics graph: the arrow beside the title opens a large

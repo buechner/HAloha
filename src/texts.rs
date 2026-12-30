@@ -10,10 +10,10 @@ macro_rules! files {
 }
 
 /// Each language with lines of a key and its text, sorted by key.
-static FILES: [(&str, &str); 60] = files! {
-    "af" "bg" "bn" "bs" "ca" "cs" "cy" "da" "de" "el" "en" "en-GB" "eo" "es" "es-419" "et" "eu" "fi" "fr" "fy" "ga" "gl"
-    "gsw" "hi" "hr" "hu" "hy" "id" "is" "it" "ja" "ka" "ko" "lb" "lt" "lv" "mk" "ml" "nb" "nl" "nn" "pl" "pt" "pt-BR" "ro"
-    "ru" "sk" "sl" "sq" "sr" "sr-Latn" "sv" "ta" "te" "th" "tr" "uk" "vi" "zh-Hans" "zh-Hant"
+static FILES: [(&str, &str); 64] = files! {
+    "af" "ar" "bg" "bn" "bs" "ca" "cs" "cy" "da" "de" "el" "en" "en-GB" "eo" "es" "es-419" "et" "eu" "fa" "fi" "fr" "fy" "ga" "gl"
+    "gsw" "he" "hi" "hr" "hu" "hy" "id" "is" "it" "ja" "ka" "ko" "lb" "lt" "lv" "mk" "ml" "nb" "nl" "nn" "pl" "pt" "pt-BR" "ro"
+    "ru" "sk" "sl" "sq" "sr" "sr-Latn" "sv" "ta" "te" "th" "tr" "uk" "ur" "vi" "zh-Hans" "zh-Hant"
 };
 
 #[cfg(test)]
@@ -96,7 +96,7 @@ mod tests {
         assert_eq!((of("de-AT"), of("pt_BR"), of("no")), (of("de"), of("pt-BR"), of("nb")));
         assert_eq!((of("zh"), of("zh-CN"), of("zh_TW"), of("zh-Hant-HK")), (of("zh-Hans"), of("zh-Hans"), of("zh-Hant"), of("zh-Hant")));
         assert!(of("zh-Hans") != of("zh-Hant"));
-        assert!(of("pt-BR") != of("pt") && of("ar").is_none() && of("").is_none());
+        assert!(of("pt-BR") != of("pt") && of("xx").is_none() && of("").is_none());
     }
 
     #[test]

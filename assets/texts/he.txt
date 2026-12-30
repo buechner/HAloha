@@ -1,0 +1,603 @@
+activate הפעלה
+ago.day.-1 אתמול
+ago.day.-2 שלשום
+ago.day.0 היום
+ago.day.1 מחר
+ago.day.2 מחרתיים
+ago.day.next.o בעוד יום ({n})
+ago.day.next.t בעוד יומיים ({n})
+ago.day.next.x בעוד {n} ימים
+ago.day.past.o לפני יום אחד ({n})
+ago.day.past.t לפני יומיים ({n})
+ago.day.past.x לפני {n} ימים
+ago.hour.0 בשעה זו
+ago.hour.next.o בעוד שעה ({n})
+ago.hour.next.t בעוד שעתיים ({n})
+ago.hour.next.x בעוד {n} שעות
+ago.hour.past.o לפני שעה ({n})
+ago.hour.past.t לפני שעתיים ({n})
+ago.hour.past.x לפני {n} שעות
+ago.minute.0 בדקה זו
+ago.minute.next.o בעוד דקה ({n})
+ago.minute.next.t בעוד {n} דקות
+ago.minute.next.x בעוד {n} דקות
+ago.minute.past.o לפני דקה ({n})
+ago.minute.past.t לפני {n} דקות
+ago.minute.past.x לפני {n} דקות
+ago.month.-1 החודש שעבר
+ago.month.0 החודש
+ago.month.1 החודש הבא
+ago.month.next.o בעוד חודש ({n})
+ago.month.next.t בעוד חודשיים ({n})
+ago.month.next.x בעוד {n} חודשים
+ago.month.past.o לפני חודש ({n})
+ago.month.past.t לפני חודשיים ({n})
+ago.month.past.x לפני {n} חודשים
+ago.second.-1 לפני שנייה
+ago.second.-2 לפני שתי שניות
+ago.second.0 עכשיו
+ago.second.2 בעוד שתי שניות
+ago.second.next.o בעוד שנייה ({n})
+ago.second.next.t בעוד שתי שניות
+ago.second.next.x בעוד {n} שניות
+ago.second.past.o לפני שנייה
+ago.second.past.t לפני שתי שניות
+ago.second.past.x לפני {n} שניות
+ago.week.-1 השבוע שעבר
+ago.week.0 השבוע
+ago.week.1 השבוע הבא
+ago.week.next.o בעוד שבוע ({n})
+ago.week.next.t בעוד שבועיים ({n})
+ago.week.next.x בעוד {n} שבועות
+ago.week.past.o לפני שבוע ({n})
+ago.week.past.t לפני שבועיים ({n})
+ago.week.past.x לפני {n} שבועות
+ago.year.-1 השנה שעברה
+ago.year.-2 לפני שנתיים
+ago.year.0 השנה
+ago.year.1 השנה הבאה
+ago.year.2 בעוד שנתיים
+ago.year.next.o בעוד שנה
+ago.year.next.t בעוד שנתיים
+ago.year.next.x בעוד {n} שנים
+ago.year.past.o לפני שנה
+ago.year.past.t לפני שנתיים
+ago.year.past.x לפני {n} שנים
+ago_short.day.-1 אתמול
+ago_short.day.-2 שלשום
+ago_short.day.0 היום
+ago_short.day.1 מחר
+ago_short.day.2 מחרתיים
+ago_short.day.next.o בעוד יום אחד ({n})
+ago_short.day.next.t בעוד יומיים ({n})
+ago_short.day.next.x בעוד {n} ימים
+ago_short.day.past.o לפני יום אחד ({n})
+ago_short.day.past.t לפני יומיים ({n})
+ago_short.day.past.x לפני {n} ימים
+ago_short.hour.0 בשעה זו
+ago_short.hour.next.o בעוד שעה ({n})
+ago_short.hour.next.t בעוד שעתיים ({n})
+ago_short.hour.next.x בעוד {n} שע׳
+ago_short.hour.past.o לפני שע׳ ({n})
+ago_short.hour.past.t לפני שעתיים ({n})
+ago_short.hour.past.x לפני {n} שע׳
+ago_short.minute.0 דקה זו
+ago_short.minute.next.o בעוד דק׳ ({n})
+ago_short.minute.next.t בעוד {n} דק׳
+ago_short.minute.next.x בעוד {n} דק׳
+ago_short.minute.past.o לפני דק׳ ({n})
+ago_short.minute.past.t לפני {n} דק׳
+ago_short.minute.past.x לפני {n} דק׳
+ago_short.month.-1 החודש שעבר
+ago_short.month.0 החודש
+ago_short.month.1 החודש הבא
+ago_short.month.next.o בעוד חודש ({n})
+ago_short.month.next.t בעוד חודשיים ({n})
+ago_short.month.next.x בעוד {n} חודשים
+ago_short.month.past.o לפני חודש ({n})
+ago_short.month.past.t לפני חודשיים ({n})
+ago_short.month.past.x לפני {n} חודשים
+ago_short.second.-2 לפני שתי שנ׳
+ago_short.second.0 עכשיו
+ago_short.second.next.o בעוד שנ׳ ({n})
+ago_short.second.next.t בעוד {n} שנ׳
+ago_short.second.next.x בעוד {n} שנ׳
+ago_short.second.past.o לפני שנ׳ ({n})
+ago_short.second.past.t לפני שתי שנ׳
+ago_short.second.past.x לפני {n} שנ׳
+ago_short.week.-1 השבוע שעבר
+ago_short.week.0 השבוע
+ago_short.week.1 השבוע הבא
+ago_short.week.next.o בעוד שב׳ ({n})
+ago_short.week.next.t בעוד שבועיים ({n})
+ago_short.week.next.x בעוד {n} שב׳
+ago_short.week.past.o לפני שב׳ ({n})
+ago_short.week.past.t לפני שבועיים ({n})
+ago_short.week.past.x לפני {n} שב׳
+ago_short.year.-1 השנה שעברה
+ago_short.year.0 השנה
+ago_short.year.1 השנה הבאה
+ago_short.year.next.o בעוד שנה
+ago_short.year.next.t בעוד שנתיים ({n})
+ago_short.year.next.x בעוד {n} שנים
+ago_short.year.past.o לפני שנה ({n})
+ago_short.year.past.t לפני שנתיים ({n})
+ago_short.year.past.x לפני {n} שנים
+all_day כל היום
+am AM
+area_not_found מרחב לא נמצא.
+arm דרוך
+arm_away דרוך לא בבית
+arm_custom_bypass מעקף מותאם אישית
+arm_home דרוך בבית
+arm_night דריכה לילית
+arm_vacation דריכה - חופשה
+attribute.assumed_state מצב משוער
+attribute.attribution ייחוס
+attribute.device_class מחלקת מכשיר
+attribute.entity_picture תמונת ישות
+attribute.friendly_name שם ידידותי
+attribute.icon סמליל
+attribute.supported_features תכונות נתמכות
+attribute.unit_of_measurement יחידת מידה
+automation.trigger הרץ פעולות
+badge.armed דרוך
+badge.arming דורך
+badge.disarmed לא דרוך
+badge.home בית
+badge.not_home בחוץ
+badge.pending ממתין
+badge.triggered מופעל
+badge.unavailable לא זמין
+badge.unknown לא ידוע
+both.long {date} בשעה {time}
+both.short {date}, {time}
+calendar.failed לא ניתן לטעון אירועים עבור לוח שנה זה
+calendar.more +{count} נוספים
+calendar.none אין אירועים ב-7 הימים הקרובים
+calendar.upcoming אירועים קרובים
+cancel ביטול
+cancel_all ביטול הכל
+choose_dashboard בחירת לוח מחוונים
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code קוד
+counter.decrement הקטנה
+counter.increment הגדלה
+counter.reset איפוס
+current_humidity {name} לחות נוכחית
+current_temperature {name} טמפרטורה נוכחית
+currently כעת
+date.long {d} ב{M} {y}
+date.medium {d} ב{B} {y}
+date.month {M} {y}
+date.numeric {d}.{m}.{y}
+date.short {d} ב{B}
+date.weekday {W}, {d} ב{M}
+date.weekday_short {E}, {d} ב{B}
+date.year {y}
+day יום
+delete מחיקה
+disarm לא דרוך
+discovered מכשירים שהתגלו
+discovered.count.o {count} מכשיר להוספה
+discovered.count.t {count} מכשירים להוספה
+discovered.count.x {count} מכשירים להוספה
+discovered.none אין מכשירים להוספה
+distribution.classes כל הישויות חייבות להיות בעלות אותה מחלקת מכשיר. נמצא:
+distribution.domains כל הישויות חייבות להיות מאותו דומיין. נמצא:
+distribution.empty הוספת ישויות להצגה בתרשים ההתפלגות
+distribution.no_data אין נתונים להצגה. כל הישויות מוסתרות או בעלות ערך אפס.
+door_confirm באמת לפתוח?
+door_done בוצע
+door_open פתיחת דלת
+duration משך זמן
+effect אפקט
+empty_value (ערך ריק)
+energy.all_exported סך כל האנרגיה שיוצאה: {value} קוט"ש
+energy.all_imported סך האנרגיה שיובאה: {value} קוט"ש
+energy.balance מאזן אנרגיה ברשת
+energy.battery סוללה
+energy.battery_total סך הכל סוללה
+energy.carbon צריכת חשמל דלת פחמן
+energy.carbon_info כרטיס זה מציין כמה מהחשמל שצרך הבית שלך נוצר באמצעות דלקים לא מאובנים כמו שמש, רוח וגרעין. כמה שיותר גבוה, יותר טוב!
+energy.carbon_unknown לא ניתן היה לחשב צריכת חשמל דלת פחמן
+energy.charged {name} טעון
+energy.combine איחוד מקורות
+energy.consumed צריכת {name}
+energy.cost עלות
+energy.discharged {name} נפרקה
+energy.energy אנרגיה
+energy.exported {name} מיוצא
+energy.forecast תחזית {name}
+energy.gas גז
+energy.gas_total סה"כ גז
+energy.go_to_dashboard עבור אל לוח המחוונים של האנרגיה
+energy.grid רשת
+energy.grid_total סה"כ רשת
+energy.imported {name} מיובא
+energy.last_12_months 12 חודשים אחרונים
+energy.last_30 30 ימים אחרונים
+energy.last_365 365 הימים האחרונים
+energy.last_7 7 ימים אחרונים
+energy.loading טוען…
+energy.low_carbon דל פחמן
+energy.net_exported אנרגיה שיוצאה נטו: {value} קוט"ש
+energy.net_from_grid יבוא נטו מהרשת
+energy.net_imported אנרגיה שיובאה נטו: {value} קוט"ש
+energy.net_to_grid ייצוא נטו לרשת
+energy.neutral_info כרטיס זה מציין את צריכת האנרגיה שלך ברשת.
+energy.next הבא
+energy.no_data אין נתונים להצגה. ייתכן שיחלפו עד שעתיים עד שנתונים חדשים יגיעו לאחר קביעת התצורה של לוח המחוונים לאנרגיה.
+energy.no_data_period אין נתונים לתקופה זו.
+energy.no_solar לא ייצרת שום אנרגיה סולארית
+energy.now כעת
+energy.other אחר
+energy.other_devices.o מכשיר נוסף
+energy.other_devices.t {count} מכשירים נוספים
+energy.other_devices.x {count} מכשירים נוספים
+energy.over_reported צריכת יתר מדווחת
+energy.power_used צריכה
+energy.previous הקודם
+energy.production הפקה {name}
+energy.select בחירה
+energy.solar סולארי
+energy.solar_total סה"כ סולארי
+energy.solar_used צריכת אנרגיה סולארית עצמית
+energy.solar_used_info כרטיס זה מציין כמה מהאנרגיה הסולארית שיצרתם נוצלה על ידי ביתכם במקום להיות מיוצאת לרשת החשמל.
+energy.solar_used_unknown לא היתה אפשרות לחשב צריכת אנרגיה סולארית עצמית
+energy.source מקור
+energy.sufficiency ספיקה עצמית
+energy.sufficiency_info כרטיס זה מציין כמה מהחשמל שצרך הבית שלך הגיע ממקורות באתר (כגון פאנלים סולאריים או סוללות).
+energy.sufficiency_unknown לא ניתן היה לחשב ספיקה עצמית
+energy.sum סה"כ
+energy.this_month החודש
+energy.this_quarter הרבעון
+energy.this_week השבוע
+energy.this_year השנה
+energy.total_costs מחיר כולל
+energy.total_produced סה״כ מיוצר {num} קוט"ש
+energy.total_used סך הכל {num}
+energy.untracked ללא מעקב
+energy.untracked_use צריכה לא מנוטרת
+energy.usage אנרגיה
+energy.water מים
+energy.water_total סך הכל מים
+energy.yesterday אתמול
+error שגיאה
+event.add הוספת אירוע
+event.adjusted סיום האירוע הותאם כדי למנוע משך שלילי
+event.all_day כל היום
+event.calendar לוח שנה
+event.confirm עדכון
+event.delete מחיקת אירוע
+event.delete_one האם ברצונך למחוק אירוע זה?
+event.delete_which אילו אירועים ברצונך למחוק?
+event.duration משך האירוע אינו חוקי. נא לבדוק את תאריך ההתחלה והסיום.
+event.edit עריכת אירוע
+event.end סיום:
+event.future אירוע זה וכל האירועים העתידיים
+event.location מיקום
+event.save שמירת אירוע
+event.start התחלה:
+event.this רק האירוע הזה
+event.title תקציר
+event.update עדכון אירוע
+event.update_which אילו אירועים ברצונך לעדכן?
+events_failed לא היתה אפשרות לאחזר אירועים עבור לוחות שנה
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+field.area מרחב
+field.entity בחירת ישות
+first_weekday sun
+half_days false
+high גבוה
+hour.12 ‏{i} {a}
+hour.24 {hh}
+installing מתקין
+last_triggered הפעלה אחרונה
+legend.less פחות
+legend.more עוד
+loading_history טוען היסטוריה…
+loading_statistics טוען סטטיסטיקה…
+lock נעילה
+log.activated הופעל
+log.by באמצעות {name}
+log.by_automation באמצעות אוטומציה: {name}
+log.by_script באמצעות סקריפט: {name}
+log.by_state באמצעות שינוי מצב: {name}
+log.command_sent פקודה נשלחה
+log.detected זוהה
+log.devices_gone.o מכשיר שכרטיס זה משתמש בו כבר אינו קיים.
+log.devices_gone.t {count} מכשירים שכרטיס זה משתמש בהם כבר אינם קיימים.
+log.devices_gone.x {count} מכשירים שכרטיס זה משתמש בהם כבר אינם קיימים.
+log.empty לא נמצאה פעילות.
+log.event_detected זוהה אירוע
+log.manual_event התקבל אירוע ידני
+log.no_cause לא נרשמה סיבה לפעילות זו.
+log.pressed נלחץ
+log.ran הריץ
+log.responded הגיב
+log.scanned נסרק
+log.scheduled מתוזמן
+log.sent נשלח
+log.spoke דיבר
+log.starting Home Assistant מתחיל
+log.stopping Home Assistant עוצר
+log.transcribed תומלל
+log.triggered הופעל
+log.updated עודכן
+log.via באמצעות {name}
+low נמוך
+mini.12 {E} ה-{d}, {i}:{min} {a}
+mini.24 {E} ה-{d}, {hh}:{min}
+more.aggregate 5 דקות מצטברות
+more.attributes תכונות
+more.details פרטים
+more.entity ישות
+more.history היסטוריה
+more.last_changed שינוי אחרון
+more.last_updated עודכן לאחרונה
+more.logbook פעילות
+more.state מצב
+names.B ינו׳|פבר׳|מרץ|אפר׳|מאי|יוני|יולי|אוג׳|ספט׳|אוק׳|נוב׳|דצמ׳
+names.E יום ב׳|יום ג׳|יום ד׳|יום ה׳|יום ו׳|שבת|יום א׳
+names.M ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר
+names.N ב׳|ג׳|ד׳|ה׳|ו׳|ש׳|א׳
+names.W יום שני|יום שלישי|יום רביעי|יום חמישי|יום שישי|יום שבת|יום ראשון
+never לעולם לא
+night לילה
+no_events אין אירועים להצגה
+no_forecast אין נתוני תחזית זמינים
+no_history לא נמצאה היסטוריה
+no_statistics לא נמצאו נתונים סטטיסטיים.
+none ללא
+not_found הישות לא נמצאה
+number.decimal .
+number.from 4
+number.group ,
+number.minus ‎-
+open פתוח
+overview ראשי
+panel.apps יישומים
+panel.calendar לוח שנה
+panel.climate אקלים
+panel.config הגדרות
+panel.demo הדגמה
+panel.energy אנרגיה
+panel.history היסטוריה
+panel.home ראשי
+panel.light תאורה
+panel.logbook פעילות
+panel.maintenance תחזוקה
+panel.map מפה
+panel.media_browser מדיה
+panel.profile פרופיל
+panel.security אבטחה
+panel.states ראשי
+panel.todo רשימות מטלות
+plural xotxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+preparing מתכונן
+presets קבועות מראש
+press לחיצה
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} ב{B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+remote.activity פעילות נוכחית
+repairs תיקונים
+repairs.count.o {count} בעיה
+repairs.count.t {count} בעיות
+repairs.count.x {count} בעיות
+repairs.none אין בעיות
+repeat חזרה
+repeat.after אחרי
+repeat.count מסתיים לאחר
+repeat.daily יומי
+repeat.days ימים
+repeat.end סיום
+repeat.interval מרווח זמן לחזרה
+repeat.last מסתיים ב
+repeat.monthly חודשי
+repeat.months חודשים
+repeat.never אף פעם
+repeat.none ללא חזרה
+repeat.on חזרה מדי חודש
+repeat.times התרחשויות
+repeat.until ב
+repeat.weekly שבועי
+repeat.weeks שבועות
+repeat.yearly שנתי
+rule.and וגם
+rule.day יום
+rule.days ימים
+rule.every כל
+rule.for למשך
+rule.in ב
+rule.last אחרון
+rule.month חודש
+rule.months חודשים
+rule.on על
+rule.on_the על
+rule.time זמן
+rule.times זמנים
+rule.until עד
+rule.week שבוע
+rule.weekday יום חול
+rule.weekdays ימי חול
+rule.weeks שבועות
+rule.year שנה
+rule.years שנים
+run ריצה
+script.fields הפעלת סקריפט
+script.idle ממתין
+script.parallel {active} פועל...
+script.queued {queued} בתור
+script.running פועל...
+seconds.24 {h}:{min}:{sec}
+set_date קביעת תאריך
+settings.automation אוטומציות
+settings.devices מכשירים
+settings.entities ישויות
+settings.integrations שילובים
+settings.scene סצנות
+settings.script סקריפטים
+settings.tools כלים
+sound_mode מצב קול
+source מקור
+source_history מקור: היסטוריה
+source_stats מקור: סטטיסטיקה ארוכת טווח
+statistic.change שינוי
+statistic.max מקסימום
+statistic.mean ממוצע
+statistic.min מינימום
+statistic.state מצב
+statistic.sum סכום
+style.full {W}, {d} ב{M} {y}
+style.long {d} ב{M} {y}
+style.medium {d} ב{B} {y}
+style.short {d}.{m}.{y}
+summary.alarms.count.o {count} מנוטרל
+summary.alarms.count.t {count} מנוטרלים
+summary.alarms.count.x {count} מנוטרלים
+summary.alerts התראות
+summary.alerts.count.o {count} התראה פעילה
+summary.alerts.count.t {count} התראות פעילות
+summary.alerts.count.x {count} התראות פעילות
+summary.batteries.count.o סוללה אחת חלשה
+summary.batteries.count.t {count} סוללות חלשות
+summary.batteries.count.x {count} סוללות חלשות
+summary.energy אנרגיה יומית
+summary.light.count.o {count} פועל
+summary.light.count.t {count} פועלים
+summary.light.count.x {count} פועלים
+summary.light.none הכל כבוי
+summary.locks.count.o {count} אינו נעול
+summary.locks.count.t {count} אינם נעולים
+summary.locks.count.x {count} אינם נעולים
+summary.maintenance.none הכל טוב
+summary.media_players נגני מדיה
+summary.media_players.count.o {count} מתנגן
+summary.media_players.count.t {count} מתנגנים
+summary.media_players.count.x {count} מתנגנים
+summary.media_players.none אין מדיה שמתנגנת
+summary.persons נוכחות
+summary.persons.count.o {count} אדם בית
+summary.persons.count.t {count} אנשים בית
+summary.persons.count.x {count} אנשים בית
+summary.persons.none אין אף אחד בבית
+summary.problems.count.o בעיה אחת
+summary.problems.count.t {count} בעיות
+summary.problems.count.x {count} בעיות
+summary.security.none הכל מאובטח
+summary.unavailable.count.o מכשיר אחד אינו זמין
+summary.unavailable.count.t {count} מכשירים אינם זמינים
+summary.unavailable.count.x {count} מכשירים אינם זמינים
+summary.warnings.count.o {count} אזהרה
+summary.warnings.count.t {count} אזהרות
+summary.warnings.count.x {count} אזהרות
+sun.azimuth אזימוט
+sun.elevation גובה
+sun.rising זורחת
+sun.setting שוקעת
+target יעד
+target_humidity {name} לחות היעד
+target_temperature {name} טמפרטורת יעד
+target_temperature_mode {name} טמפרטורת יעד {mode}
+task.delete מחיקת פריט
+task.description תיאור
+task.due תאריך יעד:
+task.edit עריכת פריט
+task.name שם המשימה
+task.pick בחירת תאריך
+task.question האם ברצונך למחוק פריט זה?
+task.required לא כל שדות החובה מולאו
+task.save שמירת פריט
+tentative לא סופי
+time.24 {h}:{min}
+timer.finish סיום
+timer.pause השהיה
+timer.set הגדרה
+timer.start התחלה
+timers.add הוספת טיימר
+timers.duration משך זמן
+timers.finished {name} (הסתיים)
+timers.name שם
+timers.none אין טיימרים פעילים
+timers.paused {name} (מושהה)
+timers.start התחלה
+today היום
+todo.remove להסיר מטלות שהושלמו?
+todo.remove.o {count} פריט ימחקו לצמיתות מרשימת המטלות.
+todo.remove.t {count} פריטים ימחקו לצמיתות מרשימת המטלות.
+todo.remove.x {count} פריטים ימחקו לצמיתות מרשימת המטלות.
+todo_add הוספת פריט
+todo_clear הסרת מטלות שהושלמו
+todo_done הושלם
+todo_empty אין לך מטלות לביצוע!
+todo_no_status אין סטטוס
+todo_open פעיל
+todo_reorder סידור פריטים מחדש
+todo_reorder_end יציאה ממצב סידור פריטים
+toggle.all הכל פועל
+toggle.none הכל כבוי
+toggle.some.o {on_count} מתוך {total_count} פעיל
+toggle.some.t {on_count} מתוך {total_count} פעיל
+toggle.some.x {on_count} מתוך {total_count} פעיל
+tomorrow מחר
+unavailable לא זמין
+unit.day.o {n} יום
+unit.day.t יומיים
+unit.day.x {n} ימים
+unit.hour.o {n} שעה
+unit.hour.t שעתיים
+unit.hour.x {n} שעות
+unit.minute.o {n} דקה
+unit.minute.t שתי דקות
+unit.minute.x {n} דקות
+unit.month.o {n} חודש
+unit.month.t חודשיים
+unit.month.x {n} חודשים
+unit.second.o {n} שניה
+unit.second.t שתי שניות
+unit.second.x {n} שניות
+unit.week.o {n} שבוע
+unit.week.t שבועיים
+unit.week.x {n} שבועות
+unit.year.o {n} שנה
+unit.year.t {n} שנים
+unit.year.x {n} שנים
+units.2 {1}, {2}
+units.3 {1}, {2} ו-{3}
+unknown לא ידוע
+unlock ביטול נעילה
+update.announcement קריאת הודעת השחרור
+update.automatic עדכונים אוטומטיים עבור פריט זה הופעלו; לכן, דילוג עליו אינו זמין. באפשרותך להתקין את העדכון הזה עכשיו או להמתין עד שה-Home Assistant יעשה זאת באופן אוטומטי.
+update.backup יצירת גיבוי
+update.clear ניקוי דילוג
+update.install עדכון
+update.keep_backup שמירת גיבוי של הגרסה האחרונה
+update.restore לשחזור מהיר לגרסה {version}
+update.skip דילוג
+updates עדכונים
+updates.count.o {count} עדכון זמין
+updates.count.t {count} עדכונים זמינים
+updates.count.x {count} עדכונים זמינים
+updates.none עדכני
+wind.e מז
+wind.ene מז צ מז
+wind.ese מז ד מז
+wind.n צ
+wind.ne צ מז
+wind.nne צ צ מז
+wind.nnw צ צ מע
+wind.nw צ מע
+wind.s ד
+wind.se ד מז
+wind.sse ד ד מז
+wind.ssw ד ד מע
+wind.sw ד מע
+wind.w מע
+wind.wnw מע צ מע
+wind.wsw מע ד מע
+yesterday אתמול

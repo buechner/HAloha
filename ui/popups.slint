@@ -29,9 +29,10 @@ export component Menu inherits Rectangle {
             for entry[index] in root.entries: Rectangle {
                 x: 4px; y: 4px + index * 40px; width: parent.width - 8px; height: 40px;
                 border-radius: 4px; background: entry.selected ? (Theme.dark ? #001721 : #eff9fe) : touch.pressed ? Theme.divider : transparent;
-                if entry.icon != "": Icon { x: 13px; glyph: entry.icon; size: 20px; color: entry.selected ? Theme.primary : entry.danger ? Theme.danger : Theme.secondary; }
+                if entry.icon != "": Icon { x: Theme.at(13px, self.width, parent.width); glyph: entry.icon; size: 20px; color: entry.selected ? Theme.primary : entry.danger ? Theme.danger : Theme.secondary; }
                 Text {
-                    x: entry.icon == "" ? 12px : 44px; width: parent.width - self.x - 8px; height: 100%; vertical-alignment: center; overflow: elide;
+                    property <length> before: entry.icon == "" ? 12px : 44px;
+                    x: Theme.at(before, self.width, parent.width); width: parent.width - before - 8px; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
                     text: entry.label; font-size: 14px; letter-spacing: 0.25px; font-weight: entry.selected ? 500 : 400;
                     color: entry.selected ? Theme.primary : entry.danger ? Theme.danger : Theme.text;
                 }
@@ -72,11 +73,11 @@ export component CodeDialog inherits Rectangle {
         width: min(parent.width - 32px, 320px); height: numeric ? 456px : 200px;
         border-radius: 24px; background: Theme.card;
         Text {
-            x: 56px; y: 0; width: parent.width - 80px; height: 64px;
-            text: root.title; font-size: 20px; color: Theme.text; vertical-alignment: center; overflow: elide;
+            x: Theme.at(56px, self.width, parent.width); y: 0; width: parent.width - 80px; height: 64px;
+            text: root.title; font-size: 20px; color: Theme.text; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
         }
         Rectangle {
-            x: 4px; y: 8px; width: 48px; height: 48px;
+            x: Theme.at(4px, self.width, parent.width); y: 8px; width: 48px; height: 48px;
             Icon { glyph: "\u{F0156}"; size: 24px; color: Theme.text; }
             TouchArea { clicked => { root.entered(""); } }
         }
@@ -102,8 +103,8 @@ export component CodeDialog inherits Rectangle {
             Key { x: 80px; y: 228px; text: "0"; clicked => { input.text += "0"; } }
             Key { x: 160px; y: 228px; glyph: "\u{F012C}"; tint: #4caf50; clicked => { root.entered(input.text); } }
         }
-        if !numeric: TextButton { x: parent.width - self.width - 16px; y: parent.height - 56px; text: "OK"; clicked => { root.entered(input.text); } }
-        if !numeric: TextButton { x: parent.width - self.width - 104px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.entered(""); } }
+        if !numeric: TextButton { x: Theme.at(parent.width - self.width - 16px, self.width, parent.width); y: parent.height - 56px; text: "OK"; clicked => { root.entered(input.text); } }
+        if !numeric: TextButton { x: Theme.at(parent.width - self.width - 104px, self.width, parent.width); y: parent.height - 56px; text: root.cancel-text; clicked => { root.entered(""); } }
     }
 }
 
@@ -124,11 +125,11 @@ export component EventDialog inherits Rectangle {
         border-radius: 24px; background: Theme.card; clip: true;
         TouchArea { }
         Text {
-            x: 60px; y: 0; width: parent.width - 76px; height: 68px;
-            text: root.event.title; font-size: 20px; font-weight: 500; color: Theme.text; vertical-alignment: center; overflow: elide;
+            x: Theme.at(60px, self.width, parent.width); y: 0; width: parent.width - 76px; height: 68px;
+            text: root.event.title; font-size: 20px; font-weight: 500; color: Theme.text; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
         }
         Rectangle {
-            x: 8px; y: 10px; width: 48px; height: 48px;
+            x: Theme.at(8px, self.width, parent.width); y: 10px; width: 48px; height: 48px;
             Icon { glyph: "\u{F0156}"; size: 24px; color: Theme.text; }
             TouchArea { clicked => { root.close(); } }
         }
@@ -140,29 +141,31 @@ export component EventDialog inherits Rectangle {
                 if root.event.error != "": Rectangle { height: 16px; }
                 HorizontalLayout {
                     spacing: 8px;
-                    Rectangle { width: 40px; Icon { y: 0; glyph: root.event.mark; size: 24px; color: Theme.text; } }
+                    if !Theme.rtl: Rectangle { width: 40px; Icon { y: 0; glyph: root.event.mark; size: 24px; color: Theme.text; } }
                     VerticalLayout {
                         alignment: start;
-                        Text { text: root.event.lines; color: Theme.text; wrap: word-wrap; }
+                        Text { horizontal-alignment: Theme.start; text: root.event.lines; color: Theme.text; wrap: word-wrap; }
                         if root.event.description != "": Rectangle { height: 16px; }
-                        if root.event.description != "": Text { text: root.event.description; color: Theme.secondary; wrap: word-wrap; max-width: 300px; }
+                        if root.event.description != "": Text { horizontal-alignment: Theme.start; text: root.event.description; color: Theme.secondary; wrap: word-wrap; max-width: 300px; }
                     }
                 }
+                    if Theme.rtl: Rectangle { width: 40px; Icon { y: 0; glyph: root.event.mark; size: 24px; color: Theme.text; } }
                 Rectangle { height: 24px; }
                 HorizontalLayout {
                     spacing: 8px;
-                    Rectangle { width: 40px; height: 40px; Icon { glyph: root.event.icon; size: 24px; color: root.event.color; } }
+                    if !Theme.rtl: Rectangle { width: 40px; height: 40px; Icon { glyph: root.event.icon; size: 24px; color: root.event.color; } }
                     VerticalLayout {
                         alignment: center;
-                        Text { text: root.event.calendar; color: Theme.text; overflow: elide; }
-                        Text { text: root.event.changed; color: Theme.secondary; overflow: elide; }
+                        Text { horizontal-alignment: Theme.start; text: root.event.calendar; color: Theme.text; overflow: elide; }
+                        Text { horizontal-alignment: Theme.start; text: root.event.changed; color: Theme.secondary; overflow: elide; }
                     }
+                    if Theme.rtl: Rectangle { width: 40px; height: 40px; Icon { glyph: root.event.icon; size: 24px; color: root.event.color; } }
                 }
             }
         }
-        if root.event.edit != "": MainButton { x: parent.width - self.width - 16px; y: parent.height - 56px; enabled: true; text: root.event.edit; clicked => { root.edit(); } }
+        if root.event.edit != "": MainButton { x: Theme.at(parent.width - self.width - 16px, self.width, parent.width); y: parent.height - 56px; enabled: true; text: root.event.edit; clicked => { root.edit(); } }
         if root.event.delete != "": DangerButton {
-            x: parent.width - self.width - (root.event.edit != "" ? edit-width + 28px : 16px); y: parent.height - 56px; text: root.event.delete; clicked => { root.delete(); }
+            x: Theme.at(parent.width - self.width - (root.event.edit != "" ? edit-width + 28px : 16px), self.width, parent.width); y: parent.height - 56px; text: root.event.delete; clicked => { root.delete(); }
         }
         measure := Text { visible: false; text: root.event.edit; font-weight: 500; }
     }

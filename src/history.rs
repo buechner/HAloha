@@ -87,7 +87,14 @@ impl Part {
         ((time - self.from) / (self.to - self.from)).clamp(0.0, 1.0) as f32
     }
 
-    fn time(&self, share: f32) -> f64 {
+    /// The same, but from the right to the left if it is turned around.
+    fn across(&self, time: f64, turned: bool) -> f32 {
+        if turned { 1.0 - self.share(time) } else { self.share(time) }
+    }
+
+    /// The time at a place.
+    fn at(&self, across: f32, turned: bool) -> f64 {
+        let share = if turned { 1.0 - across } else { across };
         self.from + f64::from(share) * (self.to - self.from)
     }
 
@@ -253,6 +260,11 @@ impl Pen {
     }
 }
 
+/// The end of a line, which never goes back from where it is. It can lead to either side.
+fn beyond(at: f32, start: f32, end: f32) -> f32 {
+    if start <= end { end.max(at) } else { end.min(at) }
+}
+
 /// Commands of a step line. Values in between that would share a pixel column are reduced to
 /// their range.
 fn step_line(points: &[(f64, Option<f64>)], x: impl Fn(f64) -> f32, y: impl Fn(f64) -> f32, end: f64) -> String {
@@ -288,7 +300,7 @@ fn step_line(points: &[(f64, Option<f64>)], x: impl Fn(f64) -> f32, y: impl Fn(f
         height = last;
     }
     if let Some(v) = height {
-        pen.to(x(end).max(pen.at.0), v);
+        pen.to(beyond(pen.at.0, x(points[0].0), x(end)), v);
     }
     pen.path.trim_start().to_string()
 }
@@ -327,7 +339,7 @@ fn step_area(points: &[(f64, Option<f64>)], x: impl Fn(f64) -> f32, y: impl Fn(f
         }
     }
     if open {
-        let _ = write!(out, " H {:.1} V {bottom:.1} Z", x(end).max(last_x));
+        let _ = write!(out, " H {:.1} V {bottom:.1} Z", beyond(last_x, x(points[0].0), x(end)));
     }
     out.trim_start().to_string()
 }
@@ -534,7 +546,7 @@ impl Builder<'_> {
 
     /// The arrow beside the title of a graph, which opens it in a large window.
     pub(crate) fn opener(&self, canvas: &mut Canvas, card: &Value, w: f32) {
-        canvas.icon(&format::glyph("mdi:chevron-right"), w - 29.0, 37.0, 24.0, self.palette.text);
+        canvas.icon(&format::glyph(self.context.store.locale.forth()), w - 29.0, 37.0, 24.0, self.palette.text);
         canvas.hit(Rect { x: w - 49.0, y: 17.0, w: 40.0, h: 40.0 }, 20.0, Press::Graph(card.to_string().into()));
     }
 
@@ -601,6 +613,9 @@ impl Builder<'_> {
         }
         let log = flag(&card["logarithmic_scale"], false);
         // Each chart can show another part of the time.
+        // From right to left, the axis with the values is at the right, but time goes on as usual.
+        // All of it is drawn the other way round here, because it will be turned around.
+        let turned = self.mirrored();
         let part = |index: usize| {
             let zoom = self.zoom(&chart_touch::key(card, index));
             let whole = (end - start) / DAY;
@@ -653,13 +668,13 @@ impl Builder<'_> {
             let full = width - 1.0 - gutter;
             // The last label must not leave the card.
             let mut w = full;
-            for Tick { at, text, bold, .. } in part.ticks.iter().filter(|t| part.share(t.at) > 0.5) {
-                w = w.min((width - gutter - text_width(text, FONT, *bold) / 2.0) / part.share(*at));
+            for Tick { at, text, bold, .. } in part.ticks.iter().filter(|t| part.across(t.at, turned) > 0.5) {
+                w = w.min((width - gutter - text_width(text, FONT, *bold) / 2.0) / part.across(*at, turned));
             }
             (gutter, w, full)
         };
         let seen = |part: &'_ Part, gutter: f32, w: f32, full: f32| -> Vec<(Tick, f32)> {
-            let found = time_axis::visible(&part.ticks, (part.from, part.to), |t| part.share(t) * full, |t| left + gutter + part.share(t) * w);
+            let found = time_axis::visible(&part.ticks, (part.from, part.to), |t| part.across(t, turned) * full, |t| left + gutter + part.across(t, turned) * w);
             found.into_iter().map(|(tick, x)| (tick.clone(), x)).collect()
         };
         let times = |canvas: &mut Canvas, seen: &[(Tick, f32)], y: f32| {
@@ -681,9 +696,10 @@ impl Builder<'_> {
             let (gutter, plot_width, full) = place(&part, beside.min(gutter - 5.0));
             let seen = seen(&part, gutter, plot_width, full);
             let plot_left = left + gutter;
-            let x = |t: f64| plot_left + part.share(t) * plot_width;
+            let x = |t: f64| plot_left + part.across(t, turned) * plot_width;
             let place = Rect { x: left, y, w: width, h: height + slider };
-            let probed = self.probed(&key).filter(|at| at.0 >= gutter && at.0 <= gutter + plot_width);
+            let across = |x: f32| if turned { width - x } else { x };
+            let probed = self.probed(&key).map(|at| (across(at.0), at.1)).filter(|at| at.0 >= gutter && at.0 <= gutter + plot_width);
             let mut tip = None;
             for (index, row) in content.bars.iter().enumerate() {
                 let middle = y + 10.0 + row_height * (index as f32 + 0.5);
@@ -694,10 +710,10 @@ impl Builder<'_> {
                 }
                 self.bar(&mut canvas, row, &feed, window, &x, middle, &mut generic);
                 if let Some(at) = probed.filter(|at| (at.1 + y - middle).abs() <= row_height / 2.0) {
-                    let time = part.time((at.0 - gutter) / plot_width);
+                    let time = part.at((at.0 - gutter) / plot_width, turned);
                     tip = self.bar_tip(row, &feed, window, time, &mut generic).map(|lines| {
                         let mut marks = Canvas::default();
-                        chart_touch::pointer(&mut marks, at.0, 10.0, height - 30.0);
+                        chart_touch::pointer(&mut marks, across(at.0), 10.0, height - 30.0);
                         Tip { place: Place::Level, marks, lines }
                     });
                 }
@@ -734,7 +750,7 @@ impl Builder<'_> {
             let (gutter, plot_width, full) = place(part, widest);
             let seen = seen(part, gutter, plot_width, full);
             let (plot_left, right) = (left + gutter, left + gutter + plot_width);
-            let x = |t: f64| plot_left + part.share(t) * plot_width;
+            let x = |t: f64| plot_left + part.across(t, turned) * plot_width;
             let height = |v: f64| if log { v.max(axis.min).log10() } else { v };
             let scale = |v: f64| bottom - ((height(v) - height(axis.min)) / (height(axis.max) - height(axis.min))) as f32 * (bottom - top);
             canvas.text(&lines.unit, plot_left, y + 5.0, FONT, palette.text, false, Align::Left);
@@ -771,9 +787,10 @@ impl Builder<'_> {
             }
             let key = chart_touch::key(card, index + 1);
             let inside = |at: &(f32, f32)| at.0 >= gutter && at.0 <= gutter + plot_width && (top..=bottom).contains(&(at.1 + y));
-            let tip = self.probed(&key).filter(inside).and_then(|at| {
-                let time = part.time((at.0 - gutter) / plot_width);
-                self.lines_tip(lines, (part.from, part.to), time, (top - y, bottom - y), &|t| x(t) - left, &|v| clamped(v) - y)
+            let across = |x: f32| if turned { width - x } else { x };
+            let tip = self.probed(&key).map(|at| (across(at.0), at.1)).filter(inside).and_then(|at| {
+                let time = part.at((at.0 - gutter) / plot_width, turned);
+                self.lines_tip(lines, (part.from, part.to), time, (top - y, bottom - y), &|t| across(x(t) - left), &|v| clamped(v) - y)
             });
             probes.push((key, Rect { x: left, y, w: width, h: chart }, tip));
             y += chart;
@@ -871,6 +888,8 @@ impl Builder<'_> {
         for (index, (from, state)) in list.iter().enumerate() {
             let until = list.get(index + 1).map_or(window.1, |n| n.0);
             let (a, b) = (x(*from), x(until));
+            let turned = a > b;
+            let (a, b) = (a.min(b), a.max(b));
             let Some(color) = self.state_shade(entity, row, state, generic) else { continue };
             if until < window.0 || b - a < 0.3 {
                 continue;
@@ -879,7 +898,8 @@ impl Builder<'_> {
             let text = self.state_text(entity, state);
             if text_width(&text, FONT, false).ceil() < b - a - 8.0 {
                 let ink = if is_light(color) { Color::from_rgb_u8(0, 0, 0) } else { Color::from_rgb_u8(255, 255, 255) };
-                canvas.text(&text, a + 4.0, middle, FONT, ink, false, Align::Left);
+                let (start, align) = if turned { (b - 4.0, Align::Right) } else { (a + 4.0, Align::Left) };
+                canvas.text(&text, start, middle, FONT, ink, false, align);
             }
         }
     }
@@ -997,7 +1017,8 @@ mod tests {
         let zoomed = part(35.0, 55.0, true);
         // The axis also has room for the next point.
         assert_eq!((zoomed.seen(&points), zoomed.of(&points)), (3..6, 3..7));
-        assert_eq!((zoomed.share(45.0), zoomed.share(90.0), zoomed.time(0.5)), (0.5, 1.0, 45.0));
+        assert_eq!((zoomed.share(45.0), zoomed.share(90.0), zoomed.at(0.5, false)), (0.5, 1.0, 45.0));
+        assert_eq!((zoomed.across(40.0, true), zoomed.at(0.75, true)), (0.75, 40.0));
         assert_eq!(part(35.0, 90.0, false).seen(&points), 0..10);
         assert_eq!(part(200.0, 300.0, true).seen(&points), 9..10);
         assert_eq!(part(200.0, 300.0, true).seen(&[]), 0..0);

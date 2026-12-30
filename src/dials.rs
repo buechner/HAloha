@@ -257,6 +257,7 @@ impl Builder<'_> {
 
     /// The arch of a gauge with its value, around the middle `cx`.
     pub(crate) fn arch(&self, canvas: &mut Canvas, (cx, top, w, h): (f32, f32, f32, f32), reading: &Reading) {
+        let start = canvas.mark();
         let (value, min, max) = (reading.value, reading.min, reading.max);
         let (mut text, mut levels) = (reading.text.clone(), reading.levels.clone());
         let angle = |v: f64| 180.0 + (((v - min) / (max - min)).clamp(0.0, 1.0) * 180.0) as f32;
@@ -305,6 +306,7 @@ impl Builder<'_> {
         // The text fills a box of limited height and width.
         let size = (0.39 * h / 1.172).min(0.5 * w / text_width(&text, 1.0, false).max(0.1));
         canvas.text(&text, cx, top + 0.9 * h - 0.586 * size, size, self.palette.text, false, Align::Center);
+        canvas.keep(start, Rect { x: cx - w / 2.0, y: top, w, h });
     }
 
     fn gauge(&mut self, card: &Value, area: Rect) {
@@ -387,9 +389,14 @@ impl Builder<'_> {
         }
         let unit_width = if unit.is_empty() { 0.0 } else { text_width(unit, 16.0, false) + 4.0 };
         let value = fit(&value, 28.0, false, width - unit_width);
+        let start = canvas.mark();
         let used = canvas.text(&value, 17.0, y, 28.0, self.palette.text, false, Align::Left);
         if !unit.is_empty() {
             canvas.text(unit, 17.0 + used + 4.0, y + 4.2, 16.0, self.palette.secondary, false, Align::Left);
+        }
+        // The original writes the value of a sensor card from the left in all languages.
+        if card["type"] == "sensor" {
+            canvas.keep(start, Rect { x: 0.0, ..area });
         }
         let actions = self.entity_actions(entity, card);
         self.canvas(area, canvas, true, 0.0, actions);
@@ -440,10 +447,12 @@ impl Builder<'_> {
         let store = self.context.store;
         let readings = self.readings(footer);
         let width = area.w - BORDER;
+        let start = canvas.mark();
         if !sparkline::draw(canvas, footer, &readings, self.now, 1.0, area.h - 1.0, (width, width / 5.0), if self.frame.is_some() { self.lower_corners(area)[0] } else { 11.0 }, color) {
             let text = format::text(store, "no_history");
             canvas.text(text, area.w / 2.0, area.h - width / 10.0, 14.0, self.palette.secondary, false, Align::Center);
         }
+        canvas.keep(start, Rect { x: 0.0, ..area });
     }
 
     // ----- Light -----
@@ -625,7 +634,8 @@ impl Builder<'_> {
             locked: !available || !has_target,
             label: label.into(),
             label_color: if available { ink } else { self.palette.secondary },
-            secondary: secondary.into(),
+            secondary: store.locale.isolated(secondary).into(),
+            secondary_kept: true,
             secondary_icon: if secondary_icon.is_empty() { "".into() } else { format::glyph(secondary_icon).into() },
             big: big.into(),
             big_decimals: decimals.into(),

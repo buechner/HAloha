@@ -12,8 +12,8 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const LANGUAGES = `af bg bn bs ca cs cy da de el en en-GB eo es es-419 et eu fi fr fy ga gl gsw hi hr hu hy id is it ja ka ko lb lt lv mk ml nb nl nn
-  pl pt pt-BR ro ru sk sl sq sr sr-Latn sv ta te th tr uk vi zh-Hans zh-Hant`.split(/\s+/);
+const LANGUAGES = `af ar bg bn bs ca cs cy da de el en en-GB eo es es-419 et eu fa fi fr fy ga gl gsw he hi hr hu hy id is it ja ka ko lb lt lv mk ml nb nl nn
+  pl pt pt-BR ro ru sk sl sq sr sr-Latn sv ta te th tr uk ur vi zh-Hans zh-Hant`.split(/\s+/);
 const here = import.meta.dirname;
 const [translations, locales] = process.argv.slice(2);
 const KEYS = JSON.parse(readFileSync(join(here, "keys.json"), "utf8"));
@@ -140,7 +140,11 @@ function build(language) {
 
   // Times and dates. The program puts in the digits of the language itself.
   const plain = `${language}-u-nu-latn`;
-  const day = (month, date = 5, hour = 8) => new Date(2026, month, date, hour, 4, 9);
+  const gregorian = (month, date = 5, hour = 8) => new Date(2026, month, date, hour, 4, 9);
+  const persian = new Intl.DateTimeFormat(plain).resolvedOptions().calendar === "persian";
+  // The same day of the same month in the calendar of the language. Its first six months have 31 days.
+  const day = (month, date = 5, hour = 8) =>
+    persian ? new Date(2026, 2, 20 + date + 30 * month + Math.min(month, 6), hour, 4, 9) : gregorian(month, date, hour);
   const parts = (options, at) => new Intl.DateTimeFormat(plain, options).formatToParts(at);
   const text = (options, at) => new Intl.DateTimeFormat(plain, options).format(at);
   const twelve = Array.from({ length: 12 }, (_, m) => m);
@@ -148,18 +152,18 @@ function build(language) {
     M: twelve.map((m) => text({ month: "long" }, day(m))),
     B: twelve.map((m) => text({ month: "short" }, day(m))),
     // 5 January 2026 is a Monday.
-    W: twelve.slice(0, 7).map((d) => text({ weekday: "long" }, day(0, 5 + d))),
-    E: twelve.slice(0, 7).map((d) => text({ weekday: "short" }, day(0, 5 + d))),
+    W: twelve.slice(0, 7).map((d) => text({ weekday: "long" }, gregorian(0, 5 + d))),
+    E: twelve.slice(0, 7).map((d) => text({ weekday: "short" }, gregorian(0, 5 + d))),
   };
   // Elsewhere the first letter of the name is the same.
-  const narrow = twelve.slice(0, 7).map((d) => text({ weekday: "narrow" }, day(0, 5 + d)));
+  const narrow = twelve.slice(0, 7).map((d) => text({ weekday: "narrow" }, gregorian(0, 5 + d)));
   if (!/[a-z\u0370-\u04ff]/i.test(narrow.join(""))) lists.N = narrow;
   // Many languages have another form beside a day.
   const variants = { month: ["M", "B"], weekday: ["W", "E"] };
   const beside = (type, options, isLong = options[type] === "long") => {
     const got = type === "month"
       ? twelve.map((m) => parts(options, day(m)).find((p) => p.type === "month").value)
-      : twelve.slice(0, 7).map((d) => parts(options, day(0, 5 + d)).find((p) => p.type === "weekday").value);
+      : twelve.slice(0, 7).map((d) => parts(options, gregorian(0, 5 + d)).find((p) => p.type === "weekday").value);
     const [long, short] = variants[type];
     const letter = isLong ? long : short;
     for (const name of [letter, letter + "1", letter + "2", letter + "3"]) {
@@ -274,14 +278,16 @@ function build(language) {
   const find = (n, type) => number(n).find((p) => p.type === type)?.value;
   out["number.group"] = find(12345, "group");
   out["number.decimal"] = find(1.5, "decimal");
-  out["number.minus"] = find(-1, "minusSign");
+  // Some languages put an invisible mark before it, which keeps it at the left of the number.
+  out["number.minus"] = number(-1).filter((p) => p.type !== "integer").map((p) => p.value).join("");
   // Such as 1,23,45,678 in India.
   if (number(12345678).filter((p) => p.type === "group").length === 3) out["number.pairs"] = "true";
   const zero = new Intl.NumberFormat(language).format(0);
   if (zero !== "0") out["digits"] = zero;
   // Thailand counts the years from the death of Buddha.
   const year = Number(parts({ year: y }, day(0)).find((p) => p.type === "year").value);
-  if (year !== 2026) out["year.shift"] = String(year - 2026);
+  if (persian) out["calendar"] = "persian";
+  else if (year !== 2026) out["year.shift"] = String(year - 2026);
   // Some languages only group numbers from five digits on.
   out["number.from"] = find(1234, "group") ? "4" : "5";
   out["half_days"] = String(new Date("January 1, 2023 22:00:00").toLocaleString(language).includes("10"));

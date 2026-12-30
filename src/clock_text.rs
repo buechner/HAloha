@@ -93,6 +93,7 @@ pub fn date(store: &Store, card: &Value, at: NaiveDateTime) -> String {
     let day = at.date();
     let mut out = String::new();
     let mut after_value = false;
+    let (year, month, number) = store.locale.date(day);
     for part in parts(card) {
         let separator = match part {
             "separator-dash" => "-",
@@ -113,14 +114,14 @@ pub fn date(store: &Store, card: &Value, at: NaiveDateTime) -> String {
         out += &match part {
             "weekday-short" => format::weekday(store, day.weekday()),
             "weekday-long" => format::long_weekday(store, day),
-            "day-numeric" => day.day().to_string(),
-            "day-2-digit" => format!("{:02}", day.day()),
+            "day-numeric" => number.to_string(),
+            "day-2-digit" => format!("{number:02}"),
             "month-short" => format::short_month(store, day),
             "month-long" => format::month_name(store, day),
-            "month-numeric" => day.month().to_string(),
-            "month-2-digit" => format!("{:02}", day.month()),
-            "year-2-digit" => format!("{:02}", store.locale.year(day.year()) % 100),
-            _ => store.locale.year(day.year()).to_string(),
+            "month-numeric" => month.to_string(),
+            "month-2-digit" => format!("{month:02}"),
+            "year-2-digit" => format!("{:02}", year % 100),
+            _ => year.to_string(),
         };
         after_value = true;
     }

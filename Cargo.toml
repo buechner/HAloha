@@ -25,6 +25,8 @@ tokio-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
 toml = "1"
 ttf-parser = "0.25"
 tz-rs = "0.7"
+# The version that resvg uses, for lines with texts in both directions.
+unicode-bidi = "0.3"
 unicode-segmentation = "1"
 ureq = { version = "3", default-features = false, features = ["platform-verifier", "rustls-no-provider"] }
 

@@ -97,14 +97,14 @@ export component OccasionDialog inherits Rectangle {
             typed(text) => { root.typed(OccasionText.description, text); }
             cursor(at) => { window.show(self.y + at); }
         }
-        Text { x: 24px; y: calendar-y - 2px; height: 20px; vertical-alignment: center; text: form.calendar-label; color: form.new ? Theme.text : Theme.secondary; }
+        Text { x: Theme.at(24px, self.width, parent.width); y: calendar-y - 2px; height: 20px; vertical-alignment: center; text: form.calendar-label; color: form.new ? Theme.text : Theme.secondary; }
         Select {
             x: 24px; y: calendar-y + 24px; width: window.inner; value: form.calendar; glyph: form.calendar-icon; enabled: form.new;
             open => { root.open(OccasionButton.calendar, calendar-y + 24px); }
         }
-        Switch { x: 24px; y: start-y - 40px; width: 48px; height: 24px; track-w: 48px; track-h: 24px; thumb: 18px; on: form.all-day; }
-        Text { x: 80px; y: start-y - 40px; height: 24px; vertical-alignment: center; text: form.all-day-label; color: Theme.text; }
-        TouchArea { x: 24px; y: start-y - 46px; width: 220px; height: 40px; clicked => { window.rest(); root.press(OccasionButton.all-day, 0); } }
+        Switch { x: Theme.at(24px, self.width, parent.width); y: start-y - 40px; width: 48px; height: 24px; track-w: 48px; track-h: 24px; thumb: 18px; on: form.all-day; }
+        Text { x: Theme.at(80px, self.width, parent.width); y: start-y - 40px; height: 24px; vertical-alignment: center; text: form.all-day-label; color: Theme.text; }
+        TouchArea { x: Theme.at(24px, self.width, parent.width); y: start-y - 46px; width: 220px; height: 40px; clicked => { window.rest(); root.press(OccasionButton.all-day, 0); } }
         When {
             x: 24px; y: start-y; width: window.inner;
             label: form.start-label; date: form.start-date; has-time: !form.all-day; hour: form.start-hour; minute: form.start-minute; half: form.start-half;
@@ -135,8 +135,11 @@ export component OccasionDialog inherits Rectangle {
             cursor(at) => { window.show(self.y + at); }
         }
         if root.weekdays.length > 0: HorizontalLayout {
-            x: 24px; y: days-y; height: 32px; spacing: 8px; alignment: start;
-            for day[index] in root.weekdays: Chip { day: day; clicked => { root.press(OccasionButton.weekday, index); } }
+            x: Theme.at(24px, self.width, parent.width); y: days-y; height: 32px; spacing: 8px; alignment: start;
+            for day[index] in root.weekdays: Chip {
+                property <int> number: Theme.rtl ? root.weekdays.length - 1 - index : index;
+                day: root.weekdays[number]; clicked => { root.press(OccasionButton.weekday, number); }
+            }
         }
         if form.monthly != "": Select {
             x: 24px; y: monthly-y; width: window.inner; label: form.monthly-label; value: form.monthly;
@@ -169,10 +172,10 @@ component Choice inherits Rectangle {
     callback clicked();
     height: 40px;
     Rectangle {
-        x: 12px; width: 20px; height: 20px; border-radius: 10px; border-width: 2px; border-color: chosen ? Theme.primary : Theme.secondary;
+        x: Theme.at(12px, self.width, parent.width); width: 20px; height: 20px; border-radius: 10px; border-width: 2px; border-color: chosen ? Theme.primary : Theme.secondary;
         if chosen: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.primary; }
     }
-    Text { x: 40px; width: parent.width - 40px; height: 100%; vertical-alignment: center; text: root.text; color: Theme.text; wrap: word-wrap; }
+    Text { x: Theme.at(40px, self.width, parent.width); width: parent.width - 40px; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center; text: root.text; color: Theme.text; wrap: word-wrap; }
     TouchArea { clicked => { root.clicked(); } }
 }
 
@@ -187,16 +190,16 @@ export component RangeDialog inherits Rectangle {
         width: min(parent.width - 32px, 320px); height: 68px + ask.preferred-height + (form.first != "" ? 104px : 0px) + 92px;
         border-radius: 24px; background: Theme.card;
         TouchArea { }
-        RoundButton { x: 8px; y: 10px; glyph: "\u{F0156}"; clicked => { root.answer(false); } }
-        Text { x: 60px; y: 21px; width: parent.width - 76px; height: 26px; vertical-alignment: center; text: form.title; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide; }
-        ask := Text { x: 24px; y: 68px; width: parent.width - 48px; text: form.text; font-weight: 500; color: Theme.text; wrap: word-wrap; }
-        if form.first != "": Choice { x: 24px; y: ask.y + ask.preferred-height + 8px; width: parent.width - 40px; text: form.first; chosen: !form.later; clicked => { root.choose(false); } }
-        if form.first != "": Choice { x: 24px; y: ask.y + ask.preferred-height + 62px; width: parent.width - 40px; text: form.second; chosen: form.later; clicked => { root.choose(true); } }
+        RoundButton { x: Theme.at(8px, self.width, parent.width); y: 10px; glyph: "\u{F0156}"; clicked => { root.answer(false); } }
+        Text { x: Theme.at(60px, self.width, parent.width); y: 21px; width: parent.width - 76px; height: 26px; horizontal-alignment: Theme.start; vertical-alignment: center; text: form.title; font-size: 20px; font-weight: 500; color: Theme.text; overflow: elide; }
+        ask := Text { x: 24px; y: 68px; width: parent.width - 48px; horizontal-alignment: Theme.start; text: form.text; font-weight: 500; color: Theme.text; wrap: word-wrap; }
+        if form.first != "": Choice { x: Theme.at(24px, self.width, parent.width); y: ask.y + ask.preferred-height + 8px; width: parent.width - 40px; text: form.first; chosen: !form.later; clicked => { root.choose(false); } }
+        if form.first != "": Choice { x: Theme.at(24px, self.width, parent.width); y: ask.y + ask.preferred-height + 62px; width: parent.width - 40px; text: form.second; chosen: form.later; clicked => { root.choose(true); } }
         sure := Rectangle {
-            x: parent.width - self.width - 16px; y: parent.height - 56px; height: 40px; width: form.danger ? red.width : blue.width;
+            x: Theme.at(parent.width - self.width - 16px, self.width, parent.width); y: parent.height - 56px; height: 40px; width: form.danger ? red.width : blue.width;
             red := DangerButton { x: 0; main: true; visible: form.danger; text: form.confirm; clicked => { root.answer(true); } }
             blue := MainButton { x: 0; visible: !form.danger; enabled: true; text: form.confirm; clicked => { root.answer(true); } }
         }
-        TextButton { x: sure.x - self.width - 12px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.answer(false); } }
+        TextButton { x: Theme.at(parent.width - sure.width - 28px - self.width, self.width, parent.width); y: parent.height - 56px; text: root.cancel-text; clicked => { root.answer(false); } }
     }
 }

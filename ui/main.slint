@@ -179,13 +179,14 @@ export component MainWindow inherits Window {
             if root.tabs.length <= 1: Text {
                 x: 24px; height: 100%; width: parent.width - 48px;
                 text: root.dashboard-title; font-size: 20px; color: Theme.text;
-                vertical-alignment: center; overflow: elide;
+                horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
             }
             if root.tabs.length > 1: Flickable {
                 content-width: max(self.width, tab-row.preferred-width);
+                content-x: Theme.rtl ? self.width - self.content-width : 0px;
                 tab-row := HorizontalLayout {
-                    alignment: start;
-                    padding-left: 12px;
+                    alignment: Theme.rtl ? end : start;
+                    padding-left: Theme.rtl ? 0px : 12px; padding-right: Theme.rtl ? 12px : 0px;
                     for tab in root.tabs: Rectangle {
                         property <bool> active: tab.index == root.current-view;
                         width: max(64px, tab-text.preferred-width + 32px);
@@ -193,7 +194,7 @@ export component MainWindow inherits Window {
                         tab-text := Text {
                             visible: tab.icon == ""; height: 100%;
                             text: tab.icon == "" ? tab.title : ""; font-weight: 500;
-                            color: active ? Theme.text : Theme.text.with-alpha(0.7); vertical-alignment: center;
+                            color: active ? Theme.text : Theme.text.with-alpha(0.7); horizontal-alignment: Theme.start; vertical-alignment: center;
                         }
                         Rectangle { y: parent.height - 2px; height: 2px; background: active ? Theme.text : transparent; }
                         TouchArea { clicked => { root.go(100 + tab.index); } }
@@ -206,7 +207,7 @@ export component MainWindow inherits Window {
             background: #ff98002e;
             banner-text := Text {
                 x: 16px; width: parent.width - 32px; height: 100%;
-                text: root.banner; color: Theme.text; wrap: word-wrap; vertical-alignment: center;
+                text: root.banner; color: Theme.text; wrap: word-wrap; horizontal-alignment: Theme.start; vertical-alignment: center;
             }
         }
         flick := Flickable {
@@ -235,6 +236,7 @@ export component MainWindow inherits Window {
                 x: root.strip-x; y: root.strip-y; width: root.strip-w; height: root.strip-h; clip: true;
                 strip := Flickable {
                     content-width: root.strip-content;
+                    content-x: Theme.rtl ? self.width - root.strip-content : 0px;
                     for item[index] in root.strip-items: ItemView {
                         item: item;
                         act(part, hold) => { root.act(root.strip-start + index, part, hold); }
@@ -288,26 +290,26 @@ export component MainWindow inherits Window {
             TouchArea { clicked => { nothing.focus(); } }
             property <length> title-width: self.width - (root.details.back ? 88px : root.details.chart ? 172px : 124px);
             if root.details.page != "": Text {
-                x: 60px; y: 15px; width: dialog.title-width; height: 20px;
-                text: root.details.name; color: Theme.secondary; vertical-alignment: center; overflow: elide;
+                x: Theme.at(60px, self.width, parent.width); y: 15px; width: dialog.title-width; height: 20px;
+                text: root.details.name; color: Theme.secondary; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
             }
             Text {
-                x: 60px; y: root.details.page != "" ? 13px : 1px; width: dialog.title-width; height: 64px;
-                text: root.details.page != "" ? root.details.page : root.details.name; font-size: 20px; font-weight: 500; color: Theme.text; vertical-alignment: center; overflow: elide;
+                x: Theme.at(60px, self.width, parent.width); y: root.details.page != "" ? 13px : 1px; width: dialog.title-width; height: 64px;
+                text: root.details.page != "" ? root.details.page : root.details.name; font-size: 20px; font-weight: 500; color: Theme.text; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
             }
             Rectangle {
-                x: 8px; y: 9.5px; width: 48px; height: 48px;
-                Icon { glyph: root.details.back ? "\u{F0141}" : "\u{F0156}"; size: 24px; color: Theme.text; }
+                x: Theme.at(8px, self.width, parent.width); y: 9.5px; width: 48px; height: 48px;
+                Icon { glyph: root.details.back ? Theme.back : "\u{F0156}"; size: 24px; color: Theme.text; }
                 TouchArea { clicked => { if root.details.back { scroll.content-y = 0; root.go(2); } else { root.go(1); } } }
             }
             if root.details.chart: Rectangle {
-                x: parent.width - 104px; y: 9.5px; width: 48px; height: 48px;
+                x: Theme.at(parent.width - 104px, self.width, parent.width); y: 9.5px; width: 48px; height: 48px;
                 border-radius: 24px; background: chart.pressed ? Theme.divider : transparent;
                 Icon { glyph: "\u{F154E}"; size: 24px; color: Theme.text; }
                 chart := TouchArea { clicked => { scroll.content-y = 0; root.go(3); } }
             }
             if !root.details.back && !root.details.graph: Rectangle {
-                x: parent.width - 56px; y: 9.5px; width: 48px; height: 48px;
+                x: Theme.at(parent.width - 56px, self.width, parent.width); y: 9.5px; width: 48px; height: 48px;
                 border-radius: 24px; background: about.pressed ? Theme.divider : transparent;
                 Icon { glyph: "\u{F02FD}"; size: 24px; color: Theme.text; }
                 about := TouchArea { clicked => { scroll.content-y = 0; root.go(4); } }
@@ -373,8 +375,8 @@ export component MainWindow inherits Window {
 
     if root.menu-open: Menu {
         entries: root.menu;
-        // A small menu ends at the right edge of its button.
-        field-x: root.menu-small ? max(8px, Touched.x + Touched.width - self.field-w) : root.menu-inside ? Touched.x : root.menu-x * 1px;
+        // A small menu ends where its button does.
+        field-x: root.menu-small && Theme.rtl ? min(root.width - self.field-w - 8px, Touched.x) : root.menu-small ? max(8px, Touched.x + Touched.width - self.field-w) : root.menu-inside ? Touched.x : root.menu-x * 1px;
         field-y: root.menu-small || root.menu-inside ? Touched.y : root.height - flick.height + flick.content-y + root.menu-y * 1px;
         field-w: root.menu-small ? min(root.width - 16px, 264px) : root.menu-inside ? Touched.width : root.menu-w * 1px;
         field-h: root.menu-small || root.menu-inside ? Touched.height : root.menu-h * 1px;
@@ -414,7 +416,7 @@ export component MainWindow inherits Window {
         height: 48px; border-radius: 8px;
         background: Theme.dark ? #e1e1e1 : #323232;
         toast-text := Text {
-            x: 16px; width: parent.width - 32px; height: 100%; vertical-alignment: center; overflow: elide;
+            x: 16px; width: parent.width - 32px; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
             text: root.toast; color: Theme.dark ? #141414 : white;
         }
     }
@@ -425,9 +427,9 @@ export component MainWindow inherits Window {
         Rectangle {
             width: min(parent.width - 32px, 400px); height: ask.preferred-height + 104px;
             border-radius: 24px; background: Theme.card;
-            ask := Text { x: 24px; y: 24px; width: parent.width - 48px; text: root.question; font-size: 16px; color: Theme.text; wrap: word-wrap; }
-            TextButton { x: parent.width - self.width - 16px; y: parent.height - 56px; text: "OK"; clicked => { root.answer(true); } }
-            TextButton { x: parent.width - self.width - 104px; y: parent.height - 56px; text: root.cancel-text; clicked => { root.answer(false); } }
+            ask := Text { x: 24px; y: 24px; width: parent.width - 48px; horizontal-alignment: Theme.start; text: root.question; font-size: 16px; color: Theme.text; wrap: word-wrap; }
+            TextButton { x: Theme.at(parent.width - self.width - 16px, self.width, parent.width); y: parent.height - 56px; text: "OK"; clicked => { root.answer(true); } }
+            TextButton { x: Theme.at(parent.width - self.width - 104px, self.width, parent.width); y: parent.height - 56px; text: root.cancel-text; clicked => { root.answer(false); } }
         }
     }
 

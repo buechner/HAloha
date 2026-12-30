@@ -754,7 +754,9 @@ impl<'a> Graph<'a> {
             // Edges between bands of colour are only invisible on whole pixels.
             let scale = ui.scale.max(0.1);
             let snap = |y: f32| ((area.y + y) * scale).round() / scale - area.y;
+            let start = canvas.mark();
             self.draw_graph(&mut canvas, &frame, area.h - edge - layout.graph.1, layout.graph, snap);
+            canvas.keep(start, Rect { x: 0.0, ..area });
         }
         let mut actions = Actions { hold: none(), icon_tap: none(), icon_hold: none(), ..ui.entity_actions(self.states[0], self.card) };
         if details && let Some(entity) = action["entity"].as_str() {

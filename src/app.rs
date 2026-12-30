@@ -158,6 +158,7 @@ fn show_digits(window: &MainWindow, store: &Store) {
     let theme = Theme::get(window);
     theme.on_in_digits(move |text| with_digits(text.into(), zero).into());
     theme.set_own_digits(zero != '0');
+    theme.set_rtl(store.locale.right_to_left);
 }
 
 pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 'static) -> Shared {
@@ -1313,10 +1314,13 @@ impl App {
         let current = &self.dashboard["views"][self.view];
         let title = tabs.first().map(|t| t.1.clone()).unwrap_or_default();
         window.set_dashboard_title(current["title"].as_str().unwrap_or(&title).into());
-        let tabs: Vec<Tab> = tabs
+        let mut tabs: Vec<Tab> = tabs
             .into_iter()
             .map(|(index, title, icon)| Tab { index: index as i32, title: title.into(), icon: icon.into() })
             .collect();
+        if self.store.locale.right_to_left {
+            tabs.reverse();
+        }
         if window.get_tabs().iter().ne(tabs.iter().cloned()) {
             window.set_tabs(ModelRc::new(VecModel::from(tabs)));
         }

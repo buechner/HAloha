@@ -123,7 +123,9 @@ impl Builder<'_> {
         }
         let entered = store.codes.get(&key).cloned().unwrap_or_default();
         if numeric {
+            let start = canvas.mark();
             self.keypad(&mut canvas, (area.w - 3.0 * KEY - 2.0 * KEY_GAP) / 2.0, y + 12.0, &key, entered.is_empty());
+            canvas.keep(start, Rect { x: 0.0, ..area });
         }
         self.canvas(area, canvas, true, 0.0, passive());
         // A title keeps 64 pixels at its right free.

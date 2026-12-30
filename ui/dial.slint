@@ -13,6 +13,8 @@ export struct Dial {
     icon: string, icon-color: color,
     // Thermostat
     label: string, label-color: color, secondary: string, secondary-icon: string,
+    // Whether the icon is at the left in all languages.
+    secondary-kept: bool,
     big: string, state-text: string, unit: string, unit-below: bool, big-decimals: string, digits: int, separator: string,
 }
 
@@ -279,26 +281,26 @@ export component DialView inherits Rectangle {
             x: (parent.width - self.width) / 2; y: labelled ? line + gap : 0px;
             width: one.width + space + two.width; height: middle;
             one := BigNumber {
-                x: 0; whole: Theme.digits(root.whole(low)); decimals: Theme.digits(root.decimals(low)); unit: dial.unit; below: dial.unit-below; size: number-size;
+                x: Theme.at(0, self.width, parent.width); whole: Theme.digits(root.whole(low)); decimals: Theme.digits(root.decimals(low)); unit: dial.unit; below: dial.unit-below; size: number-size;
                 strength: selected == 2 ? 1 : 0.7;
                 TouchArea { clicked => { root.selected = 2; } }
             }
             two := BigNumber {
-                x: one.width + space; whole: Theme.digits(root.whole(high)); decimals: Theme.digits(root.decimals(high)); unit: dial.unit; below: dial.unit-below; size: number-size;
+                x: Theme.at(one.width + space, self.width, parent.width); whole: Theme.digits(root.whole(high)); decimals: Theme.digits(root.decimals(high)); unit: dial.unit; below: dial.unit-below; size: number-size;
                 strength: selected == 3 ? 1 : 0.7;
                 TouchArea { clicked => { root.selected = 3; } }
             }
         }
         if dial.secondary != "": Rectangle {
             y: total - line; height: line; width: i.width + 4px + s.preferred-width; x: (parent.width - self.width) / 2;
-            i := Icon { x: 0; glyph: dial.secondary-icon; size: font; color: dial.label-color; }
-            s := Text { x: i.width + 4px; height: 100%; text: dial.secondary; font-size: font; font-weight: 500; color: dial.label-color; vertical-alignment: center; }
+            i := Icon { x: dial.secondary-kept ? 0px : Theme.at(0, self.width, parent.width); glyph: dial.secondary-icon; size: font; color: dial.label-color; }
+            s := Text { x: dial.secondary-kept ? i.width + 4px : Theme.at(i.width + 4px, self.width, parent.width); height: 100%; text: dial.secondary; font-size: font; font-weight: 500; color: dial.label-color; vertical-alignment: center; }
         }
     }
     if !dial.light && !small && !dial.locked: Rectangle {
         x: 0; y: size - 58px; width: size; height: 48px;
         property <color> outline: dial.dual && !dial.inactive ? (selected == 2 ? dial.low-color : dial.high-color) : Theme.secondary;
-        RoundButton { x: size / 2 - 60px; glyph: "\u{F0374}"; outline: parent.outline; clicked => { root.step(dial.dual ? selected : 1, false); } }
-        RoundButton { x: size / 2 + 12px; glyph: "\u{F0415}"; outline: parent.outline; clicked => { root.step(dial.dual ? selected : 1, true); } }
+        RoundButton { x: Theme.at(size / 2 - 60px, self.width, parent.width); glyph: "\u{F0374}"; outline: parent.outline; clicked => { root.step(dial.dual ? selected : 1, false); } }
+        RoundButton { x: Theme.at(size / 2 + 12px, self.width, parent.width); glyph: "\u{F0415}"; outline: parent.outline; clicked => { root.step(dial.dual ? selected : 1, true); } }
     }
 }

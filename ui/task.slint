@@ -43,7 +43,7 @@ export component TaskDialog inherits Rectangle {
         deleted => { root.press(TaskButton.delete); }
         problem := Alert { visible: form.error != ""; x: 24px; y: 0; width: window.inner; text: form.error; }
         Rectangle {
-            x: 12px; y: after-error; width: 40px; height: 56px; opacity: form.can-check ? 1 : 0.5;
+            x: Theme.at(12px, self.width, parent.width); y: after-error; width: 40px; height: 56px; opacity: form.can-check ? 1 : 0.5;
             Rectangle {
                 width: 20px; height: 20px; border-radius: 4px; border-width: form.done ? 0px : 2px;
                 border-color: Theme.dark ? #7a7a7a : #989898; background: form.done ? Theme.primary : transparent;
@@ -52,13 +52,13 @@ export component TaskDialog inherits Rectangle {
             TouchArea { enabled: form.can-check; clicked => { root.press(TaskButton.done); } }
         }
         Field {
-            x: 52px; y: after-error; width: window.inner - 28px; label: form.name-label; known: form.name; enabled: form.can-change;
+            x: Theme.at(52px, self.width, parent.width); y: after-error; width: window.inner - 28px; label: form.name-label; known: form.name; enabled: form.can-change;
             // On a device without keys, the keyboard would hide much of the window.
             starts: form.can-change && !Typing.enabled;
             typed(text) => { root.typed(TaskText.name, text); }
             cursor(at) => { window.show(self.y + at); }
         }
-        if form.completed != "": Text { x: 24px; y: after-error + 84px; height: 16px; vertical-alignment: center; text: form.completed; font-italic: true; color: Theme.text; }
+        if form.completed != "": Text { x: Theme.at(24px, self.width, parent.width); y: after-error + 84px; height: 16px; vertical-alignment: center; text: form.completed; font-italic: true; color: Theme.text; }
         description := Field {
             visible: form.has-description;
             x: 24px; y: after-name; width: window.inner; several: true; label: form.description-label; known: form.description;
@@ -66,7 +66,7 @@ export component TaskDialog inherits Rectangle {
             typed(text) => { root.typed(TaskText.description, text); }
             cursor(at) => { window.show(self.y + at); }
         }
-        if form.has-description: Text { x: 36px; y: after-name + description.height; height: 20px; vertical-alignment: center; text: form.hint; font-size: 12px; color: Theme.text; }
+        if form.has-description: Text { x: Theme.at(36px, self.width, parent.width); y: after-name + description.height; height: 20px; vertical-alignment: center; text: form.hint; font-size: 12px; color: Theme.text; }
         if form.has-date: When {
             x: 24px; y: after-description; width: window.inner; enabled: form.can-change;
             label: form.due-label; date: form.date; has-time: form.has-time; hour: form.hour; minute: form.minute; half: form.half;

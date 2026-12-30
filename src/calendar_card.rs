@@ -330,7 +330,7 @@ impl Builder<'_> {
         }
         canvas.text(today, today_at.0 + today_w / 2.0, today_at.1 + 16.0, 14.0, palette.accent, true, Align::Center);
         canvas.hit(Rect { x: today_at.0, y: today_at.1, w: today_w, h: 32.0 }, 16.0, content.turn(Turn::Today));
-        for (x, icon, turn) in [(previous, "mdi:chevron-left", Turn::Previous), (next, "mdi:chevron-right", Turn::Next)] {
+        for (x, icon, turn) in [(previous, store.locale.back(), Turn::Previous), (next, store.locale.forth(), Turn::Next)] {
             canvas.icon(&format::glyph(icon), x + 16.0, middle, 24.0, palette.text);
             canvas.hit(Rect { x, y: middle - 16.0, w: 32.0, h: 32.0 }, 16.0, content.turn(turn));
         }
@@ -395,7 +395,7 @@ impl Builder<'_> {
         for column in 0..columns {
             let day = content.day(column);
             let name = match (month, tight) {
-                (false, _) => format!("{} {}", format::long_weekday(store, day), format::part_of_date(store, day.day())),
+                (false, _) => format!("{} {}", format::long_weekday(store, day), format::day_number(store, day)),
                 (_, true) => format::weekday_letter(store, day),
                 _ => format::weekday(store, day.weekday()),
             };
@@ -550,7 +550,7 @@ impl Builder<'_> {
         } else {
             self.palette.text
         };
-        texts.text(&format::part_of_date(store, day.day()), x, y, 12.0, ink, false, Align::Center);
+        texts.text(&format::day_number(store, day), x, y, 12.0, ink, false, Align::Center);
     }
 
     fn dot(&self, fills: &mut Fills, event: &Occasion, color: Rgb, (x, y): (f32, f32), faded: bool) {

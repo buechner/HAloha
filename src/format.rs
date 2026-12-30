@@ -129,13 +129,14 @@ fn fill(store: &Store, pattern: &str, first: NaiveDateTime, second: NaiveDateTim
         out.push_str(before);
         rest = after;
         let (token, at) = token.split_once(':').map_or((token, first), |(t, n)| (t, if n == "2" { second } else { first }));
+        let (year, month, day) = store.locale.date(at.date());
         let _ = match token {
-            "d" => write!(out, "{}", at.day()),
-            "dd" => write!(out, "{:02}", at.day()),
-            "m" => write!(out, "{}", at.month()),
-            "mm" => write!(out, "{:02}", at.month()),
-            "y" => write!(out, "{}", store.locale.year(at.year())),
-            "yy" => write!(out, "{:02}", store.locale.year(at.year()) % 100),
+            "d" => write!(out, "{day}"),
+            "dd" => write!(out, "{day:02}"),
+            "m" => write!(out, "{month}"),
+            "mm" => write!(out, "{month:02}"),
+            "y" => write!(out, "{year}"),
+            "yy" => write!(out, "{:02}", year % 100),
             "h" => write!(out, "{}", at.hour()),
             "hh" => write!(out, "{:02}", at.hour()),
             "i" => write!(out, "{}", at.hour12().1),
@@ -144,7 +145,7 @@ fn fill(store: &Store, pattern: &str, first: NaiveDateTime, second: NaiveDateTim
             "sec" => write!(out, "{:02}", at.second()),
             "a" => out.write_str(half_of_day(store, at.time())),
             name if name.starts_with(['W', 'E']) => out.write_str(listed(store, name, at.weekday().num_days_from_monday())),
-            name => out.write_str(listed(store, name, at.month0())),
+            name => out.write_str(listed(store, name, month - 1)),
         };
     }
     store.locale.in_digits(out + rest)
@@ -186,7 +187,12 @@ pub fn weekday_letter(store: &Store, day: NaiveDate) -> String {
     }
 }
 
-/// A number within a date, such as the day.
+/// The number of a day in its month.
+pub fn day_number(store: &Store, day: NaiveDate) -> String {
+    part_of_date(store, store.locale.date(day).2)
+}
+
+/// A number within a date or time.
 pub fn part_of_date(store: &Store, number: impl ToString) -> String {
     store.locale.in_digits(number.to_string())
 }
@@ -265,11 +271,11 @@ pub fn medium_date(store: &Store, day: NaiveDate) -> String {
 }
 
 pub fn month_name(store: &Store, day: NaiveDate) -> String {
-    listed(store, "M", day.month0()).into()
+    listed(store, "M", store.locale.date(day).1 - 1).into()
 }
 
 pub fn short_month(store: &Store, day: NaiveDate) -> String {
-    listed(store, "B", day.month0()).into()
+    listed(store, "B", store.locale.date(day).1 - 1).into()
 }
 
 pub fn long_date(store: &Store, day: NaiveDate) -> String {
@@ -292,8 +298,9 @@ pub fn short_weekday_and_day(store: &Store, day: NaiveDate) -> String {
 
 /// Two dates that name the month and year only once if they are the same.
 pub fn date_range(store: &Store, first: NaiveDate, last: NaiveDate) -> String {
-    let same_year = first.year() == last.year();
-    let key = if same_year && first.month() == last.month() { "range.month" } else if same_year { "range.year" } else { "range" };
+    let (from, to) = (store.locale.date(first), store.locale.date(last));
+    let same_year = from.0 == to.0;
+    let key = if same_year && from.1 == to.1 { "range.month" } else if same_year { "range.year" } else { "range" };
     fill(store, text(store, key), first.and_time(NaiveTime::MIN), last.and_time(NaiveTime::MIN))
 }
 

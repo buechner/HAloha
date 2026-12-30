@@ -1,0 +1,247 @@
+ago.day.-1 گزشتہ کل
+ago.day.-2 گزشتہ پرسوں
+ago.day.0 آج
+ago.day.1 آئندہ کل
+ago.day.2 آنے والا پرسوں
+ago.day.next.o {n} دن میں
+ago.day.next.x {n} دنوں میں
+ago.day.past.o {n} دن پہلے
+ago.day.past.x {n} دنوں پہلے
+ago.hour.0 اس گھنٹے
+ago.hour.next.o {n} گھنٹے میں
+ago.hour.next.x {n} گھنٹے میں
+ago.hour.past.o {n} گھنٹہ پہلے
+ago.hour.past.x {n} گھنٹے پہلے
+ago.minute.0 اس منٹ
+ago.minute.next.o {n} منٹ میں
+ago.minute.next.x {n} منٹ میں
+ago.minute.past.o {n} منٹ پہلے
+ago.minute.past.x {n} منٹ پہلے
+ago.month.-1 گزشتہ ماہ
+ago.month.0 اس ماہ
+ago.month.1 اگلا مہینہ
+ago.month.next.o {n} مہینہ میں
+ago.month.next.x {n} مہینے میں
+ago.month.past.o {n} مہینہ پہلے
+ago.month.past.x {n} مہینے پہلے
+ago.second.0 اب
+ago.second.next.o {n} سیکنڈ میں
+ago.second.next.x {n} سیکنڈ میں
+ago.second.past.o {n} سیکنڈ پہلے
+ago.second.past.x {n} سیکنڈ پہلے
+ago.week.-1 گزشتہ ہفتے
+ago.week.0 اس ہفتہ
+ago.week.1 اگلے ہفتے
+ago.week.next.o {n} ہفتہ میں
+ago.week.next.x {n} ہفتے میں
+ago.week.past.o {n} ہفتہ پہلے
+ago.week.past.x {n} ہفتے پہلے
+ago.year.-1 گزشتہ سال
+ago.year.0 اس سال
+ago.year.1 اگلے سال
+ago.year.next.o {n} سال میں
+ago.year.next.x {n} سال میں
+ago.year.past.o {n} سال پہلے
+ago.year.past.x {n} سال پہلے
+ago_short.day.-1 گزشتہ کل
+ago_short.day.-2 گزشتہ پرسوں
+ago_short.day.0 آج
+ago_short.day.1 آئندہ کل
+ago_short.day.2 آنے والا پرسوں
+ago_short.day.next.o {n} دن میں
+ago_short.day.next.x {n} دنوں میں
+ago_short.day.past.o {n} دن پہلے
+ago_short.day.past.x {n} دن پہلے
+ago_short.hour.0 اس گھنٹے
+ago_short.hour.next.o {n} گھنٹے میں
+ago_short.hour.next.x {n} گھنٹے میں
+ago_short.hour.past.o {n} گھنٹے پہلے
+ago_short.hour.past.x {n} گھنٹے پہلے
+ago_short.minute.0 اس منٹ
+ago_short.minute.next.o {n} منٹ میں
+ago_short.minute.next.x {n} منٹ میں
+ago_short.minute.past.o {n} منٹ پہلے
+ago_short.minute.past.x {n} منٹ پہلے
+ago_short.month.-1 پچھلے مہینہ
+ago_short.month.0 اس مہینہ
+ago_short.month.1 اگلے مہینہ
+ago_short.month.next.o {n} ماہ میں
+ago_short.month.next.x {n} ماہ میں
+ago_short.month.past.o {n} ماہ قبل
+ago_short.month.past.x {n} ماہ قبل
+ago_short.second.0 اب
+ago_short.second.next.o {n} سیکنڈ میں
+ago_short.second.next.x {n} سیکنڈ میں
+ago_short.second.past.o {n} سیکنڈ پہلے
+ago_short.second.past.x {n} سیکنڈ پہلے
+ago_short.week.-1 پچھلے ہفتہ
+ago_short.week.0 اس ہفتہ
+ago_short.week.1 اگلے ہفتہ
+ago_short.week.next.o {n} ہفتے میں
+ago_short.week.next.x {n} ہفتے میں
+ago_short.week.past.o {n} ہفتے پہلے
+ago_short.week.past.x {n} ہفتے پہلے
+ago_short.year.-1 گزشتہ سال
+ago_short.year.0 اس سال
+ago_short.year.1 اگلے سال
+ago_short.year.next.o {n} سال میں
+ago_short.year.next.x {n} سال میں
+ago_short.year.past.o {n} سال پہلے
+ago_short.year.past.x {n} سال پہلے
+am AM
+badge.armed مسلح
+badge.arming مسلح کرنا
+badge.disarmed غیر مسلح کرنا
+badge.home گھر
+badge.pending زیر التواء
+badge.unavailable دستیاب نہیں
+badge.unknown نامعلوم
+both.long {date} کو {time}
+both.short {date}، {time}
+cancel منسوخ
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+date.long {d} {M}، {y}
+date.medium {d} {B}، {y}
+date.month {M} {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B}
+date.weekday {W}، {d} {M}
+date.weekday_short {E}، {d} {B}
+date.year {y}
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
+distribution.classes All entities must have the same device class. Found:
+distribution.domains All entities must be from the same domain. Found:
+energy.low_carbon کم کاربن
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.total_produced Total produced {num}
+energy.total_used Total {num}
+energy.water پانی
+energy.water_total پانی کا کل کھپت
+event.calendar کیلنڈر
+event.delete_one کیا آپ یہ واقعہ حذف کرنا چاہتے ہیں؟
+event.duration واقعہ کی مدت جائز نہیں ہے۔ براہ کرم شروع اور اختتام کی تاریخ چیک کریں۔
+event.end ختم:
+event.start شروع کریں۔:
+event.title خلاصہ
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday sun
+half_days true
+hour.12 {i} {a}
+hour.24 {hh}
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+mini.12 {d} {E}، {i}:{min} {a}
+mini.24 {d} {E}، {hh}:{min}
+names.B جنوری|فروری|مارچ|اپریل|مئی|جون|جولائی|اگست|ستمبر|اکتوبر|نومبر|دسمبر
+names.E پیر|منگل|بدھ|جمعرات|جمعہ|ہفتہ|اتوار
+names.M جنوری|فروری|مارچ|اپریل|مئی|جون|جولائی|اگست|ستمبر|اکتوبر|نومبر|دسمبر
+names.W پیر|منگل|بدھ|جمعرات|جمعہ|ہفتہ|اتوار
+number.decimal .
+number.from 4
+number.group ,
+number.minus ‎-
+overview جائزہ
+panel.config ترتیبات
+panel.history تاریخ
+panel.home جائزہ
+panel.map نقشہ
+panel.states جائزہ
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+range {d:1} {B:1}، {y:1} – {d:2} {B:2}، {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2}، {y:2}
+repairs.count.o {count} issue
+repairs.count.x {count} issues
+repeat دہرائیں۔
+repeat.daily روزانہ
+repeat.days دن
+repeat.interval وقفہ دہرائیں۔
+repeat.monthly ماہانہ
+repeat.months مہینے
+repeat.weekly ہفتہ وار
+repeat.weeks ہفتے
+repeat.yearly سالانہ
+rule.and اور
+rule.day دن
+rule.days دن
+rule.every ہر
+rule.for کے لیے
+rule.in میں
+rule.last آخری
+rule.month مہینہ
+rule.months مہینے
+rule.on پر
+rule.on_the پر
+rule.time وقت
+rule.times اوقات
+rule.until تک
+rule.week ہفتہ
+rule.weekday ہفتے کا دن
+rule.weekdays ہفتے کے دن
+rule.weeks ہفتے
+rule.year سال
+rule.years سال
+seconds.24 {hh}:{min}:{sec}
+settings.devices آلات
+statistic.change تبدیلی
+style.full {W}، {d} {M}، {y}
+style.long {d} {M}، {y}
+style.medium {d} {B}، {y}
+style.short {d}/{m}/{yy}
+summary.alarms.count.o {count} disarmed
+summary.alarms.count.x {count} disarmed
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.light.count.o {count} on
+summary.light.count.x {count} on
+summary.locks.count.o {count} unlocked
+summary.locks.count.x {count} unlocked
+summary.media_players.count.o {count} playing
+summary.media_players.count.x {count} playing
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
+task.due مقررہ تاریخ:
+task.question کیا آپ اس آئٹم کو حذف کرنا چاہتے ہیں؟
+task.required تمام مطلوبہ فیلڈز نہیں بھرے گئے ہیں۔
+time.24 {hh}:{min}
+todo.remove Remove completed items?
+todo.remove.o {count} item will be permanently removed from the to-do list.
+todo.remove.x {count} items will be permanently removed from the to-do list.
+todo_empty آپ کے پاس کوئی کرنے والی اشیاء نہیں ہیں!
+todo_open فعال
+todo_reorder_end ری آرڈر موڈ سے باہر نکلیں۔
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
+unavailable دستیاب نہیں۔
+unit.day.o {n} دن
+unit.day.x {n} دن
+unit.hour.o {n} گھنٹہ
+unit.hour.x {n} گھنٹے
+unit.minute.o {n} منٹ
+unit.minute.x {n} منٹ
+unit.month.o {n} مہینہ
+unit.month.x {n} مہینے
+unit.second.o {n} سیکنڈ
+unit.second.x {n} سیکنڈ
+unit.week.o {n} ہفتہ
+unit.week.x {n} ہفتے
+unit.year.o {n} سال
+unit.year.x {n} سال
+units.2 {1}، {2}
+units.3 {1}, {2}، اور {3}
+unknown نامعلوم
+updates.count.o {count} update available
+updates.count.x {count} updates available

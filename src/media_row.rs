@@ -156,13 +156,16 @@ impl Builder<'_> {
     }
 
     fn media_row_buttons(&mut self, id: &str, controls: &[Control], left: f32, line: Rect) {
-        for (index, (icon, service)) in controls.iter().enumerate() {
-            let x = left + index as f32 * (BUTTON + SPACE);
-            // The card cuts off what does not fit.
-            if x + BUTTON / 2.0 < line.w {
-                self.media_row_button(icon, perform(id, service, json!({})), x, line);
+        let group = Rect { x: line.x + left, w: width(controls), ..line };
+        self.still(group, |ui| {
+            for (index, (icon, service)) in controls.iter().enumerate() {
+                let x = left + index as f32 * (BUTTON + SPACE);
+                // The card cuts off what does not fit.
+                if x + BUTTON / 2.0 < line.w {
+                    ui.media_row_button(icon, perform(id, service, json!({})), x, line);
+                }
             }
-        }
+        });
     }
 
     fn media_row_button(&mut self, icon: &str, tap: Value, x: f32, line: Rect) {

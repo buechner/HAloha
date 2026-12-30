@@ -818,14 +818,14 @@ impl Card for Flow {
         });
         let inside = Rect { x: area.x + place.x, y: area.y + place.y, ..place };
         ui.canvas(area, canvas, true, 0.0, quiet());
-        ui.canvas(inside, drawing, false, 0.0, quiet());
+        ui.still(inside, |ui| ui.canvas(inside, drawing, false, 0.0, quiet()));
         ui.probe(&key, inside, tip);
         let mut touches = Canvas::default();
         for (bar, entity) in sankey.entities() {
             touches.hit(bar, -1.0, Press::Details(entity.to_string()));
         }
         if !touches.hits.is_empty() {
-            ui.canvas(inside, touches, false, 0.0, quiet());
+            ui.still(inside, |ui| ui.canvas(inside, touches, false, 0.0, quiet()));
         }
     }
 }

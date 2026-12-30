@@ -821,7 +821,7 @@ impl Card for Title {
                 canvas.styled(text, x, middle, part.size, color, Face::Regular);
                 canvas.space(part.spacing);
                 if part.arrow && index == last {
-                    canvas.icon(&format::glyph("mdi:chevron-right"), x + width + tail - part.size / 2.0, middle + 0.07 * part.size, part.size, color);
+                    canvas.icon(&format::glyph(ui.context.store.locale.forth()), x + width + tail - part.size / 2.0, middle + 0.07 * part.size, part.size, color);
                 }
             }
             let h = part.lines.len() as f32 * part.line;

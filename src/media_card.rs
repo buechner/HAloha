@@ -282,6 +282,7 @@ impl Builder<'_> {
             let (above, below) = layout.margins();
             let middle = area.y + y + above + layout.row() / 2.0;
             let mut x = area.x + left - 12.0;
+            let outer = self.steady.replace(area);
             for (icon, service) in &layout.controls {
                 let (size, glyph) = layout.button(service);
                 let call = json!({
@@ -311,6 +312,7 @@ impl Builder<'_> {
                     self.canvas(Rect { x: x + size - w, y: place.y, w, h: 16.0 }, badge, false, 0.0, silent());
                 }
             }
+            self.steady = outer;
             y += above + layout.row() + below;
         }
         if layout.progress {

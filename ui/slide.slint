@@ -20,10 +20,11 @@ export struct Slide {
 
 component Gradient inherits Rectangle {
     in property <[color]> colors;
+    in property <bool> rtl: Theme.rtl;
     property <length> step: root.width / max(1, colors.length - 1);
     for part in max(0, colors.length - 1): Rectangle {
-        x: part * step; y: 0; width: step; height: 100%;
-        background: @linear-gradient(90deg, colors[part] 0%, colors[part + 1] 100%);
+        x: rtl ? root.width - (part + 1) * step : part * step; y: 0; width: step; height: 100%;
+        background: @linear-gradient(rtl ? 270deg : 90deg, colors[part] 0%, colors[part + 1] 100%);
     }
 }
 
@@ -47,7 +48,10 @@ export component SlideView inherits Rectangle {
     pure function stepped(value: float) -> float {
         return clamp(round(value / slide.step) * slide.step, slide.min, slide.max);
     }
-    pure function value-at(x: length) -> float {
+    pure function value-at(at: length) -> float {
+        return value-from(Theme.rtl ? root.width - at : at);
+    }
+    pure function value-from(x: length) -> float {
         return slide.min + (slide.inverted ? 1 - clamp(x / root.width, 0, 1) : clamp(x / root.width, 0, 1)) * range;
     }
     // The colour circle has no ends.
@@ -75,21 +79,22 @@ export component SlideView inherits Rectangle {
         if slide.mode == 1 || slide.mode == 6: Gradient { width: 100%; height: 100%; colors: slide.colors; }
         for width[index] in slide.slats: Rectangle {
             property <length> slat: root.width / slide.slats.length;
-            x: slat * (index + (1 - width) / (slide.mode == 6 ? 1 : 2)); y: 0; width: slat * width; height: 100%;
+            x: Theme.at(slat * (index + (1 - width) / (slide.mode == 6 ? 1 : 2)), self.width, root.width); y: 0; width: slat * width; height: 100%;
             background: slide.color.with-alpha(slide.mode == 6 ? 0.2 : 0.6);
         }
+        // The circle always turns the same way, as in the original.
         if slide.mode == 2: Rectangle {
             for copy in 3: Gradient {
                 x: root.width / 2 - turn * ((shown - slide.min) / range - copy + 1);
-                y: 0; width: turn; height: 100%; colors: slide.colors;
+                y: 0; width: turn; height: 100%; rtl: false; colors: slide.colors;
             }
         }
         if slide.has-value && slide.mode == 0: Rectangle {
-            x: bar - root.width; y: 0; width: 100%; height: 100%; border-radius: 8px; background: slide.color;
-            Rectangle { x: parent.width - 9.25px; width: 4px; height: 50%; border-radius: 2px; background: white; }
+            x: Theme.at(bar - root.width, self.width, root.width); y: 0; width: 100%; height: 100%; border-radius: 8px; background: slide.color;
+            Rectangle { x: Theme.at(parent.width - 9.25px, self.width, parent.width); width: 4px; height: 50%; border-radius: 2px; background: white; }
         }
         if slide.has-value && (slide.mode == 1 || slide.mode == 6): Rectangle {
-            x: cursor; y: 0; width: thumb; height: 100%; border-radius: slide.mode == 6 ? 3px : 4px; background: white;
+            x: Theme.at(cursor, self.width, parent.width); y: 0; width: thumb; height: 100%; border-radius: slide.mode == 6 ? 3px : 4px; background: white;
             Rectangle { width: slide.mode == 6 ? 2px : 4px; height: slide.mode == 6 ? 20px : parent.height * 0.5; border-radius: 2px; background: slide.slats.length > 0 && slide.mode == 6 ? slide.color : Theme.secondary; }
         }
         if slide.has-value && slide.mode == 2: Rectangle {
@@ -97,10 +102,10 @@ export component SlideView inherits Rectangle {
         }
         // White ends would be invisible on a white card.
         if !Theme.dark && slide.colors.length > 0: Rectangle { border-radius: 12px; border-width: 1px; border-color: #0000001a; }
-        if slide.mode >= 3 && slide.mode != 6: Rectangle { x: 0; width: parent.width * part; height: 100%; background: slide.color; border-radius: slide.mode == 4 ? root.height / 2 : 0px; }
+        if slide.mode >= 3 && slide.mode != 6: Rectangle { x: Theme.at(0px, self.width, parent.width); width: parent.width * part; height: 100%; background: slide.color; border-radius: slide.mode == 4 ? root.height / 2 : 0px; }
     }
     if dragged && slide.mode != 4: Rectangle {
-        x: (slide.mode == 2 ? root.width / 2 : slide.mode == 1 || slide.mode == 6 ? cursor + thumb / 2 : bar - 7.25px) - self.width / 2;
+        x: Theme.at((slide.mode == 2 ? root.width / 2 : slide.mode == 1 || slide.mode == 6 ? cursor + thumb / 2 : bar - 7.25px) - self.width / 2, self.width, parent.width);
         y: -32px; width: tip.preferred-width + 11.2px; height: 28px; border-radius: 12px; background: Theme.background;
         tip := Text { text: root.text(stepped(shown)) + slide.unit; font-size: 14px; color: Theme.text; }
     }

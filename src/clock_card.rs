@@ -101,7 +101,7 @@ impl Card for Clock {
         ui.clock_surface(card, area);
         if is_analog(card) {
             let body = ui.clock_title(card, area, size, dial_size(size), 0.0);
-            ui.analog(card, body, size, now);
+            ui.still(body, |ui| ui.analog(card, body, size, now));
         } else {
             let body = ui.clock_title(card, area, size, digits_height(card, size), 0.0);
             ui.digital(card, body, size, now);
@@ -284,7 +284,7 @@ impl Builder<'_> {
         if let Some(half) = half {
             canvas.text(half, x, height - (rows[1] + spare) / 2.0, small, color.with_alpha(0.6), true, Align::Left);
         }
-        self.drawing(Rect { x: area.x - (room - area.w) / 2.0, w: room, h: height, ..area }, canvas);
+        self.still(area, |ui| ui.drawing(Rect { x: area.x - (room - area.w) / 2.0, w: room, h: height, ..area }, canvas));
 
         if clock_text::has_date(card) {
             let font = size.pick(12.0, 16.0, 24.0);

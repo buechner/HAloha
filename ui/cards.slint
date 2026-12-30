@@ -75,7 +75,7 @@ component Surface inherits Rectangle {
 }
 
 component Line inherits Text {
-    vertical-alignment: center;
+    horizontal-alignment: Theme.start; vertical-alignment: center;
     overflow: elide;
     color: Theme.text;
 }
@@ -88,7 +88,7 @@ component Portrait inherits Rectangle {
     border-radius: item.radius * 1px; clip: true;
     Image {
         width: 100%; height: 100%; source: item.picture; image-fit: cover; image-rendering: smooth;
-        horizontal-alignment: middle ? center : left; vertical-alignment: middle ? center : top;
+        horizontal-alignment: middle ? center : Theme.rtl ? right : left; vertical-alignment: middle ? center : top;
     }
 }
 component Tile inherits Rectangle {
@@ -117,7 +117,7 @@ component Tile inherits Rectangle {
     property <length> top: (body - icon-h - (pinned ? max(48px, text-h) : text-h)) / 2;
     property <length> text-top: top + icon-h + (pinned ? max(0px, 48px - text-h) / 2 : 0px) - 0.8px;
     circle := Rectangle {
-        x: item.vertical ? (parent.width - 36px) / 2 : 10px;
+        x: Theme.at(item.vertical ? (parent.width - 36px) / 2 : 10px, 36px, parent.width);
         y: head + (item.vertical ? top : (body - 36px) / 2);
         width: 36px; height: 36px;
         if item.icon-tappable && !item.portrait: Rectangle { border-radius: 18px; background: tint.with-alpha(icon-press.pressed ? 0.35 : 0.2); }
@@ -130,21 +130,33 @@ component Tile inherits Rectangle {
             hold => { root.act(1, true); }
         }
         if item.mark != "": Rectangle {
-            x: 23px; y: -3px; width: 16px; height: 16px; border-radius: 8px; background: item.ink;
+            x: Theme.at(23px, self.width, parent.width); y: -3px; width: 16px; height: 16px; border-radius: 8px; background: item.ink;
             Icon { glyph: item.mark; size: 12px; color: white; }
         }
     }
     Line {
-        x: item.vertical ? 8px : 56px; width: parent.width - self.x - (item.vertical ? 8px : 10px) - item.tail * 1px;
+        x: Theme.rtl ? (item.vertical ? 8px : 10px) + item.tail * 1px : item.vertical ? 8px : 56px; width: parent.width - (item.vertical ? 16px : 66px) - item.tail * 1px;
         y: head + text-top; height: name-h;
         text: item.primary; font-weight: 500; letter-spacing: 0.1px;
-        horizontal-alignment: item.vertical ? center : left;
+        horizontal-alignment: item.vertical ? center : Theme.start;
     }
     if two: Line {
-        x: item.vertical ? 8px : 56px; width: parent.width - self.x - (item.vertical ? 8px : 10px) - item.tail * 1px;
+        x: Theme.rtl ? (item.vertical ? 8px : 10px) + item.tail * 1px : item.vertical ? 8px : 56px; width: parent.width - (item.vertical ? 16px : 66px) - item.tail * 1px;
         y: head + text-top + name-h + space; height: 14.4px;
         text: item.secondary; font-size: 12px; letter-spacing: 0.4px;
-        horizontal-alignment: item.vertical ? center : left;
+        horizontal-alignment: item.vertical ? center : Theme.start;
+    }
+}
+
+// The badges of a heading. They come in the order in which they are seen.
+component HeadingEnd inherits HorizontalLayout {
+    in property <[Badge]> badges;
+    spacing: 8px;
+    for badge in badges: HorizontalLayout {
+        spacing: 3px;
+        if !Theme.rtl && badge.icon != "": Rectangle { width: 14px; Icon { glyph: badge.icon; size: 14px; color: badge.has-color ? badge.color : Theme.secondary; } }
+        Line { text: badge.text; overflow: clip; color: Theme.secondary; font-weight: 500; }
+        if Theme.rtl && badge.icon != "": Rectangle { width: 14px; Icon { glyph: badge.icon; size: 14px; color: badge.has-color ? badge.color : Theme.secondary; } }
     }
 }
 
@@ -157,18 +169,18 @@ component Heading inherits Rectangle {
         // The text of a subtitle sits at the bottom.
         y: item.vertical ? root.height - 17px : -0.6px; height: item.vertical ? 17px : root.height;
         padding-left: 4px; padding-right: 4px; spacing: 8px;
-        if item.icon != "": Rectangle { width: 18px; Icon { glyph: item.icon; size: 18px; color: ink; } }
+        if Theme.rtl: HeadingEnd { badges: item.badges; }
+        if Theme.rtl: Rectangle { horizontal-stretch: 1; }
+        if Theme.rtl && item.button != "": Rectangle { width: 18px; Icon { glyph: item.button; size: 18px; color: ink; } }
+        if !Theme.rtl && item.icon != "": Rectangle { width: 18px; Icon { glyph: item.icon; size: 18px; color: ink; } }
         Line {
             text: item.primary; color: ink; horizontal-stretch: 0;
             font-size: item.vertical ? 14px : 16px; font-weight: item.vertical ? 500 : 400; letter-spacing: 0.1px;
         }
-        if item.button != "": Rectangle { width: 18px; Icon { glyph: item.button; size: 18px; color: ink; } }
-        Rectangle { horizontal-stretch: 1; }
-        for badge in item.badges: HorizontalLayout {
-            spacing: 3px;
-            if badge.icon != "": Rectangle { width: 14px; Icon { glyph: badge.icon; size: 14px; color: badge.has-color ? badge.color : Theme.secondary; } }
-            Line { text: badge.text; overflow: clip; color: Theme.secondary; font-weight: 500; }
-        }
+        if Theme.rtl && item.icon != "": Rectangle { width: 18px; Icon { glyph: item.icon; size: 18px; color: ink; } }
+        if !Theme.rtl && item.button != "": Rectangle { width: 18px; Icon { glyph: item.button; size: 18px; color: ink; } }
+        if !Theme.rtl: Rectangle { horizontal-stretch: 1; }
+        if !Theme.rtl: HeadingEnd { badges: item.badges; }
     }
     Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
 }
@@ -207,6 +219,37 @@ component CoverButton inherits Rectangle {
     touch := TouchArea { enabled: root.mode == 2; clicked => { root.clicked(); } }
 }
 
+component RowIcon inherits Rectangle {
+    in property <Item> item;
+    width: 40px;
+    if !item.portrait: Icon { glyph: item.icon; size: 24px; color: item.color; }
+    if item.portrait: Portrait { width: 40px; height: 40px; item: item; }
+}
+
+// What a row shows after its name.
+component RowEnd inherits HorizontalLayout {
+    in property <Item> item;
+    callback control(int);
+    if item.value != "": Line { text: item.value; horizontal-alignment: Theme.end; max-width: item.w * 0.5px; horizontal-stretch: 0; }
+    if item.toggle > 0 && !item.two-buttons: Switch { width: 38px; on: item.toggle == 2; enabled: !item.disabled; toggled => { root.control(0); } }
+    if item.two-buttons: OnOffButtons { state: item.toggle; enabled: !item.disabled; clicked(part) => { root.control(part); } }
+    if item.button != "": Rectangle {
+        width: action.width - 6px;
+        action := TextButton { x: 0; text: item.button; clicked => { root.control(0); } }
+    }
+    if item.cover-open + item.cover-stop + item.cover-close > 0: Rectangle {
+        // The icon of the last button is 16px from the edge.
+        width: 145px;
+        HorizontalLayout { x: 0; width: 154.5px;
+        if !Theme.rtl: CoverButton { glyph: "\u{F005D}"; mode: item.cover-open; clicked => { root.control(0); } }
+        if Theme.rtl: CoverButton { glyph: "\u{F0045}"; mode: item.cover-close; clicked => { root.control(2); } }
+        CoverButton { glyph: "\u{F04DB}"; mode: item.cover-stop; clicked => { root.control(1); } }
+        if !Theme.rtl: CoverButton { glyph: "\u{F0045}"; mode: item.cover-close; clicked => { root.control(2); } }
+        if Theme.rtl: CoverButton { glyph: "\u{F005D}"; mode: item.cover-open; clicked => { root.control(0); } }
+        }
+    }
+}
+
 component Row inherits Rectangle {
     in property <Item> item;
     callback act(int, bool);
@@ -216,38 +259,23 @@ component Row inherits Rectangle {
     press := Press { enabled: item.tappable; tap => { root.act(0, false); } hold => { root.act(0, true); } }
     HorizontalLayout {
         x: 0; width: item.w * 1px; height: item.h * 1px;
-        Rectangle {
-            width: 40px;
-            if !item.portrait: Icon { glyph: item.icon; size: 24px; color: item.color; }
-            if item.portrait: Portrait { width: 40px; height: 40px; item: item; }
-        }
+        if Theme.rtl: RowEnd { item: root.item; control(part) => { root.control(part); } }
+        if Theme.rtl && item.tail > 0: Rectangle { width: item.tail * 1px; }
+        if !Theme.rtl: RowIcon { item: root.item; }
         VerticalLayout {
             // In the window with the details, both lines are closer.
             property <bool> close: item.vertical && item.secondary != "";
-            padding-left: item.vertical ? 8px : 16px; padding-right: 8px; padding-bottom: close ? 7.6px : 0px; alignment: center; horizontal-stretch: 1;
+            property <length> before: item.vertical ? 8px : 16px;
+            padding-left: Theme.rtl ? 8px : before; padding-right: Theme.rtl ? before : 8px; padding-bottom: close ? 7.6px : 0px; alignment: center; horizontal-stretch: 1;
             Line { text: item.primary; height: 22.4px; min-width: item.tail > 0 ? 0px : 40px; }
             if item.secondary != "": Line { text: item.secondary; height: close ? 16.4px : 22.4px; color: Theme.secondary; min-width: item.tail > 0 ? 0px : 40px; }
         }
-        if item.tail > 0: Rectangle { width: item.tail * 1px; }
-        if item.value != "": Line { text: item.value; horizontal-alignment: right; max-width: item.w * 0.5px; horizontal-stretch: 0; }
-        if item.toggle > 0 && !item.two-buttons: Switch { width: 38px; on: item.toggle == 2; enabled: !item.disabled; toggled => { root.control(0); } }
-        if item.two-buttons: OnOffButtons { state: item.toggle; enabled: !item.disabled; clicked(part) => { root.control(part); } }
-        if item.button != "": Rectangle {
-            width: action.width - 6px;
-            action := TextButton { x: 0; text: item.button; clicked => { root.control(0); } }
-        }
-        if item.cover-open + item.cover-stop + item.cover-close > 0: Rectangle {
-            // The icon of the last button is 16px from the edge.
-            width: 145px;
-            HorizontalLayout { x: 0; width: 154.5px;
-            CoverButton { glyph: "\u{F005D}"; mode: item.cover-open; clicked => { root.control(0); } }
-            CoverButton { glyph: "\u{F04DB}"; mode: item.cover-stop; clicked => { root.control(1); } }
-            CoverButton { glyph: "\u{F0045}"; mode: item.cover-close; clicked => { root.control(2); } }
-            }
-        }
+        if Theme.rtl: RowIcon { item: root.item; }
+        if !Theme.rtl && item.tail > 0: Rectangle { width: item.tail * 1px; }
+        if !Theme.rtl: RowEnd { item: root.item; control(part) => { root.control(part); } }
     }
     // Too long texts end at the edge of the card.
-    if item.tail > 0: Canvas { x: 0; width: parent.width + 15px; height: 100%; labels: item.labels; pictures: item.pictures; enabled: false; }
+    if item.tail > 0: Canvas { x: Theme.rtl ? -15px : 0px; width: parent.width + 15px; height: 100%; labels: item.labels; pictures: item.pictures; enabled: false; }
     if item.slider-w > 0: Slider {
         x: item.slider-x * 1px; width: item.slider-w * 1px; height: 32px;
         value: item.slider-value; step: item.slider-step; least: item.slider-least; most: item.slider-most; enabled: !item.disabled;
@@ -305,11 +333,11 @@ component EntryField inherits Rectangle {
         if input.text != known { input.text = known; }
     }
     if input.text == "": Text {
-        x: 16px; width: parent.width - 80px; height: 100%; vertical-alignment: center; overflow: elide;
+        x: Theme.at(16px, self.width, parent.width); width: parent.width - 80px; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
         text: root.hint; font-size: 14px; color: Theme.secondary;
     }
     input := TextInput {
-        x: 16px; width: parent.width - 80px; height: 100%; vertical-alignment: center;
+        x: Theme.at(16px, self.width, parent.width); width: parent.width - 80px; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center;
         font-size: 14px; color: Theme.text; single-line: true;
         init => { self.text = known; }
         edited => { root.typed(self.text); }
@@ -323,7 +351,7 @@ component EntryField inherits Rectangle {
     }
     Rectangle { y: parent.height - self.height; height: input.has-focus ? 2px : 1px; background: input.has-focus ? Theme.on-primary : Theme.field-line; }
     Rectangle {
-        x: parent.width - 48px; width: 32px; height: 32px; border-radius: 16px;
+        x: Theme.at(parent.width - 48px, self.width, parent.width); width: 32px; height: 32px; border-radius: 16px;
         background: plus.pressed ? Theme.divider : transparent;
         Icon { glyph: "\u{F0415}"; size: 24px; color: Theme.dark ? #cccccc : #5e5e5e; }
         plus := TouchArea { clicked => { root.send(); } }
@@ -342,14 +370,14 @@ component DayField inherits Rectangle {
     property <length> start: narrow ? 10px : 16px;
     property <length> room: root.width - (narrow ? 12px : 56px);
     if item.primary != "": Text {
-        x: start; y: raised ? 9px : 0px; width: room; height: raised ? 16px : parent.height; vertical-alignment: center; overflow: elide;
+        x: Theme.at(start, self.width, parent.width); y: raised ? 9px : 0px; width: room; height: raised ? 16px : parent.height; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
         text: item.primary; font-size: raised ? 10px : 14px; color: Theme.secondary;
     }
     Text {
-        x: start; y: raised ? 24px : 0px; width: room; height: raised ? 21px : parent.height - 2px; vertical-alignment: center; overflow: clip;
+        x: Theme.at(start, self.width, parent.width); y: raised ? 24px : 0px; width: room; height: raised ? 21px : parent.height - 2px; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: clip;
         text: item.value; color: Theme.text;
     }
-    if !narrow: Icon { x: parent.width - 40px; glyph: "\u{F00ED}"; size: 24px; color: Theme.secondary; }
+    if !narrow: Icon { x: Theme.at(parent.width - 40px, self.width, parent.width); glyph: "\u{F00ED}"; size: 24px; color: Theme.secondary; }
     FieldLine { y: parent.height - self.height; }
     day := TouchArea { enabled: !item.disabled; clicked => { root.pick(); } }
 }
@@ -421,9 +449,9 @@ component ChoiceField inherits Rectangle {
     callback open();
     clip: true; opacity: item.disabled ? 0.5 : 1;
     border-top-left-radius: 4px; border-top-right-radius: 4px; background: touch.pressed ? Theme.divider : Theme.field;
-    Text { x: 16px; y: item.value == "" ? 0px : 9px; width: parent.width - 64px; height: item.value == "" ? parent.height : 16px; vertical-alignment: center; overflow: elide; text: item.primary; font-size: item.value == "" ? 14px : 10.5px; color: Theme.secondary; }
-    Text { x: 16px; y: item.primary == "" ? 0px : 25px; width: parent.width - 64px; height: item.primary == "" ? parent.height : 22px; vertical-alignment: center; overflow: elide; text: item.value; color: Theme.text; }
-    Icon { x: parent.width - 36px; glyph: "\u{F035D}"; size: 24px; color: Theme.secondary; }
+    Text { x: Theme.at(16px, self.width, parent.width); y: item.value == "" ? 0px : 9px; width: parent.width - 64px; height: item.value == "" ? parent.height : 16px; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide; text: item.primary; font-size: item.value == "" ? 14px : 10.5px; color: Theme.secondary; }
+    Text { x: Theme.at(16px, self.width, parent.width); y: item.primary == "" ? 0px : 25px; width: parent.width - 64px; height: item.primary == "" ? parent.height : 22px; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide; text: item.value; color: Theme.text; }
+    Icon { x: Theme.at(parent.width - 36px, self.width, parent.width); glyph: "\u{F035D}"; size: 24px; color: Theme.secondary; }
     FieldLine { y: parent.height - self.height; }
     touch := TouchArea { enabled: !item.disabled; clicked => { root.open(); } }
 }
@@ -449,11 +477,11 @@ component InputField inherits Rectangle {
     // The entity may refuse the text.
     Timer { interval: 3s; running: !input.has-focus && input.text != known; triggered => { input.text = known; } }
     if named: Text {
-        x: 16px; y: 9px; width: parent.width - 32px; height: 16px; vertical-alignment: center; overflow: elide;
+        x: Theme.at(16px, self.width, parent.width); y: 9px; width: parent.width - 32px; height: 16px; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
         text: item.primary; font-size: 10px; color: input.has-focus ? Theme.on-primary : Theme.secondary;
     }
-    if !number && input.text == "": Text { x: 16px; y: 24px; height: 21px; vertical-alignment: center; text: item.secondary; color: Theme.secondary.with-alpha(0.8); }
-    unit := Text { visible: number; x: parent.width - self.width - 16px; height: 100%; vertical-alignment: center; text: number ? item.secondary : ""; color: Theme.dark ? #cccccc : #5e5e5e; }
+    if !number && input.text == "": Text { x: Theme.at(16px, self.width, parent.width); y: 24px; height: 21px; horizontal-alignment: Theme.start; vertical-alignment: center; text: item.secondary; color: Theme.secondary.with-alpha(0.8); }
+    unit := Text { visible: number; x: Theme.at(parent.width - self.width - 16px, self.width, parent.width); height: 100%; vertical-alignment: center; text: number ? item.secondary : ""; color: Theme.dark ? #cccccc : #5e5e5e; }
     // A tap beside the text also starts typing.
     TouchArea {
         enabled: !item.disabled;
@@ -468,12 +496,12 @@ component InputField inherits Rectangle {
         }
     }
     box := Rectangle {
-        x: 16px; y: named ? 24px : 0px; height: named ? 21px : parent.height - 2px; clip: true;
+        x: Theme.at(16px, self.width, parent.width); y: named ? 24px : 0px; height: named ? 21px : parent.height - 2px; clip: true;
         // Browsers leave space for the arrows of a number.
         width: root.width - 16px - root.end - (number && !input.has-focus ? 15px : 0px);
         input := TextInput {
             x: root.shift; width: max(box.width, self.preferred-width + 2px); height: 100%; vertical-alignment: center;
-            horizontal-alignment: number && !item.vertical ? right : left;
+            horizontal-alignment: number && !item.vertical ? Theme.end : Theme.start;
             font-size: item.toggle == 1 ? 8px : 14px; color: Theme.text; single-line: true; read-only: item.disabled; enabled: !item.disabled;
             input-type: item.toggle == 1 ? InputType.password : InputType.text;
             init => { self.text = known; last = known; }
@@ -690,7 +718,7 @@ export component ItemView inherits Rectangle {
                 hits: item.hits; touched(index) => { root.control(index); }
             }
             if item.primary != "": Line {
-                x: 16px; y: 20px; width: item.w * 1px - 32px; height: 28.8px;
+                x: Theme.at(16px, self.width, parent.width); y: 20px; width: item.w * 1px - 32px; height: 28.8px;
                 text: item.primary; font-size: 24px; letter-spacing: -0.29px;
             }
             if item.head > 0: EntryField {
@@ -713,18 +741,19 @@ export component ItemView inherits Rectangle {
                 background: Theme.card;
                 // A tap must not reach the row below.
                 TouchArea { }
-                Line { x: 16px; y: 8px; width: parent.width - 32px; height: 22.4px; text: stop.text; font-size: 14px; font-weight: 500; }
+                Line { x: Theme.at(16px, self.width, parent.width); y: 8px; width: parent.width - 32px; height: 22.4px; text: stop.text; font-size: 14px; font-weight: 500; }
             }
             // Outside of the list, which would take a quick move.
             changed content-y => { root.scrolled = self.content-y; }
         }
         if item.grip-h > 0: Grip {
             property <length> top: item.grip-y * 1px + root.scrolled;
-            x: parent.width - 61px; width: 48px; y: max(0px, top); height: max(0px, min(parent.height, top + item.grip-h * 1px) - self.y);
+            x: Theme.at(parent.width - 61px, self.width, parent.width); width: 48px; y: max(0px, top); height: max(0px, min(parent.height, top + item.grip-h * 1px) - self.y);
             moved-to(kind, y) => { root.grip(kind, (y + self.y - top) / 1px); }
         }
         if item.scroll > 0: Flickable {
             content-width: item.scroll * 1px;
+            content-x: Theme.rtl ? self.width - item.scroll * 1px : 0px;
             Canvas {
                 width: item.scroll * 1px; height: item.h * 1px;
                 shapes: item.shapes; labels: item.labels; pictures: item.pictures;
@@ -743,7 +772,7 @@ export component ItemView inherits Rectangle {
             Image {
                 x: 0; y: 0; width: 100%; height: item.picture-height * 1px; source: item.picture; image-rendering: smooth;
                 image-fit: item.fit == 1 || item.fit == 3 ? ImageFit.cover : item.fit == 2 ? ImageFit.contain : ImageFit.fill;
-                horizontal-alignment: item.fit == 3 ? left : center; vertical-alignment: item.fit == 3 ? top : center;
+                horizontal-alignment: item.fit == 3 ? (Theme.rtl ? right : left) : center; vertical-alignment: item.fit == 3 ? top : center;
                 opacity: item.opacity;
             }
             Rectangle { background: photo.pressed ? Theme.divider : transparent; }
@@ -758,7 +787,7 @@ export component ItemView inherits Rectangle {
             border-top-left-radius: item.square-top ? 0px : corner; border-top-right-radius: item.square-top ? 0px : corner;
             border-bottom-left-radius: item.square-bottom ? 0px : corner; border-bottom-right-radius: item.square-bottom ? 0px : corner;
             background: item.color;
-            // A cover that fades into the colour, or a note in the right half.
+            // A cover that fades into the colour, or a note in the right half, in all languages.
             if item.fit == 1: Image {
                 x: parent.width - self.width; y: 0; width: item.tail * 1px; height: 100%;
                 source: item.picture; image-fit: cover; image-rendering: smooth;
@@ -808,11 +837,11 @@ export component ItemView inherits Rectangle {
         Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
         // Fingers need more room than the entry has.
         Press {
-            x: -6px; y: -4px; width: 29px; height: root.height + 8px;
+            x: Theme.at(-6px, self.width, parent.width); y: -4px; width: 29px; height: root.height + 8px;
             tap => { root.control(0); } hold => { root.control(2); }
         }
         Press {
-            x: 23px; y: -4px; width: root.width - 21px; height: root.height + 8px;
+            x: Theme.at(23px, self.width, parent.width); y: -4px; width: root.width - 21px; height: root.height + 8px;
             tap => { root.control(1); } hold => { root.control(2); }
         }
     }
@@ -842,9 +871,9 @@ export component ItemView inherits Rectangle {
         on: item.toggle == 2; enabled: !item.disabled; toggled => { root.control(0); } }
     if item.kind == Kind.title: Rectangle {
         property <length> indent: item.icon == "" ? 0px : 50px;
-        if item.icon != "": Icon { x: 24px; y: item.offset * 1px + 2px; glyph: item.icon; size: 24px; color: Theme.text; }
+        if item.icon != "": Icon { x: Theme.at(24px, self.width, parent.width); y: item.offset * 1px + 2px; glyph: item.icon; size: 24px; color: Theme.text; }
         Line {
-            x: 16px + indent; y: item.offset * 1px; width: parent.width - 80px - indent; height: 28.8px;
+            x: Theme.at(16px + indent, self.width, parent.width); y: item.offset * 1px; width: parent.width - 80px - indent; height: 28.8px;
             text: item.primary; font-size: 24px; letter-spacing: -0.29px;
         }
     }
@@ -860,11 +889,11 @@ export component ItemView inherits Rectangle {
             }
         }
         Text {
-            x: 16px; y: raised ? 8px : 0px; height: raised ? 16px : parent.height; vertical-alignment: center;
+            x: Theme.at(16px, self.width, parent.width); y: raised ? 8px : 0px; height: raised ? 16px : parent.height; vertical-alignment: center;
             text: item.primary; font-size: raised ? 11px : 14px; color: input.has-focus ? Theme.on-primary : Theme.secondary;
         }
         input := TextInput {
-            x: 16px; y: 20px; width: parent.width - 32px; height: 32px; vertical-alignment: center;
+            x: 16px; y: 20px; width: parent.width - 32px; height: 32px; horizontal-alignment: Theme.start; vertical-alignment: center;
             font-size: 10px; color: Theme.text; input-type: InputType.password; single-line: true;
             init => { self.text = known; }
             edited => { root.typed(self.text); }
@@ -892,13 +921,13 @@ export component ItemView inherits Rectangle {
     if item.kind == Kind.section: Rectangle {
         // The line reaches from edge to edge of the card.
         if item.vertical: Rectangle { x: -16px; y: 8px; width: parent.width + 32px; height: 1px; background: Theme.divider; }
-        Line { x: 8px; y: item.vertical ? 25px : 0px; width: parent.width - 8px; height: 22.4px; text: item.primary; font-weight: 500; }
+        Line { x: Theme.at(8px, self.width, parent.width); y: item.vertical ? 25px : 0px; width: parent.width - 8px; height: 22.4px; text: item.primary; font-weight: 500; }
     }
     if item.kind == Kind.notice: Rectangle {
         border-radius: 12px; background: #ffa6001f; clip: true;
-        Icon { x: 12px; glyph: item.icon; size: 20px; color: #ffa600; }
+        Icon { x: Theme.at(12px, self.width, parent.width); glyph: item.icon; size: 20px; color: #ffa600; }
         Text {
-            x: 42px; width: parent.width - 50px; height: 100%; vertical-alignment: center; overflow: elide; wrap: word-wrap;
+            x: Theme.at(42px, self.width, parent.width); width: parent.width - 50px; height: 100%; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide; wrap: word-wrap;
             text: item.primary; color: Theme.text; font-weight: 500;
         }
     }

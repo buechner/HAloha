@@ -162,7 +162,7 @@ impl Card for Distribution {
             top = area.y + BELOW_TITLE;
         }
         let width = (area.w - 2.0 * PADDING).min(500.0);
-        ui.distribution(energy, Rect { x: area.x + (area.w - width) / 2.0, y: top, w: width, h: 0.0 });
+        ui.still(area, |ui| ui.distribution(energy, Rect { x: area.x + (area.w - width) / 2.0, y: top, w: width, h: 0.0 }));
         if flag(&card["link_dashboard"], false) {
             ui.energy_link(area);
         }

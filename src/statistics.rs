@@ -853,6 +853,7 @@ impl Builder<'_> {
 
     /// Returns where the chart is in the area.
     pub(crate) fn statistics_plot(&self, canvas: &mut Canvas, card: &Value, chart: &Chart, area: Rect) -> Plot {
+        let start_of_plot = canvas.mark();
         let store = self.context.store;
         let palette = self.palette;
         let (bars, stacked) = kind(card);
@@ -975,8 +976,10 @@ impl Builder<'_> {
         }
         if chart.part.is_some() {
             let seen = Rect { x: plot_left, y: top - 1.0, w: plot_width, h: bottom - top + 2.0 };
+            inner.keep(Default::default(), area);
             outer.window = Some(Box::new((seen, inner)));
         }
+        outer.keep(start_of_plot, area);
         plot
     }
 

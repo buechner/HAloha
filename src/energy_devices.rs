@@ -313,15 +313,17 @@ impl Card for Devices {
         // The names beside bars show details instead.
         let beside = if shown.ring { 0.0 } else { ui.device_names(&shown.parts) };
         let at = ui.probed(&chart).map(|(x, y)| (x + place.x + beside, y + place.y));
+        let start = canvas.mark();
         let tip = if shown.ring {
             let parts: Vec<&Part> = shown.parts.iter().filter(|p| !ui.is_hidden(&chart, &p.name)).collect();
             ui.device_ring(&mut canvas, &parts, place, at)
         } else {
             ui.device_bars(&mut canvas, &shown.parts, place, at)
         };
+        canvas.keep(start, place);
         ui.canvas(area, canvas, true, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
         let touch = Rect { x: area.x + place.x + beside, y: area.y + place.y, w: width - beside, ..place };
-        ui.probe(&chart, touch, tip);
+        ui.still(Rect { x: area.x + place.x, ..place }, |ui| ui.probe(&chart, touch, tip));
         ui.draw_legend(&legend, area.x + PADDING, area.y + place.y + place.h);
     }
 }

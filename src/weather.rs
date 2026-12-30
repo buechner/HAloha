@@ -175,15 +175,18 @@ impl Builder<'_> {
         let (first, second) = self.weather_texts(entity);
         let end = middle + self.weather_lines(entity) / 2.0;
         let y = middle - self.weather_lines(entity) / 2.0 + LINE / 2.0;
+        let (first, second) = (self.context.store.locale.isolated(first), second.map(|(icon, text)| (icon, self.context.store.locale.isolated(text))));
         let mut width = canvas.text(&first, area.w, y, 14.0, self.palette.text, false, Align::Right);
         if let Some((icon, text)) = second {
             let y = end - if icon.is_some() { ICON_LINE } else { LINE } / 2.0;
+            let line_start = canvas.mark();
             let mut used = canvas.text(&text, area.w, y, 14.0, self.palette.secondary, false, Align::Right);
             if let Some(icon) = icon {
                 canvas.icon(&format::glyph(icon), area.w - used - 15.5, y, 24.0, self.palette.secondary);
                 used += 27.5;
             }
             width = width.max(used);
+            canvas.keep(line_start, Rect { x: area.w - used, w: used, ..area });
         }
         width.min(area.w - PICTURE - 24.0 - LEAST)
     }
@@ -265,8 +268,10 @@ impl Builder<'_> {
             // Name and attribute are hidden, and the temperature is below the state.
             canvas.text(&fit(&state, size, false, right - left), left, middle - line / 2.0, size, palette.text, false, Align::Left);
             if temperature.is_some() {
+                let start = canvas.mark();
                 let used = canvas.text(&value, left, middle + line / 2.0, size, palette.text, false, Align::Left);
                 canvas.text(unit, left + used + space, unit_y(middle + line / 2.0), unit_size, palette.text, false, Align::Left);
+                canvas.keep(start, Rect { x: left, w: temperature_width, ..area });
             }
             return;
         }
@@ -283,14 +288,18 @@ impl Builder<'_> {
         let name = format::name(entity, &card["name"]);
         canvas.text(&fit(&name, 14.0, false, room), left, second, 14.0, palette.secondary, false, Align::Left);
         if temperature.is_some() {
+            let start = canvas.mark();
             canvas.text(unit, right, unit_y(first), unit_size, palette.text, false, Align::Right);
             canvas.text(&value, right - temperature_width, first, size, palette.text, false, Align::Left);
+            canvas.keep(start, Rect { x: right - temperature_width, w: temperature_width, ..area });
         }
         if let Some((icon, text)) = attribute {
+            let start = canvas.mark();
             let used = canvas.text(&text, right, second, 14.0, palette.secondary, false, Align::Right);
             if let Some(icon) = icon {
                 canvas.icon(&format::glyph(icon), right - used - 14.0, second + 1.0, 20.0, palette.secondary);
             }
+            canvas.keep(start, Rect { x: right - attribute_width, w: attribute_width, ..area });
         }
     }
 
