@@ -5,16 +5,22 @@
 #   pi/build.sh          for 64-bit systems. It is quick on ARM, such as a Mac
 #                        with an Apple chip, and very slow elsewhere.
 #   pi/build.sh armhf    for 32-bit systems, from the Raspberry Pi 1 and Zero on
+#   pi/build.sh amd64    for PCs with an Intel or AMD processor. It is quick on
+#                        such a PC, and slower elsewhere.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 arch=${1:-arm64}
+parts=haloha-target
 case "$arch" in
 arm64) platform=(--platform linux/arm64) ;;
+# Its parts would have the same names as those for arm64.
+amd64) platform=(--platform linux/amd64) parts=haloha-target-amd64 ;;
 # This one is translated from any kind of computer, which is quick everywhere.
-armhf) platform=() ;;
+# Without a platform, Docker would take the image of the last build for a PC.
+armhf) platform=(--platform "linux/$(docker version --format '{{.Server.Arch}}')") ;;
 *)
-    echo "Usage: pi/build.sh [arm64|armhf]" >&2
+    echo "Usage: pi/build.sh [arm64|armhf|amd64]" >&2
     exit 1
     ;;
 esac
@@ -24,9 +30,9 @@ mkdir -p build
 
 # Bookworm is the oldest system that is supported. Newer ones can run it too.
 # The two volumes keep the downloads and parts for the next time.
-docker run --rm -i ${platform[@]+"${platform[@]}"} \
+docker run --rm -i "${platform[@]}" \
     -v "$PWD:/src:ro" -v "$PWD/build:/out" \
-    -v haloha-cargo:/usr/local/cargo/registry -v haloha-target:/target \
+    -v haloha-cargo:/usr/local/cargo/registry -v "$parts:/target" \
     -w /src -e CARGO_TARGET_DIR=/target -e NAME="$name" -e ARCH="$arch" -e OWNER="$(id -u):$(id -g)" \
     rust:bookworm bash -s <<'INSIDE'
 set -euo pipefail
@@ -34,7 +40,7 @@ export DEBIAN_FRONTEND=noninteractive
 libraries=(libinput-dev libudev-dev libxkbcommon-dev libseat-dev libfontconfig-dev)
 apt-get update -qq
 
-if [ "$ARCH" = arm64 ]; then
+if [ "$ARCH" != armhf ]; then
     apt-get install -y -qq cmake clang pkg-config "${libraries[@]}" >/dev/null
     cargo build --release --locked --no-default-features --features kiosk
     program=/target/release/haloha

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs HAloha on a Raspberry Pi or another Debian system without a desktop,
+# Installs HAloha on a Raspberry Pi, a PC or another device with Debian without a desktop,
 # and starts it at every boot. Run it again to update the program.
 #
 #   sudo ./install.sh              install or update
@@ -42,13 +42,13 @@ cd "$(dirname "$(readlink -f "$0")")"
 command -v apt-get >/dev/null || fail "this script needs Debian or Raspberry Pi OS"
 system=$(dpkg --print-architecture)
 case "$system" in
-arm64 | armhf) ;;
+arm64 | armhf | amd64) ;;
 *) fail "there is no package for this kind of system ($system)" ;;
 esac
-# The fifth byte of a program tells whether it is for 32 (1) or 64 bits (2).
-bits=$(od -An -tu1 -j4 -N1 haloha | tr -d ' ')
-case "$system$bits" in
-arm642 | armhf1) ;;
+# This byte of a program tells for which kind of processor it is.
+processor=$(od -An -tu1 -j18 -N1 haloha | tr -d ' ')
+case "$system $processor" in
+"arm64 183" | "armhf 40" | "amd64 62") ;;
 *) fail "this package is for another system. Take the one that ends in linux-$system.tar.gz" ;;
 esac
 

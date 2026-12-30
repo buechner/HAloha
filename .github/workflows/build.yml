@@ -1,4 +1,4 @@
-# Runs the tests for every change, and builds the packages for the Raspberry Pi.
+# Runs the tests for every change, and builds the packages for the Raspberry Pi, PCs and Macs.
 # A tag such as v0.1.0 also creates a draft of a release, which is only public
 # after someone has looked at it and published it.
 name: Build
@@ -30,11 +30,14 @@ jobs:
 
   package:
     needs: test
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
-        # For 64-bit and 32-bit systems.
-        arch: [arm64, armhf]
+        include:
+          # For 64-bit and 32-bit systems of the Raspberry Pi, and for PCs.
+          - {arch: arm64, runner: ubuntu-24.04-arm}
+          - {arch: armhf, runner: ubuntu-24.04-arm}
+          - {arch: amd64, runner: ubuntu-24.04}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,9 +52,26 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  package-mac:
+    needs: test
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: mac/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-macos
+          path: |
+            build/*.tar.gz
+            build/*.sha256
+          if-no-files-found: error
+          retention-days: 7
+
   release:
     if: github.ref_type == 'tag'
-    needs: package
+    needs: [package, package-mac]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -75,8 +95,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          for arch in arm64 armhf; do
-            test -s "build/haloha-${GITHUB_REF_NAME#v}-linux-$arch.tar.gz"
+          for system in linux-arm64 linux-armhf linux-amd64 macos; do
+            test -s "build/haloha-${GITHUB_REF_NAME#v}-$system.tar.gz"
           done
           (cd build && sha256sum --check ./*.sha256)
           gh release create "$GITHUB_REF_NAME" --verify-tag --draft --title "HAloha ${GITHUB_REF_NAME#v}" \

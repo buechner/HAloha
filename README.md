@@ -31,9 +31,26 @@ cargo run --release -- --demo
 ## Download 🥥
 
 For a Raspberry Pi or a similar device without a desktop, there are finished packages for
-64-bit and 32-bit systems under [Releases](https://github.com/buechner/HAloha/releases).
+64-bit and 32-bit systems, and for PCs with an Intel or AMD processor and Debian, under
+[Releases](https://github.com/buechner/HAloha/releases).
 See [Install it on a Raspberry Pi](#install-it-on-a-raspberry-pi). For other
 computers, build HAloha with Rust, as in the commands here.
+
+### On a Mac
+
+The package `macos` is for Macs with Apple and with Intel processors, from macOS 11 on.
+It is a program for the Terminal that opens a window:
+
+```sh
+cd ~/Downloads
+tar xzf haloha-*-macos.tar.gz
+cd haloha-*-macos/
+xattr -d com.apple.quarantine haloha
+./haloha --demo
+```
+
+The program is not registered with Apple, so macOS refuses to open it after a download with a browser.
+The command with `xattr` allows it, for this one file. If it says `No such xattr`, all is fine already.
 
 ## Connect it to Home Assistant 🌴
 
@@ -164,7 +181,8 @@ shows which one your system needs:
 | | |
 | --- | --- |
 | `arm64` | 64-bit systems. Tried on a Raspberry Pi 3; newer models should work too |
-| `armhf` | 32-bit systems on all models, also the Raspberry Pi 1 and Zero. An earlier version ran on a Raspberry Pi 1 B; the package itself was only tried on an emulated processor. On the 1 and Zero, the installer sets `SLINT_BACKEND_LINUXFB=1` in `/etc/systemd/system/haloha.service.d/framebuffer.conf` |
+| `amd64` | PCs with a 64-bit Intel or AMD processor, such as a mini PC or an old laptop, with Debian. Not yet tried on a real one |
+| `armhf` | 32-bit systems on all models, also the Raspberry Pi 1 and Zero. Tried on a Raspberry Pi 1 B. On the 1 and Zero, the installer sets `SLINT_BACKEND_LINUXFB=1` in `/etc/systemd/system/haloha.service.d/framebuffer.conf` |
 
 Download the `.tar.gz` file and the `.sha256` file of the same name from
 [Releases](https://github.com/buechner/HAloha/releases) to an empty folder on the device, and run there:
@@ -191,7 +209,7 @@ first console is off meanwhile; Ctrl+Alt+F2 opens another one.
 | Update | run `sudo ./install.sh` again with the new program; the settings stay |
 | Remove | `sudo ./install.sh --uninstall`; the settings stay in `/etc/haloha` |
 
-To make a package yourself, run `pi/build.sh` or, for 32-bit systems, `pi/build.sh armhf` on any computer with Docker. The result is in `build/`.
+To make a package yourself, run `pi/build.sh`, for 32-bit systems `pi/build.sh armhf`, or for PCs `pi/build.sh amd64`, on any computer with Docker; for Macs, run `mac/build.sh` on a Mac. The result is in `build/`.
 
 In this build, a keyboard opens on the screen when a text field is touched, for
 new to-do items, events and codes with letters. It has the layout that is usual for `language`, with a second page for
