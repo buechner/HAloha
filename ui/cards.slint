@@ -341,6 +341,7 @@ component EntryField inherits Rectangle {
         font-size: 14px; color: Theme.text; single-line: true;
         init => { self.text = known; }
         edited => { root.typed(self.text); }
+        cursor-position-changed(at) => { Typing.moved(); }
         accepted => {
             root.send();
             Typing.shift = 1;
@@ -516,6 +517,7 @@ component InputField inherits Rectangle {
             }
             accepted => { self.clear-focus(); }
             cursor-position-changed(at) => {
+                Typing.moved();
                 if at.x + root.shift < 0px { root.shift = -at.x; }
                 if at.x + root.shift > box.width - 2px { root.shift = box.width - 2px - at.x; }
             }

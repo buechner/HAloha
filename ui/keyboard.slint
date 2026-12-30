@@ -10,6 +10,22 @@ export global Typing {
     in-out property <string> more-label;
     // Of the key that goes back to the letters.
     in-out property <string> home-label: "ABC";
+    // Letters behind the shift key in scripts without capital letters, and whether there are any.
+    in-out property <[[string]]> second;
+    in-out property <bool> has-second;
+    in-out property <bool> cased: true;
+    // Whether they are shown, for one letter.
+    in-out property <bool> other;
+    // Of the widest page.
+    in-out property <int> columns: 10;
+    in-out property <string> comma: ",";
+    in-out property <string> stop: ".";
+    in-out property <string> question: "?";
+    // What a key shows for its letter.
+    pure callback label(string) -> string;
+    label(letter) => { letter }
+    // The cursor is at another place.
+    callback moved();
     // Whether the capital "i" has a dot.
     in-out property <bool> dotted;
     in-out property <length> window-height;
@@ -33,11 +49,14 @@ export global Typing {
         root.own-keys = own-keys;
         root.shift = capital ? 1 : 0;
         root.page = 0;
+        root.other = false;
+        root.moved();
     }
 }
 
 component KeyButton inherits Rectangle {
     in property <string> text;
+    in property <string> label: text;
     in property <string> glyph;
     in property <bool> special;
     in property <bool> active;
@@ -50,7 +69,8 @@ component KeyButton inherits Rectangle {
         x: 2px; y: 3px; width: parent.width - 4px; height: parent.height - 6px; border-radius: 6px;
         background: touch.pressed ? Theme.on-primary.with-alpha(0.4) : root.special ? Theme.background : Theme.field;
         if root.glyph == "": Text {
-            text: root.text; color: Theme.text; font-size: root.text.character-count > 1 ? 14px : 20px;
+            width: 100%; height: 100%; horizontal-alignment: center; vertical-alignment: center;
+            text: root.label; color: Theme.text; font-size: root.text.character-count > 1 ? 14px : 20px;
         }
         if root.glyph != "": Icon { glyph: root.glyph; size: 22px; color: root.active ? Theme.on-primary : Theme.text; }
     }
@@ -81,23 +101,27 @@ export component Keyboard inherits Rectangle {
     property <[[string]]> rows: page == 1 ? [
         ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
         ["@", "#", "/", "&", "_", "-", "(", ")", "=", "+"],
-        ["\"", "'", "*", ":", ";", "!", "?"],
+        ["\"", "'", "*", ":", ";", "!", Typing.question],
     ] : page == 2 ? [
         ["[", "]", "{", "}", "<", ">", "^", "~", "|", "`"],
         ["%", "\\", "€", "$", "£", "§", "°", "„", "“", "…"],
         ["«", "»", "–", "•", "·", "×", "÷"],
-    ] : page == 3 ? Typing.more : Typing.letters;
+    ] : page == 3 ? Typing.more : Typing.other ? Typing.second : Typing.letters;
     property <bool> has-letters: page == 0 || page == 3;
-    property <int> columns: max(10, page == 3 ? 0 : rows[0].length);
+    property <bool> cased: Typing.cased || page == 3;
+    // Whether the shift key has something to do.
+    property <bool> shifts: !has-letters || cased || Typing.has-second;
+    property <int> columns: has-letters ? Typing.columns : 10;
     property <length> unit: keys.width / columns;
     pure function shown(letter: string) -> string {
         // There is no capital form of this letter on German keyboards.
-        if !has-letters || Typing.shift == 0 || letter == "ß" { return letter; }
+        if !has-letters || !cased || Typing.shift == 0 || letter == "ß" { return letter; }
         return Typing.dotted && letter == "i" ? "İ" : letter.to-uppercase();
     }
     function type(text: string) {
         // First, because sending the text may start a new sentence.
-        if Typing.shift == 1 { Typing.shift = 0; }
+        if Typing.shift == 1 && root.cased { Typing.shift = 0; }
+        Typing.other = false;
         root.key(text);
     }
 
@@ -112,16 +136,19 @@ export component Keyboard inherits Rectangle {
             for letter[index] in letters: KeyButton {
                 x: index * root.unit; width: root.unit; height: 100%;
                 text: root.shown(letter);
+                // The letter without a width.
+                glyph: letter == "\u{200c}" ? "\u{F0E74}" : "";
+                label: Typing.label(self.text);
                 down => { root.type(self.text); }
             }
         }
-        KeyButton {
+        if root.shifts: KeyButton {
             x: 0; y: 2 * Typing.row; width: 1.5 * root.unit; height: Typing.row; special: true;
             text: root.page == 1 ? "[ ]" : "123";
-            glyph: !root.has-letters ? "" : Typing.shift == 2 ? "\u{F0632}" : "\u{F0636}";
-            active: Typing.shift > 0;
+            glyph: !root.has-letters ? "" : root.cased && Typing.shift == 2 ? "\u{F0632}" : "\u{F0636}";
+            active: root.cased ? Typing.shift > 0 : Typing.other;
             clicked => {
-                if !root.has-letters { root.page = 3 - root.page; } else { Typing.shift = mod(Typing.shift + 1, 3); }
+                if !root.has-letters { root.page = 3 - root.page; } else if !root.cased { Typing.other = !Typing.other; } else { Typing.shift = mod(Typing.shift + 1, 3); }
             }
         }
         KeyButton {
@@ -130,19 +157,19 @@ export component Keyboard inherits Rectangle {
         }
         KeyButton {
             x: 0; y: 3 * Typing.row; width: 1.5 * root.unit; height: Typing.row; special: true;
-            text: root.has-letters ? "123" : Typing.home-label; clicked => { root.page = root.has-letters ? 1 : 0; }
+            text: root.has-letters ? "123" : Typing.home-label; clicked => { Typing.other = false; root.page = root.has-letters ? 1 : 0; }
         }
         KeyButton {
             x: 1.5 * root.unit; y: 3 * Typing.row; width: root.unit; height: Typing.row; special: true;
             glyph: "\u{F030F}"; clicked => { root.close(); }
         }
-        KeyButton { x: 2.5 * root.unit; y: 3 * Typing.row; width: root.unit; height: Typing.row; text: ","; down => { root.type(","); } }
+        KeyButton { x: 2.5 * root.unit; y: 3 * Typing.row; width: root.unit; height: Typing.row; text: Typing.comma; label: Typing.label(self.text); down => { root.type(self.text); } }
         KeyButton { x: (root.more ? 4.5 : 3.5) * root.unit; y: 3 * Typing.row; width: (root.columns - (root.more ? 7 : 6)) * root.unit; height: Typing.row; text: ""; down => { root.type(" "); } }
         if root.more: KeyButton {
             x: 3.5 * root.unit; y: 3 * Typing.row; width: root.unit; height: Typing.row; special: true; active: root.page == 3;
             text: Typing.more-label; clicked => { root.page = root.page == 3 ? 0 : 3; }
         }
-        KeyButton { x: parent.width - 2.5 * root.unit; y: 3 * Typing.row; width: root.unit; height: Typing.row; text: "."; down => { root.type("."); } }
+        KeyButton { x: parent.width - 2.5 * root.unit; y: 3 * Typing.row; width: root.unit; height: Typing.row; text: Typing.stop; label: Typing.label(self.text); down => { root.type(self.text); } }
         KeyButton {
             x: parent.width - self.width; y: 3 * Typing.row; width: 1.5 * root.unit; height: Typing.row; special: true;
             glyph: "\u{F0311}"; clicked => { root.key(Key.Return); }

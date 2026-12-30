@@ -97,7 +97,7 @@ export component Field inherits Rectangle {
             }
         }
         accepted => { self.clear-focus(); }
-        cursor-position-changed(at) => { if self.has-focus { root.cursor(self.y + at.y); } }
+        cursor-position-changed(at) => { Typing.moved(); if self.has-focus { root.cursor(self.y + at.y); } }
         changed has-focus => {
             if self.has-focus {
                 // The window makes room for the keyboard by itself.

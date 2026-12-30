@@ -168,14 +168,17 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     let typing = Typing::get(window);
     typing.set_enabled(display.keyboard);
     keyboard::set(&typing, &display.language);
+    typing.on_moved(keyboard::moved);
     letters::prefer(&display.language);
     show_digits(window, &Store::new(&display.language));
     // Without the app, because a key can change it through the field.
     let weak = window.as_weak();
     window.on_key(move |text| {
         if let Some(window) = weak.upgrade() {
-            let _ = window.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
-            let _ = window.window().dispatch_event(WindowEvent::KeyReleased { text });
+            keyboard::press(&text, |text| {
+                let _ = window.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+                let _ = window.window().dispatch_event(WindowEvent::KeyReleased { text });
+            });
         }
     });
     let items = Rc::new(VecModel::default());

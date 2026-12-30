@@ -61,6 +61,7 @@ pub mod image_colors;
 pub mod markdown;
 mod legend;
 pub mod links;
+mod hangul;
 mod keyboard;
 pub mod locale;
 mod texts;

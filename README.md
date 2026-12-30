@@ -91,8 +91,8 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Media control: browsing media and grouping players. The buttons are shown and say so
 - Features of custom cards
 - A few texts that only the viewer has are translated to German alone. The demo has English names in every language
-- The keyboard on the screen has no letters for Asian languages, Armenian, Georgian,
-  Arabic, Hebrew, Persian and Urdu. Typing Chinese, Japanese or Korean needs an input method, which a device without a desktop does not have
+- The keyboard on the screen has no letters for Chinese and Japanese. Typing them needs an input method, which a device
+  without a desktop does not have
 - Times are those of the time zone of
   this computer, also if the profile in Home Assistant is set to the time zone of the server
 - History and statistics graph: the arrow beside the title opens a large
@@ -194,8 +194,9 @@ To make the package yourself, run `pi/build.sh` on any computer with Docker. The
 
 In this build, a keyboard opens on the screen when a text field is touched, for
 new to-do items, events and codes with letters. It has the layout that is usual for `language`, with a second page for
-letters with accents, or for Latin letters where the language has another script. In Vietnamese,
-only the most common letters with tones are there. With a real keyboard, turn it off with
+letters with accents, or for Latin letters where the language has another script. In scripts without capital letters,
+the shift key has more letters. Korean letters are put together to syllables. In Vietnamese, only the most common
+letters with tones are there. With a real keyboard, turn it off with
 `keyboard = false` under `[display]`. On a desktop, `keyboard = true` or
 `--keyboard` turns it on.
 
