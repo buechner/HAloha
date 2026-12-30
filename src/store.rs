@@ -12,7 +12,7 @@ use crate::targets::Targets;
 use crate::areas::Area;
 use crate::calendar::{self, Occasions, Shown};
 use crate::chart_touch::Probe;
-use crate::zoom::Zoom;
+use crate::zoom::{Roam, Zoom};
 use crate::energy::{Energy, Known, Picker, Range, Selection};
 use crate::image_colors::Colors;
 use crate::mini_graph_card;
@@ -294,6 +294,8 @@ pub struct Store {
     pub probe: Option<Probe>,
     /// The parts of graphs that are shown, by chart.
     pub zooms: HashMap<Rc<str>, Zoom>,
+    /// How drawings such as those of flows are enlarged, by chart.
+    pub roams: HashMap<Rc<str>, Roam>,
     /// What is hidden in charts, by chart.
     pub hidden: HashMap<Rc<str>, BTreeSet<String>>,
     /// The slider that a light card shows, if it has several.

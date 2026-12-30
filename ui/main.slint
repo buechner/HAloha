@@ -109,7 +109,8 @@ export component MainWindow inherits Window {
     callback leave();
     // A move of the slider of a graph.
     callback slide(int, GripMove, float, float);
-    callback pinch(int, GripMove, float, float);
+    callback pinch(int, GripMove, float, float, float);
+    callback pan(int, float, float);
     in property <bool> probing;
     callback close-event();
     // A list whose entries are moved.
@@ -250,6 +251,7 @@ export component MainWindow inherits Window {
                 text: root.banner; color: Theme.text; wrap: word-wrap; horizontal-alignment: Theme.start; vertical-alignment: center;
             }
         }
+        Timer { interval: 800ms; running: Gesture.lifted; triggered => { Gesture.lifted = false; } }
         Timer {
             interval: 24ms; running: Gesture.moving;
             triggered => {
@@ -267,7 +269,8 @@ export component MainWindow inherits Window {
                 item: item;
                 probe(x, y, share) => { root.probe(index, x, y, share); }
                 slide(kind, x, width) => { root.slide(index, kind, x, width); }
-                pinch(kind, share, scale) => { root.pinch(index, kind, share, scale); }
+                pinch(kind, x, y, scale) => { root.pinch(index, kind, x, y, scale); }
+                pan(x, y) => { root.pan(index, x, y); }
                 act(part, hold) => { nothing.focus(); root.act(index, part, hold); }
                 control(part) => {
                     if item.kind != Kind.entry { nothing.focus(); }
@@ -320,6 +323,9 @@ export component MainWindow inherits Window {
                 typed-time(id, text) => { root.typed-time(id, text); }
                 entered(id, text) => { root.entered(id, text); }
                 grip(kind, y) => { root.grip(root.items.length + index, kind, y); }
+                probe(x, y, share) => { root.probe(root.items.length + index, x, y, share); }
+                pinch(kind, x, y, scale) => { root.pinch(root.items.length + index, kind, x, y, scale); }
+                pan(x, y) => { root.pan(root.items.length + index, x, y); }
             }
         }
     }
@@ -400,7 +406,8 @@ export component MainWindow inherits Window {
                         y: (item.clipped ? item.clip-y : item.y) * 1px + (item.pinned ? min(0px, scroll.height - body - scroll.content-y) : 0px);
                         probe(x, y, share) => { root.probe(root.details-start + index, x, y, share); }
                         slide(kind, x, width) => { root.slide(root.details-start + index, kind, x, width); }
-                        pinch(kind, share, scale) => { root.pinch(root.details-start + index, kind, share, scale); }
+                        pinch(kind, x, y, scale) => { root.pinch(root.details-start + index, kind, x, y, scale); }
+                pan(x, y) => { root.pan(root.details-start + index, x, y); }
                         control(part) => {
                             // A menu or a calendar opens beside it.
                             Touched.x = self.absolute-position.x;

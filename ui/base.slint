@@ -65,6 +65,9 @@ export global Gesture {
     // While an entry of a list is moved, and where the finger is in the window.
     in-out property <bool> moving;
     in-out property <length> finger;
+    // After a gesture with two fingers, one that stays counts as a new press, which is no tap.
+    // If it is beside the graph, this ends after a moment.
+    in-out property <bool> lifted;
     // The next place of a page or list, which scrolls while the finger is near its edge.
     public pure function scroll(at: length, top: length, height: length, content: length) -> length {
         if finger < top + 30px { return min(0px, at + 20px); }

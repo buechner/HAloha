@@ -6,6 +6,7 @@
 
 use crate::canvas::{Align, Canvas, Face, text_width, turned, wrap};
 use crate::grid::Rect;
+use crate::zoom::Roam;
 use slint::Color;
 use std::cmp::Ordering;
 use std::fmt::Write;
@@ -111,6 +112,8 @@ pub(crate) struct Sankey {
     /// Distance between the columns.
     step: f32,
     size: (f32, f32),
+    /// 1 unless it has been enlarged.
+    scale: f32,
 }
 
 /// The place of the parents of a node in the columns before it.
@@ -394,7 +397,27 @@ impl Sankey {
                 }
             }
         }
-        Self { nodes, bars, bands, vertical, step, size }
+        Self { nodes, bars, bands, vertical, step, size, scale: 1.0 }
+    }
+
+    /// Makes the drawing larger and moves its corner. Texts only get more room.
+    pub fn roam(&mut self, roam: &Roam) {
+        let corner = self.turn(roam.corner.0 * self.size.0, roam.corner.1 * self.size.1);
+        let place = |(along, across): (f32, f32)| (corner.0 + along * roam.scale, corner.1 + across * roam.scale);
+        for bar in &mut self.bars {
+            (bar.along, bar.at) = place((bar.along, bar.at));
+            bar.size *= roam.scale;
+        }
+        for band in &mut self.bands {
+            band.size *= roam.scale;
+            band.stops.iter_mut().for_each(|stop| *stop = place(*stop));
+        }
+        self.scale *= roam.scale;
+    }
+
+    /// Width of the bars, in the direction of the flow.
+    fn bar(&self) -> f32 {
+        BAR * self.scale
     }
 
     /// A place in the drawing.
@@ -404,7 +427,7 @@ impl Sankey {
 
     fn rect(&self, node: usize) -> Rect {
         let bar = self.bars[node];
-        let ((x, y), (w, h)) = (self.turn(bar.along, bar.at), self.turn(BAR, bar.size));
+        let ((x, y), (w, h)) = (self.turn(bar.along, bar.at), self.turn(self.bar(), bar.size));
         Rect { x, y, w, h }
     }
 
@@ -466,7 +489,7 @@ impl Sankey {
         let node = |around: f32| {
             (0..self.bars.len()).rev().find(|n| {
                 let bar = &self.bars[*n];
-                let end = if self.is_last(*n) { f32::MAX } else { bar.along + BAR };
+                let end = if self.is_last(*n) { f32::MAX } else { bar.along + self.bar() };
                 along >= bar.along && along <= end && near(bar, around)
             })
         };
@@ -527,21 +550,21 @@ impl Sankey {
             let texts: Vec<&str> = std::iter::once(node.label.as_str()).chain(amount.as_deref()).collect();
             let bar = self.bars[index];
             let (size, lines) = if self.vertical {
-                label(&texts, bar.size + 1.0, bar.size + 3.0, f32::MAX)
+                label(&texts, bar.size + 6.0 * self.scale - 5.0, bar.size + 6.0 * self.scale - 3.0, f32::MAX)
             } else {
-                label(&texts, self.step - 36.0, self.step - 36.0, bar.size + 8.0)
+                label(&texts, self.step - 36.0, self.step - 36.0, bar.size + 8.0 * self.scale)
             };
             if size < LEAST {
                 continue;
             }
-            let top = if self.vertical { y + BAR + ASIDE - 2.0 } else { y + (h - size * lines.len() as f32) / 2.0 };
+            let top = if self.vertical { y + self.bar() + ASIDE - 2.0 } else { y + (h - size * lines.len() as f32) / 2.0 };
             for (number, line) in lines.iter().enumerate() {
                 let middle = top + size * (number as f32 + 0.5);
                 if self.vertical && middle > self.size.1 {
                     break;
                 }
                 let width = text_width(line, size, false);
-                let left = if self.vertical { x + (w - width) / 2.0 } else { x + BAR + ASIDE };
+                let left = if self.vertical { x + (w - width) / 2.0 } else { x + self.bar() + ASIDE };
                 // An outline keeps the text apart from the bands behind it.
                 if bright && !self.is_last(index) {
                     canvas.stroke(turned(line, left + width / 2.0, middle, size, Face::Regular, 0.0), back, 2.0);
@@ -593,6 +616,24 @@ mod tests {
         assert_eq!(sankey.nodes.len(), 7);
         let bands: Vec<_> = sankey.bands.iter().map(|b| (sankey.nodes[b.source].id.as_str(), sankey.nodes[b.target].id.as_str(), b.value)).collect();
         assert_eq!(bands, [("grid", "home", 4.0), ("sun", "home", 4.0), ("sun", "sold", 2.0), ("home", "room", 3.0), ("room", "lamp", 3.0), ("home", "rest", 5.0)]);
+    }
+
+    #[test]
+    fn an_enlarged_one_is_touched_where_it_is_drawn() {
+        for vertical in [false, true] {
+            let (plain, mut large) = (sample(vertical), sample(vertical));
+            let roam = Roam { scale: 2.0, corner: (-0.5, -0.25), above: true };
+            large.roam(&roam);
+            let place = |(x, y): (f32, f32)| (x * 2.0 - 0.5 * plain.size.0, y * 2.0 - 0.25 * plain.size.1);
+            for node in 0..plain.nodes.len() {
+                let Rect { x, y, w, h } = plain.rect(node);
+                let middle = (x + w / 2.0, y + h / 2.0);
+                assert_eq!((plain.at(middle), large.at(place(middle))), (Some(Spot::Node(node)), Some(Spot::Node(node))));
+                assert_eq!((large.rect(node).w, large.rect(node).h), (2.0 * w, 2.0 * h));
+            }
+            let (x, y) = plain.turn(60.0, plain.bands[0].stops[0].1 + 2.0);
+            assert!(matches!(plain.at((x, y)), Some(Spot::Band(_))) && plain.at((x, y)) == large.at(place((x, y))));
+        }
     }
 
     #[test]

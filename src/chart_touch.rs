@@ -167,6 +167,10 @@ impl Builder<'_> {
     /// Lets a chart be touched, and shows the values at the place where it was.
     pub(crate) fn probe(&mut self, chart: &Key, area: Rect, tip: Option<Tip>) {
         self.push(Kind::Probe, area, |_| {}, Actions { press: Some(Press::Probe(chart.clone())), ..quiet() });
+        self.show_tip(chart, area, tip);
+    }
+
+    pub(crate) fn show_tip(&mut self, chart: &Key, area: Rect, tip: Option<Tip>) {
         if let (Some(at), Some(tip)) = (self.probed(chart), tip) {
             // The window is placed as if the page were not turned around yet.
             let (area, at) = if self.mirrored() { (self.steadied(area), (area.w - at.0, at.1)) } else { (area, at) };

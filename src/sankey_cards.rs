@@ -800,8 +800,11 @@ impl Card for Flow {
             }
             return ui.canvas(area, canvas, true, 0.0, quiet());
         }
-        let sankey = Sankey::new(graph.nodes, &graph.links, (place.w, place.h), ui.is_vertical(card));
+        let mut sankey = Sankey::new(graph.nodes, &graph.links, (place.w, place.h), ui.is_vertical(card));
         let key = chart_touch::key(card, 0);
+        if let Some(roam) = ui.roam(&key) {
+            sankey.roam(roam);
+        }
         let spot = ui.probed(&key).and_then(|at| sankey.at(at));
         let values = flag(&card["show_values"], false);
         let mut drawing = Canvas::default();
@@ -819,14 +822,8 @@ impl Card for Flow {
         let inside = Rect { x: area.x + place.x, y: area.y + place.y, ..place };
         ui.canvas(area, canvas, true, 0.0, quiet());
         ui.still(inside, |ui| ui.canvas(inside, drawing, false, 0.0, quiet()));
-        ui.probe(&key, inside, tip);
-        let mut touches = Canvas::default();
-        for (bar, entity) in sankey.entities() {
-            touches.hit(bar, -1.0, Press::Details(entity.to_string()));
-        }
-        if !touches.hits.is_empty() {
-            ui.still(inside, |ui| ui.canvas(inside, touches, false, 0.0, quiet()));
-        }
+        let spots = sankey.entities().map(|(bar, entity)| (bar, Press::Details(entity.to_string()))).collect();
+        ui.roam_probe(&key, inside, spots, tip);
     }
 }
 

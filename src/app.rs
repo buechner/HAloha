@@ -6,7 +6,7 @@ use crate::action::{self, Effect};
 use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
 use crate::chart_touch::{self, Probe};
-use crate::zoom::{Pinch, Zoom};
+use crate::zoom::{Pinch, Roam, Zoom};
 use crate::client::{self, Command, Event};
 use crate::details::{self, Page};
 use crate::dials::Field;
@@ -132,6 +132,8 @@ pub struct App {
     graph_tap: Option<(Rc<str>, Instant)>,
     /// Two fingers that are on a graph.
     pinching: Option<Pinch>,
+    /// The enlarged graphs of the other views.
+    kept: HashMap<usize, (HashMap<Rc<str>, Zoom>, HashMap<Rc<str>, Roam>)>,
     tap_timer: Timer,
 }
 
@@ -257,6 +259,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         first_tap: None,
         graph_tap: None,
         pinching: None,
+        kept: HashMap::new(),
         tap_timer: Timer::default(),
     }));
 
@@ -282,7 +285,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.step_dial(index as usize, target, up);
     });
     connect!(on_probe, |app, index, x, y, share| app.probe(index as usize, x, y, share));
-    connect!(on_pinch, |app, index, kind, share, scale| app.pinch(index as usize, kind, share, scale));
+    connect!(on_pinch, |app, index, kind, x, y, scale| app.pinch(index as usize, kind, (x, y), scale));
+    connect!(on_pan, |app, index, x, y| app.pan(index as usize, (x, y)));
     connect!(on_slide, |app, index, kind, x, width| app.slide(index as usize, kind, x, width));
     connect!(on_leave, |app| app.store.probe = None);
     connect!(on_select_view, |app, index| {
@@ -492,6 +496,9 @@ impl App {
                 if self.dashboard_path != url_path {
                     // Without a name, a collection belongs to its dashboard.
                     self.store.selections.remove("");
+                }
+                if self.dashboard_path != url_path || self.dashboard != config {
+                    self.kept.clear();
                 }
                 self.dashboard_path = url_path;
                 self.problem = None;
@@ -784,7 +791,9 @@ impl App {
         self.store.codes.clear();
         self.store.picker = None;
         self.store.probe = None;
-        self.store.zooms.clear();
+        // As in the original, a view stays as it was left.
+        self.kept.insert(self.view, (std::mem::take(&mut self.store.zooms), std::mem::take(&mut self.store.roams)));
+        (self.store.zooms, self.store.roams) = self.kept.remove(&index).unwrap_or_default();
         self.store.side = false;
         self.store.reordering.clear();
         self.store.drag = None;
@@ -852,8 +861,17 @@ impl App {
 
     /// `share` is where a graph was tapped, as a part of its width.
     fn probe(&mut self, index: usize, x: f32, y: f32, share: f32) {
-        if share >= 0.0 && self.zooms(index, share) {
-            return;
+        if share >= 0.0 {
+            let within = |area: &crate::grid::Rect| (area.x..area.x + area.w).contains(&x) && (area.y..area.y + area.h).contains(&y);
+            let spot = self.actions.get(index).and_then(|a| a.spots.iter().rev().find(|s| within(&s.0)));
+            if let Some((_, press)) = spot {
+                let press = press.clone();
+                (self.store.probe, self.graph_tap) = (None, None);
+                return self.press(index, press);
+            }
+            if self.zooms(index, share) {
+                return;
+            }
         }
         if let Some(Press::Probe(chart)) = self.actions.get(index).and_then(|a| a.press.clone()) {
             self.store.probe = Some(Probe { chart, x, y });
@@ -865,23 +883,40 @@ impl App {
         self.actions.get(index)?.presses.iter().find_map(|p| if let Press::Zoom(chart) = p { Some(chart.clone()) } else { None })
     }
 
+    /// The drawing that an item can enlarge.
+    fn roamed(&self, index: usize) -> Option<Rc<str>> {
+        self.actions.get(index)?.presses.iter().find_map(|p| if let Press::Roam(chart) = p { Some(chart.clone()) } else { None })
+    }
+
+    /// Moves an enlarged drawing by a part of its size.
+    fn pan(&mut self, index: usize, by: (f32, f32)) {
+        self.store.probe = None;
+        if let Some(roam) = self.roamed(index).and_then(|chart| self.store.roams.get_mut(&chart)) {
+            roam.shift(by);
+        }
+    }
+
     /// A tap on a graph or on its slider. The second one zooms it, or shows all of it again.
     fn zooms(&mut self, index: usize, share: f32) -> bool {
         let before = self.graph_tap.take();
-        let Some(chart) = self.zoomed(index) else { return false };
+        let Some(chart) = self.zoomed(index).or_else(|| self.roamed(index)) else { return false };
         if before.is_none_or(|(tapped, at)| tapped != chart || at.elapsed() >= DOUBLE_GRAPH_TAP) {
             self.graph_tap = Some((chart, Instant::now()));
             return false;
         }
         self.store.probe = None;
-        if self.store.zooms.remove(&chart).is_none() {
+        if self.roamed(index).is_some() {
+            if self.store.roams.remove(&chart).is_none() {
+                self.store.roams.insert(chart, Roam::double());
+            }
+        } else if self.store.zooms.remove(&chart).is_none() {
             self.store.zooms.insert(chart, Zoom::around(share));
         }
         true
     }
 
-    /// Two fingers on a graph, with their middle as a part of the width.
-    fn pinch(&mut self, index: usize, kind: GripMove, share: f32, scale: f32) {
+    /// Two fingers on a graph, with their middle as a part of its size.
+    fn pinch(&mut self, index: usize, kind: GripMove, share: (f32, f32), scale: f32) {
         if kind == GripMove::Start {
             (self.store.probe, self.graph_tap) = (None, None);
             self.pinching = Some(Pinch::start());
@@ -890,11 +925,18 @@ impl App {
         let by = self.pinching.as_mut().map_or(1.0, |pinch| pinch.step(scale, cfg!(target_os = "macos")));
         if matches!(kind, GripMove::End | GripMove::Cancel) {
             self.pinching = None;
+            if let Some(chart) = self.roamed(index) {
+                self.store.roams.retain(|key, roam| *key != chart || !roam.is_over());
+                self.store.roams.get_mut(&chart).into_iter().for_each(|roam| roam.above = true);
+            }
             return;
+        }
+        if let Some(chart) = self.roamed(index) {
+            return self.store.roams.entry(chart).or_insert_with(Roam::all).stretch(share, by);
         }
         let Some(chart) = self.zoomed(index) else { return };
         let mut zoom = self.store.zooms.remove(&chart).unwrap_or_else(Zoom::all);
-        zoom.stretch(share, by);
+        zoom.stretch(share.0, by);
         if !zoom.is_over() {
             self.store.zooms.insert(chart, zoom);
         }
@@ -1033,6 +1075,7 @@ impl App {
                 }
             }
             Press::Zoom(chart) => _ = self.store.zooms.remove(&chart),
+            Press::Roam(chart) => _ = self.store.roams.remove(&chart),
             Press::Hide { chart, id } => chart_touch::toggle(self.store.hidden.entry(chart).or_default(), &id),
             Press::Solo { chart, id, all } => chart_touch::solo(self.store.hidden.entry(chart).or_default(), &id, &all),
             Press::Side(side) => {
@@ -1497,6 +1540,9 @@ impl App {
             resize(&self.items, &view.items);
         }
         update(&self.items, view.items);
+        if self.pinching.is_some() {
+            resize(&self.above, &view.above);
+        }
         update(&self.above, view.above);
         let strip = view.strip.unwrap_or_default();
         window.set_strip_x(strip.area.x);

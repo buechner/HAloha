@@ -70,6 +70,8 @@ pub enum Press {
     Probe(Rc<str>),
     /// Shows all of a graph again.
     Zoom(Rc<str>),
+    /// The same for a drawing that is not about time.
+    Roam(Rc<str>),
     /// Something in the window to choose what a player plays.
     Media(crate::media_browser::Act),
     /// Something in the window to group players.

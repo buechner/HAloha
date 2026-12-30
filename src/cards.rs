@@ -55,6 +55,8 @@ pub struct Actions {
     pub press: Option<Press>,
     /// What the parts of a drawing do.
     pub presses: Vec<Press>,
+    /// What taps on areas of a chart do instead of showing values.
+    pub spots: Vec<(Rect, Press)>,
     /// The alarm card whose code is entered here.
     pub code: Option<Rc<str>>,
     /// The entries of a list that can be moved.

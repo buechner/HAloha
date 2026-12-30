@@ -4,9 +4,10 @@
 //! NOTICE.md.
 
 use crate::Kind;
-use crate::canvas::Canvas;
+use crate::canvas::{Canvas, block, rgb};
 use crate::cards::{Actions, Builder};
 use crate::chart_touch::{Key, Tip, quiet};
+use crate::color::PRIMARY;
 use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
@@ -148,7 +149,83 @@ impl Zoom {
     }
 }
 
+/// How a drawing is enlarged and moved, both compared with its size.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Roam {
+    pub scale: f32,
+    /// Where the upper left corner of the drawing is.
+    pub corner: (f32, f32),
+    /// Whether it is above the page, which would take the moves of a finger. This only changes
+    /// between two gestures.
+    pub above: bool,
+}
+
+/// How large a drawing can get.
+const LARGEST: f32 = 4.0;
+
+impl Roam {
+    pub fn all() -> Self {
+        Self { scale: 1.0, corner: (0.0, 0.0), above: false }
+    }
+
+    /// What a double tap shows.
+    pub fn double() -> Self {
+        Self { scale: 2.0, corner: (-0.5, -0.5), above: true }
+    }
+
+    pub fn is_over(&self) -> bool {
+        self.scale < 1.001
+    }
+
+    /// Makes everything larger or smaller. What is at this place stays there.
+    pub fn stretch(&mut self, (x, y): (f32, f32), by: f32) {
+        let scale = (self.scale * by).clamp(1.0, LARGEST);
+        let by = scale / self.scale;
+        self.scale = scale;
+        self.corner = (x - (x - self.corner.0) * by, y - (y - self.corner.1) * by);
+        self.shift((0.0, 0.0));
+    }
+
+    /// Moves the drawing, which always fills its place.
+    pub fn shift(&mut self, (x, y): (f32, f32)) {
+        let least = 1.0 - self.scale;
+        self.corner = ((self.corner.0 + x).clamp(least, 0.0), (self.corner.1 + y).clamp(least, 0.0));
+    }
+}
+
+/// Size of the button that shows all of a drawing again, and its icon.
+const BUTTON: f32 = 32.0;
+const ICON: f32 = 24.0;
+
 impl Builder<'_> {
+    pub(crate) fn roam(&self, chart: &Key) -> Option<&Roam> {
+        self.context.store.roams.get(chart).filter(|r| !r.is_over())
+    }
+
+    /// The same as `probe` for a drawing that can be enlarged and then moved. A tap on one of the
+    /// `spots` does something else.
+    pub(crate) fn roam_probe(&mut self, chart: &Key, area: Rect, spots: Vec<(Rect, Press)>, tip: Option<Tip>) {
+        let above = self.context.store.roams.get(chart).is_some_and(|r| r.above);
+        let actions = Actions { press: Some(Press::Probe(chart.clone())), presses: vec![Press::Roam(chart.clone())], spots, ..quiet() };
+        self.push(Kind::Probe, area, |item| item.roams = above, actions);
+        if above {
+            self.rise();
+        }
+        if self.roam(chart).is_some() {
+            let mut reset = Canvas::default();
+            reset.fill(block(0.0, 0.0, BUTTON, BUTTON, 8.0, 8.0), self.palette.divider);
+            reset.fill(block(1.0, 1.0, BUTTON - 2.0, BUTTON - 2.0, 7.0, 7.0), self.palette.card);
+            reset.icon(&format::glyph("mdi:restart"), BUTTON / 2.0, BUTTON / 2.0, ICON, rgb(PRIMARY));
+            reset.hit(Rect { x: 0.0, y: 0.0, w: BUTTON, h: BUTTON }, 8.0, Press::Roam(chart.clone()));
+            let place = Rect { x: area.x + area.w - BUTTON - 4.0, y: area.y + 16.0, w: BUTTON, h: BUTTON };
+            self.canvas(place, reset, false, 0.0, quiet());
+            if above {
+                self.rise();
+            }
+        }
+        self.show_tip(chart, area, tip);
+    }
+
     pub(crate) fn zoom(&self, chart: &Key) -> Option<&Zoom> {
         self.context.store.zooms.get(chart)
     }
@@ -212,6 +289,21 @@ mod tests {
         assert_eq!(after(zoom(0.0, 40.0), 0.5, 0.5), (0.0, 60.0));
         assert_eq!(after(zoom(20.0, 60.0), 0.5, 1000.0), (39.5, 40.5));
         assert_eq!(after(zoom(20.0, 60.0), 0.5, 0.001), (0.0, 100.0));
+    }
+
+    #[test]
+    fn a_drawing_gets_larger_and_moves() {
+        let mut roam = Roam::all();
+        roam.stretch((0.25, 0.5), 2.0);
+        assert_eq!((roam.scale, roam.corner), (2.0, (-0.25, -0.5)));
+        // It always fills its place.
+        roam.shift((0.1, -3.0));
+        assert_eq!((roam.scale, roam.corner), (2.0, (-0.15, -1.0)));
+        roam.stretch((0.0, 1.0), 10.0);
+        assert_eq!((roam.scale, roam.corner), (4.0, (-0.3, -3.0)));
+        roam.stretch((0.5, 0.5), 0.1);
+        assert_eq!((roam.scale, roam.corner, roam.is_over()), (1.0, (0.0, 0.0), true));
+        assert!(!Roam::double().is_over());
     }
 
     #[test]
