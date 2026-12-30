@@ -181,6 +181,11 @@ energy.this_month Këtë muaj
 energy.this_quarter Këtë tremujor
 energy.this_week Këtë javë
 energy.this_year Këtë vit
+energy.title.distribution Shpërndarja e energjisë
+energy.title.flow Rrjedha e energjisë
+energy.title.gas Konsumi i gazit
+energy.title.solar Prodhimi i energjisë diellore
+energy.title.water Konsumi i ujit
 energy.total_costs Kostot totale
 energy.total_produced Totali i prodhuar {num}
 energy.total_used Total {num}

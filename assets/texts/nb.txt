@@ -181,10 +181,13 @@ energy.comparing Du sammenligner perioden {start} med {end}
 energy.consumed {name} forbrukt
 energy.cost Kostnad
 energy.discharged {name} utladet
+energy.electricity Elektrisitet
 energy.energy Energi
 energy.exported {name} eksportert
 energy.forecast Prognose {name}
 energy.gas Gass
+energy.gas_page Gass
+energy.gas_rate Gassstrømningshastighet
 energy.gas_total Gass totalt
 energy.go_to_dashboard Gå til energidashboardet
 energy.grid Strømnett
@@ -206,10 +209,13 @@ energy.no_data Det er ingen data å vise. Det kan ta opptil 2 timer før nye dat
 energy.no_data_period Det finnes ingen data for denne perioden.
 energy.no_solar Du har ikke produsert noen solenergi
 energy.now Nå
+energy.now_page Nå
 energy.other Andre
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.over_reported Overrapportert forbruk
+energy.overview Sammendrag
+energy.power_total Strømforbruk
 energy.power_used Forbruk
 energy.previous Forrige
 energy.previous_cost Tidligere kostnad
@@ -230,6 +236,18 @@ energy.this_month Denne måneden
 energy.this_quarter Dette kvartalet
 energy.this_week Denne uken
 energy.this_year Dette året
+energy.title.devices Individuelle enheter
+energy.title.devices_detail Individuelle enheters detaljerte forbruk
+energy.title.distribution Energidistribusjon
+energy.title.flow Energiflyt
+energy.title.gas Gassforbruk
+energy.title.power_now Nåværende strømflyt
+energy.title.solar Solproduksjon
+energy.title.sources Totaler
+energy.title.usage Elektrisitet
+energy.title.water Vannforbruk
+energy.title.water_flow Vannstrøm
+energy.title.water_now Nåværende vannføring
 energy.total_costs Totale kostnader
 energy.total_produced Totalt produsert {num}
 energy.total_used Total {num}
@@ -239,6 +257,8 @@ energy.usage Energi
 energy.versus_before Sammenlign forrige periode
 energy.versus_year Sammenlign forrige år
 energy.water Vann
+energy.water_page Vann
+energy.water_rate Vannstrømningshastighet
 energy.water_total Totalt vann
 energy.yesterday I går
 error Feil

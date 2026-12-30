@@ -216,8 +216,11 @@ energy.carbon_unknown Porabljene nizkoogljične energije ni bilo mogoče izraču
 energy.compare Primerjava podatkov
 energy.comparing Primerjate periodo {start} s periodo {end}
 energy.cost Stroški
+energy.electricity Električna energija
 energy.forecast Napoved {name}
 energy.gas Plin
+energy.gas_page Plin
+energy.gas_rate Pretok plina
 energy.gas_total Plin skupaj
 energy.go_to_dashboard Pojdite na nadzorno ploščo za energijo
 energy.grid Mreža
@@ -234,12 +237,15 @@ energy.no_data Ni podatkov za prikaz. Lahko traja tudi do dve uri, preden se nov
 energy.no_data_period Za to obdobje ni podatkov.
 energy.no_solar Niste proizvedli nobene sončne energije
 energy.now Danes
+energy.now_page Zdaj
 energy.other Drugo
 energy.other_devices.f {count} other devices
 energy.other_devices.o {count} other device
 energy.other_devices.t {count} other devices
 energy.other_devices.x {count} other devices
 energy.over_reported Precenjena poraba
+energy.overview Povzetek
+energy.power_total Poraba energije
 energy.power_used Poraba
 energy.previous Prejšnji
 energy.previous_cost Prejšnji strošek
@@ -257,12 +263,29 @@ energy.this_month Ta mesec
 energy.this_quarter To četrtletje
 energy.this_week Ta teden
 energy.this_year To leto
+energy.title.devices Posamezne naprave
+energy.title.devices_detail Podrobnosti po posameznih napravah
+energy.title.distribution Porazdelitev energije
+energy.title.flow Pretok energije
+energy.title.gas Poraba plina
+energy.title.gas_flow Pretok plina
+energy.title.gas_now Trenutni pretok plina
+energy.title.power Profil porabe energije
+energy.title.power_now Trenutni pretok električne moči
+energy.title.solar Sončna proizvodnja
+energy.title.sources Skupaj
+energy.title.usage Električna energija
+energy.title.water Poraba vode
+energy.title.water_flow Pretok vode
+energy.title.water_now Trenutni pretok vode
 energy.total_costs Skupni stroški
 energy.total_produced Skupaj proizvedeno {num}
 energy.total_used Total {num}
 energy.versus_before Primerjaj prejšnjo periodo
 energy.versus_year Primerjaj prejšnje leto
 energy.water Voda
+energy.water_page Voda
+energy.water_rate Pretok vode
 energy.water_total Skupaj voda
 energy.yesterday Včeraj
 error Napaka

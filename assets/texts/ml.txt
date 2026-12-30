@@ -169,6 +169,7 @@ energy.no_data_period ഈ കാലയളവിനുള്ള ഡാറ്റ�
 energy.no_solar നിങ്ങൾ സൗരോർജ്ജം ഉൽപ്പാദിപ്പിച്ചിട്ടില്ല
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
+energy.power_total വിദ്യുച്ഛക്തി ഉപയോഗം
 energy.previous മുമ്പത്തേത്
 energy.previous_cost മുൻ ചെലവ്
 energy.production നിർമ്മാണം {name}
@@ -185,6 +186,14 @@ energy.this_month ഈ മാസം
 energy.this_quarter ഈ പാദം
 energy.this_week ഈ വാരം
 energy.this_year ഈ ആണ്ട്
+energy.title.devices_detail ഓരോ ഉപകരണത്തിന്റെയും വിവരങ്ങൾ
+energy.title.distribution ഊർജ്ജ വിതരണം
+energy.title.flow ഊർജ്ജ പ്രവാഹം
+energy.title.gas ഗ്യാസ് ഉപഭോഗം
+energy.title.solar സോളാർ ഉത്പാദനം
+energy.title.water ജല ഉപഭോഗം
+energy.title.water_flow വെള്ളത്തിന്റെ ഒഴുക്ക്
+energy.title.water_now ഇപ്പോഴത്തെ വെള്ളൊഴുക്ക്
 energy.total_costs ആകെ ചെലവ്
 energy.total_produced മൊത്തം ഉണ്ടാക്കിയത് {num}
 energy.total_used Total {num}

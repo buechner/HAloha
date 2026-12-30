@@ -181,9 +181,11 @@ energy.compare Compara dades
 energy.comparing Estàs comparant el període {start} amb el període {end}
 energy.consumed Consumida {name}
 energy.discharged {name} descarregat
+energy.electricity Electricitat
 energy.energy Energia
 energy.exported {name} exportat
 energy.forecast Previsió {name}
+energy.gas_rate Cabal de gas
 energy.gas_total Total de gas
 energy.go_to_dashboard Ves al panell d'energia
 energy.grid Xarxa
@@ -205,10 +207,13 @@ energy.no_data No hi ha dades per mostrar. Les noves dades poden tardar fins a d
 energy.no_data_period No hi ha dades per a aquest període.
 energy.no_solar No has produït energia solar
 energy.now Ara
+energy.now_page Ara
 energy.other Altres
 energy.other_devices.o {count} altre dispositiu
 energy.other_devices.x {count} altres dispositius
 energy.over_reported Consum sobre-reportat
+energy.overview Resum
+energy.power_total Ús de potència
 energy.power_used Consum
 energy.previous Anterior
 energy.previous_cost Cost anterior
@@ -228,6 +233,20 @@ energy.this_month Aquest mes
 energy.this_quarter Aquest trimestre
 energy.this_week Aquesta setmana
 energy.this_year Aquest any
+energy.title.devices Dispositius individuals
+energy.title.devices_detail Detall de dispositius individuals
+energy.title.distribution Distribució de l'energia
+energy.title.flow Flux d'energia
+energy.title.gas Consum de gas
+energy.title.gas_flow Flux de gas
+energy.title.gas_now Flux de gas actual
+energy.title.power Perfil de potència
+energy.title.power_now Flux de potència actual
+energy.title.solar Producció solar
+energy.title.usage Electricitat
+energy.title.water Consum d'aigua
+energy.title.water_flow Flux d'aigua
+energy.title.water_now Cabal d'aigua actual
 energy.total_costs Costos totals
 energy.total_produced Total produït: {num}
 energy.total_used Total: {num}
@@ -237,6 +256,8 @@ energy.usage Energia
 energy.versus_before Compara el període anterior
 energy.versus_year Compara l'any anterior
 energy.water Aigua
+energy.water_page Aigua
+energy.water_rate Cabal d'aigua
 energy.water_total Total d'aigua
 energy.yesterday Ahir
 event.add Afegeix esdeveniment

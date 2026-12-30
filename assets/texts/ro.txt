@@ -202,6 +202,7 @@ energy.discharged Energie descărcată din {name}
 energy.energy Energie
 energy.forecast Prognoză {name}
 energy.gas Gaz
+energy.gas_page Gaz
 energy.gas_total Total gaze
 energy.go_to_dashboard Accesează tabloul de bord energetic
 energy.grid Rețea
@@ -219,10 +220,13 @@ energy.no_data Nu există date ce pot fi afișate. Poate dura până la 2 ore pe
 energy.no_data_period Nu există înregistrări pentru această perioadă.
 energy.no_solar Nu ai produs deloc energie solară
 energy.now Acum
+energy.now_page Timp real
 energy.other_devices.f {count} other devices
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.over_reported Consum supraestimat
+energy.overview Sumar
+energy.power_total Consum de energie
 energy.power_used Consum
 energy.previous Anterior
 energy.previous_cost Costul anterior
@@ -239,6 +243,16 @@ energy.this_month Luna curentă
 energy.this_quarter Trimestrul curent
 energy.this_week Săptămâna aceasta
 energy.this_year Anul curent
+energy.title.devices_detail Detalii despre fiecare dispozitiv în parte
+energy.title.distribution Distribuția energiei
+energy.title.flow Flux de energie
+energy.title.gas Consum de gaze
+energy.title.power_now Fluxul actual de putere
+energy.title.solar Producție solară
+energy.title.sources Totaluri
+energy.title.usage Electricitate
+energy.title.water Consum de apă
+energy.title.water_flow Flux apă
 energy.total_costs Costuri totale
 energy.total_produced Producție totală {num}
 energy.total_used Total {num}
@@ -246,6 +260,7 @@ energy.untracked necontorizat
 energy.untracked_use Consum nemonitorizat
 energy.usage Energie
 energy.water Apă
+energy.water_page Apă
 energy.water_total Total apă
 energy.yesterday Ieri
 error Eroare

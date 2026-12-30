@@ -269,6 +269,7 @@ distribution.empty Ychwanegu endidau i'w dangos yn y siart dosbarthu
 effect Effaith
 energy.forecast Rhagolwg {name}
 energy.gas Nwy
+energy.gas_page Nwy
 energy.go_to_dashboard Ewch i'r bwrdd dangos ynni
 energy.loading Gwag
 energy.next Nesaf
@@ -280,10 +281,15 @@ energy.other_devices.o {count} other device
 energy.other_devices.t {count} other devices
 energy.other_devices.x {count} other devices
 energy.other_devices.z {count} other devices
+energy.power_total Defnydd pŵer
 energy.select Dewis
+energy.title.gas Defnydd nwy
+energy.title.water Defnydd dŵr
+energy.title.water_flow Llif dŵr
 energy.total_produced Total produced {num}
 energy.total_used Total {num}
 energy.water Dŵr
+energy.water_page Dŵr
 energy.water_total Cyfanswm dŵr
 error Gwall
 event.add Ychwanegu digwyddiad

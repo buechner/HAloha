@@ -7,7 +7,7 @@ url = "http://homeassistant.local:8123"
 token_file = "ha_token"
 
 [display]
-# URL path of the dashboard, for example "test-home", or "light" for the page with all lights. Leave out for the default.
+# URL path of the dashboard, for example "test-home", or "energy" for the energy dashboard. Leave out for the default.
 # If it cannot be shown, the viewer lists the dashboards that can.
 # dashboard = "test-home"
 # Path or index of the first view.

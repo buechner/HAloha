@@ -172,9 +172,11 @@ energy.compare Gegevens fergelykje
 energy.comparing Do fergelikest de perioade {start} mei de perioade {end}
 energy.cost Kosten
 energy.discharged {name} ûntladen
+energy.electricity Elektrisiteit
 energy.energy Enerzjy
 energy.exported Eksportearre nei {name}
 energy.forecast Ferwachting {name}
+energy.gas_rate Gastrochstream
 energy.gas_total Totaal gas
 energy.go_to_dashboard Gean nei it enerzjydashboard
 energy.grid Net
@@ -196,10 +198,13 @@ energy.no_data Der binne gjin gegevens om te toanen. Nei konfiguraasje fan dyn e
 energy.no_data_period Der binne gjin gegevens foar dizze perioade.
 energy.no_solar Do hast gjin sinne-enerzjy produsearre
 energy.now No
+energy.now_page No
 energy.other Oare
 energy.other_devices.o {count} oar apparaat
 energy.other_devices.x {count} oare apparaten
 energy.over_reported Oer-rapportearre konsumpsje
+energy.overview Gearfetting
+energy.power_total Stroomferbrûk
 energy.power_used Ferbrûk
 energy.previous Foarige
 energy.previous_cost Foarige kosten
@@ -221,6 +226,18 @@ energy.this_month Dizze moanne
 energy.this_quarter Dit fearnsjier
 energy.this_week Dizze wike
 energy.this_year Dit jier
+energy.title.devices Yndividuele apparaten
+energy.title.devices_detail Detailgebrûk yndividuele apparaten
+energy.title.distribution Enerzjydistribúsje
+energy.title.flow Enerzjystream
+energy.title.gas Gasferbrûk
+energy.title.power_now Aktuele fermogensstroom
+energy.title.solar Sinne-enerzjyproduksje
+energy.title.sources Totalen
+energy.title.usage Elektrisiteit
+energy.title.water Wetterferbrûk
+energy.title.water_flow Wetterstream
+energy.title.water_now Aktuele wettertrochstream
 energy.total_costs Totale kosten
 energy.total_produced Totaal produsearre {num}
 energy.total_used Totaal {num}
@@ -230,6 +247,8 @@ energy.usage Enerzjy
 energy.versus_before Mei foarige perioade fergelykje
 energy.versus_year Mei foarich jier fergelykje
 energy.water Wetter
+energy.water_page Wetter
+energy.water_rate Wettertrochstream
 energy.water_total Totaal wetter
 energy.yesterday Juster
 error Flater

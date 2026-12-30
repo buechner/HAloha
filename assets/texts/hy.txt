@@ -175,10 +175,12 @@ energy.comparing Համեմատում եք {start} ժամանակահատված�
 energy.consumed {name}՝ սպառված
 energy.cost Արժեք
 energy.discharged {name}՝ լիցքաթափված
+energy.electricity Էլեկտրաէներգիա
 energy.energy Էներգիա
 energy.exported {name}՝ ցանց տրված
 energy.forecast Կանխատեսում՝ {name}
 energy.gas Գազ
+energy.gas_page Գազ
 energy.gas_total Գազ՝ ընդամենը
 energy.go_to_dashboard Անցնել էներգիայի վահանակ
 energy.grid Ցանց
@@ -200,10 +202,13 @@ energy.no_data Ցույց տալու տվյալներ չկան։ Էներգիա�
 energy.no_data_period Այս ժամանակահատվածի համար տվյալներ չկան։
 energy.no_solar Դուք արևային էներգիա չեք արտադրել
 energy.now Հիմա
+energy.now_page Հիմա
 energy.other Այլ
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.over_reported Ավել հաշվառված սպառում
+energy.overview Ամփոփում
+energy.power_total Հզորության օգտագործում
 energy.power_used Սպառում
 energy.previous Նախորդ
 energy.previous_cost Նախորդ արժեք
@@ -225,6 +230,18 @@ energy.this_month Այս ամիս
 energy.this_quarter Այս եռամսյակ
 energy.this_week Այս շաբաթ
 energy.this_year Այս տարի
+energy.title.devices Առանձին սարքեր
+energy.title.devices_detail Առանձին սարքերի մանրամասներ
+energy.title.distribution Էներգիայի բաշխում
+energy.title.flow Էներգիայի հոսք
+energy.title.gas Գազի սպառում
+energy.title.power_now Հզորության ընթացիկ հոսք
+energy.title.solar Արևային արտադրություն
+energy.title.sources Ընդհանուր
+energy.title.usage Էլեկտրաէներգիա
+energy.title.water Ջրի սպառում
+energy.title.water_flow Ջրի հոսք
+energy.title.water_now Ջրի ընթացիկ հոսք
 energy.total_costs Ընդհանուր արժեք
 energy.total_produced Ընդամենը արտադրված՝ {num}
 energy.total_used Ընդամենը {num}
@@ -234,6 +251,7 @@ energy.usage Էներգիա
 energy.versus_before Համեմատել նախորդ ժամանակահատվածի հետ
 energy.versus_year Համեմատել նախորդ տարվա հետ
 energy.water Ջուր
+energy.water_page Ջուր
 energy.water_total Ջուր՝ ընդամենը
 energy.yesterday Երեկ
 error Սխալ

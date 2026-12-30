@@ -153,10 +153,13 @@ energy.comparing {start} 기간과 {end} 기간을 비교 중입니다
 energy.consumed {name} 소비량
 energy.cost 비용
 energy.discharged {name} 방전됨
+energy.electricity 전력
 energy.energy 에너지
 energy.exported {name}으로 내보냄
 energy.forecast 예측량 {name}
 energy.gas 가스
+energy.gas_page 가스
+energy.gas_rate 가스 유량
 energy.gas_total 총 가스 사용량
 energy.go_to_dashboard 에너지 대시보드로 이동
 energy.grid 전력망
@@ -178,9 +181,12 @@ energy.no_data 표시할 데이터가 없습니다. 에너지 대시보드를 �
 energy.no_data_period 이 기간에는 데이터가 없습니다.
 energy.no_solar 아직 태양광 에너지를 생산하지 않았습니다.
 energy.now 지금
+energy.now_page 현재
 energy.other 기타
 energy.other_devices.x 기타 기기 {count}개
 energy.over_reported 실제보다 많이 보고된 소비량
+energy.overview 요약
+energy.power_total 전력 사용량
 energy.power_used 소비량
 energy.previous 이전
 energy.previous_cost 이전 비용
@@ -202,6 +208,21 @@ energy.this_month 이번 달
 energy.this_quarter 이번 분기
 energy.this_week 이번 주
 energy.this_year 올해
+energy.title.devices 개별 기기
+energy.title.devices_detail 개별 기기 상세 정보
+energy.title.distribution 에너지 분배
+energy.title.flow 에너지 흐름
+energy.title.gas 가스 소비량
+energy.title.gas_flow 가스 흐름
+energy.title.gas_now 현재 가스 흐름
+energy.title.power 전력 프로필
+energy.title.power_now 현재 전력 흐름
+energy.title.solar 태양광 발전량
+energy.title.sources 합계
+energy.title.usage 전기
+energy.title.water 수도 사용량
+energy.title.water_flow 수도 흐름
+energy.title.water_now 현재 수도 유량
 energy.total_costs 총 비용
 energy.total_produced 총 발전량 {num}
 energy.total_used 총 {num}
@@ -211,6 +232,8 @@ energy.usage 에너지
 energy.versus_before 이전 기간 비교
 energy.versus_year 전년도 비교
 energy.water 수도
+energy.water_page 수도
+energy.water_rate 수도 유량
 energy.water_total 총 수도 사용량
 energy.yesterday 어제
 error 오류

@@ -181,10 +181,13 @@ energy.comparing Го споредувате периодот {start} со пе�
 energy.consumed {name} консумирано
 energy.cost Трошок
 energy.discharged {name} испразнет
+energy.electricity Електрична енергија
 energy.energy Енергија
 energy.exported {name} извезено
 energy.forecast Прогноза {name}
 energy.gas Гас
+energy.gas_page Гас
+energy.gas_rate Брзина на проток на гас
 energy.gas_total Вкупно гас
 energy.go_to_dashboard Одете на контролната табла за енергија
 energy.grid Мрежа
@@ -206,10 +209,13 @@ energy.no_data Нема податоци за прикажување. Може �
 energy.no_data_period Нема податоци за овој период.
 energy.no_solar Не сте произвеле никаква сончева енергија
 energy.now Сега
+energy.now_page Сега
 energy.other Друго
 energy.other_devices.o {count} друг уред
 energy.other_devices.x {count} други уреди
 energy.over_reported Прекумерно пријавена потрошувачка
+energy.overview Резиме
+energy.power_total Потрошувачка на енергија
 energy.power_used Потрошувачка
 energy.previous Претходен
 energy.previous_cost Претходен трошок
@@ -231,6 +237,21 @@ energy.this_month Овој месец
 energy.this_quarter Овој квартал
 energy.this_week Оваа недела
 energy.this_year Оваа година
+energy.title.devices Поединечни уреди
+energy.title.devices_detail Детали за поединечни уреди
+energy.title.distribution Дистрибуција на енергија
+energy.title.flow Проток на енергија
+energy.title.gas Потрошувачка на гас
+energy.title.gas_flow Проток на гас
+energy.title.gas_now Тековен проток на гас
+energy.title.power Профил на моќност
+energy.title.power_now Тековен проток на енергија
+energy.title.solar Производство на соларна енергија
+energy.title.sources Вкупно
+energy.title.usage Електрична енергија
+energy.title.water Потрошувачка на вода
+energy.title.water_flow Проток на вода
+energy.title.water_now Тековен проток на вода
 energy.total_costs Вкупни трошоци
 energy.total_produced Вкупно произведени {num}
 energy.total_used Вкупно {num}
@@ -240,6 +261,8 @@ energy.usage Енергија
 energy.versus_before Споредете го претходниот период
 energy.versus_year Споредете ја претходната година
 energy.water Вода
+energy.water_page Вода
+energy.water_rate Брзина на проток на вода
 energy.water_total Вкупно вода
 energy.yesterday Вчера
 error Грешка

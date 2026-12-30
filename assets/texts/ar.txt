@@ -320,10 +320,13 @@ energy.comparing أنت تقارن الفترة {start} بالفترة {end}
 energy.consumed تم استهلاك {name}
 energy.cost التكلفة
 energy.discharged {name} تم التفريغ
+energy.electricity الكهرباء
 energy.energy الاستخدام
 energy.exported تم تصدير {name}
 energy.forecast التوقعات {name}
 energy.gas غاز
+energy.gas_page الغاز
+energy.gas_rate معدل تدفق الغاز
 energy.gas_total إجمالي الغاز
 energy.go_to_dashboard انتقل إلى لوحة معلومات الطاقة
 energy.grid شبكة
@@ -345,6 +348,7 @@ energy.no_data لا توجد بيانات معروضة. قد يستغرق وصو
 energy.no_data_period لا توجد بيانات لهذه الفترة.
 energy.no_solar لم تقم بإنتاج أي طاقة شمسية
 energy.now الآن
+energy.now_page الآن
 energy.other أخرى
 energy.other_devices.f {count} other devices
 energy.other_devices.m {count} other devices
@@ -353,6 +357,8 @@ energy.other_devices.t {count} other devices
 energy.other_devices.x {count} other devices
 energy.other_devices.z {count} other devices
 energy.over_reported استهلاك مُبالغ فيه
+energy.overview الملخص
+energy.power_total استهلاك الطاقة
 energy.power_used استهلاك
 energy.previous السابق
 energy.previous_cost التكلفة السابقة
@@ -374,6 +380,18 @@ energy.this_month هذا الشهر
 energy.this_quarter هذا الربع
 energy.this_week هذا الاسبوع
 energy.this_year هذه السنة
+energy.title.devices الاستخدام الكلي للأجهزة الفردية
+energy.title.devices_detail تفاصيل استخدام الأجهزة الفردية
+energy.title.distribution توزيع الطاقة
+energy.title.flow تدفق الطاقة
+energy.title.gas استهلاك الغاز
+energy.title.power_now تدفق الطاقة الحالي
+energy.title.solar الإنتاج الشمسي
+energy.title.sources المصادر
+energy.title.usage استخدام الكهرباء
+energy.title.water استهلاك المياه
+energy.title.water_flow تدفق المياه
+energy.title.water_now تدفق المياه الحالي
 energy.total_costs إجمالي التكاليف
 energy.total_produced إجمالي المنتج {num} كيلوواط/ساعة
 energy.total_used إجمالي المستهلك {num}
@@ -383,6 +401,8 @@ energy.usage استخدام الطاقة
 energy.versus_before المقارنة مع الفترات سابقة
 energy.versus_year المقارنة مع السنة السابقة
 energy.water مياه
+energy.water_page المياه
+energy.water_rate معدل تدفق المياه
 energy.water_total مجموع المياه
 energy.yesterday أمس
 error خطأ

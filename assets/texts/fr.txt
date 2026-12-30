@@ -175,10 +175,13 @@ energy.comparing Vous comparez la période {start} avec la période {end}
 energy.consumed {name} consommé
 energy.cost Coût
 energy.discharged {name} déchargé
+energy.electricity Électricité
 energy.energy Énergie
 energy.exported {name} exporté
 energy.forecast Prévision {name}
 energy.gas Gaz
+energy.gas_page Gaz
+energy.gas_rate Débit de gaz
 energy.gas_total Total gaz
 energy.go_to_dashboard Accéder au tableau de bord énergétique
 energy.grid Réseau
@@ -200,10 +203,13 @@ energy.no_data Il n'y a pas de données à afficher. L'arrivée de nouvelles don
 energy.no_data_period Il n'y a pas de données pour cette période.
 energy.no_solar Vous n'avez pas produit d'énergie solaire
 energy.now Maintenant
+energy.now_page Maintenant
 energy.other Autre
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.over_reported Surestimation de la consommation
+energy.overview Résumé
+energy.power_total Consommation de puissance
 energy.power_used Consommation
 energy.previous Précédent
 energy.previous_cost Coût précédent
@@ -222,6 +228,19 @@ energy.this_month Ce mois-ci
 energy.this_quarter Ce trimestre
 energy.this_week Cette semaine
 energy.this_year Cette année
+energy.title.devices Appareils individuels
+energy.title.devices_detail Utilisation détaillée des appareils individuels
+energy.title.distribution Distribution d'énergie
+energy.title.flow Flux d'énergie
+energy.title.gas Consommation de gaz
+energy.title.power Sources de puissance
+energy.title.power_now Flux de puissance actuel
+energy.title.solar Production solaire
+energy.title.sources Totaux
+energy.title.usage Électricité
+energy.title.water Consommation d'eau
+energy.title.water_flow Flux d'eau
+energy.title.water_now Débit d'eau actuel
 energy.total_costs Coûts totaux
 energy.total_produced Total produit {num}
 energy.total_used Total consommé {num}
@@ -231,6 +250,8 @@ energy.usage Énergie
 energy.versus_before Comparer à la période précédente
 energy.versus_year Comparer à l'année précédente
 energy.water Eau
+energy.water_page Eau
+energy.water_rate Débit d'eau
 energy.water_total Total eau
 energy.yesterday Hier
 error Erreur

@@ -153,10 +153,13 @@ energy.comparing {start} と {end} の期間を比較
 energy.consumed {name}の消費量
 energy.cost コスト
 energy.discharged {name} の放電
+energy.electricity 電力量
 energy.energy エネルギー
 energy.exported {name} への売電
 energy.forecast 予測 {name}
 energy.gas ガス
+energy.gas_page ガス
+energy.gas_rate ガス流量
 energy.gas_total ガス合計
 energy.go_to_dashboard エネルギーダッシュボードに移動
 energy.grid 電力網
@@ -178,9 +181,12 @@ energy.no_data 新しいデータがエネルギーダッシュボードに届�
 energy.no_data_period この期間のデータはありません。
 energy.no_solar あなたは太陽光エネルギーを生産していません
 energy.now 現在
+energy.now_page 現在
 energy.other その他
 energy.other_devices.x {count} その他のデバイス
 energy.over_reported 過剰報告された消費
+energy.overview 概要
+energy.power_total 電力使用量
 energy.power_used 消費
 energy.previous 前
 energy.previous_cost 以前のコスト
@@ -202,6 +208,21 @@ energy.this_month 今月
 energy.this_quarter 今四半期
 energy.this_week 今週
 energy.this_year 今年
+energy.title.devices 個々のデバイス
+energy.title.devices_detail 各デバイスの詳細
+energy.title.distribution エネルギー配分
+energy.title.flow エネルギーの流れ
+energy.title.gas ガス消費量
+energy.title.gas_flow ガス流量
+energy.title.gas_now 現在のガス流量
+energy.title.power 電力プロファイル
+energy.title.power_now 現在の電力使用量
+energy.title.solar 太陽光発電
+energy.title.sources 合計
+energy.title.usage 電気
+energy.title.water 水消費量
+energy.title.water_flow 水の内訳
+energy.title.water_now 現在の水流
 energy.total_costs 総コスト
 energy.total_produced 総発電量 {num}
 energy.total_used 合計 {num}
@@ -211,6 +232,8 @@ energy.usage エネルギー
 energy.versus_before 前期との比較
 energy.versus_year 前年との比較
 energy.water 水
+energy.water_page 水
+energy.water_rate 水流量
 energy.water_total 水合計
 energy.yesterday 昨日
 error エラー

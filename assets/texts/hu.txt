@@ -182,10 +182,13 @@ energy.comparing A(z) {start} időszakot hasonlítja össze a(z) {end} időszakk
 energy.consumed {name} fogyasztása
 energy.cost Költség
 energy.discharged {name} kisütve
+energy.electricity Elektromos energia
 energy.energy Energia
 energy.exported {name} exportált
 energy.forecast {name} előrejelzés
 energy.gas Gáz
+energy.gas_page Gáz
+energy.gas_rate Gáz áramlási sebessége
 energy.gas_total Gáz összesen
 energy.go_to_dashboard Tovább az energia irányítópultra
 energy.grid Hálózat
@@ -207,10 +210,13 @@ energy.no_data Nincs megjeleníthető adat. Akár 2 órát is igénybe vehet, am
 energy.no_data_period Erre az időszakra vonatkozóan nincs adat.
 energy.no_solar Ön nem termelt napenergiát
 energy.now Most
+energy.now_page Most
 energy.other Egyéb
 energy.other_devices.o {count} másik eszköz
 energy.other_devices.x {count} másik eszköz
 energy.over_reported Túljelentett fogyasztás
+energy.overview Összegzés
+energy.power_total Teljesítményfelvétel
 energy.power_used Fogyasztás
 energy.previous Előző
 energy.previous_cost Előző költség
@@ -232,6 +238,21 @@ energy.this_month Ebben a hónapban
 energy.this_quarter Ebben a negyedévben
 energy.this_week Ezen a héten
 energy.this_year Idén
+energy.title.devices Egyedi eszközök
+energy.title.devices_detail Egyedi eszközök részletei
+energy.title.distribution Energiaáramlás
+energy.title.flow Energiaáramlás
+energy.title.gas Gázfogyasztás
+energy.title.gas_flow Gázáramlás
+energy.title.gas_now Jelenlegi gázáramlás
+energy.title.power Teljesítményprofil
+energy.title.power_now Jelenlegi energiaáramlás
+energy.title.solar Napból termelt energia
+energy.title.sources Összesítés
+energy.title.usage Villamos energia
+energy.title.water Vízfelhasználás
+energy.title.water_flow Vízáramlás
+energy.title.water_now Aktuális vízfolyás
 energy.total_costs Összköltség
 energy.total_produced Összesen termelt {num}
 energy.total_used Összesen {num}
@@ -241,6 +262,8 @@ energy.usage Energia
 energy.versus_before Előző időszak összehasonlítása
 energy.versus_year Előző év összehasonlítása
 energy.water Víz
+energy.water_page Víz
+energy.water_rate Víz áramlási sebessége
 energy.water_total Víz összesen
 energy.yesterday Tegnap
 error Hiba

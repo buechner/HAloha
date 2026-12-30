@@ -179,10 +179,13 @@ energy.comparing You are comparing the period {start} with the period {end}
 energy.consumed {name} consumed
 energy.cost Cost
 energy.discharged {name} discharged
+energy.electricity Electricity
 energy.energy Energy
 energy.exported {name} exported
 energy.forecast Forecast {name}
 energy.gas Gas
+energy.gas_page Gas
+energy.gas_rate Gas flow rate
 energy.gas_total Gas total
 energy.go_to_dashboard Go to the energy dashboard
 energy.grid Grid
@@ -204,10 +207,13 @@ energy.no_data There is no data to show. It can take up to 2 hours for new data 
 energy.no_data_period There is no data for this period.
 energy.no_solar You have not produced any solar energy
 energy.now Now
+energy.now_page Now
 energy.other Other
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.over_reported Over-reported consumption
+energy.overview Summary
+energy.power_total Power usage
 energy.power_used Consumption
 energy.previous Previous
 energy.previous_cost Previous cost
@@ -229,6 +235,21 @@ energy.this_month This month
 energy.this_quarter This quarter
 energy.this_week This week
 energy.this_year This year
+energy.title.devices Individual devices
+energy.title.devices_detail Individual devices detail
+energy.title.distribution Energy distribution
+energy.title.flow Energy flow
+energy.title.gas Gas consumption
+energy.title.gas_flow Gas flow
+energy.title.gas_now Current gas flow
+energy.title.power Power profile
+energy.title.power_now Current power flow
+energy.title.solar Solar production
+energy.title.sources Totals
+energy.title.usage Electricity
+energy.title.water Water consumption
+energy.title.water_flow Water flow
+energy.title.water_now Current water flow
 energy.total_costs Total costs
 energy.total_produced Total produced {num}
 energy.total_used Total {num}
@@ -238,6 +259,8 @@ energy.usage Energy
 energy.versus_before Compare previous period
 energy.versus_year Compare previous year
 energy.water Water
+energy.water_page Water
+energy.water_rate Water flow rate
 energy.water_total Water total
 energy.yesterday Yesterday
 error Error

@@ -129,6 +129,7 @@ energy.now Elo
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.select Auswielen
+energy.title.flow Energiefloss
 energy.total_produced Total produced {num}
 energy.total_used Total {num}
 energy.untracked net verfollegt

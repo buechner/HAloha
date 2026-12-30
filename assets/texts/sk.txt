@@ -210,10 +210,13 @@ energy.comparing Porovnávate obdobie {start} s obdobím {end}
 energy.consumed {name} spotrebované
 energy.cost Náklady
 energy.discharged {name} vybitá
+energy.electricity Elektrina
 energy.energy Energia
 energy.exported {name} exportované
 energy.forecast Predpoveď {name}
 energy.gas Plyn
+energy.gas_page Plyn
+energy.gas_rate Prietok plynu
 energy.gas_total Plyn celkom
 energy.go_to_dashboard Prejsť na panel energií
 energy.grid Distribučná sieť
@@ -235,11 +238,14 @@ energy.no_data Žiadne údaje k zobrazeniu. Po nastavení panelu energií to mô
 energy.no_data_period Za toto obdobie nie sú k dispozícii žiadne údaje.
 energy.no_solar Nevyrobili ste žiadnu solárnu energiu
 energy.now Teraz
+energy.now_page Teraz
 energy.other Iné
 energy.other_devices.f {count} iné zariadenia
 energy.other_devices.o {count} iné zariadenie
 energy.other_devices.x {count} iných zariadení
 energy.over_reported Nadhodnotená spotreba
+energy.overview Zhrnutie
+energy.power_total Spotreba energie
 energy.power_used Spotreba
 energy.previous Predchádzajúci
 energy.previous_cost Predchádzajúce náklady
@@ -261,6 +267,21 @@ energy.this_month Tento mesiac
 energy.this_quarter Tento štvrťrok
 energy.this_week Tento týždeň
 energy.this_year Tento rok
+energy.title.devices Jednotlivé zariadenia
+energy.title.devices_detail Detaily jednotlivých zariadení
+energy.title.distribution Distribúcia energie
+energy.title.flow Tok energie
+energy.title.gas Spotreba plynu
+energy.title.gas_flow Prietok plynu
+energy.title.gas_now Aktuálny prietok plynu
+energy.title.power Napájací profil
+energy.title.power_now Aktuálny tok výkonu
+energy.title.solar Solárna výroba
+energy.title.sources Celkom
+energy.title.usage Elektrina
+energy.title.water Spotreba vody
+energy.title.water_flow Prietok vody
+energy.title.water_now Aktuálny prietok vody
 energy.total_costs Celkové náklady
 energy.total_produced Celkovo vyrobených {num}
 energy.total_used Celkom {num}
@@ -270,6 +291,8 @@ energy.usage Energia
 energy.versus_before Porovnajte predchádzajúce obdobie
 energy.versus_year Porovnajte predchádzajúci rok
 energy.water Voda
+energy.water_page Voda
+energy.water_rate Prietok vody
 energy.water_total Voda celkom
 energy.yesterday Včera
 error Chyba

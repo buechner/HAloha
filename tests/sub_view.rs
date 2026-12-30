@@ -61,6 +61,27 @@ fn leads_back() {
     tap(28.0, 28.0);
     assert_eq!(opened.take(), [None]);
 
+    // The page for energy has tabs beside the button, which leaves all of them.
+    show(None, home.clone());
+    app.borrow_mut().handle(Event::Dashboard { url_path: None, config: json!({"generated": true, "views": [{"cards": [go("/energy?historyBack=1")]}]}) });
+    app.borrow_mut().refresh();
+    headless.update();
+    let (x, y) = place("/energy?historyBack=1");
+    tap(x, y);
+    assert_eq!(opened.take(), [Some("energy".to_string())]);
+    show(Some("energy"), json!({"generated": true, "views": [{"title": "Summary", "path": "overview"}, {"title": "Gas", "path": "gas"}]}));
+    assert!(window.get_show_header() && window.get_leads_back() && !window.get_sub_view());
+    tap(48.0 + 12.0 + 64.0 + 40.0, 28.0);
+    assert_eq!((window.get_current_view(), opened.take().len()), (1, 0));
+    tap(28.0, 28.0);
+    assert_eq!(opened.take(), [None]);
+
+    // Without a saved dashboard, there is no tab for them.
+    show(None, home.clone());
+    app.borrow_mut().handle(Event::Dashboards(vec![]));
+    app.borrow_mut().refresh();
+    assert_eq!(window.get_tabs().row_count(), 1);
+
     // It can also be the first one that is open. Saved dashboards get a tab.
     show(None, home);
     app.borrow_mut().handle(Event::Dashboards(vec![json!({"url_path": "wall", "title": "Wall"})]));

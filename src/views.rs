@@ -63,6 +63,7 @@ fn aligned(sections: &[&Value], columns: usize) -> Vec<bool> {
 impl Builder<'_> {
     pub fn view(mut self, view: &Value) -> View {
         let width = self.context.width;
+        self.ask_for_badges(view);
         let height = if view.get("strategy").is_some() {
             self.notice(
                 Rect { x: 8.0, y: 8.0, w: (width - 16.0).max(0.0), h: ROW },
@@ -107,7 +108,7 @@ impl Builder<'_> {
 
     fn sections(&mut self, view: &Value, width: f32) -> f32 {
         const MIN: f32 = 320.0;
-        const MAX: f32 = 500.0;
+        let widest = if view["full_width"] == true { f32::INFINITY } else { 500.0 };
         let gap = if width <= 600.0 { 8.0 } else { 32.0 };
         let available = ((width - gap) / (MIN + gap)).floor().max(1.0) as usize;
         let available = available.min(view["max_columns"].as_u64().unwrap_or(4).max(1) as usize);
@@ -117,7 +118,7 @@ impl Builder<'_> {
         let beside = sidebar.is_some() && available > 1;
         let total = sections.iter().map(|s| span(s)).sum::<usize>() + usize::from(sidebar.is_some());
         let limit = available.min(total).max(1);
-        let limit = limit as f32 * MAX + (limit - 1) as f32 * gap;
+        let limit = limit as f32 * widest + (limit - 1) as f32 * gap;
         let columns = if sidebar.is_some() { (available.min(total) - 1).max(1) } else { available.min(total).max(1) };
         let tracks = columns + usize::from(beside);
         let inner = (width - 2.0 * gap).min(limit).max(0.0);

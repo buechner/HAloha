@@ -109,6 +109,9 @@ energy.solar แสงอาทิตย์
 energy.this_month เดือนนี้
 energy.this_quarter ไตรมาสนี้
 energy.this_year ปีนี่
+energy.title.distribution การกระจายพลังงาน
+energy.title.gas ปริมาณการใช้ก๊าซ
+energy.title.solar การผลิตพลังงานแสงอาทิตย์
 energy.total_produced Total produced {num}
 energy.total_used Total {num}
 error เกิดข้อผิดพลาด

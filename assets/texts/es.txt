@@ -182,9 +182,11 @@ energy.comparing Estás comparando el período {start} con el período {end}
 energy.consumed {name} consumido
 energy.cost Coste
 energy.discharged {name} descargado
+energy.electricity Electricidad
 energy.energy Energía
 energy.exported {name} exportado
 energy.forecast Previsión {name}
+energy.gas_rate Caudal de gas
 energy.gas_total Total de gas
 energy.go_to_dashboard Ir al panel de energía
 energy.grid Red
@@ -206,10 +208,13 @@ energy.no_data No hay datos para mostrar. Pueden pasar hasta 2 horas para que ll
 energy.no_data_period No hay datos para este período.
 energy.no_solar No has producido energía solar alguna.
 energy.now Ahora
+energy.now_page Ahora
 energy.other Otro
 energy.other_devices.o otro dispositivo
 energy.other_devices.x otros {count} dispositivos
 energy.over_reported Consumo sobreestimado
+energy.overview Resumen
+energy.power_total Consumo de energía
 energy.power_used Consumo
 energy.previous Anterior
 energy.previous_cost Coste anterior
@@ -229,6 +234,21 @@ energy.this_month Este mes
 energy.this_quarter Este trimestre
 energy.this_week Esta semana
 energy.this_year Este año
+energy.title.devices Dispositivos individuales
+energy.title.devices_detail Detalles de los dispositivos individuales
+energy.title.distribution Distribución de la energía
+energy.title.flow Flujo de energía
+energy.title.gas Consumo de gas
+energy.title.gas_flow Caudal de gas
+energy.title.gas_now Caudal actual de gas
+energy.title.power Perfil de energía
+energy.title.power_now Flujo de energía actual
+energy.title.solar Producción solar
+energy.title.sources Totales
+energy.title.usage Electricidad
+energy.title.water Consumo de agua
+energy.title.water_flow Caudal de agua
+energy.title.water_now Caudal de agua actual
 energy.total_costs Costes totales
 energy.total_produced Total producido {num}
 energy.total_used Total {num}
@@ -238,6 +258,8 @@ energy.usage Energía
 energy.versus_before Comparar con el periodo anterior
 energy.versus_year Comparar con el año anterior
 energy.water Agua
+energy.water_page Agua
+energy.water_rate Caudal de agua
 energy.water_total Agua total
 energy.yesterday Ayer
 event.add Añadir evento

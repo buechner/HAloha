@@ -165,6 +165,10 @@ energy.source Kjelde
 energy.sufficiency Sjølvforsyningskvote
 energy.sum Samla energibruk
 energy.this_week Denne veka
+energy.title.distribution Energidistribusjon
+energy.title.gas Gassforbruk
+energy.title.solar Solproduksjon
+energy.title.water Vassforbruk
 energy.total_costs Totalkostnader
 energy.total_produced Total produced {num}
 energy.total_used Total {num}

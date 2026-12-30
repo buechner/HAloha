@@ -153,9 +153,11 @@ energy.comparing Anda membandingkan periode {start} dengan periode {end}
 energy.consumed {name} yang dikonsumsi
 energy.cost Biaya
 energy.discharged {name} berhenti dicas
+energy.electricity Listrik
 energy.energy Energi
 energy.exported {name} diekspor
 energy.forecast Prakiraan {name}
+energy.gas_rate Laju aliran gas
 energy.gas_total Total gas
 energy.go_to_dashboard Buka dasbor energi
 energy.grid Jaringan
@@ -177,9 +179,12 @@ energy.no_data Tidak ada data untuk ditampilkan. Diperlukan waktu hingga 2 jam a
 energy.no_data_period Tidak ada data untuk periode ini.
 energy.no_solar Anda belum menghasilkan energi surya
 energy.now Sekarang
+energy.now_page Sekarang
 energy.other Lainnya
 energy.other_devices.x {count} perangkat lainnya
 energy.over_reported Konsumsi yang dilaporkan secara berlebihan
+energy.overview Ringkasan
+energy.power_total Penggunaan daya
 energy.power_used Konsumsi
 energy.previous Sebelumnya
 energy.previous_cost Biaya sebelumnya
@@ -200,6 +205,21 @@ energy.this_month Bulan ini
 energy.this_quarter Kuartal ini
 energy.this_week Minggu ini
 energy.this_year Tahun ini
+energy.title.devices Perangkat individual
+energy.title.devices_detail Detail masing-masing perangkat
+energy.title.distribution Distribusi energi
+energy.title.flow Aliran energi
+energy.title.gas Konsumsi gas
+energy.title.gas_flow Aliran gas
+energy.title.gas_now Arus gas saat ini
+energy.title.power Profil daya
+energy.title.power_now Aliran daya saat ini
+energy.title.solar Produksi surya
+energy.title.sources Total
+energy.title.usage Listrik
+energy.title.water Konsumsi air
+energy.title.water_flow Aliran air
+energy.title.water_now Arus air saat ini
 energy.total_costs Biaya total
 energy.total_produced Total diproduksi {num}
 energy.total_used Total {num}
@@ -209,6 +229,8 @@ energy.usage Energi
 energy.versus_before Bandingkan periode sebelumnya
 energy.versus_year Bandingkan tahun sebelumnya
 energy.water Air
+energy.water_page Air
+energy.water_rate Laju aliran air
 energy.water_total Total air
 energy.yesterday Kemarin
 error Kesalahan

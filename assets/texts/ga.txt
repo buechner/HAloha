@@ -261,6 +261,8 @@ energy.discharged {name} scaoilte
 energy.exported easpórtáladh {name}
 energy.forecast Réamhaisnéis {name}
 energy.gas Gás
+energy.gas_page Gás
+energy.gas_rate Ráta sreafa gáis
 energy.gas_total Iomlán gáis
 energy.go_to_dashboard Téigh go dtí an painéal fuinnimh
 energy.grid Greille
@@ -278,6 +280,7 @@ energy.no_data Níl aon sonraí le taispeáint. Féadfaidh sé suas le 2 uair an
 energy.no_data_period Níl aon sonraí ann don tréimhse seo.
 energy.no_solar Níor tháirg tú aon fhuinneamh gréine
 energy.now Anois
+energy.now_page Anois
 energy.other Eile
 energy.other_devices.f {count} gléas eile
 energy.other_devices.m {count} gléas eile
@@ -285,6 +288,8 @@ energy.other_devices.o {count} gléas eile
 energy.other_devices.t {count} gléas eile
 energy.other_devices.x {count} gléas eile
 energy.over_reported Tomhaltas ró-thuairiscithe
+energy.overview Achoimre
+energy.power_total Úsáid cumhachta
 energy.previous Roimhe Seo
 energy.previous_cost Costas roimhe seo
 energy.production Táirgeadh {name}
@@ -300,6 +305,16 @@ energy.this_month An mhí seo
 energy.this_quarter An ráithe seo
 energy.this_week An tseachtain seo
 energy.this_year I mbliana
+energy.title.distribution Dáileadh fuinnimh
+energy.title.flow Sreabhadh fuinnimh
+energy.title.gas Tomhaltas gáis
+energy.title.gas_flow Sreabhadh gáis
+energy.title.gas_now Sreabhadh gáis reatha
+energy.title.power_now Sreabhadh cumhachta reatha
+energy.title.solar Táirgeadh gréine
+energy.title.water Tomhaltas uisce
+energy.title.water_flow Sreabhadh uisce
+energy.title.water_now Sreabhadh uisce reatha
 energy.total_costs Costais iomlána
 energy.total_produced Iomlán táirgthe {num}
 energy.total_used Total {num}
@@ -308,6 +323,8 @@ energy.untracked_use Tomhaltas neamhrianaithe
 energy.versus_before Déan comparáid idir an tréimhse roimhe sin
 energy.versus_year Déan comparáid idir an bhliain roimhe sin
 energy.water Uisce
+energy.water_page Uisce
+energy.water_rate Ráta sreafa uisce
 energy.water_total Iomlán uisce
 energy.yesterday Inné
 error Earráid

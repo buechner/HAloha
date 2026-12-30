@@ -206,6 +206,11 @@ energy.this_month Ovaj mjesec
 energy.this_quarter Ovaj kvartal
 energy.this_week Ovaj tjedan
 energy.this_year Ova godina
+energy.title.distribution Distribucija energije
+energy.title.flow Protok energije
+energy.title.gas Potrošnja plina
+energy.title.solar Solarna proizvodnja
+energy.title.water Potrošnja vode
 energy.total_costs Ukupni troškovi
 energy.total_produced Ukupno proizvedeno {num}
 energy.total_used Total {num}

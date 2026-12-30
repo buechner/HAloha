@@ -182,9 +182,11 @@ energy.comparing Vergleich des Zeitraums {start} mit dem Zeitraum {end}
 energy.consumed {name}-Verbrauch
 energy.cost Kosten
 energy.discharged {name}-Entladung
+energy.electricity Strom
 energy.energy Energie
 energy.exported {name}-Einspeisung
 energy.forecast Vorhersage {name}
+energy.gas_rate Gasdurchfluss
 energy.gas_total Gas gesamt
 energy.go_to_dashboard Energie-Dashboard aufrufen
 energy.grid Netz
@@ -206,10 +208,13 @@ energy.no_data Es sind keine Daten zum Anzeigen vorhanden. Es kann bis zu 2 Stun
 energy.no_data_period Für diesen Zeitraum liegen keine Daten vor.
 energy.no_solar Du hast keine Energie per PV erzeugt
 energy.now Jetzt
+energy.now_page Jetzt
 energy.other Andere
 energy.other_devices.o {count} weiteres Gerät
 energy.other_devices.x {count} weitere Geräte
 energy.over_reported Übererfasster Verbrauch
+energy.overview Zusammenfassung
+energy.power_total Stromverbrauch
 energy.power_used Verbrauch
 energy.previous Zurück
 energy.previous_cost Vorherige Kosten
@@ -231,6 +236,21 @@ energy.this_month Dieser Monat
 energy.this_quarter Dieses Quartal
 energy.this_week Diese Woche
 energy.this_year Dieses Jahr
+energy.title.devices Einzelgeräte
+energy.title.devices_detail Einzelgeräte-Details
+energy.title.distribution Energieverteilung
+energy.title.flow Energiefluss
+energy.title.gas Gasverbrauch
+energy.title.gas_flow Gasdurchfluss
+energy.title.gas_now Aktueller Gasdurchfluss
+energy.title.power Leistungsprofil
+energy.title.power_now Aktueller Leistungsfluss
+energy.title.solar PV-Erzeugung
+energy.title.sources Summen
+energy.title.usage Strom
+energy.title.water Wasserverbrauch
+energy.title.water_flow Wasserfluss
+energy.title.water_now Aktueller Wasserdurchfluss
 energy.total_costs Gesamtkosten
 energy.total_produced {num} Gesamterzeugung
 energy.total_used {num} gesamt
@@ -240,6 +260,8 @@ energy.usage Energie
 energy.versus_before Mit Vorzeitraum vergleichen
 energy.versus_year Mit Vorjahr vergleichen
 energy.water Wasser
+energy.water_page Wasser
+energy.water_rate Wasserdurchfluss
 energy.water_total Wasser gesamt
 energy.yesterday Gestern
 error Fehler

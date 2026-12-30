@@ -173,6 +173,7 @@ energy.comparing Du sammenligner perioden {start} med perioden {end}
 energy.consumed {name} forbrugt
 energy.cost Pris
 energy.discharged {name} afladet
+energy.electricity Strøm
 energy.energy Energi
 energy.exported {name} eksporteret
 energy.forecast Prognose {name}
@@ -195,10 +196,13 @@ energy.no_data Der er ingen data at vise. Det kan tage op til 2 timer, før der 
 energy.no_data_period Der er ingen data for denne periode.
 energy.no_solar Du har ikke produceret noget solenergi
 energy.now Nu
+energy.now_page Nu
 energy.other Andre
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.over_reported Overrapporteret forbrug
+energy.overview Oversigt
+energy.power_total Strømforbrug
 energy.power_used Forbrug
 energy.previous Forrige
 energy.previous_cost Tidligere omkostninger
@@ -219,6 +223,17 @@ energy.this_month Denne måned
 energy.this_quarter Dette kvartal
 energy.this_week Denne uge
 energy.this_year Dette år
+energy.title.devices Individuelle enheder
+energy.title.devices_detail Detaljer om individuelle enheder
+energy.title.distribution Energifordeling
+energy.title.flow Energidistribution
+energy.title.gas Gasforbrug
+energy.title.power_now Aktuel strømdistribution
+energy.title.solar Solenergiproduktion
+energy.title.sources Totaler
+energy.title.usage Strøm
+energy.title.water Vandforbrug
+energy.title.water_flow Vandforbrug
 energy.total_costs Samlet pris
 energy.total_produced Samlet produceret {num}
 energy.total_used Total {num}
@@ -228,6 +243,7 @@ energy.usage Energi
 energy.versus_before Sammenlign med forrige periode
 energy.versus_year Sammenlign med forrige år
 energy.water Vand
+energy.water_page Vand
 energy.water_total Vand i alt
 energy.yesterday I går
 error Fejl

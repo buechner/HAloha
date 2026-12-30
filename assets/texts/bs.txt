@@ -195,6 +195,9 @@ energy.solar_used Samo-potrošena solarna energija
 energy.solar_used_unknown Ne može se izračunati samo-potrošena solarna energija
 energy.source Izvor
 energy.this_week Ove sedmice
+energy.title.distribution Distribucija energije
+energy.title.gas Potrošnja plina
+energy.title.solar Solarna proizvodnja
 energy.total_costs Ukupni troškovi
 energy.total_produced Total produced {num}
 energy.total_used Total {num}

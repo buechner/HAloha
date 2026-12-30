@@ -26,6 +26,10 @@ function load(language) {
     const name = file.split("/").pop().replace(/(-[0-9a-f]{32})?\.json$/, "");
     if (name === language) Object.assign(out, JSON.parse(readFileSync(join(translations, file), "utf8")));
   }
+  // Some translations have a text of another language in between.
+  if (!["ar", "fa", "ur"].includes(language)) {
+    for (const [key, text] of Object.entries(out)) if (/[\u0600-\u06ff]/.test(text)) delete out[key];
+  }
   return out;
 }
 

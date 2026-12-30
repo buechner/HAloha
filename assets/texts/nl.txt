@@ -180,9 +180,11 @@ energy.comparing Je vergelijkt de periode {start} met de periode {end}
 energy.consumed Verbruik van {name}
 energy.cost Kosten
 energy.discharged {name} ontladen
+energy.electricity Elektriciteit
 energy.energy Energie
 energy.exported Geëxporteerd naar {name}
 energy.forecast Voorspelling {name}
+energy.gas_rate Gasdoorstroom
 energy.gas_total Totaal gas
 energy.go_to_dashboard Ga naar het energiedashboard
 energy.grid Net
@@ -204,10 +206,13 @@ energy.no_data Er zijn geen gegevens om weer te geven. Na het configureren van j
 energy.no_data_period Er zijn geen gegevens voor deze periode.
 energy.no_solar Je hebt geen zonne-energie geproduceerd
 energy.now Nu
+energy.now_page Nu
 energy.other Overig
 energy.other_devices.o {count} ander apparaat
 energy.other_devices.x {count} andere apparaten
 energy.over_reported Te hoog gerapporteerd verbruik
+energy.overview Samenvatting
+energy.power_total Stroomverbruik
 energy.power_used Verbruik
 energy.previous Vorige
 energy.previous_cost Vorige kosten
@@ -229,6 +234,21 @@ energy.this_month Deze maand
 energy.this_quarter Dit kwartaal
 energy.this_week Deze week
 energy.this_year Dit jaar
+energy.title.devices Individuele apparaten
+energy.title.devices_detail Details van de individuele apparaten
+energy.title.distribution Energieverdeling
+energy.title.flow Energiestroom
+energy.title.gas Gasverbruik
+energy.title.gas_flow Gasstroom
+energy.title.gas_now Huidige gasstroom
+energy.title.power Vermogensprofiel
+energy.title.power_now Huidige vermogensstroom
+energy.title.solar Zonne-energieproductie
+energy.title.sources Totalen
+energy.title.usage Elektriciteit
+energy.title.water Waterverbruik
+energy.title.water_flow Waterstroom
+energy.title.water_now Actuele waterdoorstroom
 energy.total_costs Totale kosten
 energy.total_produced Totaal geproduceerd {num}
 energy.total_used Totaal {num}
@@ -237,6 +257,7 @@ energy.untracked_use Niet bijgehouden verbruik
 energy.usage Energie
 energy.versus_before Met vorige periode vergelijken
 energy.versus_year Met vorig jaar vergelijken
+energy.water_rate Waterdoorstroom
 energy.water_total Totaal water
 energy.yesterday Gisteren
 error Fout

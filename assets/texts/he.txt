@@ -217,10 +217,13 @@ energy.comparing הינך משווה את התקופה {start} עם התקופה
 energy.consumed צריכת {name}
 energy.cost עלות
 energy.discharged {name} נפרקה
+energy.electricity חשמל
 energy.energy אנרגיה
 energy.exported {name} מיוצא
 energy.forecast תחזית {name}
 energy.gas גז
+energy.gas_page גז
+energy.gas_rate קצב זרימת הגז
 energy.gas_total סה"כ גז
 energy.go_to_dashboard עבור אל לוח המחוונים של האנרגיה
 energy.grid רשת
@@ -242,11 +245,14 @@ energy.no_data אין נתונים להצגה. ייתכן שיחלפו עד שע
 energy.no_data_period אין נתונים לתקופה זו.
 energy.no_solar לא ייצרת שום אנרגיה סולארית
 energy.now כעת
+energy.now_page כעת
 energy.other אחר
 energy.other_devices.o מכשיר נוסף
 energy.other_devices.t {count} מכשירים נוספים
 energy.other_devices.x {count} מכשירים נוספים
 energy.over_reported צריכת יתר מדווחת
+energy.overview תקציר
+energy.power_total צריכת חשמל
 energy.power_used צריכה
 energy.previous הקודם
 energy.previous_cost עלות קודמת
@@ -268,6 +274,21 @@ energy.this_month החודש
 energy.this_quarter הרבעון
 energy.this_week השבוע
 energy.this_year השנה
+energy.title.devices מכשירים בודדים
+energy.title.devices_detail פירוט של מכשירים בודדים
+energy.title.distribution חלוקת אנרגיה
+energy.title.flow זרימת אנרגיה
+energy.title.gas צריכת גז
+energy.title.gas_flow זרימת גז
+energy.title.gas_now זרימת גז נוכחית
+energy.title.power פרופיל הספק
+energy.title.power_now זרימת הכוח הנוכחית
+energy.title.solar ייצור סולארי
+energy.title.sources סכומים
+energy.title.usage חשמל
+energy.title.water צריכת מים
+energy.title.water_flow זרימת מים
+energy.title.water_now זרימת המים הנוכחית
 energy.total_costs מחיר כולל
 energy.total_produced סה״כ מיוצר {num} קוט"ש
 energy.total_used סך הכל {num}
@@ -277,6 +298,8 @@ energy.usage אנרגיה
 energy.versus_before השוואה לתקופה קודמת
 energy.versus_year השוואה לשנה קודמת
 energy.water מים
+energy.water_page מים
+energy.water_rate קצב ספיקת מים
 energy.water_total סך הכל מים
 energy.yesterday אתמול
 error שגיאה

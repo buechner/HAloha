@@ -182,9 +182,11 @@ energy.comparing Du jämför perioden {start} med perioden {end}
 energy.consumed {name} förbrukad
 energy.cost Kostnad
 energy.discharged {name} urladdad
+energy.electricity Elektricitet
 energy.energy Energi
 energy.exported {name} exporterad
 energy.forecast Prognos {name}
+energy.gas_rate Gasflödeshastighet
 energy.gas_total Gas totalt
 energy.go_to_dashboard Gå till energikontrollpanelen
 energy.grid Elnät
@@ -206,10 +208,13 @@ energy.no_data Det finns ingen data att visa. Det kan ta upp till 2 timmar för 
 energy.no_data_period Data saknas för denna period.
 energy.no_solar Du har inte producerat någon solenergi
 energy.now Nu
+energy.now_page Nu
 energy.other Andra
 energy.other_devices.o {count} annan enhet
 energy.other_devices.x {count} andra enheter
 energy.over_reported Överrapporterad konsumtion
+energy.overview Sammanfattning
+energy.power_total Strömförbrukning
 energy.power_used Förbrukning
 energy.previous Föregående
 energy.previous_cost Föregående kostnad
@@ -231,6 +236,21 @@ energy.this_month Denna månad
 energy.this_quarter Detta kvartal
 energy.this_week Denna vecka
 energy.this_year I år
+energy.title.devices Enskilda enheter
+energy.title.devices_detail Detaljer om enskilda enheter
+energy.title.distribution Energidistribution
+energy.title.flow Energiflöde
+energy.title.gas Gasförbrukning
+energy.title.gas_flow Gasflöde
+energy.title.gas_now Aktuellt gasflöde
+energy.title.power Kraftkällor
+energy.title.power_now Nuvarande effektflöde
+energy.title.solar Solenergiproduktion
+energy.title.sources Totalt
+energy.title.usage El
+energy.title.water Vattenförbrukning
+energy.title.water_flow Vattenflöde
+energy.title.water_now Nuvarande vattenflöde
 energy.total_costs Totala kostnader
 energy.total_produced Totalt producerat {num}
 energy.total_used Totalt {num}
@@ -240,6 +260,8 @@ energy.usage Energi
 energy.versus_before Jämför föregående period
 energy.versus_year Jämför föregående år
 energy.water Vatten
+energy.water_page Vatten
+energy.water_rate Vattenflödeshastighet
 energy.water_total Vatten totalt
 energy.yesterday I går
 error Fel

@@ -201,10 +201,13 @@ energy.charged {name} naładowana
 energy.compare Porównaj dane
 energy.comparing Porównujesz okres {start} z okresem {end}
 energy.cost Koszt
+energy.electricity Energia elektryczna
 energy.energy Energia
 energy.exported {name} wyeksportowana
 energy.forecast Prognoza {name}
 energy.gas Gaz
+energy.gas_page Gaz
+energy.gas_rate Przepływ gazu
 energy.gas_total Gaz ogółem
 energy.go_to_dashboard Przejdź do panelu energii
 energy.grid Sieć
@@ -226,10 +229,13 @@ energy.no_data Aktualnie brak jeszcze danych. Po skonfigurowaniu panelu energii,
 energy.no_data_period Brak danych dla tego okresu.
 energy.no_solar Nie wyprodukowałeś żadnej energii słonecznej
 energy.now Teraz
+energy.now_page Teraz
 energy.other Inne
 energy.other_devices.f {count} other devices
 energy.other_devices.m {count} other devices
 energy.other_devices.o {count} other device
+energy.overview Podsumowanie
+energy.power_total Zużycie energii
 energy.power_used Zużycie
 energy.previous Poprzedni
 energy.previous_cost Poprzedni koszt
@@ -251,6 +257,18 @@ energy.this_month Bieżący miesiąc
 energy.this_quarter Bieżący kwartał
 energy.this_week Ten tydzień
 energy.this_year Bieżący rok
+energy.title.devices Poszczególne urządzenia
+energy.title.devices_detail Szczegółowe dane dotyczące poszczególnych urządzeń
+energy.title.distribution Dystrybucja energii
+energy.title.flow Przepływ energii
+energy.title.gas Zużycie gazu
+energy.title.power_now Aktualny przepływ mocy
+energy.title.solar Produkcja fotowoltaiczna
+energy.title.sources Suma
+energy.title.usage Energia elektryczna
+energy.title.water Zużycie wody
+energy.title.water_flow Przepływ wody
+energy.title.water_now Aktualny przepływ wody
 energy.total_costs Koszty całkowite
 energy.total_produced Całkowita produkcja: {num}
 energy.total_used Razem {num}
@@ -260,6 +278,8 @@ energy.usage Energia
 energy.versus_before Porównaj poprzedni okres
 energy.versus_year Porównaj poprzedni rok
 energy.water Woda
+energy.water_page Woda
+energy.water_rate Przepływ wody
 energy.water_total Całkowita ilość wody
 energy.yesterday Wczoraj
 error błąd

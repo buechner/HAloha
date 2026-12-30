@@ -153,10 +153,13 @@ energy.comparing Bạn đang so sánh khoảng thời gian {start} với khoản
 energy.consumed {name} đã tiêu thụ
 energy.cost Chi phí
 energy.discharged {name} được tiêu thụ
+energy.electricity Điện
 energy.energy Năng lượng
 energy.exported {name} được xuất ra
 energy.forecast Dự báo {name}
 energy.gas Khí đốt
+energy.gas_page Khí đốt
+energy.gas_rate Tốc độ dòng khí
 energy.gas_total Tổng lượng khí đốt
 energy.go_to_dashboard Đi tới bảng điều khiển năng lượng
 energy.grid Điện lưới
@@ -178,9 +181,12 @@ energy.no_data Không có dữ liệu để hiển thị. Có thể mất tối 
 energy.no_data_period Không có dữ liệu cho giai đoạn này.
 energy.no_solar Bạn chưa sản xuất bất kỳ năng lượng mặt trời nào
 energy.now Bây giờ
+energy.now_page Bây giờ
 energy.other Khác
 energy.other_devices.x {count} thiết bị khác
 energy.over_reported Mức tiêu thụ được báo cáo quá cao
+energy.overview Tóm tắt
+energy.power_total Mức tiêu thụ điện năng
 energy.power_used Mức tiêu thụ
 energy.previous Trước
 energy.previous_cost Chi phí trước đó
@@ -202,6 +208,21 @@ energy.this_month Tháng này
 energy.this_quarter Quý này
 energy.this_week Tuần này
 energy.this_year Năm nay
+energy.title.devices Từng thiết bị
+energy.title.devices_detail Chi tiết từng thiết bị
+energy.title.distribution Phân bố năng lượng
+energy.title.flow Dòng năng lượng
+energy.title.gas Mức tiêu thụ khí đốt
+energy.title.gas_flow Dòng khí
+energy.title.gas_now Dòng khí hiện tại
+energy.title.power Hồ sơ nguồn điện
+energy.title.power_now Dòng điện hiện tại
+energy.title.solar Sản xuất năng lượng mặt trời
+energy.title.sources Tổng cộng
+energy.title.usage Điện
+energy.title.water Mức tiêu thụ nước
+energy.title.water_flow Dòng nước
+energy.title.water_now Dòng chảy nước hiện tại
 energy.total_costs Tổng chi phí
 energy.total_produced Tổng sản lượng {num}
 energy.total_used Tổng cộng {num}
@@ -211,6 +232,8 @@ energy.usage Năng lượng
 energy.versus_before So sánh với kỳ trước
 energy.versus_year So sánh với năm trước
 energy.water Nước
+energy.water_page Nước
+energy.water_rate Tốc độ dòng chảy của nước
 energy.water_total Tổng lượng nước
 energy.yesterday Hôm qua
 error Lỗi

@@ -176,6 +176,8 @@ energy.compare Salīdzināt datus
 energy.cost Izmaksas
 energy.forecast Prognoze {name}
 energy.gas Gāze
+energy.gas_page Gāze
+energy.gas_rate Dabasgāzes caurplūsma
 energy.gas_total Gāze kopā
 energy.go_to_dashboard Dodties uz enerģijas infopaneli
 energy.grid Tīkls
@@ -193,6 +195,8 @@ energy.now Tagad
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.other_devices.z {count} other devices
+energy.overview Kopsavilkums
+energy.power_total Enerģijas patēriņš
 energy.power_used Patēriņš
 energy.previous Iepriekšējais
 energy.previous_cost Iepriekšējās izmaksas
@@ -210,11 +214,21 @@ energy.this_month Šomēnes
 energy.this_quarter Šo ceturksni
 energy.this_week Šonedēļ
 energy.this_year Šogad
+energy.title.distribution Enerģijas sadale
+energy.title.flow Enerģijas plūsma
+energy.title.gas Gāzes patēriņš
+energy.title.power_now Pašreizējā enerģijas plūsma
+energy.title.solar Saules enerģijas ražošana
+energy.title.usage Elektrība
+energy.title.water Ūdens patēriņš
+energy.title.water_flow Ūdens plūsma
 energy.total_costs Kopējās izmaksas
 energy.total_produced Kopā saražots {num}
 energy.total_used Total {num}
 energy.untracked_use Neizsekots patēriņš
 energy.water Ūdens
+energy.water_page Ūdens
+energy.water_rate Ūdens caurplūsma
 energy.water_total Ūdens kopējais daudzums
 energy.yesterday Vakar
 error Kļūda

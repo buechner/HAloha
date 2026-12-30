@@ -182,10 +182,13 @@ energy.comparing {start} tartea {end} tartearekin konparatzen ari zara.
 energy.consumed {name} kontsumitua
 energy.cost Kostua
 energy.discharged {name} deskargatua
+energy.electricity Elektrizitatea
 energy.energy Energia
 energy.exported {name} esportatua
 energy.forecast {name} iragarpena
 energy.gas Gasa
+energy.gas_page Gasa
+energy.gas_rate Gasaren fluxu-tasa
 energy.gas_total Gasa guztira
 energy.go_to_dashboard Energia-panelera joan
 energy.grid Sarea
@@ -207,10 +210,13 @@ energy.no_data Ez dago daturik erakusteko. Energia-panela konfiguratu ondoren, 2
 energy.no_data_period Ez dago daturik tarte honetarako.
 energy.no_solar Ez duzu eguzki-energiarik sortu
 energy.now Orain
+energy.now_page Orain
 energy.other Bestelakoa
 energy.other_devices.o beste gailu {count}
 energy.other_devices.x beste {count} gailuak
 energy.over_reported Jakinarazitako kontsumo handiegia
+energy.overview Laburpena
+energy.power_total Energia-erabilera
 energy.power_used Kontsumoa
 energy.previous Aurrekoa
 energy.previous_cost Aurreko kostua
@@ -232,6 +238,18 @@ energy.this_month Hilabete hau
 energy.this_quarter Hiruhileko hau
 energy.this_week Aste honetan
 energy.this_year Urte hau
+energy.title.devices Banakako gailuak
+energy.title.devices_detail Gailu bakoitzaren xehetasunak
+energy.title.distribution Energiaren banaketa
+energy.title.flow Energi-fluxua
+energy.title.gas Gas kontsumoa
+energy.title.power_now Korronte-potentziaren fluxua
+energy.title.solar Eguzki-ekoizpena
+energy.title.sources Guztira
+energy.title.usage Elektrizitatea
+energy.title.water Uraren kontsumoa
+energy.title.water_flow Ur-fluxua
+energy.title.water_now Uneko ur-emaria
 energy.total_costs Kostu totalak
 energy.total_produced Guztira ekoitzitakoa {num}
 energy.total_used Guztira {num}
@@ -241,6 +259,8 @@ energy.usage Energia
 energy.versus_before Aurreko tartearekin alderatu
 energy.versus_year Aurreko urtearekin alderatu
 energy.water Ura
+energy.water_page Ura
+energy.water_rate Uraren emaria
 energy.water_total Ur guztira
 energy.yesterday Atzo
 error Errorea

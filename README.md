@@ -111,9 +111,8 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Summaries of the home: things added to Home Assistant later are counted after connecting again
 - Entities card: a `weblink` only opens pages of the dashboards, and nothing can be cast.
   On small screens, buttons in a row break into the next line instead of scrolling sideways
-- Energy: downloading data. After a restart the cards show today again. The energy dashboard itself
-  cannot be opened, because Home Assistant generates it in the browser. The dots
-  of the distribution move ten times a second, to save power
+- Energy: downloading data. After a restart the cards show today again. Changes to the energy settings
+  appear after opening the energy dashboard again. The dots of the distribution move ten times a second, to save power
 - Graphs: zooming with two fingers, and of the sankey cards. A zoomed graph shows all of its time again after changing the page
 - Activity card: it shows the latest 100 entries of its period. The arrow beside the title opens a large window
   instead of the activity page of Home Assistant. Devices that Home Assistant has since split into several
@@ -143,7 +142,7 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Views: themes of single sections, and the background of a theme. A `background` shows one picture,
   and gradients of up to five colours in front of it and behind it, but no patterns of small gradients.
   Behind a page longer than two screens the picture is less sharp, to save memory.
-  Of the badges, custom ones and the totals of the energy dashboard are missing. In a
+  Of the badges, custom ones are missing. In a
   sidebar view on a small tablet, the width of the narrow column is estimated
 - Details window: settings, changing the presets of timers, the map of a person, and
   websites with release notes. Cameras show moving pictures without sound or buttons, and values of attributes end after 200 lines.
@@ -153,7 +152,7 @@ No rush, we are on island time. These are still missing or differ from the origi
   if it has required fields. The activity shows users with their initials
   instead of their picture, and its details name the cause but not the whole chain before it
 - Dashboards that Home Assistant generates in the browser: the overview of the home, its pages for lights, climate, security
-  and maintenance, the older dashboard with all entities and the one with areas are shown. The map, dashboards with a web page,
+  and maintenance, the energy dashboard, the older dashboard with all entities and the one with areas are shown. The map, dashboards with a web page,
   those of custom cards, and sections made for a single device or a filter of entities are not. New areas and devices
   appear about half a minute later. Buttons that lead to settings are missing.
   Without a saved default dashboard, a tab of the overview lists the others.

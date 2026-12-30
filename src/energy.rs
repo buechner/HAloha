@@ -358,6 +358,9 @@ impl Selection {
     }
 }
 
+/// The cards for what flows right now. They show today from its first minute.
+pub const LIVE_KEY: &str = "energy_dashboard_now";
+
 /// The collection that a card belongs to, or why it cannot belong to one.
 pub fn key(card: &Value) -> Result<&str, &'static str> {
     match card["collection_key"].as_str() {

@@ -141,6 +141,8 @@ energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.over_reported مصرف بیش‌ازحد گزارش‌شده
 energy.this_week این هفته
+energy.title.devices دستگاه‌های تکی
+energy.title.sources مجموع
 energy.total_produced Total produced {num}
 energy.total_used Total {num}
 energy.untracked ردیابی نشده

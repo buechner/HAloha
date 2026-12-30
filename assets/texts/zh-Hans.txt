@@ -153,10 +153,13 @@ energy.comparing 您正在比较周期 {start} 至 {end}
 energy.consumed {name} 消耗
 energy.cost 费用
 energy.discharged 已放电 {name}
+energy.electricity 电
 energy.energy 用电量
 energy.exported 已输出 {name}
 energy.forecast {name}预测
 energy.gas 燃气
+energy.gas_page 燃气
+energy.gas_rate 燃气流速
 energy.gas_total 燃气总计
 energy.go_to_dashboard 前往能源仪表盘
 energy.grid 电网
@@ -178,9 +181,12 @@ energy.no_data 没有可显示的数据。设置新的设备后，新数据最�
 energy.no_data_period 在此期间没有数据。
 energy.no_solar 未产出任何太阳能
 energy.now 现在
+energy.now_page 现在
 energy.other 其它
 energy.other_devices.x {count} other devices
 energy.over_reported 多报的用电量
+energy.overview 概述
+energy.power_total 用电量
 energy.power_used 消耗
 energy.previous 后退
 energy.previous_cost 上次费用
@@ -202,6 +208,18 @@ energy.this_month 本月
 energy.this_quarter 本季
 energy.this_week 本周
 energy.this_year 今年
+energy.title.devices 单个设备
+energy.title.devices_detail 单个设备详细
+energy.title.distribution 能源分配
+energy.title.flow 能量流
+energy.title.gas 燃气消耗
+energy.title.power_now 当前功率流
+energy.title.solar 光伏发电产出
+energy.title.sources 总量
+energy.title.usage 电网电量
+energy.title.water 耗水量
+energy.title.water_flow 水流
+energy.title.water_now 当前水流
 energy.total_costs 总费用
 energy.total_produced 总产量 {num}
 energy.total_used 总量 {num}
@@ -211,6 +229,8 @@ energy.usage 用电量
 energy.versus_before 比较上期
 energy.versus_year 比较去年
 energy.water 自来水
+energy.water_page 水
+energy.water_rate 水流速
 energy.water_total 自来水总量
 energy.yesterday 昨天
 error 错误

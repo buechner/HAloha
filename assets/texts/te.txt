@@ -162,8 +162,11 @@ energy.carbon_unknown ui::panel::lovelace::cards::energy::carbon_consumed_gauge:
 energy.compare ui::panel::lovelace::components::energy_period_selector::compare
 energy.comparing ui::panel::lovelace::cards::energy::energy_compare::info
 energy.cost ui::panel::lovelace::cards::energy::energy_sources_table::cost
+energy.electricity ui::panel::energy::title::electricity
 energy.forecast ui::panel::lovelace::cards::energy::energy_solar_graph::forecast
 energy.gas ui::panel::lovelace::cards::energy::energy_distribution::gas
+energy.gas_page ui::panel::energy::title::gas
+energy.gas_rate ui::panel::lovelace::cards::energy::gas_total_title
 energy.gas_total ui::panel::lovelace::cards::energy::energy_sources_table::gas_total
 energy.go_to_dashboard ui::panel::lovelace::cards::energy::energy_distribution::go_to_energy_dashboard
 energy.grid ui::panel::lovelace::cards::energy::energy_distribution::grid
@@ -184,9 +187,12 @@ energy.no_data ui::panel::lovelace::cards::energy::no_data
 energy.no_data_period ui::panel::lovelace::cards::energy::no_data_period
 energy.no_solar ui::panel::lovelace::cards::energy::solar_consumed_gauge::not_produced_solar_energy
 energy.now ui::panel::lovelace::components::energy_period_selector::now
+energy.now_page ui::panel::energy::title::now
 energy.other ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
+energy.overview ui::panel::energy::title::overview
+energy.power_total ui::panel::lovelace::cards::energy::power_total_title
 energy.power_used ui::panel::lovelace::cards::energy::power_graph::usage
 energy.previous ui::panel::lovelace::components::energy_period_selector::previous
 energy.previous_cost ui::panel::lovelace::cards::energy::energy_sources_table::previous_cost
@@ -206,6 +212,14 @@ energy.this_month ui::components::date-range-picker::ranges::this_month
 energy.this_quarter ui::components::date-range-picker::ranges::this_quarter
 energy.this_week ui::components::date-range-picker::ranges::this_week
 energy.this_year ui::components::date-range-picker::ranges::this_year
+energy.title.distribution ui::panel::energy::cards::energy_distribution_title
+energy.title.flow ui::panel::energy::cards::energy_sankey_title
+energy.title.gas ui::panel::energy::cards::energy_gas_graph_title
+energy.title.power_now ui::panel::energy::cards::power_sankey_title
+energy.title.solar ui::panel::energy::cards::energy_solar_graph_title
+energy.title.water ui::panel::energy::cards::energy_water_graph_title
+energy.title.water_flow ui::panel::energy::cards::water_sankey_title
+energy.title.water_now ui::panel::energy::cards::water_flow_sankey_title
 energy.total_costs ui::panel::lovelace::cards::energy::energy_sources_table::total_costs
 energy.total_produced ui::panel::lovelace::cards::energy::energy_solar_graph::total_produced
 energy.total_used Total {num}
@@ -214,6 +228,8 @@ energy.untracked_use ui::panel::lovelace::cards::energy::energy_devices_graph::u
 energy.versus_before ui::panel::lovelace::cards::energy::energy_compare::compare_previous_period
 energy.versus_year ui::panel::lovelace::cards::energy::energy_compare::compare_previous_year
 energy.water ui::panel::lovelace::cards::energy::energy_distribution::water
+energy.water_page ui::panel::energy::title::water
+energy.water_rate ui::panel::lovelace::cards::energy::water_total_title
 energy.water_total ui::panel::lovelace::cards::energy::energy_sources_table::water_total
 energy.yesterday ui::components::date-range-picker::ranges::yesterday
 error state_badge::default::error

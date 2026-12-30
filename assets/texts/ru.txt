@@ -211,10 +211,13 @@ energy.comparing Для сравнения отображаются данные
 energy.consumed Потреблено {name}
 energy.cost Расходы
 energy.discharged Разряжено {name}
+energy.electricity Электроэнергия
 energy.energy Энергия
 energy.exported Экспортировано {name}
 energy.forecast Прогноз {name}
 energy.gas Газ
+energy.gas_page Газ
+energy.gas_rate Расход газа
 energy.gas_total Газ
 energy.go_to_dashboard Перейти на панель управления энергопотреблением
 energy.grid Сеть
@@ -236,11 +239,14 @@ energy.no_data Нет данных. Новые данные поступят в 
 energy.no_data_period Нет данных за этот период.
 energy.no_solar Отсутствует генерация электроэнергии солнечными панелями
 energy.now Текущий период
+energy.now_page Сейчас
 energy.other Другое
 energy.other_devices.f ещё {count} устройства
 energy.other_devices.m ещё {count} устройств
 energy.other_devices.o ещё {count} устройство
 energy.over_reported Завышенное потребление
+energy.overview Сводка
+energy.power_total Использование мощности
 energy.power_used Потребление
 energy.previous Предыдущий
 energy.previous_cost Расходы за предыдущий период
@@ -262,6 +268,21 @@ energy.this_month Этот месяц
 energy.this_quarter Этот квартал
 energy.this_week Эта неделя
 energy.this_year Этот год
+energy.title.devices Потребители энергии
+energy.title.devices_detail Потребление энергии устройствами
+energy.title.distribution Распределение энергии
+energy.title.flow Поток энергии
+energy.title.gas Потребление природного газа
+energy.title.gas_flow Поток газа
+energy.title.gas_now Текущий поток газа
+energy.title.power Профиль мощности
+energy.title.power_now Текущее распределение мощности
+energy.title.solar Генерация электроэнергии
+energy.title.sources Всего
+energy.title.usage Электроэнергия
+energy.title.water Потребление воды
+energy.title.water_flow Поток воды
+energy.title.water_now Текущий поток воды
 energy.total_costs Итого
 energy.total_produced Всего произведено {num}
 energy.total_used Всего {num}
@@ -271,6 +292,8 @@ energy.usage Энергия
 energy.versus_before Сравнить с предыдущим периодом
 energy.versus_year Сравнить с предыдущим годом
 energy.water Вода
+energy.water_page Вода
+energy.water_rate Расход воды
 energy.water_total Вода
 energy.yesterday Вчера
 error Ошибка

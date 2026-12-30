@@ -1,8 +1,10 @@
 //! Dashboards that Home Assistant does not save, but generates from the areas and devices of the
 //! home: the overview, the older one with all entities, the one with areas, and the pages with
-//! lights, climate, security and maintenance.
+//! lights, climate, security, maintenance and energy.
 //!
 //! The rules follow the Home Assistant frontend (Apache-2.0), see NOTICE.md.
+
+mod energy;
 
 use crate::attributes;
 use crate::features;
@@ -13,14 +15,18 @@ use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// Pages of Home Assistant that are dashboards without a configuration.
-pub const PAGES: [&str; 5] = ["home", "light", "climate", "security", "maintenance"];
+pub const PAGES: [&str; 6] = ["home", "light", "climate", "security", "maintenance", "energy"];
 
-const DASHBOARDS: [&str; 3] = ["home", "original-states", "areas"];
+const DASHBOARDS: [&str; 4] = ["home", "original-states", "areas", "energy"];
 const VIEWS: [&str; 11] = [
     "home-overview", "home-area", "home-media-players", "home-other-devices", "original-states", "areas-overview", "area", "light", "climate",
     "security", "maintenance",
 ];
 const COLUMNS: u8 = 3;
+
+fn is_view(strategy: &Value) -> bool {
+    VIEWS.contains(&kind(strategy)) || energy::VIEWS.contains(&kind(strategy))
+}
 
 /// Whether the dashboard can be generated here, if it is not saved.
 pub fn can(config: &Value) -> bool {
@@ -32,7 +38,7 @@ pub fn needed(config: &Value) -> bool {
     let list = |value: &Value, key: &str| value[key].as_array().cloned().unwrap_or_default();
     config.get("strategy").is_some_and(|s| DASHBOARDS.contains(&kind(s)))
         || list(config, "views").iter().any(|view| {
-            view.get("strategy").is_some_and(|s| VIEWS.contains(&kind(s))) || list(view, "sections").iter().any(|s| s.get("strategy").is_some())
+            view.get("strategy").is_some_and(is_view) || list(view, "sections").iter().any(|s| s.get("strategy").is_some())
         })
 }
 
@@ -40,6 +46,7 @@ pub fn needed(config: &Value) -> bool {
 pub fn page(name: &str) -> Value {
     match name {
         "home" => json!({"strategy": {"type": "home"}}),
+        "energy" => json!({"strategy": {"type": "energy", "panel": true}}),
         _ => json!({"views": [{"path": name, "subview": true, "strategy": {"type": name}}]}),
     }
 }
@@ -56,6 +63,7 @@ pub fn requests(language: &str) -> Vec<(&'static str, Value)> {
         ("panels", json!({"type": "get_panels"})),
         ("config", json!({"type": "get_config"})),
         ("energy", json!({"type": "energy/get_prefs"})),
+        ("energy_settings", json!({"type": "frontend/get_system_data", "key": "energy"})),
         ("home", json!({"type": "frontend/get_system_data", "key": "home"})),
         ("security", json!({"type": "frontend/get_system_data", "key": "security"})),
         ("usage", json!({"type": "usage_prediction/common_control"})),
@@ -174,6 +182,11 @@ fn with(mut value: Value, more: Value) -> Value {
         value.extend(more);
     }
     value
+}
+
+/// The sections of this view use the whole width of the screen.
+fn go_wide(view: Value) -> Value {
+    with(view, json!({"full_width": true}))
 }
 
 fn wide(min: bool) -> Value {
@@ -417,7 +430,7 @@ impl Home {
             config = self.dashboard(&options(strategy));
         }
         for view in config["views"].as_array_mut().into_iter().flatten() {
-            if let Some(strategy) = view.get("strategy").filter(|s| VIEWS.contains(&kind(s))) {
+            if let Some(strategy) = view.get("strategy").filter(|s| is_view(s)) {
                 let made = self.view(&options(strategy));
                 *view = merged(made, view);
             }
@@ -448,7 +461,7 @@ impl Home {
                 own.insert("alert_entities".into(), self.answer("security")["value"]["alert_entities"].clone());
                 own.extend(strategy.as_object().cloned().unwrap_or_default());
                 own.insert("type".into(), "home-overview".into());
-                let mut views = vec![json!({"icon": "mdi:home", "path": "overview", "strategy": own})];
+                let mut views = vec![json!({"title": self.text("panel.home"), "icon": "mdi:home", "path": "overview", "strategy": own})];
                 for area in &self.areas {
                     let id = area["area_id"].as_str().unwrap_or("");
                     views.push(sub(area["name"].as_str().unwrap_or(id), format!("areas-{id}"), json!({"type": "home-area", "area": id})));
@@ -459,7 +472,7 @@ impl Home {
             }
             "areas" => {
                 let shown = with(strategy.clone(), json!({"type": "areas-overview"}));
-                let mut views = vec![json!({"icon": "mdi:home", "path": "home", "strategy": shown})];
+                let mut views = vec![json!({"title": self.text("panel.home"), "icon": "mdi:home", "path": "home", "strategy": shown})];
                 for area in self.chosen_areas(strategy) {
                     let id = area["area_id"].as_str().unwrap_or("");
                     let groups = strategy["areas_options"][id]["groups_options"].clone();
@@ -467,6 +480,7 @@ impl Home {
                 }
                 json!({"views": views})
             }
+            "energy" => self.energy_dashboard(strategy),
             _ => json!({"views": [{"strategy": strategy}]}),
         }
     }
@@ -484,6 +498,7 @@ impl Home {
             "original-states" => self.all_entities(strategy),
             "areas-overview" => self.areas_overview(strategy),
             "area" => self.area(strategy),
+            kind if energy::VIEWS.contains(&kind) => self.energy_view(strategy),
             "light" => self.lights(),
             "climate" => self.climate(),
             "security" => self.security(strategy),
@@ -1210,10 +1225,10 @@ fn merged(made: Value, own: &Value) -> Value {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
-    fn home(more: Value) -> Home {
+    pub fn home(more: Value) -> Home {
         let state = |id: &str, more: Value| json!({"entity_id": id, "state": "on", "attributes": more});
         let mut answers = json!({
             "states": [

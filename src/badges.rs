@@ -2,8 +2,11 @@
 
 use crate::canvas::{Align, Canvas, block, fit, rgb, text_width};
 use crate::cards::{Actions, Builder, flag, is_action, none, or};
+use crate::energy::{self, Energy, Kind, Known, Source};
+use crate::energy_cards::{GAS, WATER};
 use crate::grid::Rect;
 use crate::picture_cards::{COVER, Shown, silent};
+use crate::sankey_cards::litres;
 use crate::store::Entity;
 use crate::{color, entity_filter, format, tile_cards};
 use serde_json::{Value, json};
@@ -23,6 +26,9 @@ const LABEL: f32 = 10.0;
 /// Milliseconds between two steps of a pulsing alert.
 const STEP: u64 = 100;
 const RED: u32 = 0xf44336;
+
+/// Badges with what is used right now.
+const TOTALS: [&str; 3] = ["power-total", "gas-total", "water-total"];
 
 /// The colour that an alert lies in, and whether it comes and goes.
 type Wash = (Color, bool);
@@ -174,7 +180,7 @@ impl Builder<'_> {
     /// The badges of a view with a line for each row. `align` is 0 for the
     /// left, 0.5 for the middle and 1 for the right.
     pub(crate) fn badge_rows(&self, view: &Value, width: f32, align: f32, wrap: bool) -> Option<Rows> {
-        let units: Vec<Unit> = view["badges"].as_array().into_iter().flatten().map(config).filter(|b| self.visible(b)).map(|b| self.unit(&b)).collect();
+        let units: Vec<Unit> = view["badges"].as_array().into_iter().flatten().map(config).filter(|b| self.visible(b) && self.is_known(b)).map(|b| self.unit(&b)).collect();
         if units.is_empty() {
             return None;
         }
@@ -228,6 +234,7 @@ impl Builder<'_> {
             "entity" | "state-label" => self.entity_badge(&migrated(card.clone())),
             "shortcut" => self.shortcut_badge(card),
             "alert" => self.alert_badge(card),
+            kind if TOTALS.contains(&kind) => self.total_badge(card).unwrap_or_else(|| Badge::new(String::new(), rgb(color::GREY), silent())),
             other if other.starts_with("custom:") => self.error_badge(&format!("Custom element doesn't exist: {}.", &other[7..])),
             other => self.error_badge(&format!("Unknown type encountered: {other}.")),
         }
@@ -265,6 +272,77 @@ impl Builder<'_> {
             badge.picture = self.entity_image(&entity.id);
         }
         badge.texts(card, format::name(entity, &card["name"]), format::state_content(store, entity, &card["state_content"], self.now))
+    }
+
+    /// Badges for the energy need what is set up for it.
+    pub(crate) fn ask_for_badges(&mut self, view: &Value) {
+        for badge in view["badges"].as_array().into_iter().flatten() {
+            if badge["type"].as_str().is_some_and(|kind| TOTALS.contains(&kind)) && self.visible(badge) {
+                self.energy_now(badge);
+            }
+        }
+    }
+
+    fn energy_of_badge(&self, card: &Value) -> Option<&Energy> {
+        let key = energy::key(card).ok()?;
+        match self.context.store.energy_of(key, &self.energy_range(key).feed()) {
+            Known::There(energy) => Some(energy),
+            _ => None,
+        }
+    }
+
+    /// Totals appear once they are loaded.
+    fn is_known(&self, card: &Value) -> bool {
+        card["type"].as_str().is_none_or(|kind| !TOTALS.contains(&kind)) || self.energy_of_badge(card).is_some()
+    }
+
+    /// What the home uses at the moment.
+    fn total_badge(&self, card: &Value) -> Option<Badge> {
+        let energy = self.energy_of_badge(card)?;
+        let store = self.context.store;
+        let number = |value: f64, digits: usize, unit: &str| format::with_unit(format::rounded(value, 0, digits, &store.locale), unit, &store.locale);
+        let flow = |kind| {
+            let (value, unit) = self.total_flow(energy, kind);
+            number(value, 1, &unit)
+        };
+        let (icon, color, name, text) = match card["type"].as_str() {
+            Some("power-total") => {
+                let watts = self.total_power(energy);
+                let text = if watts >= 1000.0 { number(watts / 1000.0, 2, "kW") } else { number(watts, 0, "W") };
+                ("mdi:home-lightning-bolt", color::PRIMARY, "energy.power_total", text)
+            }
+            Some("gas-total") => ("mdi:fire", GAS, "energy.gas_rate", flow(Kind::Gas)),
+            _ => ("mdi:water", WATER, "energy.water_rate", flow(Kind::Water)),
+        };
+        let label = tile_cards::filled(&card["title"]).unwrap_or(format::text(store, name)).to_string();
+        Some(Badge { label, text, ..Badge::new(format::glyph(icon), rgb(color), silent()) })
+    }
+
+    fn total_power(&self, energy: &Energy) -> f64 {
+        let rate = |source: &Source| source.rate.as_ref().and_then(|id| self.watts(id));
+        // A sensor for the whole home knows better.
+        if let Some(home) = energy.of(Kind::Home).find(|s| s.rate.is_some()).and_then(rate) {
+            return home.max(0.0);
+        }
+        let sum = |kind, least: f64| energy.of(kind).filter_map(rate).map(|watts| watts.max(least)).sum::<f64>();
+        (sum(Kind::Solar, 0.0) + sum(Kind::Grid, f64::MIN) + sum(Kind::Battery, f64::MIN)).max(0.0)
+    }
+
+    /// The sum in the unit of the first sensor.
+    fn total_flow(&self, energy: &Energy, kind: Kind) -> (f64, String) {
+        let mut total: Option<(f64, &str)> = None;
+        for entity in energy.of(kind).filter_map(|s| self.context.store.get(s.rate.as_ref()?)) {
+            let value = entity.state.trim().parse::<f64>().ok().filter(|v| v.is_finite());
+            let (Some(value), Some(unit)) = (value.map(|v| v.max(0.0)), entity.attr_str("unit_of_measurement")) else { continue };
+            total = Some(match total {
+                None => (value, unit),
+                Some((sum, first)) => match (litres(unit), litres(first)) {
+                    (Some(own), Some(other)) if unit != first => (sum + value * own / other, first),
+                    _ => (sum + value, first),
+                },
+            });
+        }
+        total.map(|(sum, unit)| (sum, unit.into())).unwrap_or_default()
     }
 
     fn shortcut_badge(&self, card: &Value) -> Badge {

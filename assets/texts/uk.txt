@@ -211,10 +211,13 @@ energy.comparing Ви порівнюєте період {start} із періо�
 energy.consumed {name} спожито
 energy.cost Вартість
 energy.discharged {name} розряджений
+energy.electricity Електрика
 energy.energy Енергія
 energy.exported {name} експортовано
 energy.forecast Прогноз {name}
 energy.gas Газ
+energy.gas_page Газ
+energy.gas_rate Витрата газу
 energy.gas_total Газ загальний
 energy.go_to_dashboard Перейти до панелі енергії
 energy.grid Мережа
@@ -236,11 +239,14 @@ energy.no_data Немає даних для показу. Після налаш�
 energy.no_data_period Даних за цей період немає.
 energy.no_solar Ви не виробляли сонячної енергії
 energy.now Зараз
+energy.now_page Зараз
 energy.other Інше
 energy.other_devices.f {count} інші пристрої
 energy.other_devices.m {count} інші пристрої
 energy.other_devices.o {count} інший пристрій
 energy.over_reported Завищене споживання
+energy.overview Підсумок
+energy.power_total Споживання енергії
 energy.power_used Споживання
 energy.previous Назад
 energy.previous_cost Попередня вартість
@@ -262,6 +268,21 @@ energy.this_month Цього місяця
 energy.this_quarter У цьому кварталі
 energy.this_week Цього тижня
 energy.this_year Цього року
+energy.title.devices Окремі пристрої
+energy.title.devices_detail Деталі окремих пристроїв
+energy.title.distribution Розподіл енергії
+energy.title.flow Потік енергії
+energy.title.gas Споживання газу
+energy.title.gas_flow Потік газу
+energy.title.gas_now Поточний потік газу
+energy.title.power Профіль потужності
+energy.title.power_now Поточний потік потужності
+energy.title.solar Виробництво сонячної енергії
+energy.title.sources Всього
+energy.title.usage Електроенергія
+energy.title.water Споживання води
+energy.title.water_flow Потік води
+energy.title.water_now Поточний потік води
 energy.total_costs Загальна вартість
 energy.total_produced Всього вироблено {num} кВт·год
 energy.total_used Всього {num}
@@ -271,6 +292,8 @@ energy.usage Енергія
 energy.versus_before Порівняти з попереднім періодом
 energy.versus_year Порівняти з попереднім роком
 energy.water Вода
+energy.water_page Вода
+energy.water_rate Швидкість потоку води
 energy.water_total Вода загальна
 energy.yesterday Вчора
 error Помилка

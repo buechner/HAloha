@@ -147,6 +147,7 @@ energy.carbon_info Þetta spjald gefur til kynna hversu mikið af orkunni sem he
 energy.carbon_unknown Ekki er hægt að reikna notkun á grænni orku
 energy.compare Bera saman gögn
 energy.cost Kostnaður
+energy.electricity Orka
 energy.energy Orka
 energy.forecast Spá {name}
 energy.gas_total Gasnotkun samtals
@@ -163,8 +164,10 @@ energy.no_data Það eru engin gögn til að sýna. Það geta tekið allt að 2
 energy.no_data_period Það eru engin gögn fyrir þetta tímabil.
 energy.no_solar Þú hefur ekki framleitt neina sólarorku
 energy.now Núna
+energy.now_page Núna
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
+energy.overview Samantekt
 energy.previous Fyrri
 energy.previous_cost Fyrri kostnaður
 energy.production Framleiðsla {name}
@@ -178,6 +181,13 @@ energy.sufficiency Sjálfbærni
 energy.sufficiency_unknown Ekki var hægt að reikna sjálfbærni
 energy.sum Samtals
 energy.this_week Í þessari viku
+energy.title.distribution Orkudreifing
+energy.title.gas Gasnotkun
+energy.title.solar Sólarframleiðsla
+energy.title.sources Samtals
+energy.title.usage Rafmagn
+energy.title.water Vatnsnotkun
+energy.title.water_flow Vatnsrennsli
 energy.total_costs Heildarkostnaður
 energy.total_produced Samtals framleitt {num}
 energy.total_used Total {num}
@@ -185,6 +195,7 @@ energy.usage Orka
 energy.versus_before Bera saman fyrra tímabil
 energy.versus_year Bera saman fyrra ár
 energy.water Vatn
+energy.water_page Vatn
 energy.water_total Samtals vatnsnotkun
 energy.yesterday Í gær
 error Villa

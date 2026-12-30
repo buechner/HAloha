@@ -99,6 +99,9 @@ impl<'a> Builder<'a> {
     /// The period of the date selection that a card belongs to.
     pub(crate) fn energy_range(&self, key: &str) -> Range {
         let now = self.clock();
+        if key == energy::LIVE_KEY {
+            return Range::day(now.date_naive());
+        }
         self.context.store.selections.get(key).map_or_else(|| Selection::default().range(now), |s| s.range(now))
     }
 

@@ -165,9 +165,12 @@ energy.carbon_unknown Консумираната нисковъглеродна 
 energy.compare Сравняване на данни
 energy.comparing Сравнявате периода {start} с периода {end}
 energy.cost Цена
+energy.electricity Електроенергия
 energy.energy Енергия
 energy.forecast Прогноза {name}
 energy.gas Газ
+energy.gas_page Газ
+energy.gas_rate Дебит на газта
 energy.gas_total Общо газ
 energy.go_to_dashboard Отидете на таблото за енергия
 energy.grid Мрежа
@@ -183,9 +186,12 @@ energy.no_data Няма данни за показване. Може да отн
 energy.no_data_period Няма данни за този период.
 energy.no_solar Вие не сте произвеждали никаква слънчева енергия
 energy.now Сега
+energy.now_page Сега
 energy.other Друго
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
+energy.overview Обобщение
+energy.power_total Консумация на енергия
 energy.power_used Консумация
 energy.previous Предишен
 energy.previous_cost Предишна цена
@@ -205,6 +211,18 @@ energy.this_month Този месец
 energy.this_quarter Това тримесечие
 energy.this_week Тази седмица
 energy.this_year Тази година
+energy.title.devices Отделни устройства
+energy.title.devices_detail Детайли за отделните устройства
+energy.title.distribution Разпределение на енергията
+energy.title.flow Енергиен поток
+energy.title.gas Консумация на газ
+energy.title.power_now Текущ поток на мощност
+energy.title.solar Соларно производство
+energy.title.sources Общо
+energy.title.usage Електроенергия
+energy.title.water Консумация на вода
+energy.title.water_flow Дебит на водата
+energy.title.water_now Текущ воден поток
 energy.total_costs Общо разходи
 energy.total_produced Общо произведени {num}
 energy.total_used Общо {num}
@@ -212,6 +230,8 @@ energy.untracked_use Непроследена консумация
 energy.versus_before Сравняване с предходния период
 energy.versus_year Сравняване с предходната година
 energy.water Вода
+energy.water_page Вода
+energy.water_rate Дебит на водата
 energy.water_total Общо вода
 energy.yesterday Вчера
 error Грешка

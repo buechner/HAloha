@@ -169,10 +169,13 @@ energy.compare Σύγκριση δεδομένων
 energy.comparing Συγκρίνετε την περίοδο {start} με την περίοδο {end}
 energy.cost Κόστος
 energy.discharged {name} αποφόρτισε
+energy.electricity Ρεύμα
 energy.energy Ενέργεια
 energy.exported {name} εξάχθηκε
 energy.forecast Πρόβλεψη {name}
 energy.gas Αέριο
+energy.gas_page Αέριο
+energy.gas_rate Ρυθμός ροής αερίου
 energy.gas_total Σύνολο φυσικού αερίου
 energy.go_to_dashboard Μετάβαση στο ταμπλό ενέργειας
 energy.grid Δίκτυο
@@ -194,10 +197,13 @@ energy.no_data Δεν υπάρχουν δεδομένα για εμφάνιση.
 energy.no_data_period Δεν υπάρχουν δεδομένα για αυτή την περίοδο.
 energy.no_solar Δεν έχετε παράγει ηλιακή ενέργεια
 energy.now Τώρα
+energy.now_page Τώρα
 energy.other Αλλο
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.over_reported Πλασματική αναφορά κατανάλωσης
+energy.overview Σύνοψη
+energy.power_total Χρήση ενέργειας
 energy.power_used Κατανάλωση
 energy.previous Προηγούμενο
 energy.previous_cost Προηγούμενο κόστος
@@ -219,6 +225,18 @@ energy.this_month Αυτό τον μήνα
 energy.this_quarter Αυτό το τρίμηνο
 energy.this_week Αυτή την εβδομάδα
 energy.this_year Φέτος
+energy.title.devices Μεμονωμένες συσκευές
+energy.title.devices_detail Λεπτομέρειες μεμονωμένων συσκευών
+energy.title.distribution Διανομή Ενέργειας
+energy.title.flow Ροή ενέργειας
+energy.title.gas Κατανάλωση Αερίου
+energy.title.power_now Τρέχουσα ροή ενέργειας
+energy.title.solar Ηλιακή Παραγωγή
+energy.title.sources Σύνολα
+energy.title.usage Ρεύμα
+energy.title.water Κατανάλωση νερού
+energy.title.water_flow Ροή νερού
+energy.title.water_now Τρέχουσα ροή νερού
 energy.total_costs Συνολικά κόστη
 energy.total_produced Συνολική παραγωγή {num}
 energy.total_used Σύνολο {num}
@@ -228,6 +246,8 @@ energy.usage Ενέργεια
 energy.versus_before Σύγκριση προηγούμενης περιόδου
 energy.versus_year Σύγκριση προηγούμενου έτους
 energy.water Νερό
+energy.water_page Νερό
+energy.water_rate Ρυθμός ροής νερού
 energy.water_total Σύνολο νερού
 energy.yesterday Εχθές
 error Σφάλμα

@@ -600,7 +600,7 @@ impl Builder<'_> {
         let mut graph = Graph::default();
         graph.node(HOME, self.home_label(energy), flows.used_total.max(0.0), rgb(PRIMARY), 1);
         let mut sources = self.sankey_sources(&total, &flows, !live);
-        if !self.joins(card, true) {
+        if !self.joins(card, card["combine_default"] != false) {
             sources = if live { self.power_apart(energy, sources, &graph.nodes[0], measured) } else { self.energy_apart(energy, sources) };
         }
         graph.nodes.append(&mut sources.nodes);
@@ -741,7 +741,7 @@ fn own_devices(energy: &Energy, kind: Kind) -> &[Device] {
 }
 
 /// Litres per minute in a unit.
-fn litres(unit: &str) -> Option<f64> {
+pub(crate) fn litres(unit: &str) -> Option<f64> {
     Some(match unit {
         "m³/h" => 1000.0 / 60.0,
         "m³/min" => 1000.0,

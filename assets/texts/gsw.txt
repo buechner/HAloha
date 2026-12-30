@@ -168,6 +168,11 @@ energy.this_month Dä Monet
 energy.this_quarter Das Quartau
 energy.this_week Die Wuche
 energy.this_year Das Jahr
+energy.title.distribution Energieverteilig
+energy.title.flow Energiefluss
+energy.title.gas Gasverbruuch
+energy.title.solar Solarproduktion
+energy.title.water Wasserverbruch
 energy.total_costs Total Choste
 energy.total_produced Total {num} produziert
 energy.total_used Total {num}

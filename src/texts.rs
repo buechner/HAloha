@@ -78,8 +78,12 @@ mod tests {
     fn every_text_in_the_code_exists() {
         let call = regex_lite::Regex::new(r#"(?:format::text\(\s*[&\w.]+,|self\.text\()\s*"([a-z][^" ]*)"\s*\)"#).unwrap();
         let mut count = 0;
-        for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
-            let path = file.unwrap().path();
+        let mut files = vec![std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/src"))];
+        while let Some(path) = files.pop() {
+            if path.is_dir() {
+                files.extend(std::fs::read_dir(path).unwrap().map(|file| file.unwrap().path()));
+                continue;
+            }
             let code = std::fs::read_to_string(&path).unwrap();
             for found in call.captures_iter(&code) {
                 assert!(find(english(), &found[1]).is_some(), "{} in {}", &found[1], path.display());

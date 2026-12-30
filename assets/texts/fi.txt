@@ -178,10 +178,13 @@ energy.comparing Olet vertaamassa ajanjaksoa {start} ajanjaksoon {end}
 energy.consumed {name} kulutettu
 energy.cost Kustannus
 energy.discharged {name} purettu
+energy.electricity Sähkö
 energy.energy Energia
 energy.exported {name} viety
 energy.forecast Ennuste {name}
 energy.gas Kaasu
+energy.gas_page Kaasu
+energy.gas_rate Kaasun virtausnopeus
 energy.gas_total Kaasu yhteensä
 energy.go_to_dashboard Siirry energiakojelautaan
 energy.grid Sähköverkko
@@ -203,10 +206,13 @@ energy.no_data Näytettäviä tietoja ei ole. Energian koontinäytön määritt�
 energy.no_data_period Tältä ajanjaksolta ei ole tietoja.
 energy.no_solar Et ole tuottanut aurinkoenergiaa
 energy.now Nyt
+energy.now_page Nyt
 energy.other Muu
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.over_reported Yliraportoitu kulutus
+energy.overview Yhteenveto
+energy.power_total Virrankulutus
 energy.power_used Kulutus
 energy.previous Edellinen
 energy.previous_cost Aikaisempi hinta
@@ -228,6 +234,18 @@ energy.this_month Tämä kuukausi
 energy.this_quarter Tämä vuosineljännes
 energy.this_week Tällä viikolla
 energy.this_year Tämä vuosi
+energy.title.devices Yksittäiset laitteet
+energy.title.devices_detail Yksittäisten laitteiden tiedot
+energy.title.distribution Energian jakelu
+energy.title.flow Energiavirta
+energy.title.gas Kaasun kulutus
+energy.title.power_now Nykyinen tehon virtaus
+energy.title.solar Aurinkoenergian tuotanto
+energy.title.sources Yhteensä
+energy.title.usage Sähkö
+energy.title.water Vedenkulutus
+energy.title.water_flow Veden virtaus
+energy.title.water_now Nykyinen veden virtaus
 energy.total_costs Kustannukset yhteensä
 energy.total_produced Kokonaistuotanto {num}
 energy.total_used Yhteensä {num}
@@ -237,6 +255,7 @@ energy.usage Energia
 energy.versus_before Vertaile edelliseen jaksoon
 energy.versus_year Vertaile edelliseen vuoteen
 energy.water Vesi
+energy.water_page Vesi
 energy.water_total Veden kokonaiskulutus
 energy.yesterday Eilen
 error Virhe

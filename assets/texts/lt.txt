@@ -211,10 +211,13 @@ energy.comparing Lyginate laikotarpį {start} su laikotarpiu {end}
 energy.consumed {name} suvartotas
 energy.cost Išlaidos
 energy.discharged {name} iškrautas
+energy.electricity Elektra
 energy.energy Energija
 energy.exported {name} eksportuota
 energy.forecast Prognozė {name}
 energy.gas Dujos
+energy.gas_page Dujos
+energy.gas_rate Dujų srautas
 energy.gas_total Dujos iš viso
 energy.go_to_dashboard Eikite į energijos prietaisų skydelį
 energy.grid Tinklas
@@ -236,11 +239,14 @@ energy.no_data Nėra jokių duomenų. Sukonfigūravus energijos prietaisų skyde
 energy.no_data_period Šio laikotarpio duomenų nėra.
 energy.no_solar Jūs negaminote jokios saulės energijos
 energy.now Dabar
+energy.now_page Dabar
 energy.other Kita
 energy.other_devices.f {count} kiti įrenginiai
 energy.other_devices.o {count} kitas įrenginys
 energy.other_devices.x {count} kiti įrenginiai
 energy.over_reported Pernelyg didelis suvartojimas
+energy.overview Santrauka
+energy.power_total Energijos suvartojimas
 energy.power_used Vartojimas
 energy.previous Atgal
 energy.previous_cost Ankstesnės išlaidos
@@ -262,6 +268,21 @@ energy.this_month Šį mėnesį
 energy.this_quarter Šį ketvirtį
 energy.this_week Šią savaitę
 energy.this_year Šiais metais
+energy.title.devices Individualūs įrenginiai
+energy.title.devices_detail Atskirų įrenginių informacija
+energy.title.distribution Energijos paskirstymas
+energy.title.flow Energijos srautas
+energy.title.gas Dujų eikvojimas
+energy.title.gas_flow Dujų srautas
+energy.title.gas_now Dabartinis dujų srautas
+energy.title.power Galios profilis
+energy.title.power_now Dabartinis galios srautas
+energy.title.solar Saulės energijos gamyba
+energy.title.sources Iš viso
+energy.title.usage Elektra
+energy.title.water Vandens suvartojimas
+energy.title.water_flow Vandens srautas
+energy.title.water_now Dabartinis vandens srautas
 energy.total_costs Visos išlaidos
 energy.total_produced Pagaminta {num}
 energy.total_used Iš viso {num}
@@ -271,6 +292,8 @@ energy.usage Energija
 energy.versus_before Palyginti ankstesnį laikotarpį
 energy.versus_year Palyginti su ankstesniais metais
 energy.water Vanduo
+energy.water_page Vanduo
+energy.water_rate Vandens srautas
 energy.water_total Vanduo iš viso
 energy.yesterday Vakar
 error Klaida

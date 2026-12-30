@@ -144,8 +144,9 @@ struct FirstTap {
 /// Seconds until a camera may try moving pictures again.
 const STILLS: f64 = 120.0;
 /// Pages of Home Assistant itself. The path of an own dashboard has a hyphen.
-const BUILT_IN: [&str; 11] =
-    ["app", "calendar", "config", "energy", "history", "logbook", "map", "media-browser", "profile", "todo", "marketplace"];
+const BUILT_IN: [&str; 10] =
+    ["app", "calendar", "config", "history", "logbook", "map", "media-browser", "profile", "todo", "marketplace"];
+const ENERGY: &str = "/energy/";
 const DOUBLE_TAP: Duration = Duration::from_millis(250);
 /// The same for graphs, which do not wait for it.
 const DOUBLE_GRAPH_TAP: Duration = Duration::from_millis(400);
@@ -516,12 +517,10 @@ impl App {
                 } else if self.dashboard["generated"] == true && self.dashboard_path.is_none() {
                     // The overview stands for a dashboard that is not saved, but others can be.
                     self.choices = Some(list);
-                    let list = self.chooser()["views"][0].take();
+                    let list = self.chooser().pointer_mut("/views/0").map(Value::take);
                     if let Some(views) = self.dashboard["views"].as_array_mut() {
                         views.retain(|view| view["path"] != "dashboards");
-                        if list.is_object() {
-                            views.push(list);
-                        }
+                        views.extend(list);
                     }
                 }
             }
@@ -740,8 +739,21 @@ impl App {
         self.dashboard["views"][self.view]["subview"] == true
     }
 
+    /// Whether an arrow leads back. The page for energy has several views, but there is no menu to leave it.
+    fn leads_back(&self) -> bool {
+        self.is_sub_view() || self.on_energy_page() && self.trail.iter().any(|path| !path.starts_with(ENERGY))
+    }
+
+    fn on_energy_page(&self) -> bool {
+        self.dashboard_path.as_deref() == Some("energy")
+    }
+
     /// From a view that belongs to another one. It may have been the first one that was open.
     fn leave_view(&mut self) {
+        if self.on_energy_page() {
+            let last = self.trail.iter().rposition(|path| !path.starts_with(ENERGY));
+            self.trail.truncate(last.map_or(0, |index| index + 1));
+        }
         if let Some(path) = self.dashboard["views"][self.view]["back_path"].as_str().map(str::to_string) {
             self.navigate(&path);
         } else if !self.go_back() {
@@ -1482,10 +1494,11 @@ impl App {
             window.set_tabs(ModelRc::new(VecModel::from(tabs)));
         }
         window.set_current_view(self.view as i32);
-        let sub = self.is_sub_view();
-        window.set_sub_view(sub);
+        let back = self.leads_back();
+        window.set_sub_view(self.is_sub_view());
+        window.set_leads_back(back);
         // Without the button, there would be no way back.
-        window.set_show_header((!self.hide_header || sub) && !self.dashboard.is_null());
+        window.set_show_header((!self.hide_header || back) && !self.dashboard.is_null());
         window.set_banner(self.offline.as_ref().or(self.problem.as_ref()).cloned().unwrap_or_default().into());
 
         window.set_menu_open(!self.menu.is_empty());

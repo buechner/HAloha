@@ -182,10 +182,13 @@ energy.comparing {start} dönemini {end} dönemiyle karşılaştırıyorsunuz
 energy.consumed {name} tüketilen
 energy.cost Tutar
 energy.discharged {name} boşaldı
+energy.electricity Elektrik
 energy.energy Enerji
 energy.exported {name} içe aktarıldı
 energy.forecast Tahmin {name}
 energy.gas Gaz
+energy.gas_page Gaz
+energy.gas_rate Gaz akış hızı
 energy.gas_total Gaz toplamı
 energy.go_to_dashboard Enerji panosuna git
 energy.grid Şebeke
@@ -207,10 +210,13 @@ energy.no_data Gösterilecek veri yok. Enerji kontrol panelinizi yapılandırdı
 energy.no_data_period Bu dönem için veri yok.
 energy.no_solar Güneş enerjisi üretiminiz henüz olmadı
 energy.now Şimdi
+energy.now_page Şimdi
 energy.other Diğer
 energy.other_devices.o {count} diğer cihaz
 energy.other_devices.x {count} diğer cihaz
 energy.over_reported Aşırı bildirilen tüketim
+energy.overview Özet
+energy.power_total Güç kullanımı
 energy.power_used Tüketim
 energy.previous Önceki
 energy.previous_cost Önceki maliyet
@@ -232,6 +238,21 @@ energy.this_month Bu ay
 energy.this_quarter Bu çeyrek
 energy.this_week Bu hafta
 energy.this_year Bu yıl
+energy.title.devices Bireysel cihazlar
+energy.title.devices_detail Bireysel cihazların detayları
+energy.title.distribution Enerji dağılımı
+energy.title.flow Enerji akışı
+energy.title.gas Gaz tüketimi
+energy.title.gas_flow Gaz akışı
+energy.title.gas_now Anlık gaz akışı
+energy.title.power Güç profili
+energy.title.power_now Mevcut güç akışı
+energy.title.solar Güneş enerjisi ürünü
+energy.title.sources Toplamlar
+energy.title.usage Elektrik
+energy.title.water Su tüketimi
+energy.title.water_flow Su akışı
+energy.title.water_now Mevcut su akışı
 energy.total_costs Toplam tutar
 energy.total_produced Toplam üretilen {num} kWs
 energy.total_used Toplam {num}
@@ -241,6 +262,8 @@ energy.usage Enerji
 energy.versus_before Önceki dönemi karşılaştırın
 energy.versus_year Önceki yılı karşılaştırın
 energy.water Su
+energy.water_page Su
+energy.water_rate Su akış debisi
 energy.water_total Toplam su
 energy.yesterday Dün
 error Hata

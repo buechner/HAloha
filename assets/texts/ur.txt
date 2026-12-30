@@ -116,6 +116,7 @@ distribution.domains All entities must be from the same domain. Found:
 energy.low_carbon کم کاربن
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
+energy.title.water پانی کی کھپت
 energy.total_produced Total produced {num}
 energy.total_used Total {num}
 energy.water پانی

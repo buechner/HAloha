@@ -211,9 +211,11 @@ energy.comparing Upoređujete period {start} sa periodom {end}
 energy.consumed {name} – potrošeno
 energy.cost Trošak
 energy.discharged {name} ispražnjeno
+energy.electricity Električna energija
 energy.energy Potrošnja
 energy.exported {name} – izvezeno
 energy.forecast Prognoza {name}
+energy.gas_rate Protok gasa
 energy.gas_total Ukupna potrošnja gasa
 energy.go_to_dashboard Idi na energetsku kontrolnu tablu
 energy.grid Mreža
@@ -235,11 +237,14 @@ energy.no_data Nema podataka za prikazivanje. Novim podacima može biti potrebno
 energy.no_data_period Nema podataka za ovaj period.
 energy.no_solar Uopšte niste proizveli solarnu energiju
 energy.now Trenutno
+energy.now_page Trenutno
 energy.other Ostalo
 energy.other_devices.f {count} druga uređaja
 energy.other_devices.o {count} drugi uređaj
 energy.other_devices.x {count} drugih uređaja
 energy.over_reported Prevelika prijavljena potrošnja
+energy.overview Sumarno
+energy.power_total Potrošnja energije
 energy.power_used Potrošnja
 energy.previous Prethodni
 energy.previous_cost Prethodni trošak
@@ -261,6 +266,21 @@ energy.this_month Tekući mesec
 energy.this_quarter Ovog tromesečja
 energy.this_week Ova nedelja
 energy.this_year Ove godine
+energy.title.devices Pojedinačni uređaji
+energy.title.devices_detail Detaljni prikaz pojedinačnih uređaja
+energy.title.distribution Distribucija energije
+energy.title.flow Kretanje energije
+energy.title.gas Potrošnja gasa
+energy.title.gas_flow Protok gasa
+energy.title.gas_now Trenutni protok gasa
+energy.title.power Profil snage
+energy.title.power_now Trenutni tok energije
+energy.title.solar Solarna proizvodnja
+energy.title.sources Ukupno
+energy.title.usage Električna energija
+energy.title.water Potrošnja vode
+energy.title.water_flow Protok vode
+energy.title.water_now Trenutni protok vode
 energy.total_costs Ukupni troškovi
 energy.total_produced Ukupno proizvedeno: {num}
 energy.total_used Ukupno {num}
@@ -270,6 +290,8 @@ energy.usage Potrošnja
 energy.versus_before Uporedite sa prethodnim periodom
 energy.versus_year Uporedite sa prethodnom godinom
 energy.water Voda
+energy.water_page Voda
+energy.water_rate Protok vode
 energy.water_total Ukupna potrošnja vode
 energy.yesterday Juče
 error Greška

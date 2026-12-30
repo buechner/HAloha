@@ -181,10 +181,13 @@ energy.comparing Võrdled perioodi {start} perioodiga {end}
 energy.consumed {name} tarbitud
 energy.cost Hind
 energy.discharged {name} tühjaks lastud
+energy.electricity Elekter
 energy.energy Energia
 energy.exported {name} eksporditud
 energy.forecast Prognoos {name}
 energy.gas Pellet
+energy.gas_page Gaas
+energy.gas_rate Gaasi voolukiirus
 energy.gas_total Pelleti kulu kokku
 energy.go_to_dashboard Mine energia vaatesse
 energy.grid Võrk
@@ -206,10 +209,13 @@ energy.no_data Kuvatavaid andmeid pole. Uute andmete saabumiseks pärast energia
 energy.no_data_period Selle perioodi kohta pole andmeid.
 energy.no_solar Päikeseenergiat pole toodetud
 energy.now Hetkel
+energy.now_page Hetkel
 energy.other Muu
 energy.other_devices.o {count} muu seade
 energy.other_devices.x {count} muud seadet
 energy.over_reported Tarbimise ülehindamine
+energy.overview Kokkuvõte
+energy.power_total Energiakasutus
 energy.power_used Tarbimine
 energy.previous Eelmine
 energy.previous_cost Eelmine hind
@@ -231,6 +237,20 @@ energy.this_month Sel kuul
 energy.this_quarter Selles kvartalis
 energy.this_week See nädal
 energy.this_year Sellel aastal
+energy.title.devices Üksikud seadmed
+energy.title.devices_detail Üksikute seadmete üksikasjad
+energy.title.distribution Energiajaotus
+energy.title.flow Energiavoog
+energy.title.gas Gaasi tarbimine
+energy.title.gas_flow Gaasivool
+energy.title.gas_now Praegune gaasivool
+energy.title.power_now Praegune energiavoog
+energy.title.solar Päikeseenergia tootmine
+energy.title.sources Kokku
+energy.title.usage Elekter
+energy.title.water Tarbevee kulu
+energy.title.water_flow Vee vooluhulk
+energy.title.water_now Praegune veevool
 energy.total_costs Kogukulud
 energy.total_produced Kokku toodetud {num}
 energy.total_used Kokku {num}
@@ -240,6 +260,8 @@ energy.usage Energia
 energy.versus_before Võrdle eelmise perioodiga
 energy.versus_year Võrdle eelmise aastaga
 energy.water Tarbevesi
+energy.water_page Vesi
+energy.water_rate Vee vooluhulk
 energy.water_total Tarbevesi kokku
 energy.yesterday Eile
 error Viga
