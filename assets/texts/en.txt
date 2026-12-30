@@ -85,6 +85,7 @@ ago_short.year.next.o in {n} yr.
 ago_short.year.next.x in {n} yr.
 ago_short.year.past.o {n} yr. ago
 ago_short.year.past.x {n} yr. ago
+all_day all-day
 am AM
 area_not_found Area not found.
 arm Arm
@@ -105,6 +106,7 @@ automation.trigger Run actions
 badge.armed Armed
 badge.arming Arming
 badge.disarmed Disarm
+badge.disarming Disarm
 badge.home Home
 badge.not_home Away
 badge.pending Pend
@@ -114,6 +116,7 @@ badge.unknown Unk
 both.long {date} at {time}
 both.short {date}, {time}
 calendar.failed Could not load events for this calendar
+calendar.more +{count} more
 calendar.none No events in the next 7 days
 calendar.upcoming Upcoming events
 cancel Cancel
@@ -357,6 +360,7 @@ names.W Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday
 never Never
 night Night
 no_dashboards There is no saved dashboard yet. Create one in Home Assistant under Settings > Dashboards and add cards. It will then appear here.
+no_events No events to display
 no_forecast No forecast data available
 no_history No state history found.
 no_menu There is no side menu here
@@ -450,6 +454,8 @@ script.idle Idle
 script.parallel {active} running…
 script.queued {queued} queued
 script.running Running…
+second second
+seconds seconds
 seconds.24 {hh}:{min}:{sec}
 set_date Set date
 settings.automation Automations

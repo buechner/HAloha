@@ -101,6 +101,7 @@ automation.trigger Keyra aðgerðir
 badge.armed Á verði
 badge.arming Set á vörð
 badge.disarmed Taka af verði
+badge.disarming tek af verði
 badge.home Heima
 badge.not_home Fjarverandi
 badge.pending Í bið
@@ -322,6 +323,8 @@ run Keyra
 script.fields Keyra skriftu
 script.idle Aðgerðarlaust
 script.running Keyrandi…
+second sekúnda
+seconds sekúndur
 seconds.24 {h}:{min}:{sec}
 settings.automation Sjálfvirkni
 settings.devices Tæki

@@ -12,17 +12,24 @@ use toml::{Table, Value};
 const CONFIG: &str = "config.toml";
 const TOKEN: &str = "ha_token";
 
+/// Whether the system starts the program by itself, and how to change that.
+pub struct Autostart {
+    pub on: Box<dyn Fn() -> bool>,
+    pub set: Box<dyn Fn(bool)>,
+}
+
 /// What runs in the window, and where its settings are.
 struct Setup {
     window: slint::Weak<MainWindow>,
     folder: PathBuf,
     language: String,
     clock: Option<Timer>,
+    autostart: Option<Autostart>,
 }
 
 /// Starts with the settings in this folder. If there are none, it asks for them.
-pub fn start(window: &MainWindow, folder: PathBuf, language: &str) {
-    let setup = Rc::new(RefCell::new(Setup { window: window.as_weak(), folder, language: language.into(), clock: None }));
+pub fn start(window: &MainWindow, folder: PathBuf, language: &str, autostart: Option<Autostart>) {
+    let setup = Rc::new(RefCell::new(Setup { window: window.as_weak(), folder, language: language.into(), clock: None, autostart }));
     window.set_setup_words(words(language));
     // While it is open, an old token can be refused again.
     let shared = setup.clone();
@@ -38,6 +45,18 @@ pub fn start(window: &MainWindow, folder: PathBuf, language: &str) {
         let result = save(&setup.folder, &setup.language, &address, &token, light).and_then(|()| setup.connect());
         if let Err(problem) = result {
             setup.ask(&format!("{problem:#}"));
+        }
+    });
+    let shared = setup.clone();
+    let weak = window.as_weak();
+    window.on_setup_autostart(move |on| {
+        let setup = shared.borrow();
+        if let (Some(autostart), Some(window)) = (&setup.autostart, weak.upgrade()) {
+            (autostart.set)(on);
+            // What was typed stays.
+            let mut form = window.get_setup();
+            form.starts = (autostart.on)();
+            window.set_setup(form);
         }
     });
     let shared = setup.clone();
@@ -68,6 +87,8 @@ impl Setup {
             has_token: known.as_ref().is_some_and(|c| c.token().is_ok()),
             light: known.as_ref().map_or(typed.light, |c| c.display.theme == Theme::Light),
             running: self.clock.is_some(),
+            can_start: self.autostart.is_some(),
+            starts: self.autostart.as_ref().is_some_and(|a| (a.on)()),
             problem: problem.into(),
         });
     }
@@ -164,6 +185,11 @@ fn words(language: &str) -> SetupWords {
         ),
         paste: text("Paste", "Einfügen"),
         light: text("Light theme", "Helles Design"),
+        start: text("Start with the device", "Mit dem Gerät starten"),
+        start_hint: text(
+            "HAloha becomes the home screen. Choose it on the page that opens. The back button leads here again.",
+            "HAloha wird der Startbildschirm. Wähle es auf der Seite, die sich öffnet. Die Zurück-Taste führt wieder hierher.",
+        ),
         connect: text("Connect", "Verbinden"),
         demo: text("Show the demo", "Demo ansehen"),
         cancel: text("Cancel", "Abbrechen"),

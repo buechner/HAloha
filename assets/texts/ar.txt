@@ -248,6 +248,7 @@ automation.trigger تشغيل الإجراءات
 badge.armed مفعل
 badge.arming جاري التفعيل
 badge.disarmed تعطيل
+badge.disarming تعطيل
 badge.home المنزل
 badge.not_home خارج المنزل
 badge.pending معلق
@@ -586,6 +587,8 @@ script.idle خامل
 script.parallel {active} قيد التشغيل...
 script.queued {queued} في قائمة الانتظار
 script.running قيد التشغيل...
+second ثانية
+seconds ثانية
 seconds.24 {hh}:{min}:{sec}
 set_date تحديد التاريخ
 settings.automation الأتمتة

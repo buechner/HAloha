@@ -324,6 +324,7 @@ component Marquee inherits Rectangle {
 
 // The line of a to-do list where a new task is typed.
 component EntryField inherits Rectangle {
+    in property <bool> loose;
     // Icon of a field to search or filter, which can be emptied instead of adding its text to a list.
     in property <string> search;
     property <bool> searches: search != "";
@@ -354,7 +355,10 @@ component EntryField inherits Rectangle {
             Typing.shift = 1;
         }
         changed has-focus => {
-            if self.has-focus { Typing.start(self.absolute-position.y + self.height + Typing.lift, false, self.text == ""); }
+            if self.has-focus {
+                Typing.loose = root.loose;
+                Typing.start(self.absolute-position.y + self.height + Typing.lift, false, self.text == "");
+            }
         }
     }
     if !searches: Rectangle { y: parent.height - self.height; height: input.has-focus ? 2px : 1px; background: input.has-focus ? Theme.on-primary : Theme.field-line; }
@@ -394,6 +398,7 @@ component DayField inherits Rectangle {
 
 // A time in a list. Sends the entity, and what has been typed: the hour after an "h", the minute after an "m".
 component TimeField inherits Rectangle {
+    in property <bool> loose;
     in property <Item> item;
     callback typed(string, string);
     callback turn();
@@ -417,7 +422,10 @@ component TimeField inherits Rectangle {
             root.typed(entity, text);
         }
     }
-    function reveal() { Typing.field-end = root.absolute-position.y + root.height + Typing.lift; }
+    function reveal() {
+        Typing.loose = root.loose;
+        Typing.field-end = root.absolute-position.y + root.height + Typing.lift;
+    }
     // The duration of a timer also has seconds, and counts as soon as it is typed.
     property <bool> lasts: item.vertical;
     // The parts share what is more than they need.
@@ -469,6 +477,7 @@ component ChoiceField inherits Rectangle {
 // A line of text or a number in a list. Sends the entity and the text when the cursor leaves.
 // `toggle` is 1 for a password and 2 for a number, `tail` the most letters.
 component InputField inherits Rectangle {
+    in property <bool> loose;
     in property <Item> item;
     callback entered(string, string);
     property <bool> number: item.toggle == 2;
@@ -533,6 +542,7 @@ component InputField inherits Rectangle {
             changed has-focus => {
                 if self.has-focus {
                     last = self.text;
+                    Typing.loose = root.loose;
                     Typing.start(root.absolute-position.y + root.height + Typing.lift, false, !number && self.text == "");
                     if number { Typing.page = 1; }
                 } else {
@@ -683,6 +693,8 @@ component Grip inherits Rectangle {
 
 export component ItemView inherits Rectangle {
     in property <Item> item;
+    // Whether it is above the page and does not scroll by itself.
+    in property <bool> loose;
     callback act(int, bool);
     callback control(int);
     callback set-dial(int, float);
@@ -733,6 +745,7 @@ export component ItemView inherits Rectangle {
                 text: item.primary; font-size: 24px; letter-spacing: -0.29px;
             }
             if item.head > 0: EntryField {
+                loose: root.loose;
                 x: 17px; y: item.head * 1px; width: item.w * 1px - 34px; height: 56px;
                 hint: item.secondary; known: item.value;
                 typed(text) => { root.typed(text); }
@@ -909,7 +922,10 @@ export component ItemView inherits Rectangle {
             init => { self.text = known; }
             edited => { root.typed(self.text); }
             changed has-focus => {
-                if self.has-focus { Typing.start(self.absolute-position.y + self.height + Typing.lift, item.fixed, false); }
+                if self.has-focus {
+                    Typing.loose = root.loose;
+                    Typing.start(self.absolute-position.y + self.height + Typing.lift, item.fixed, false);
+                }
             }
         }
         // A tap beside the line of text also starts typing.
@@ -917,14 +933,15 @@ export component ItemView inherits Rectangle {
         Rectangle { y: parent.height - self.height; height: input.has-focus ? 2px : 1px; background: input.has-focus ? Theme.on-primary : Theme.field-line; }
     }
     if item.kind == Kind.entry: EntryField {
+        loose: root.loose;
         width: 100%; height: 100%; hint: item.secondary; known: item.value; search: item.vertical ? item.icon : "";
         typed(text) => { root.typed(text); }
         send => { root.control(0); }
     }
     if item.kind == Kind.day: DayField { item: root.item; width: 100%; height: 100%; pick => { root.control(0); } }
-    if item.kind == Kind.time: TimeField { item: root.item; width: 100%; height: 100%; typed(id, text) => { root.typed-time(id, text); } turn => { root.control(0); } }
+    if item.kind == Kind.time: TimeField { item: root.item; loose: root.loose; width: 100%; height: 100%; typed(id, text) => { root.typed-time(id, text); } turn => { root.control(0); } }
     if item.kind == Kind.choice: ChoiceField { item: root.item; width: 100%; height: 100%; open => { root.control(0); } }
-    if item.kind == Kind.input: InputField { item: root.item; width: 100%; height: 100%; entered(id, text) => { root.entered(id, text); } }
+    if item.kind == Kind.input: InputField { item: root.item; loose: root.loose; width: 100%; height: 100%; entered(id, text) => { root.entered(id, text); } }
     if item.kind == Kind.flow: FlowDot { flow: item.flow; paint: item.color; width: 100%; height: 100%; }
     if item.kind == Kind.hand: Hand { item: root.item; width: 100%; height: 100%; }
     if item.kind == Kind.marquee: Marquee { item: root.item; width: 100%; height: 100%; }

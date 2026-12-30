@@ -134,6 +134,7 @@ automation.trigger Uruchom akcje
 badge.armed uzbr
 badge.arming uzbr
 badge.disarmed rozbr
+badge.disarming rozbr
 badge.home dom
 badge.not_home poza
 badge.pending oczek
@@ -459,6 +460,8 @@ script.idle Nieaktywny
 script.parallel {active} uruchamianie…
 script.queued {queued} w kolejce
 script.running Uruchamianie…
+second sekunda
+seconds sekund
 seconds.24 {h}:{min}:{sec}
 set_date Ustaw datę
 settings.automation Automatyzacje

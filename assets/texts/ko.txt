@@ -82,6 +82,7 @@ automation.trigger 액션 실행
 badge.armed 경비 중
 badge.arming 경비 설정 중
 badge.disarmed 경비 해제
+badge.disarming 경비 해제 중
 badge.home 집
 badge.not_home 외출
 badge.pending 대기 중
@@ -410,6 +411,8 @@ script.idle 대기 중
 script.parallel {active} 실행 중…
 script.queued {queued} 대기 중
 script.running 실행 중...
+second 초
+seconds 초
 seconds.24 {h}:{min}:{sec}
 set_date 날짜 설정
 settings.automation 자동화

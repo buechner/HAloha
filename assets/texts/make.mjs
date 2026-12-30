@@ -133,7 +133,8 @@ function build(language) {
   }
   put("todo.remove", own["ui.panel.lovelace.cards.todo-list.delete_confirm_title"]);
 
-  const words = calendar(language);
+  // English is not in the package as a language, because it is what the program itself has.
+  const words = calendar(language)?.moreLinkText ? calendar(language) : language === "en" ? { allDayText: "all-day", noEventsText: "No events to display", moreLinkText: "more" } : undefined;
   if (words) {
     put("all_day", words.allDayText);
     put("no_events", words.noEventsText);
@@ -143,6 +144,10 @@ function build(language) {
 
   // Times and dates. The program puts in the digits of the language itself.
   const plain = `${language}-u-nu-latn`;
+  for (const [key, count] of [["second", 1], ["seconds", 30]]) {
+    const parts = new Intl.NumberFormat(plain, { style: "unit", unit: "second", unitDisplay: "long" }).formatToParts(count);
+    put(key, parts.filter((part) => part.type === "unit").map((part) => part.value).join("").trim());
+  }
   const gregorian = (month, date = 5, hour = 8) => new Date(2026, month, date, hour, 4, 9);
   const persian = new Intl.DateTimeFormat(plain).resolvedOptions().calendar === "persian";
   // The same day of the same month in the calendar of the language. Its first six months have 31 days.

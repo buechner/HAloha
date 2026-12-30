@@ -221,6 +221,7 @@ automation.trigger Rhedeg gweithredoedd
 badge.armed Arfogi
 badge.arming Yn arfogi
 badge.disarmed Dadarfogi
+badge.disarming Dadarfogi
 badge.home Cartref
 badge.pending Disgwyl
 badge.triggered Sbarduno
@@ -396,6 +397,8 @@ rule.in yn
 run rhedeg
 script.fields Rhedeg sgript
 script.running Yn rhedeg…
+second eiliad
+seconds eiliad
 seconds.24 {h}:{min}:{sec}
 settings.automation Awtomeiddiadau
 settings.devices Dyfeisiau

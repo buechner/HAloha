@@ -188,6 +188,8 @@ rule.weekdays ہفتے کے دن
 rule.weeks ہفتے
 rule.year سال
 rule.years سال
+second سیکنڈ
+seconds سیکنڈ
 seconds.24 {hh}:{min}:{sec}
 settings.devices آلات
 statistic.change تبدیلی

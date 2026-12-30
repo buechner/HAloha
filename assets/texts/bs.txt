@@ -129,6 +129,7 @@ automation.trigger Pokreni akcije
 badge.armed Aktiviran
 badge.arming Aktivacija
 badge.disarmed Deaktiviran
+badge.disarming Deaktivacija
 badge.home Kod kuće
 badge.not_home Odsutan
 badge.pending Na čekanju
@@ -315,6 +316,8 @@ rule.year rok
 rule.years godine
 run Pokreni
 script.fields Pokreni skriptu
+second sekunda
+seconds sekundi
 seconds.24 {h}:{min}:{sec}
 settings.automation Automatizacije
 settings.devices Uređaji

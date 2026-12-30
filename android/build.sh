@@ -36,7 +36,7 @@ platform=$(last "$ANDROID_HOME/platforms" 'android-[0-9]*')/android.jar
 compilers=$(last "$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt" '*')/bin
 
 # For 32-bit devices, the graphics library has to be built, with this tool.
-ninja=$(find "$ANDROID_HOME/cmake" -name ninja 2>/dev/null | sort -V | tail -n 1)
+ninja=$(find "$ANDROID_HOME/cmake" -type f -name ninja 2>/dev/null | sort -V | tail -n 1)
 if [ -n "$ninja" ]; then export PATH=$PATH:$(dirname "$ninja"); fi
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)

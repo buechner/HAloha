@@ -37,7 +37,9 @@ pub fn glyph(icon: &str) -> String {
 
 /// A text of this program or of the frontend of Home Assistant, which does not send its own.
 pub fn text(store: &Store, key: &'static str) -> &'static str {
-    store.locale.text(key).unwrap_or(key)
+    let text = store.locale.text(key);
+    debug_assert!(text.is_some(), "no text for {key}");
+    text.unwrap_or(key)
 }
 
 /// The text for a number of things, which is at `{count}`.

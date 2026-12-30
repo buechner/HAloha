@@ -109,6 +109,7 @@ automation.trigger Կատարել գործողությունները
 badge.armed Պահպ.
 badge.arming Դրվում
 badge.disarmed Հանված
+badge.disarming Հանվում
 badge.home Տանը
 badge.not_home Բացակա
 badge.pending Սպաս.
@@ -432,6 +433,8 @@ script.idle Պարապ
 script.parallel Աշխատում է՝ {active}…
 script.queued Հերթում՝ {queued}
 script.running Աշխատում է…
+second վայրկյան
+seconds վայրկյան
 seconds.24 {h}:{min}:{sec}
 set_date Սահմանել ամսաթիվը
 settings.devices Սարքեր

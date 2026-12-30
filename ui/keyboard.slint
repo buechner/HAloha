@@ -40,9 +40,15 @@ export global Typing {
     in-out property <int> page;
     out property <bool> open: enabled && focused && !own-keys;
     out property <length> row: clamp((window-height - 8px) / 8, 36px, 56px);
-    out property <length> height: open ? 4 * row + 8px : 0px;
+    // Whether the system has a keyboard of its own on the screen, and how much it covers now.
+    in-out property <bool> native;
+    in-out property <length> covered;
+    out property <length> height: open ? 4 * row + 8px : focused ? covered : 0px;
+    // Whether the field in use is above the page instead of in it. Slint itself scrolls to the
+    // others when the keyboard of the system opens.
+    in-out property <bool> loose;
     // How far the page moves up, so that the field stays visible.
-    out property <length> lift: open ? max(0px, field-end + 12px - (window-height - height)) : 0px;
+    out property <length> lift: open || (loose && height > 0px) ? max(0px, field-end + 12px - (window-height - height)) : 0px;
 
     public function start(end: length, own-keys: bool, capital: bool) {
         root.field-end = end;

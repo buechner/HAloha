@@ -110,6 +110,7 @@ automation.trigger Acties uitvoeren
 badge.armed Ingeschakeld
 badge.arming Inschakelen
 badge.disarmed Uitgeschakeld
+badge.disarming Uitschakelen
 badge.home Thuis
 badge.not_home Afwezig
 badge.pending Afwachten
@@ -423,6 +424,8 @@ script.idle Inactief
 script.parallel {active} in uitvoering...
 script.queued {queued} in wachtrij
 script.running In uitvoering...
+second seconde
+seconds seconden
 seconds.24 {h}:{min}:{sec}
 set_date Stel datum in
 settings.automation Automatiseringen

@@ -99,6 +99,7 @@ automation.trigger اجرای عملیات
 badge.armed مصلح شده
 badge.arming در حال مسلح کردن
 badge.disarmed غیر مسلح
+badge.disarming در حال غیر مسلح کردن
 badge.home خانه
 badge.not_home بیرون
 badge.pending در انتظار
@@ -253,6 +254,8 @@ rule.weekdays روزهای کاری هفته
 rule.weeks هفته ها
 rule.year سال
 rule.years سال ها
+second ثانیه
+seconds ثانیه
 seconds.24 {h}:{min}:{sec}
 set_date تنظیم تاریخ
 settings.automation اتوماسیون

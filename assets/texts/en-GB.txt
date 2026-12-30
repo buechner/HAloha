@@ -146,6 +146,8 @@ repairs.count.x {count} issues
 repeat.count End After
 repeat.last End On
 repeat.on Repeat Monthly
+second second
+seconds seconds
 seconds.24 {h}:{min}:{sec}
 style.full {W}, {d} {M} {y}
 style.long {d} {M} {y}

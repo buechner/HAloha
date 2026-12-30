@@ -94,6 +94,7 @@ arm_night Aktivéiert Nuecht
 badge.armed Aktiv
 badge.arming Aktiv.
 badge.disarmed Inaktiv
+badge.disarming Desakt.
 badge.home Doheem
 badge.not_home Ënnerwee
 badge.pending Waart
@@ -230,6 +231,8 @@ rule.weekdays Wochendeeg
 rule.weeks Wochen
 rule.year Joer
 rule.years Joren
+second Sekonn
+seconds Sekonnen
 seconds.24 {h}:{min}:{sec}
 settings.automation Automatiséierungen
 settings.devices Apparater

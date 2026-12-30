@@ -157,6 +157,7 @@ automation.trigger Zaženi akcije
 badge.armed Aktiven
 badge.arming Vklapljam
 badge.disarmed Razoroži
+badge.disarming Izklopi
 badge.home Doma
 badge.not_home Odsoten
 badge.pending V teku
@@ -450,6 +451,8 @@ script.idle Mirovanje
 script.parallel {active} teče …
 script.queued {queued} v čakalni vrsti
 script.running Teče...
+second sekunda
+seconds sekund
 seconds.24 {h}:{min}:{sec}
 settings.automation Avtomatizacije
 settings.devices Naprave

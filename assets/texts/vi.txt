@@ -82,6 +82,7 @@ automation.trigger Thực hiện hành động
 badge.armed Bảovệ
 badge.arming Đg bật
 badge.disarmed Tắtbvệ
+badge.disarming Tắtbvệ
 badge.home Ở nhà
 badge.not_home Đi vắng
 badge.pending Chờ
@@ -408,6 +409,8 @@ script.idle Không hoạt động
 script.parallel {active} đang chạy…
 script.queued {queued} đang xếp hàng
 script.running Đang chạy…
+second giây
+seconds giây
 seconds.24 {h}:{min}:{sec}
 set_date Đặt ngày
 settings.automation Tự động hóa

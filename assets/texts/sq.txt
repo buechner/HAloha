@@ -98,6 +98,7 @@ automation.trigger Ekzekutoni veprimet
 badge.armed I armatosur
 badge.arming Armatosja
 badge.disarmed Çarmatos
+badge.disarming Çarmatos
 badge.home Shtëpi
 badge.not_home Larg
 badge.pending Në pritje
@@ -328,6 +329,8 @@ script.idle Në gjendje joaktive
 script.parallel {active} në punë…
 script.queued {queued} në radhë
 script.running Duke vrapuar…
+second sekondë
+seconds sekonda
 seconds.24 {hh}:{min}:{sec}
 settings.automation Automatizime
 settings.devices Pajisjet

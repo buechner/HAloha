@@ -110,6 +110,7 @@ automation.trigger Esegui azioni
 badge.armed Attivo
 badge.arming Attiva
 badge.disarmed Disattivo
+badge.disarming Disattiva
 badge.home In casa
 badge.not_home Fuori casa
 badge.pending In attesa
@@ -431,6 +432,8 @@ script.idle Inattivo
 script.parallel {active} in esecuzione…
 script.queued {queued} in coda
 script.running In esecuzione...
+second secondo
+seconds secondi
 seconds.24 {h}:{min}:{sec}
 set_date Imposta data
 settings.automation Automazioni

@@ -100,6 +100,7 @@ arm_vacation Armert feriemodus
 badge.armed Påslått
 badge.arming Slår på
 badge.disarmed Deaktiver
+badge.disarming Slå av
 badge.home Heime
 badge.not_home Borte
 badge.pending Ventar
@@ -302,6 +303,8 @@ rule.weeks veker
 rule.year år
 rule.years år
 run Køyr
+second sekund
+seconds sekund
 seconds.24 {h}:{min}:{sec}
 set_date Angje dato
 settings.automation Automasjonar

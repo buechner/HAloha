@@ -82,6 +82,7 @@ automation.trigger 執行自動化
 badge.armed 已警戒
 badge.arming 開啟警戒中
 badge.disarmed 解除警戒
+badge.disarming 關閉警戒
 badge.home 在家
 badge.not_home 離家
 badge.pending 等待中
@@ -408,6 +409,8 @@ script.idle 閒置
 script.parallel {active} 執行中…
 script.queued {queued} 已佇列
 script.running 執行中…
+second 秒
+seconds 秒
 seconds.24 {hh}:{min}:{sec}
 set_date 設定日期
 settings.automation 自動化

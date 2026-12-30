@@ -110,6 +110,7 @@ automation.trigger Laukaise
 badge.armed Viritetty
 badge.arming Virittyy
 badge.disarmed Ei viritetty
+badge.disarming Ei viritetty
 badge.home Kotona
 badge.not_home Poissa
 badge.pending Odot
@@ -432,6 +433,8 @@ script.idle Toimeton
 script.parallel {active} käynnissä…
 script.queued {queued} jonossa
 script.running Käynnissä...
+second sekunti
+seconds sekuntia
 seconds.24 {h}.{min}.{sec}
 set_date Aseta päivämäärä
 settings.automation Automaatiot

@@ -97,6 +97,7 @@ automation.trigger მოქმედებებს გაშვება
 badge.armed დაცული
 badge.arming დაცვ
 badge.disarmed დაუცველი
+badge.disarming განიარაღება
 badge.home სახლშია
 badge.pending მომლ
 badge.triggered განგ
@@ -204,6 +205,8 @@ repeat.until ჩართულია
 rule.and და
 rule.last ბოლო
 rule.times ჯერ
+second წამი
+seconds წამი
 seconds.24 {h}:{min}:{sec}
 settings.automation ავტომატიზაცია
 settings.script სკრიპტები

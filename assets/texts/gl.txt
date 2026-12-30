@@ -110,6 +110,7 @@ automation.trigger Executar accións
 badge.armed Armado
 badge.arming Armando
 badge.disarmed Desarmado
+badge.disarming Desarmar
 badge.home Na casa
 badge.not_home Fóra
 badge.pending Pendente
@@ -438,6 +439,8 @@ script.idle Inactivo
 script.parallel {active} en execución…
 script.queued {queued} en cola
 script.running Executando...
+second segundo
+seconds segundos
 seconds.24 {h}:{min}:{sec}
 set_date Definir a data
 settings.automation Automatizacións

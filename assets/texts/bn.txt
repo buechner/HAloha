@@ -98,6 +98,7 @@ arm_night রাতে সক্রিয় করুন
 badge.armed সশস্ত্র
 badge.arming সক্রিয় হচ্ছে
 badge.disarmed নিরস্ত্র
+badge.disarming নিষ্ক্রিয় হচ্ছে
 badge.home বাড়ি
 badge.not_home বাইরে
 badge.pending অপেক্ষা
@@ -224,6 +225,8 @@ remote.activity বর্তমান কার্যকলাপ
 repairs.count.o {count} issue
 repairs.count.x {count} issues
 run চালান
+second সেকেন্ড
+seconds সেকেন্ড
 seconds.24 {hh}:{min}:{sec}
 set_date তারিখ সেট করুন
 settings.automation অটোমেশন

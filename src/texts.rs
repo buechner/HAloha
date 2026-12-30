@@ -73,6 +73,22 @@ pub fn counted(texts: &'static str, key: &str, count: u64) -> Option<&'static st
 mod tests {
     use super::*;
 
+    /// A text that is missing in English would show its key in many languages.
+    #[test]
+    fn every_text_in_the_code_exists() {
+        let call = regex_lite::Regex::new(r#"format::text\(\s*[&\w.]+,\s*"([^"]+)"\s*\)"#).unwrap();
+        let mut count = 0;
+        for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
+            let path = file.unwrap().path();
+            let code = std::fs::read_to_string(&path).unwrap();
+            for found in call.captures_iter(&code) {
+                assert!(find(english(), &found[1]).is_some(), "{} in {}", &found[1], path.display());
+                count += 1;
+            }
+        }
+        assert!(count > 100, "{count}");
+    }
+
     #[test]
     fn finds_every_text_of_every_language() {
         for (language, texts) in FILES {

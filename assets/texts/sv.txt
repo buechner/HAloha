@@ -110,6 +110,7 @@ automation.trigger Kör åtgärder
 badge.armed Larmat
 badge.arming Aktiverar
 badge.disarmed Larm av
+badge.disarming Avlarmar
 badge.home Hemma
 badge.not_home Borta
 badge.pending Väntar
@@ -429,6 +430,8 @@ script.idle Inaktiv
 script.parallel {active} körs...
 script.queued {queued} köad
 script.running Kör...
+second sekund
+seconds sekunder
 seconds.24 {h}:{min}:{sec}
 set_date Ange datum
 settings.automation Automatiseringar

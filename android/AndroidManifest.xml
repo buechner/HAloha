@@ -24,5 +24,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The same as the home screen, which the system starts by itself. It is off until
+             someone wants that, so that nobody is asked which home screen to use. -->
+        <activity-alias
+            android:name=".Home"
+            android:targetActivity="android.app.NativeActivity"
+            android:exported="true"
+            android:enabled="false">
+            <meta-data android:name="android.app.lib_name" android:value="haloha_android" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

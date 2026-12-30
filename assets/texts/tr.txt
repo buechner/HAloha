@@ -110,6 +110,7 @@ automation.trigger Eylemleri çalıştırın
 badge.armed Etkin
 badge.arming Korunuyor
 badge.disarmed Devre dışı
+badge.disarming Devre dışı
 badge.home Evde
 badge.not_home Dışarıda
 badge.pending Beklmde
@@ -439,6 +440,8 @@ script.idle Boşta
 script.parallel {active} çalışıyor…
 script.queued {queued} sıraya alındı
 script.running Çalışıyor...
+second saniye
+seconds saniye
 seconds.24 {h}:{min}:{sec}
 set_date Tarih ayarla
 settings.automation Otomasyonlar

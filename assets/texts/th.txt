@@ -71,6 +71,7 @@ arm_night เฝ้ายามกลางคืน
 badge.armed เปิดการป้องกัน
 badge.arming กำลังเปิดการป้องกัน
 badge.disarmed ปลดการป้องกัน
+badge.disarming กำลังปลดการป้องกัน
 badge.pending ค้างอยู่
 badge.triggered ถูกทริกเกอร์
 badge.unavailable ไม่พร้อมใช้งาน
@@ -170,6 +171,8 @@ range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 repairs.count.x {count} issues
+second วินาที
+seconds วินาที
 seconds.24 {h}:{min}:{sec}
 settings.automation ระบบการทำงานอัตโนมัติ
 settings.devices อุปกรณ์

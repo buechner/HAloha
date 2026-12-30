@@ -102,6 +102,7 @@ automation.trigger Εκτέλεση ενεργειών
 badge.armed Οπλισμένος
 badge.arming Όπλιση
 badge.disarmed Αφόπλιση
+badge.disarming Αφόπλιση
 badge.home Εντός σπιτιού
 badge.not_home Εκτός σπιτιού
 badge.pending Εκκρεμής
@@ -416,6 +417,8 @@ script.idle Σε αδράνεια
 script.parallel {active} εκτελείται…
 script.queued {queued} σε ουρά
 script.running Εκτελείται...
+second δευτερόλεπτο
+seconds δευτερόλεπτα
 seconds.24 {hh}:{min}:{sec}
 set_date Ορισμός ημερομηνίας
 settings.automation Αυτοματισμοί

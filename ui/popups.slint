@@ -66,7 +66,8 @@ export component CodeDialog inherits Rectangle {
     init => {
         // The window itself makes room for the keyboard, so the page behind it stays.
         Typing.start(0px, root.numeric, false);
-        input.focus();
+        // The keypad below is enough.
+        if !(root.numeric && Typing.native) { input.focus(); }
     }
     Rectangle {
         y: max(0px, (parent.height - Typing.height - self.height) / 2);

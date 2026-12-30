@@ -19,7 +19,7 @@
  "badge.armed": "state_badge.alarm_control_panel.armed",
  "badge.arming": "state_badge.alarm_control_panel.arming",
  "badge.disarmed": "state_badge.alarm_control_panel.disarmed",
- "badge.disarming": "ui.state_badge.alarm_control_panel.disarming",
+ "badge.disarming": "state_badge.alarm_control_panel.disarming",
  "badge.home": "state_badge.device_tracker.home",
  "badge.not_home": "state_badge.device_tracker.not_home",
  "badge.pending": "state_badge.alarm_control_panel.pending",

@@ -193,6 +193,7 @@ automation.trigger Gníomhartha a rith
 badge.armed Armtha
 badge.arming Armáil
 badge.disarmed Dí-armáil
+badge.disarming Dí-armáil
 badge.home Baile
 badge.not_home Amach
 badge.pending Feith.
@@ -507,6 +508,8 @@ script.fields Rith script
 script.idle Díomhaoin
 script.queued {queued} scuaine
 script.running Ag rith…
+second soic
+seconds soic
 seconds.24 {h}:{min}:{sec}
 set_date Socraigh dáta
 settings.automation Uathoibrithe

@@ -63,6 +63,10 @@ It asks for the address and the token when it starts for the first time, and kee
 folder, which other apps cannot read. The back button opens the settings again.
 The screen stays on while the app is open.
 
+For a tablet on the wall, switch on "Start with the device" there. Android only lets a home screen
+start by itself, so HAloha becomes one: choose it on the page of Android that opens. Then it is there after a restart
+and with the home button. Switch it off again to get the usual home screen back.
+
 ## Connect it to Home Assistant 🌴
 
 1. Create a long-lived access token in your Home Assistant profile (Security)
@@ -99,7 +103,6 @@ A card that is not supported shows a notice in its place.
 
 No rush, we are on island time. These are still missing or differ from the original:
 
-- Android: the keyboard can cover a field at the lower end of a page, and the app does not start by itself after the device does
 - Standard cards: map. The webpage card (`iframe`) shows addresses of pictures and of camera streams (MJPEG), but no web pages:
   HAloha has no browser engine, and will not get one, because that would need more memory than everything else together.
   Pictures that are larger than the card get smaller instead of scrolling

@@ -138,6 +138,7 @@ automation.trigger Pokreni akcije
 badge.armed Aktiviran
 badge.arming Aktiviranje
 badge.disarmed Deaktivirano
+badge.disarming Deaktiviraj
 badge.home Kuća
 badge.not_home Odsustvo
 badge.pending Na čekanju
@@ -472,6 +473,8 @@ script.idle Mirovanje
 script.parallel Izvršava se {active} …
 script.queued {queued} stavljen u red čekanja
 script.running Izvršava se…
+second sekunda
+seconds sekundi
 seconds.24 {h}:{min}:{sec}
 set_date Postavi datum
 settings.automation Automatizacije

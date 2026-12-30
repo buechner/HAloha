@@ -138,6 +138,7 @@ automation.trigger Запуск
 badge.armed Охорона
 badge.arming Постановка на охорону
 badge.disarmed Знято з охорони
+badge.disarming Зняття з охорони
 badge.home Вдома
 badge.not_home Не вдома
 badge.pending Очікування
@@ -477,6 +478,8 @@ script.idle Очікування
 script.parallel {active} виконується…
 script.queued {queued} у черзі
 script.running Виконується…
+second секунда
+seconds секунд
 seconds.24 {h}:{min}:{sec}
 set_date Встановити дату
 settings.automation Автоматизації

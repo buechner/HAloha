@@ -82,6 +82,7 @@ automation.trigger Jalankan aksi
 badge.armed Diaktifkan
 badge.arming Mengaktifkan
 badge.disarmed Nonaktif
+badge.disarming Nonaktif
 badge.home Rumah
 badge.not_home Keluar
 badge.pending Tunda
@@ -395,6 +396,8 @@ script.idle Diam
 script.parallel {active} sedang berjalan…
 script.queued {queued} Diantrekan
 script.running Berjalan…
+second detik
+seconds detik
 seconds.24 {h}.{min}.{sec}
 set_date Tetapkan tanggal
 settings.automation Otomasi

@@ -144,6 +144,7 @@ automation.trigger הרץ פעולות
 badge.armed דרוך
 badge.arming דורך
 badge.disarmed לא דרוך
+badge.disarming מבטל
 badge.home בית
 badge.not_home בחוץ
 badge.pending ממתין
@@ -483,6 +484,8 @@ script.idle ממתין
 script.parallel {active} פועל...
 script.queued {queued} בתור
 script.running פועל...
+second שניה
+seconds שניות
 seconds.24 {h}:{min}:{sec}
 set_date קביעת תאריך
 settings.automation אוטומציות

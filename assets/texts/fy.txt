@@ -105,6 +105,7 @@ automation.trigger Utfiere
 badge.armed Aktyf
 badge.arming Ynskeakelje
 badge.disarmed Ut
+badge.disarming Giet út
 badge.home Thús
 badge.not_home Ofwêzich
 badge.pending Wacht
@@ -419,6 +420,8 @@ script.idle Ynaktyf
 script.parallel {active} yn útfiering...
 script.queued {queued} yn wachtrige
 script.running Yn útfiering...
+second sekonde
+seconds sekonden
 seconds.24 {h}:{min}:{sec}
 set_date Datum ynstelle
 settings.automation Automatisearringen

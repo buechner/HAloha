@@ -129,6 +129,7 @@ automation.trigger Izpildīt darbības
 badge.armed Pieslēgta
 badge.arming Pieslēdz
 badge.disarmed Atslēgta
+badge.disarming Atslēdzas
 badge.home Mājās
 badge.not_home Prombūtne
 badge.pending Gaida
@@ -379,6 +380,8 @@ rule.year gads
 rule.years g.
 run Palaist
 script.idle Dīkstāve
+second sekunde
+seconds sekunžu
 seconds.24 {h}:{min}:{sec}
 settings.automation Automatizācijas
 settings.devices Ierīces

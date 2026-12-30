@@ -101,6 +101,7 @@ automation.trigger Uslöser
 badge.armed Aktiviert
 badge.arming Aktiviere
 badge.disarmed Deaktiviere
+badge.disarming Deaktiviere
 badge.home Deheime
 badge.not_home Furt
 badge.pending Usstehend
@@ -310,6 +311,8 @@ script.fields Skript usfüehre
 script.idle Läärlouf
 script.queued {queued} hingerenand
 script.running Louft...
+second Sekunde
+seconds Sekunde
 seconds.24 {h}:{min}:{sec}
 settings.automation Outomation
 settings.devices Grät

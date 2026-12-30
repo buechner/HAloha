@@ -147,6 +147,7 @@ export component MainWindow inherits Window {
     callback setup-open();
     callback setup-connect(string, string, bool);
     callback setup-demo();
+    callback setup-autostart(bool);
 
     title: "HAloha";
     forward-focus: nothing;
@@ -186,6 +187,8 @@ export component MainWindow inherits Window {
     changed writing => { Typing.focused = root.writing; }
     init => { Typing.window-height = self.height; }
     changed height => { Typing.window-height = self.height; }
+    property <length> covered: root.virtual-keyboard-size.height;
+    changed covered => { Typing.covered = root.covered; }
 
     if root.backdrop.shown: BackdropView {
         x: 0; y: root.backdrop.fixed ? 0px : flick.content-y - Typing.lift; width: 100%;
@@ -282,7 +285,7 @@ export component MainWindow inherits Window {
             x: item.x * 1px; y: item.y * 1px + (item.pinned ? 0px : flick.content-y); width: item.w * 1px; height: item.h * 1px;
             ItemView {
                 x: 0; y: 0;
-                item: item;
+                item: item; loose: true;
                 act(part, hold) => { root.act(root.items.length + index, part, hold); }
                 set-dial(target, value) => { root.set-dial(root.items.length + index, target, value); }
                 step-dial(target, up) => { root.step-dial(root.items.length + index, target, up); }
@@ -402,7 +405,7 @@ export component MainWindow inherits Window {
             x: dialog.x + 24px + item.x * 1px; y: dialog.y + 64px + (item.pinned ? 0px : scroll.content-y) + dialog.controls-y + item.y * 1px;
             width: item.w * 1px; height: item.h * 1px;
             ItemView {
-                x: 0; y: 0; item: item;
+                x: 0; y: 0; item: item; loose: true;
                 typed(text) => { root.typed(root.details-start + root.details-items.length + index, text); }
                 control(part) => {
                     Touched.x = self.absolute-position.x;
@@ -465,6 +468,7 @@ export component MainWindow inherits Window {
         rest => { nothing.focus(); }
         close => { root.setup.open = false; }
         demo => { root.setup-demo(); }
+        autostart(on) => { root.setup-autostart(on); }
         connect(address, token, light) => { root.setup-connect(address, token, light); }
     }
 

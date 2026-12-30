@@ -108,6 +108,7 @@ automation.trigger Kør handlinger
 badge.armed Tilkoblet
 badge.arming Tilkobler
 badge.disarmed Frakoblet
+badge.disarming Frakobl
 badge.home Hjemme
 badge.not_home Ude
 badge.pending Venter
@@ -416,6 +417,8 @@ script.idle Inaktiv
 script.parallel {active} kører...
 script.queued {queued} i kø
 script.running Kører...
+second sekund
+seconds sekunder
 seconds.24 {h}.{min}.{sec}
 set_date Indstil dato
 settings.automation Automatiseringer

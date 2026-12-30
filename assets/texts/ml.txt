@@ -101,6 +101,7 @@ automation.trigger പ്രവർത്തനങ്ങൾ ഓടിക്കു
 badge.armed സജ്ജം
 badge.arming സജ്ജമാവുന്നു
 badge.disarmed നിസജ്ജം
+badge.disarming നിസജ്ജമാവുന്നു
 badge.home വീട്
 badge.not_home അകലെ
 badge.pending തീർപ്പില്ല
@@ -366,6 +367,8 @@ run ഓടിക്കുക
 script.fields സ്ക്രിപ്റ്റ് ഓടിക്കുക
 script.idle പ്രവർത്തിക്കാത്ത
 script.running ഓടുന്നു…
+second സെക്കൻഡ്
+seconds സെക്കൻഡ്
 seconds.24 {hh}:{min}:{sec}
 set_date തീയതി ചിട്ടപ്പെടുത്തുക
 settings.automation താനേചെയ്യൽമുറകൾ

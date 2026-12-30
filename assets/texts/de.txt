@@ -110,6 +110,7 @@ automation.trigger Aktionen ausführen
 badge.armed Aktiv
 badge.arming Aktiv.
 badge.disarmed Deaktiv.
+badge.disarming Deaktiv.
 badge.home Zuhause
 badge.not_home Abwesend
 badge.pending Anst.
@@ -446,6 +447,8 @@ script.idle Untätig
 script.parallel {active} werden ausgeführt …
 script.queued {queued} in der Warteschlange
 script.running Wird ausgeführt …
+second Sekunde
+seconds Sekunden
 seconds.24 {h}:{min}:{sec}
 set_date Datum einstellen
 settings.automation Automationen

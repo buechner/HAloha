@@ -138,6 +138,7 @@ automation.trigger Vykdyti veiksmus
 badge.armed Įj
 badge.arming Jungiama
 badge.disarmed Išj
+badge.disarming Išj
 badge.home Namie
 badge.not_home Išvykęs
 badge.pending Laukiam
@@ -474,6 +475,8 @@ script.idle Tuščia eiga
 script.parallel {active} veikia…
 script.queued {queued} eilėje
 script.running Vyksta…
+second sekundė
+seconds sekundžių
 seconds.24 {h}:{min}:{sec}
 set_date Nustatyti datą
 settings.automation Automatizacijos

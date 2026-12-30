@@ -82,6 +82,7 @@ automation.trigger アクションを実行
 badge.armed 警戒
 badge.arming 警戒中
 badge.disarmed 解除
+badge.disarming 解除
 badge.home ホーム
 badge.not_home 外出
 badge.pending 保留
@@ -407,6 +408,8 @@ script.idle 待機中
 script.parallel {active}実行中…
 script.queued {queued}キューに入れました
 script.running 実行中…
+second 秒
+seconds 秒
 seconds.24 {h}:{min}:{sec}
 set_date 日付を設定
 settings.automation オートメーション

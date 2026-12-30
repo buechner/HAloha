@@ -110,6 +110,7 @@ automation.trigger Műveletek futtatása
 badge.armed Élesítve
 badge.arming Élesítés
 badge.disarmed Hatást.
+badge.disarming Hatást.
 badge.home Otthon
 badge.not_home Távol
 badge.pending Függő
@@ -439,6 +440,8 @@ script.idle Tétlen
 script.parallel {active} fut…
 script.queued {queued} várólistára került
 script.running Futás…
+second másodperc
+seconds másodperc
 seconds.24 {h}:{min}:{sec}
 set_date Dátum beállítása
 settings.automation Automatizmusok

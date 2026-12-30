@@ -138,6 +138,7 @@ automation.trigger Spustit akce
 badge.armed Zabezpečeno
 badge.arming Pozor!
 badge.disarmed Zrušit
+badge.disarming Zrušit
 badge.home Doma
 badge.not_home Pryč
 badge.pending Čeká
@@ -471,6 +472,8 @@ script.idle Nečinný
 script.parallel {active} - běží…
 script.queued {queued} - ve frontě
 script.running Běží…
+second sekunda
+seconds sekund
 seconds.24 {h}:{min}:{sec}
 set_date Nastavit datum
 settings.automation Automatizace

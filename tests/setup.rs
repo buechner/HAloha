@@ -1,8 +1,10 @@
 use haloha::config::{Config, Theme};
 use haloha::headless::Headless;
-use haloha::{MainWindow, setup};
+use haloha::{MainWindow, Typing, setup};
 use slint::platform::Key;
-use slint::{ComponentHandle, Model, SharedString};
+use slint::{ComponentHandle, Global, Model, SharedString};
+use std::cell::Cell;
+use std::rc::Rc;
 use std::time::Duration;
 
 /// The first start on a device without a file for the settings.
@@ -13,7 +15,9 @@ fn asks_shows_the_demo_and_connects() {
     let headless = Headless::install(960, 600, 1).unwrap();
     let window = MainWindow::new().unwrap();
     window.show().unwrap();
-    setup::start(&window, folder.clone(), "en");
+    let starts = Rc::new(Cell::new(false));
+    let (on, set) = (starts.clone(), starts.clone());
+    setup::start(&window, folder.clone(), "en", Some(setup::Autostart { on: Box::new(move || on.get()), set: Box::new(move |to| set.set(to)) }));
     let wait = || {
         for _ in 0..6 {
             std::thread::sleep(Duration::from_millis(20));
@@ -31,7 +35,7 @@ fn asks_shows_the_demo_and_connects() {
     assert!(window.get_setup().open);
 
     // Without an address, it stays and says why.
-    let (demo, connect) = ((540.0, 391.0), (652.0, 391.0));
+    let (demo, connect) = ((540.0, 452.0), (652.0, 452.0));
     headless.tap(connect.0, connect.1);
     wait();
     assert_eq!(window.get_setup().problem, "This is not an address.");
@@ -54,6 +58,25 @@ fn asks_shows_the_demo_and_connects() {
     assert!(!window.get_setup().open);
 
     back();
+    assert!(window.get_setup().can_start && !window.get_setup().starts);
+    headless.tap(664.0, 390.0);
+    wait();
+    assert!(starts.get() && window.get_setup().starts);
+
+    // Only a field above the page needs room for the keyboard of the system. Slint scrolls to others.
+    let typing = Typing::get(&window);
+    typing.set_covered(450.0);
+    headless.tap(420.0, 222.0);
+    wait();
+    typing.invoke_start(550.0, false, false);
+    assert_eq!((typing.get_height(), typing.get_lift()), (450.0, 0.0));
+    typing.set_loose(true);
+    assert_eq!(typing.get_lift(), 412.0);
+    headless.tap(20.0, 20.0);
+    wait();
+    assert_eq!(typing.get_lift(), 0.0);
+    typing.set_covered(0.0);
+
     headless.tap(420.0, 150.0);
     headless.key("127.0.0.1:1");
     headless.tap(420.0, 222.0);

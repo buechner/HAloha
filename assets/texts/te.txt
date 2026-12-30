@@ -101,6 +101,7 @@ automation.trigger ui::card::automation::trigger
 badge.armed state_badge::alarm_control_panel::armed
 badge.arming state_badge::alarm_control_panel::arming
 badge.disarmed state_badge::alarm_control_panel::disarmed
+badge.disarming state_badge::alarm_control_panel::disarming
 badge.home state_badge::device_tracker::home
 badge.not_home state_badge::device_tracker::not_home
 badge.pending state_badge::alarm_control_panel::pending
@@ -380,6 +381,8 @@ script.idle ui::card::script::idle
 script.parallel ui::card::script::running_parallel
 script.queued ui::card::script::running_queued
 script.running ui::card::script::running_single
+second సెకను
+seconds సెకన్లు
 seconds.24 {hh}:{min}:{sec}
 set_date ui::card::date::set_date
 settings.automation ui::panel::config::automation::caption

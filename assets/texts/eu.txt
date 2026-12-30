@@ -110,6 +110,7 @@ automation.trigger Ekintzak exekutatu
 badge.armed Armatuta
 badge.arming Armatzen
 badge.disarmed Desarmatua
+badge.disarming Desarmatua
 badge.home Etxean
 badge.not_home Kanpoan
 badge.pending Zain
@@ -443,6 +444,8 @@ script.idle Geldirik
 script.parallel {active} exekutatzen…
 script.queued {queued} ilaran
 script.running Exekutatzen...
+second segundo
+seconds segundo
 seconds.24 {h}:{min}:{sec}
 set_date Data ezarri
 settings.automation Automatizazioak

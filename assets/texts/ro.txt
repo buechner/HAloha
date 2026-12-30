@@ -138,6 +138,7 @@ automation.trigger Execută acțiuni
 badge.armed Activată
 badge.arming Armare
 badge.disarmed Dezactivată
+badge.disarming Dezactivată
 badge.home Acasă
 badge.not_home Plecat
 badge.pending În curs
@@ -407,6 +408,8 @@ script.idle Inactiv
 script.parallel {active} rulează...
 script.queued {queued} în așteptare
 script.running Rulează...
+second secundă
+seconds de secunde
 seconds.24 {h}:{min}:{sec}
 set_date Setează data
 settings.automation Automatizări

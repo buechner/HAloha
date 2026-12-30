@@ -327,7 +327,7 @@ export component FormWindow inherits Rectangle {
     // The line with the cursor, in the scrolled content.
     property <length> cursor-y;
     function reveal() {
-        if Typing.open {
+        if Typing.height > 0px {
             flick.content-y = max(min(0px, flick.height - flick.content-height), min(0px, max(min(flick.content-y, 32px - root.cursor-y), flick.height - 40px - root.cursor-y)));
         }
     }

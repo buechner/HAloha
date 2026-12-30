@@ -110,6 +110,7 @@ automation.trigger Käivita toimingud
 badge.armed Valves
 badge.arming Valvestab
 badge.disarmed Maas
+badge.disarming Maas…
 badge.home Kodus
 badge.not_home Eemal
 badge.pending Ootel
@@ -436,6 +437,8 @@ script.idle Ootel
 script.parallel {active} töötab...
 script.queued {queued} on järjekorras
 script.running Töötab...
+second sekund
+seconds sekundit
 seconds.24 {h}:{min}:{sec}
 set_date Määra kuupäev
 settings.automation Automatiseeringud

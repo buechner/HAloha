@@ -130,6 +130,7 @@ automation.trigger Pokretanje akcija
 badge.armed Aktivirano
 badge.arming Aktiviranje
 badge.disarmed Deaktiviraj
+badge.disarming Deaktiviraj
 badge.home Doma
 badge.not_home Odsutan
 badge.pending U tijeku
@@ -358,6 +359,8 @@ script.fields Pokreni skriptu
 script.idle Besposlen
 script.queued {queued} u redu čekanja
 script.running Pokrenuto...
+second sekunda
+seconds sekundi
 seconds.24 {h}:{min}:{sec}
 settings.automation Automatizacije
 settings.devices Uređaji

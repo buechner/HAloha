@@ -109,6 +109,7 @@ automation.trigger Изпълнение на действия
 badge.armed Охрана
 badge.arming Активиране
 badge.disarmed Дезактивирана
+badge.disarming Дезактивирaне
 badge.home Вкъщи
 badge.not_home Отсъства
 badge.pending Изчаква
@@ -383,6 +384,8 @@ run Изпълни
 script.fields Изпълнение на скрипта
 script.parallel {active} изпълнява се...
 script.running Изпълнява се…
+second секунда
+seconds секунди
 seconds.24 {h}:{min}:{sec}
 set_date Задаване на дата
 settings.automation Автоматизации

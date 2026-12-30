@@ -141,6 +141,8 @@ range.month {d:1}–{d:2} {B:2} {y:2}
 range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
 repairs.count.o {count} issue
 repairs.count.x {count} issues
+second sekundo
+seconds sekundoj
 seconds.24 {h}:{min}:{sec}
 settings.scene Scenoj
 style.full {W}, la {d}-a de {M} {y}

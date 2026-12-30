@@ -2,9 +2,9 @@
 import { Theme, TextButton, Switch } from "base.slint";
 import { Field, MainButton } from "form.slint";
 
-export struct SetupForm { open: bool, address: string, has-token: bool, light: bool, running: bool, problem: string }
+export struct SetupForm { open: bool, address: string, has-token: bool, light: bool, running: bool, can-start: bool, starts: bool, problem: string }
 export struct SetupWords {
-    about: string, address: string, token: string, kept: string, hint: string, paste: string, light: string,
+    about: string, address: string, token: string, kept: string, hint: string, paste: string, light: string, start: string, start-hint: string,
     connect: string, demo: string, cancel: string, refused: string, wrong-address: string, no-token: string,
 }
 
@@ -13,6 +13,7 @@ export component SetupView inherits Rectangle {
     in property <SetupWords> words;
     callback connect(string, string, bool);
     callback demo();
+    callback autostart(bool);
     callback close();
     callback rest();
     property <string> address: form.address;
@@ -25,7 +26,6 @@ export component SetupView inherits Rectangle {
         interactive: box.height + 32px > self.height;
         box := Rectangle {
             width: min(parent.width - 32px, 480px); height: content.preferred-height;
-            // At the top there is more room for the keyboard of the system.
             y: 16px;
             border-radius: 12px; background: Theme.card; border-width: 1px; border-color: Theme.divider;
             TouchArea { clicked => { root.rest(); } }
@@ -34,16 +34,30 @@ export component SetupView inherits Rectangle {
                 Text { text: "HAloha"; font-size: 24px; color: Theme.text; horizontal-alignment: Theme.start; }
                 Text { text: root.words.about; color: Theme.text; wrap: word-wrap; horizontal-alignment: Theme.start; }
                 if root.form.problem != "": Text { text: root.form.problem; color: Theme.danger; wrap: word-wrap; horizontal-alignment: Theme.start; }
-                Field { label: root.words.address; known: root.form.address; enabled: true; typed(text) => { root.address = text; } }
+                Field {
+                    label: root.words.address; known: root.form.address; enabled: true;
+                    typed(text) => { root.address = text; }
+                }
                 HorizontalLayout {
                     spacing: 8px;
-                    secret := Field { label: root.form.has-token ? root.words.kept : root.words.token; enabled: true; typed(text) => { root.token = text; } }
+                    secret := Field {
+                        label: root.form.has-token ? root.words.kept : root.words.token; enabled: true;
+                        typed(text) => { root.token = text; }
+                    }
                     VerticalLayout { alignment: center; TextButton { text: root.words.paste; clicked => { secret.paste(); } } }
                 }
                 Text { text: root.words.hint; font-size: 12px; color: Theme.secondary; wrap: word-wrap; horizontal-alignment: Theme.start; }
                 HorizontalLayout {
                     Text { text: root.words.light; color: Theme.text; vertical-alignment: center; horizontal-alignment: Theme.start; }
                     Switch { width: 52px; height: 40px; on: root.light; toggled => { root.light = !root.light; } }
+                }
+                if root.form.can-start: HorizontalLayout {
+                    spacing: 8px;
+                    VerticalLayout {
+                        Text { text: root.words.start; color: Theme.text; wrap: word-wrap; horizontal-alignment: Theme.start; }
+                        Text { text: root.words.start-hint; font-size: 12px; color: Theme.secondary; wrap: word-wrap; horizontal-alignment: Theme.start; }
+                    }
+                    Switch { width: 52px; height: 40px; on: root.form.starts; toggled => { root.autostart(!root.form.starts); } }
                 }
                 HorizontalLayout {
                     spacing: 8px; alignment: end;
