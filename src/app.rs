@@ -12,6 +12,7 @@ use crate::details::{self, Page};
 use crate::dials::Field;
 use crate::energy::Turn;
 use crate::config::{Display, Theme as ThemeChoice};
+use crate::locale::with_digits;
 use crate::logbook::{self, Entry};
 use crate::background::{self, Background};
 use crate::pictures::{CAMERA_STREAM, Pixels, Place, Request};
@@ -23,7 +24,7 @@ use crate::todo_edit::{Editor, Step};
 use crate::day_picker::{DayPicker, Pick};
 use crate::features::{self, Press, day_of, set_day};
 use crate::occasion_edit::{self, Question};
-use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, OccasionButton, PickerButton, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, keyboard, links};
+use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, OccasionButton, PickerButton, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, keyboard, letters, links};
 use chrono::{NaiveDate, Timelike};
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
@@ -151,6 +152,14 @@ fn now() -> f64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64())
 }
 
+/// For the numbers that change while a finger moves.
+fn show_digits(window: &MainWindow, store: &Store) {
+    let zero = store.locale.digits;
+    let theme = Theme::get(window);
+    theme.on_in_digits(move |text| with_digits(text.into(), zero).into());
+    theme.set_own_digits(zero != '0');
+}
+
 pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 'static) -> Shared {
     let dark = display.theme == ThemeChoice::Dark;
     Theme::get(window).set_dark(dark);
@@ -158,6 +167,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     let typing = Typing::get(window);
     typing.set_enabled(display.keyboard);
     keyboard::set(&typing, &display.language);
+    letters::prefer(&display.language);
+    show_digits(window, &Store::new(&display.language));
     // Without the app, because a key can change it through the field.
     let weak = window.as_weak();
     window.on_key(move |text| {
@@ -397,7 +408,12 @@ impl App {
                 (self.store.currency, self.store.home_name) = (text("currency"), text("location_name"));
                 self.store.imperial = config["unit_system"]["length"] == "mi";
             }
-            Event::Profile(profile) => self.store.locale = self.store.locale.with_profile(&profile),
+            Event::Profile(profile) => {
+                self.store.locale = self.store.locale.with_profile(&profile);
+                if let Some(window) = self.window.upgrade() {
+                    show_digits(&window, &self.store);
+                }
+            }
             Event::Registry(result, ids) => self.store.set_registry(&result, &ids),
             Event::Areas(areas) => self.store.areas = Some(areas),
             Event::Targets(targets) => self.store.targets = targets,

@@ -451,7 +451,7 @@ impl Builder<'_> {
         }
         let day = local(time);
         let title = match energy.range.period() {
-            Period::Month => format::month(store, &day, true),
+            Period::Month => format::month(store, day.date_naive(), true),
             Period::Day => day_title(store, &day),
             Period::Hour => {
                 let start = format::time(store, &local(time - HOUR / 2.0));

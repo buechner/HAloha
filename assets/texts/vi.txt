@@ -113,6 +113,7 @@ date.numeric {d}/{m}/{y}
 date.short {d} {B1}
 date.weekday {W}, {d} {M1}
 date.weekday_short {E}, {d} {B1}
+date.year {y}
 day Ngày
 delete Xóa
 disarm Tắt

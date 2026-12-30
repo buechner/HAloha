@@ -118,6 +118,7 @@ date.numeric {y}-{mm}-{dd}
 date.short {d} {B}
 date.weekday {W} {d} {M}
 date.weekday_short {E} {d} {B}
+date.year {y}
 disarm Skakel Af
 discovered.count.o {count} device to add
 discovered.count.x {count} devices to add

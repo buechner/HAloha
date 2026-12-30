@@ -55,7 +55,7 @@ export component SlideView inherits Rectangle {
         return mod(value - slide.min + 10 * range, range) + slide.min;
     }
     pure function text(value: float) -> string {
-        return value < 0 ? "-" + plain(-value) : plain(value);
+        return Theme.digits(value < 0 ? "-" + plain(-value) : plain(value));
     }
     pure function plain(value: float) -> string {
         return whole(floor(value + 0.005)) + decimals(round((value + 0.005 - floor(value + 0.005)) * 100 - 0.5));

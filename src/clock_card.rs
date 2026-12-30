@@ -157,9 +157,13 @@ impl Card for Date {
         let height = lines.len() as f32 * font * CONDENSED;
         ui.clock_surface(card, area);
         let body = ui.clock_title(card, area, size, height, height);
+        // Some languages have high marks, but nothing leaves the card.
+        let spare = 0.3 * font;
+        let end = (body.y + body.h + spare).min(area.y + area.h - BORDER / 2.0);
+        let body = Rect { y: body.y - spare, h: end - body.y + spare, ..body };
         let mut canvas = Canvas::default();
         for (index, line) in lines.iter().enumerate() {
-            let y = (index as f32 + 0.5) * font * CONDENSED;
+            let y = spare + (index as f32 + 0.5) * font * CONDENSED;
             canvas.text(line, body.w / 2.0, y, font, ui.palette.text, true, Align::Center);
         }
         ui.drawing(body, canvas);
@@ -285,7 +289,8 @@ impl Builder<'_> {
         if clock_text::has_date(card) {
             let font = size.pick(12.0, 16.0, 24.0);
             for (index, line) in clock_text::date(store, card, now).split('\n').enumerate() {
-                let place = Rect { y: area.y + height + 4.0 + index as f32 * 1.1 * font, h: 1.1 * font, ..area };
+                // The marks of Thai letters need more than the line.
+                let place = Rect { y: area.y + height + 4.0 + index as f32 * 1.1 * font - 0.3 * font, h: 1.7 * font, ..area };
                 self.marquee(line, place, font, color.with_alpha(0.8), Face::Regular, 10.0);
             }
         }
@@ -470,7 +475,10 @@ mod tests {
         let view = Builder::new(&Store::new("de"), 400.0, true, NOW).view(&section);
         let (surface, title, body) = (&view.items[0], &view.items[1], &view.items[2]);
         assert_eq!(surface.h, 56.0);
-        assert!(title.h < 16.8 && body.h < 48.0 && (title.h + 6.0 + body.h - 42.0).abs() < 0.1);
+        // The date has some space above it for high marks.
+        let date = body.h - 6.0;
+        assert!(title.h < 16.8 && date < 48.0 && body.y + body.h <= surface.y + surface.h);
+        assert!(((body.y + 6.0) - (title.y + title.h) - 6.0).abs() < 0.1);
     }
 
     #[test]

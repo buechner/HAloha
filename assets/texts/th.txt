@@ -1,0 +1,226 @@
+activate กระตุ้น
+ago.day.-1 เมื่อวาน
+ago.day.-2 เมื่อวานซืน
+ago.day.0 วันนี้
+ago.day.1 พรุ่งนี้
+ago.day.2 มะรืนนี้
+ago.day.next.x ในอีก {n} วัน
+ago.day.past.x {n} วันที่ผ่านมา
+ago.hour.0 ชั่วโมงนี้
+ago.hour.next.x ในอีก {n} ชั่วโมง
+ago.hour.past.x {n} ชั่วโมงที่ผ่านมา
+ago.minute.0 นาทีนี้
+ago.minute.next.x ในอีก {n} นาที
+ago.minute.past.x {n} นาทีที่ผ่านมา
+ago.month.-1 เดือนที่แล้ว
+ago.month.0 เดือนนี้
+ago.month.1 เดือนหน้า
+ago.month.next.x ในอีก {n} เดือน
+ago.month.past.x {n} เดือนที่ผ่านมา
+ago.second.0 ขณะนี้
+ago.second.next.x ในอีก {n} วินาที
+ago.second.past.x {n} วินาทีที่ผ่านมา
+ago.week.-1 สัปดาห์ที่แล้ว
+ago.week.0 สัปดาห์นี้
+ago.week.1 สัปดาห์หน้า
+ago.week.next.x ในอีก {n} สัปดาห์
+ago.week.past.x {n} สัปดาห์ที่ผ่านมา
+ago.year.-1 ปีที่แล้ว
+ago.year.0 ปีนี้
+ago.year.1 ปีหน้า
+ago.year.next.x ในอีก {n} ปี
+ago.year.past.x {n} ปีที่แล้ว
+ago_short.day.-1 เมื่อวาน
+ago_short.day.-2 เมื่อวานซืน
+ago_short.day.0 วันนี้
+ago_short.day.1 พรุ่งนี้
+ago_short.day.2 มะรืนนี้
+ago_short.day.next.x ใน {n} วัน
+ago_short.day.past.x {n} วันที่แล้ว
+ago_short.hour.0 ชั่วโมงนี้
+ago_short.hour.next.x ใน {n} ชม.
+ago_short.hour.past.x {n} ชม. ที่แล้ว
+ago_short.minute.0 นาทีนี้
+ago_short.minute.next.x ใน {n} นาที
+ago_short.minute.past.x {n} นาทีที่แล้ว
+ago_short.month.-1 เดือนที่แล้ว
+ago_short.month.0 เดือนนี้
+ago_short.month.1 เดือนหน้า
+ago_short.month.next.x ใน {n} เดือน
+ago_short.month.past.x {n} เดือนที่แล้ว
+ago_short.second.0 ขณะนี้
+ago_short.second.next.x ใน {n} วินาที
+ago_short.second.past.x {n} วินาทีที่แล้ว
+ago_short.week.-1 สัปดาห์ที่แล้ว
+ago_short.week.0 สัปดาห์นี้
+ago_short.week.1 สัปดาห์หน้า
+ago_short.week.next.x ใน {n} สัปดาห์
+ago_short.week.past.x {n} สัปดาห์ที่แล้ว
+ago_short.year.-1 ปีที่แล้ว
+ago_short.year.0 ปีนี้
+ago_short.year.1 ปีหน้า
+ago_short.year.next.x ใน {n} ปี
+ago_short.year.past.x {n} ปีที่แล้ว
+all_day ตลอดวัน
+am AM
+area_not_found ไม่พบพื้นที่
+arm_away ล็อคแบบออกข้างนอก
+arm_custom_bypass ปล่อยผ่านตามที่กำหนด
+arm_home ล็อคแบบอยู่บ้าน
+arm_night เฝ้ายามกลางคืน
+badge.armed เปิดการป้องกัน
+badge.arming กำลังเปิดการป้องกัน
+badge.disarmed ปลดการป้องกัน
+badge.pending ค้างอยู่
+badge.triggered ถูกทริกเกอร์
+badge.unavailable ไม่พร้อมใช้งาน
+badge.unknown ไม่ทราบสถานะ
+both.long {date} เวลา {time}
+both.short {date} {time}
+calendar.more +{count} เพิ่มเติม
+cancel ยกเลิก
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code รหัส
+currently ในขณะนี้
+date.long {d} {M} {y}
+date.medium {d} {B} {y}
+date.month {M} {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B}
+date.weekday {W}ที่ {d} {M}
+date.weekday_short {E} {d} {B}
+date.year พ.ศ. {y}
+disarm ปิดระบบสัญญาณกันขโมย
+discovered.count.x {count} devices to add
+distribution.classes All entities must have the same device class. Found:
+distribution.domains All entities must be from the same domain. Found:
+effect ลูกเล่น
+energy.battery แบตเตอรี่
+energy.gas แก๊ส
+energy.go_to_dashboard ไปที่แดชบอร์ดพลังงาน
+energy.grid กริด
+energy.last_365 365 วันที่ผ่านมา
+energy.next ต่อไป
+energy.other_devices.x {count} other devices
+energy.previous ก่อนหน้า
+energy.solar แสงอาทิตย์
+energy.this_month เดือนนี้
+energy.this_quarter ไตรมาสนี้
+energy.this_year ปีนี่
+energy.total_produced Total produced {num}
+energy.total_used Total {num}
+error เกิดข้อผิดพลาด
+event.delete_which คุณต้องการลบกิจกรรมใดบ้าง?
+event.end End:
+event.future กิจกรรมนี้และกิจกรรมในอนาคตทั้งหมด
+event.start Start:
+event.this เฉพาะกิจกรรมนี้เท่านั้น
+event.update_which คุณต้องการอัปเดตกิจกรรมใดบ้าง?
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+first_weekday sun
+half_days false
+hour.12 {i} {a}
+hour.24 {hh}
+last_triggered การทำงานครั้งล่าสุด
+loading_history กำลังโหลดประวัติการทำงาน…
+lock ล็อค
+log.devices_gone.x {count} devices used by this card no longer exist.
+mini.12 {E} {d} {i}:{min} {a}
+mini.24 {E} {d} {hh}:{min}
+more.details รายละเอียด
+names.B ม.ค.|ก.พ.|มี.ค.|เม.ย.|พ.ค.|มิ.ย.|ก.ค.|ส.ค.|ก.ย.|ต.ค.|พ.ย.|ธ.ค.
+names.E จันทร์|อังคาร|พุธ|พฤหัส|ศุกร์|เสาร์|อาทิตย์
+names.M มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม
+names.N จ|อ|พ|พฤ|ศ|ส|อา
+names.W วันจันทร์|วันอังคาร|วันพุธ|วันพฤหัสบดี|วันศุกร์|วันเสาร์|วันอาทิตย์
+never ไม่เคย
+no_events ไม่มีกิจกรรมที่จะแสดง
+no_history ไม่พบประวัติการทำงาน
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+overview ภาพรวม
+panel.calendar ปฏิทิน
+panel.config การตั้งค่า
+panel.energy พลังงาน
+panel.history ประวัติการทำงาน
+panel.home ภาพรวม
+panel.maintenance การซ่อมบำรุง
+panel.map แผนที่
+panel.profile ข้อมูลส่วนตัว
+panel.states ภาพรวม
+plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+press กด
+range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
+range.month {d:1}–{d:2} {B:2} {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2} {y:2}
+repairs.count.x {count} issues
+seconds.24 {h}:{min}:{sec}
+settings.automation ระบบการทำงานอัตโนมัติ
+settings.devices อุปกรณ์
+settings.integrations ตัวประสานงาน
+settings.script สคริปต์
+sound_mode โหมดเสียง
+source แหล่งที่มา
+style.full {W}ที่ {d} {M} พ.ศ. {y}
+style.long {d} {M} {y}
+style.medium {d} {B} {y}
+style.short {d}/{m}/{yy}
+summary.alarms.count.x {count} disarmed
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.x {count} low batteries
+summary.light.count.x {count} on
+summary.locks.count.x {count} unlocked
+summary.maintenance.none ทุกอย่างเรียบร้อยดี
+summary.media_players.count.x {count} playing
+summary.persons.count.x {count} people home
+summary.persons.none ไม่มีใครอยู่บ้าน
+summary.problems.count.x {count} problems
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.x {count} warnings
+sun.elevation มุมเงย
+sun.rising ขึ้นสู่ท้องฟ้าอีกครั้งใน
+sun.setting เปลี่ยนแปลงสถานะล่าสุด
+task.due Due date:
+time.24 {h}:{min}
+today วันนี้
+todo.remove Remove completed items?
+todo.remove.x {count} items will be permanently removed from the to-do list.
+todo_reorder จัดเรียงรายการ
+toggle.some.x {on_count} of {total_count} on
+tomorrow พรุ่งนี้
+unavailable ไม่พร้อมใช้งาน
+unit.day.x {n} วัน
+unit.hour.x {n} ชั่วโมง
+unit.minute.x {n} นาที
+unit.month.x {n} เดือน
+unit.second.x {n} วินาที
+unit.week.x {n} สัปดาห์
+unit.year.x {n} ปี
+units.2 {1} และ {2}
+units.3 {1} {2} และ {3}
+unknown ไม่ทราบสถานะ
+unlock ปลดล็อค
+updates.count.x {count} updates available
+wind.e ทิศตะวันออก
+wind.ene ทิศอีสานเฉียงตะวันออก
+wind.ese ทิศอาคเนย์เฉียงตะวันออก
+wind.n ทิศเหนือ
+wind.ne ทิศตะวันออกเฉียงเหนือ
+wind.nne ทิศอีสานเฉียงเหนือ
+wind.nnw ทิศพายัพเฉียงเหนือ
+wind.nw ทิศตะวันตกเฉียงเหนือ
+wind.s ทิศใต้
+wind.se ทิศตะวันออกเฉียงใต้
+wind.sse ทิศอาคเนย์เฉียงใต้
+wind.ssw ทิศตะวันตกเฉียงใต้ค่อนใต้
+wind.sw ทิศตะวันตกเฉียงใต้
+wind.w ทิศตะวันตก
+wind.wnw ทิศพายัพเฉียงตะวันตก
+wind.wsw ทิศตะวันตกเฉียงใต้ค่อนตะวันตก
+year.shift 543
+yesterday เมื่อวานนี้

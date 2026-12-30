@@ -169,6 +169,7 @@ date.numeric {y}-{mm}-{dd}
 date.short {mm}-{dd}
 date.weekday {M1} {d} d., {W}
 date.weekday_short {mm}-{dd}, {E}
+date.year {y}
 day Diena
 delete Ištrinti
 disarm Išjungti

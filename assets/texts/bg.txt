@@ -133,6 +133,7 @@ date.numeric {d}.{mm}.{y} г.
 date.short {d}.{mm}
 date.weekday {W}, {d} {M}
 date.weekday_short {E}, {d}.{mm}
+date.year {y} г.
 day Ден
 delete Изтриване
 disarm Дезактивирaне

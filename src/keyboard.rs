@@ -101,7 +101,8 @@ mod tests {
     /// Whoever sees a word should be able to write it.
     #[test]
     fn every_language_has_its_letters() {
-        for language in texts::languages().filter(|l| *l != "vi") {
+        let bundled = |file| !crate::letters::foreign(texts::find(file, "names.M").unwrap());
+        for language in texts::languages().filter(|l| *l != "vi" && bundled(texts::of(l).unwrap())) {
             let file = texts::of(language).unwrap();
             let Layout { rows, more } = layout(language);
             let known: String = rows.concat() + &more.concat() + &ENGLISH.concat();

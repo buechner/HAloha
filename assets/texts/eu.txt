@@ -141,6 +141,7 @@ date.numeric {y}/{m}/{d}
 date.short {B} {d}(a)
 date.weekday {M} {d}(a), {W}
 date.weekday_short {B} {d}(a), {E}
+date.year {y}
 day Eguna
 delete Ezabatu
 disarm Desarmatua

@@ -34,6 +34,7 @@ HAloha is not affiliated with Home Assistant or the Open Home Foundation.
   in the days of a month, and `assets/texts/` has three texts of each of its languages.
 - **Unicode CLDR** 48 (https://cldr.unicode.org), Unicode License V3 (`LICENSE-UNICODE.txt`).
   `assets/texts/` has its names of months and days, formats of dates and numbers, and plurals.
+  The program also has the dictionaries of Unicode ICU, which find the words in Chinese, Japanese and Thai texts.
 - **rrule.js** 2.8.1 (https://github.com/jkbrzt/rrule), BSD 3-Clause License
   (`LICENSE-BSD-rrule.md`). `src/calendar.rs` ports how it describes repeating events.
 - **Material Design Icons** 7.4.47 by Pictogrammers

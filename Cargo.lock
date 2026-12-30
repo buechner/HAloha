@@ -1503,6 +1503,7 @@ dependencies = [
  "chrono",
  "futures-util",
  "image",
+ "parley",
  "png",
  "pulldown-cmark",
  "regex-lite",
@@ -1517,6 +1518,7 @@ dependencies = [
  "toml",
  "ttf-parser",
  "tz-rs",
+ "unicode-segmentation",
  "ureq",
 ]
 

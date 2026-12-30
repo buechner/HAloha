@@ -10,6 +10,8 @@ anyhow = "1"
 chrono = "0.4"
 futures-util = "0.3"
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+# The version that Slint uses, with the words of languages without spaces.
+parley = { version = "0.12", default-features = false, features = ["complex-scripts"] }
 png = "0.18"
 pulldown-cmark = { version = "0.13", default-features = false }
 regex-lite = "0.1"
@@ -17,12 +19,13 @@ resvg = { version = "0.49", default-features = false, features = ["raster-images
 rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
-slint = { version = "1.19", default-features = false, features = ["compat-1-18", "std", "renderer-software"] }
+slint = { version = "1.19", default-features = false, features = ["compat-1-18", "std", "renderer-software", "unstable-fontique-012"] }
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 tokio-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
 toml = "1"
 ttf-parser = "0.25"
 tz-rs = "0.7"
+unicode-segmentation = "1"
 ureq = { version = "3", default-features = false, features = ["platform-verifier", "rustls-no-provider"] }
 
 [build-dependencies]

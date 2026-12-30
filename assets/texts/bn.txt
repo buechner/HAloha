@@ -1,0 +1,272 @@
+activate সক্রিয় করুন
+ago.day.-1 গতকাল
+ago.day.-2 গত পরশু
+ago.day.0 আজ
+ago.day.1 আগামীকাল
+ago.day.2 আগামী পরশু
+ago.day.next.o {n} দিনের মধ্যে
+ago.day.next.x {n} দিনের মধ্যে
+ago.day.past.o {n} দিন আগে
+ago.day.past.x {n} দিন আগে
+ago.hour.0 এই ঘণ্টায়
+ago.hour.next.o {n} ঘণ্টায়
+ago.hour.next.x {n} ঘণ্টায়
+ago.hour.past.o {n} ঘণ্টা আগে
+ago.hour.past.x {n} ঘণ্টা আগে
+ago.minute.0 এই মিনিট
+ago.minute.next.o {n} মিনিটে
+ago.minute.next.x {n} মিনিটে
+ago.minute.past.o {n} মিনিট আগে
+ago.minute.past.x {n} মিনিট আগে
+ago.month.-1 গত মাস
+ago.month.0 এই মাস
+ago.month.1 পরের মাস
+ago.month.next.o {n} মাসে
+ago.month.next.x {n} মাসে
+ago.month.past.o {n} মাস আগে
+ago.month.past.x {n} মাস আগে
+ago.second.0 এখন
+ago.second.next.o {n} সেকেন্ডে
+ago.second.next.x {n} সেকেন্ডে
+ago.second.past.o {n} সেকেন্ড আগে
+ago.second.past.x {n} সেকেন্ড পূর্বে
+ago.week.-1 গত সপ্তাহ
+ago.week.0 এই সপ্তাহ
+ago.week.1 পরের সপ্তাহ
+ago.week.next.o {n} সপ্তাহে
+ago.week.next.x {n} সপ্তাহে
+ago.week.past.o {n} সপ্তাহ আগে
+ago.week.past.x {n} সপ্তাহ আগে
+ago.year.-1 গত বছর
+ago.year.0 এই বছর
+ago.year.1 পরের বছর
+ago.year.next.o {n} বছরে
+ago.year.next.x {n} বছরে
+ago.year.past.o {n} বছর পূর্বে
+ago.year.past.x {n} বছর পূর্বে
+ago_short.day.-1 গতকাল
+ago_short.day.-2 গত পরশু
+ago_short.day.0 আজ
+ago_short.day.1 আগামীকাল
+ago_short.day.2 আগামী পরশু
+ago_short.day.next.o {n} দিনের মধ্যে
+ago_short.day.next.x {n} দিনের মধ্যে
+ago_short.day.past.o {n} দিন আগে
+ago_short.day.past.x {n} দিন আগে
+ago_short.hour.0 এই ঘণ্টায়
+ago_short.hour.next.o {n} ঘণ্টায়
+ago_short.hour.next.x {n} ঘণ্টায়
+ago_short.hour.past.o {n} ঘণ্টা আগে
+ago_short.hour.past.x {n} ঘণ্টা আগে
+ago_short.minute.0 এই মিনিট
+ago_short.minute.next.o {n} মিনিটে
+ago_short.minute.next.x {n} মিনিটে
+ago_short.minute.past.o {n} মিনিট আগে
+ago_short.minute.past.x {n} মিনিট আগে
+ago_short.month.-1 গত মাস
+ago_short.month.0 এই মাস
+ago_short.month.1 পরের মাস
+ago_short.month.next.o {n} মাসে
+ago_short.month.next.x {n} মাসে
+ago_short.month.past.o {n} মাস আগে
+ago_short.month.past.x {n} মাস আগে
+ago_short.second.0 এখন
+ago_short.second.next.o {n} সেকেন্ডে
+ago_short.second.next.x {n} সেকেন্ডে
+ago_short.second.past.o {n} সেকেন্ড আগে
+ago_short.second.past.x {n} সেকেন্ড আগে
+ago_short.week.-1 গত সপ্তাহ
+ago_short.week.0 এই সপ্তাহ
+ago_short.week.1 পরের সপ্তাহ
+ago_short.week.next.o {n} সপ্তাহে
+ago_short.week.next.x {n} সপ্তাহে
+ago_short.week.past.o {n} সপ্তাহ আগে
+ago_short.week.past.x {n} সপ্তাহ আগে
+ago_short.year.-1 গত বছর
+ago_short.year.0 এই বছর
+ago_short.year.1 পরের বছর
+ago_short.year.next.o {n} বছরে
+ago_short.year.next.x {n} বছরে
+ago_short.year.past.o {n} বছর পূর্বে
+ago_short.year.past.x {n} বছর পূর্বে
+all_day সারাদিন
+am AM
+arm_away বাইরে সক্রিয় করুন
+arm_custom_bypass কাস্টম বাইপাস
+arm_home বাড়িতে সক্রিয় করুন
+arm_night রাতে সক্রিয় করুন
+badge.armed সশস্ত্র
+badge.arming সক্রিয় হচ্ছে
+badge.disarmed নিরস্ত্র
+badge.home বাড়ি
+badge.not_home বাইরে
+badge.pending অপেক্ষা
+badge.triggered ট্রিগ
+badge.unavailable অনুপলব্ধ
+badge.unknown অজানা
+both.long {date} এ {time}
+both.short {date}, {time}
+calendar.more +অন্যান্য {count}
+cancel বাতিল করুন
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code কোড
+current_temperature {name}-এর বর্তমান তাপমাত্রা
+currently বর্তমানে
+date.long {d} {M}, {y}
+date.medium {d} {B1}, {y}
+date.month {M} {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B1}
+date.weekday {W} {d} {M}
+date.weekday_short {E} {d} {B1}
+date.year {y}
+day দিন
+delete মুছুন
+digits ০
+disarm নিষ্ক্রিয় করুন
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
+distribution.classes All entities must have the same device class. Found:
+distribution.domains All entities must be from the same domain. Found:
+door_done সম্পন্ন হয়েছে
+effect এফেক্ট
+energy.now এখন
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.select নির্বাচন করুন
+energy.this_month এই মাস
+energy.this_quarter এই ত্রৈমাসিক
+energy.this_year এই বছর
+energy.total_produced Total produced {num}
+energy.total_used Total {num}
+error ত্রুটি
+event.end End:
+event.future এটি এবং ভবিষ্যতের সকল ইভেন্ট
+event.start Start:
+event.this শুধুমাত্র এই ইভেন্ট
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+field.area এলাকা
+first_weekday sun
+half_days false
+high উচ্চ
+hour.12 {i} {a}
+hour.24 {hh}
+last_triggered সর্বশেষ ট্রিগার হয়েছে
+lock লক করুন
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+low নিম্ন
+mini.12 {d} {E}, {i}:{min} {a}
+mini.24 {d} {E}, {hh}:{min}
+more.details বিস্তারিত
+more.history ইতিহাস
+more.last_changed সর্বশেষ পরিবর্তিত
+more.last_updated সর্বশেষ আপডেট করা
+names.B জানু|ফেব|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্ট|অক্টো|নভেম্বর|ডিসে
+names.B1 জানু|ফেব|মার্চ|এপ্রি|মে|জুন|জুল|আগ|সেপ|অক্টো|নভে|ডিসে
+names.E সোম|মঙ্গল|বুধ|বৃহস্পতি|শুক্র|শনি|রবি
+names.M জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর
+names.N সো|ম|বু|বৃ|শু|শ|র
+names.W সোমবার|মঙ্গলবার|বুধবার|বৃহস্পতিবার|শুক্রবার|শনিবার|রবিবার
+never কখনো না
+night রাত
+no_events কোনো ইভেন্ট নেই
+no_history কোনো অবস্থার ইতিহাস পাওয়া যায়নি।
+not_found সত্তা খুঁজে পাওয়া যায়নি
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+number.pairs true
+overview ওভারভিউ
+panel.calendar ক্যালেন্ডার
+panel.energy শক্তি
+panel.history ইতিহাস
+panel.home ওভারভিউ
+panel.logbook লগবুক
+panel.map মানচিত্র
+panel.media_browser মিডিয়া
+panel.profile প্রোফাইল
+panel.states ওভারভিউ
+plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+range {d:1} {B1:1}, {y:1} – {d:2} {B1:2}, {y:2}
+range.month {d:1}–{d:2} {B1:2}, {y:2}
+range.year {d:1} {B1:1} – {d:2} {B1:2}, {y:2}
+remote.activity বর্তমান কার্যকলাপ
+repairs.count.o {count} issue
+repairs.count.x {count} issues
+run চালান
+seconds.24 {hh}:{min}:{sec}
+set_date তারিখ সেট করুন
+settings.automation অটোমেশন
+settings.devices ডিভাইস
+settings.entities সত্তাসমূহ
+settings.integrations ইন্টিগ্রেশন
+settings.scene দৃশ্য
+settings.script স্ক্রিপ্ট
+sound_mode সাউন্ড মোড
+source উৎস
+style.full {W}, {d} {M}, {y}
+style.long {d} {M}, {y}
+style.medium {d} {B1}, {y}
+style.short {d}/{m}/{yy}
+summary.alarms.count.o {count} disarmed
+summary.alarms.count.x {count} disarmed
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.light.count.o {count} on
+summary.light.count.x {count} on
+summary.light.none সব বন্ধ
+summary.locks.count.o {count} unlocked
+summary.locks.count.x {count} unlocked
+summary.media_players.count.o {count} playing
+summary.media_players.count.x {count} playing
+summary.media_players.none কোনো মিডিয়া চলছে না
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.security.none সব নিরাপদ
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
+sun.elevation উচ্চতা
+sun.rising উদিত হচ্ছে
+sun.setting অস্তগামী
+target_humidity {name}-এর লক্ষ্য আর্দ্রতা
+target_temperature {name}-এর লক্ষ্য তাপমাত্রা
+target_temperature_mode {name}-এর লক্ষ্য তাপমাত্রা {mode}
+task.due Due date:
+time.24 {hh}:{min}
+todo.remove Remove completed items?
+todo.remove.o {count} item will be permanently removed from the to-do list.
+todo.remove.x {count} items will be permanently removed from the to-do list.
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
+unavailable পাওয়া যাচ্ছে না
+unit.day.o {n} দিন
+unit.day.x {n} দিন
+unit.hour.o {n} ঘণ্টা
+unit.hour.x {n} ঘণ্টা
+unit.minute.o {n} মিনিট
+unit.minute.x {n} মিনিট
+unit.month.o {n} মাস
+unit.month.x {n} মাস
+unit.second.o {n} সেকেন্ড
+unit.second.x {n} সেকেন্ড
+unit.week.o {n} সপ্তাহ
+unit.week.x {n} সপ্তাহ
+unit.year.o {n} বছর
+unit.year.x {n} বছর
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
+unknown অজানা
+unlock আনলক করুন
+updates.count.o {count} update available
+updates.count.x {count} updates available

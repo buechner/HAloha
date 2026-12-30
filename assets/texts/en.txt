@@ -136,6 +136,7 @@ date.numeric {m}/{d}/{y}
 date.short {B} {d}
 date.weekday {W}, {M} {d}
 date.weekday_short {E}, {B} {d}
+date.year {y}
 day Day
 delete Delete
 disarm Disarm

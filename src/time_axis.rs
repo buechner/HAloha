@@ -182,10 +182,10 @@ pub fn parted_ticks(store: &Store, start: f64, end: f64, days: f64, whole: f64, 
         .filter_map(|(at, level)| {
             let time = DateTime::from_timestamp(at as i64, 0)?.with_timezone(&Local);
             let (text, bold) = if period == "year" {
-                (time.year().to_string(), false)
+                (format::year(store, time.date_naive()), false)
             } else if months || days > 88.0 {
                 let first = time.month() == 1;
-                (format::month(store, &time, first), first)
+                (format::month(store, time.date_naive(), first), first)
             } else if days > 7.0 {
                 (format::short_date(store, &time), time.day() == 1)
             } else if days > 2.0 {

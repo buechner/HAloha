@@ -8,6 +8,7 @@ use crate::condition;
 use crate::css::{self, Style};
 use crate::format;
 use crate::grid::Rect;
+use crate::letters;
 use crate::pictures::{self, CAMERA_STREAM, Request};
 use crate::store::{Entity, domain};
 use crate::{Item, Kind};
@@ -60,9 +61,11 @@ fn two_lines(text: &str, size: f32, width: f32) -> Vec<String> {
         return vec![text.to_string()];
     }
     let mut first = String::new();
-    for word in text.split(' ') {
-        let longer = if first.is_empty() { word.to_string() } else { format!("{first} {word}") };
-        if !first.is_empty() && text_width(&longer, size, false) > width {
+    let foreign = letters::foreign(text);
+    let words: Vec<&str> = if foreign { letters::parts(text) } else { text.split(' ').collect() };
+    for word in words {
+        let longer = if first.is_empty() || foreign { format!("{first}{word}") } else { format!("{first} {word}") };
+        if !first.is_empty() && text_width(longer.trim_end(), size, false) > width {
             break;
         }
         first = longer;

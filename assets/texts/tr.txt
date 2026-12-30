@@ -141,6 +141,7 @@ date.numeric {dd}.{mm}.{y}
 date.short {d} {B}
 date.weekday {d} {M} {W}
 date.weekday_short {d} {B} {E}
+date.year {y}
 day Gün
 delete Sil
 disarm Etkisiz hale getir

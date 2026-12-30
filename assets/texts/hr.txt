@@ -155,6 +155,7 @@ date.numeric {dd}. {mm}. {y}.
 date.short {d}. {B}
 date.weekday {W}, {d}. {M1}
 date.weekday_short {E}, {d}. {B}
+date.year {y}.
 day Dan
 delete Izbrisati
 disarm Deaktiviraj

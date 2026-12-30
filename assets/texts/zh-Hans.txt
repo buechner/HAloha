@@ -1,0 +1,484 @@
+activate 激活
+ago.day.-1 昨天
+ago.day.-2 前天
+ago.day.0 今天
+ago.day.1 明天
+ago.day.2 后天
+ago.day.next.x {n}天后
+ago.day.past.x {n}天前
+ago.hour.0 这一时间 / 此时
+ago.hour.next.x {n}小时后
+ago.hour.past.x {n}小时前
+ago.minute.0 此刻
+ago.minute.next.x {n}分钟后
+ago.minute.past.x {n}分钟前
+ago.month.-1 上个月
+ago.month.0 本月
+ago.month.1 下个月
+ago.month.next.x {n}个月后
+ago.month.past.x {n}个月前
+ago.second.0 现在
+ago.second.next.x {n}秒钟后
+ago.second.past.x {n}秒钟前
+ago.week.-1 上周
+ago.week.0 本周
+ago.week.1 下周
+ago.week.next.x {n}周后
+ago.week.past.x {n}周前
+ago.year.-1 去年
+ago.year.0 今年
+ago.year.1 明年
+ago.year.next.x {n}年后
+ago.year.past.x {n}年前
+ago_short.day.-1 昨天
+ago_short.day.-2 前天
+ago_short.day.0 今天
+ago_short.day.1 明天
+ago_short.day.2 后天
+ago_short.day.next.x {n}天后
+ago_short.day.past.x {n}天前
+ago_short.hour.0 这一时间 / 此时
+ago_short.hour.next.x {n}小时后
+ago_short.hour.past.x {n}小时前
+ago_short.minute.0 此刻
+ago_short.minute.next.x {n}分钟后
+ago_short.minute.past.x {n}分钟前
+ago_short.month.-1 上个月
+ago_short.month.0 本月
+ago_short.month.1 下个月
+ago_short.month.next.x {n}个月后
+ago_short.month.past.x {n}个月前
+ago_short.second.0 现在
+ago_short.second.next.x {n}秒后
+ago_short.second.past.x {n}秒前
+ago_short.week.-1 上周
+ago_short.week.0 本周
+ago_short.week.1 下周
+ago_short.week.next.x {n}周后
+ago_short.week.past.x {n}周前
+ago_short.year.-1 去年
+ago_short.year.0 今年
+ago_short.year.1 明年
+ago_short.year.next.x {n}年后
+ago_short.year.past.x {n}年前
+all_day 全天
+am 上午
+area_not_found 未找到区域。
+arm 警戒
+arm_away 离家警戒
+arm_custom_bypass 自定义旁路
+arm_home 在家警戒
+arm_night 夜间警戒
+arm_vacation 度假警戒
+attribute.assumed_state 假定状态
+attribute.attribution 署名
+attribute.device_class 设备类别
+attribute.entity_picture 实体图片
+attribute.friendly_name 昵称
+attribute.icon 图标
+attribute.supported_features 支持的功能
+attribute.unit_of_measurement 度量单位
+automation.trigger 运行动作
+badge.armed 警戒
+badge.arming 准备
+badge.disarmed 撤防
+badge.home 在家
+badge.not_home 离家
+badge.pending 待定
+badge.triggered 触发
+badge.unavailable 不可用
+badge.unknown 未知
+both.long {date} {time}
+both.short {date} {time}
+calendar.failed 无法加载此日历的事件
+calendar.more 另外 {count} 个
+calendar.none 未来 7 天内无事件
+calendar.upcoming 即将发生事件
+cancel 取消
+cancel_all 全部取消
+choose_dashboard 选择一个仪表盘
+clock.12 {a}{i}:{min}
+clock.24 {hh}:{min}
+code 代码
+counter.decrement 减少
+counter.increment 增加
+counter.reset 重置
+current_humidity {name}当前湿度
+current_temperature {name} 当前温度
+currently 当前
+date.long {y}年{m}月{d}日
+date.medium {y}年{m}月{d}日
+date.month {y}年{m}月
+date.numeric {y}/{m}/{d}
+date.short {m}月{d}日
+date.weekday {m}月{d}日{W}
+date.weekday_short {m}月{d}日{E}
+date.year {y}年
+day 白天
+delete 删除
+disarm 撤防
+discovered 已发现设备
+discovered.count.x {count} 个设备可添加
+discovered.none 没有可添加的设备
+distribution.classes 所有实体必须具有相同的设备类别。现有：
+distribution.domains 所有实体必须来自同一域。现有：
+distribution.empty 添加要在分布图表中显示的实体
+distribution.no_data 没有数据可供显示。所有实体均已隐藏或值为零。
+door_confirm 确认打开吗？
+door_done 完成
+door_open 开门
+duration 时长
+effect 灯效
+empty_value （空值）
+energy.all_exported 总输出能源：{value} 千瓦时
+energy.all_imported 宗输入能源：{value} 千瓦时
+energy.balance 电网能量平衡
+energy.battery 电池
+energy.battery_total 电池合计
+energy.carbon 低碳电力消耗
+energy.carbon_info 此卡片展示了您家消耗的电力中，有多少是由太阳能、风能和核能等非化石燃料产生的。数值越高，效果越好！
+energy.carbon_unknown 无法计算消耗的低碳电力
+energy.charged 已充电 {name}
+energy.combine 合并源
+energy.consumed {name} 消耗
+energy.cost 费用
+energy.discharged 已放电 {name}
+energy.energy 用电量
+energy.exported 已输出 {name}
+energy.forecast {name}预测
+energy.gas 燃气
+energy.gas_total 燃气总计
+energy.go_to_dashboard 前往能源仪表盘
+energy.grid 电网
+energy.grid_total 电网合计
+energy.imported 已输入 {name}
+energy.last_12_months 最近 12 个月
+energy.last_30 最近 30 天
+energy.last_365 过去 365 天
+energy.last_7 最近 7 天
+energy.loading 加载中…
+energy.low_carbon 低碳
+energy.net_exported 净输出能源：{value} 千瓦时
+energy.net_from_grid 净电网输入量
+energy.net_imported 净输入能源：{value} 千瓦时
+energy.net_to_grid 净输出电网量
+energy.neutral_info 此卡片可指示您的电网能源使用情况。
+energy.next 前进
+energy.no_data 没有可显示的数据。设置新的设备后，新数据最长需要 2 小时才能同步到能源仪表盘。
+energy.no_data_period 在此期间没有数据。
+energy.no_solar 未产出任何太阳能
+energy.now 现在
+energy.other 其它
+energy.other_devices.x {count} other devices
+energy.over_reported 多报的用电量
+energy.power_used 消耗
+energy.previous 后退
+energy.production {name}产出
+energy.select 选定
+energy.solar 太阳能
+energy.solar_total 光伏发电总量
+energy.solar_used 自消耗太阳能
+energy.solar_used_info 此卡片指出产出的太阳能有多少被家里使用而不是输出给电网。
+energy.solar_used_unknown 无法计算自消耗的太阳能
+energy.source 数据源
+energy.sufficiency 自给率
+energy.sufficiency_info 此卡片显示您家消耗的电力有多少来源于现场储能发电设备（例如太阳能电池板或电池）。
+energy.sufficiency_unknown 无法计算自给率
+energy.sum 总量
+energy.this_month 本月
+energy.this_quarter 本季
+energy.this_week 本周
+energy.this_year 今年
+energy.total_costs 总费用
+energy.total_produced 总产量 {num}
+energy.total_used 总量 {num}
+energy.untracked 未追踪
+energy.untracked_use 未追踪消耗
+energy.usage 用电量
+energy.water 自来水
+energy.water_total 自来水总量
+energy.yesterday 昨天
+error 错误
+event.add 添加事件
+event.adjusted 已调整事件的结束时间，以防止时长为负
+event.all_day 全天
+event.calendar 日历
+event.confirm 更新
+event.delete 删除事件
+event.delete_one 您确定要删除此事件吗？
+event.delete_which 您想删除哪些事件 ？
+event.duration 事件的时长无效。请检查开始和结束日期。
+event.edit 编辑事件
+event.end 结束:
+event.future 本次及今后所有事件
+event.location 位置
+event.save 保存事件
+event.start 开始:
+event.this 仅限本次事件
+event.title 概述
+event.update 更新事件
+event.update_which 您想更新哪些事件 ？
+events_failed 无法检索日历的事件
+exact.12 {a}{i}:{min}:{sec}
+exact.24 {hh}:{min}:{sec}
+field.area 区域
+field.entity 选择一个实体
+first_weekday mon
+half_days false
+high 高
+hour.12 {a}{i}时
+hour.24 {hh}时
+installing 正在安装
+last_triggered 上次触发
+legend.less 更少
+legend.more 更多
+loading_history 正在加载状态历史…
+loading_statistics 正在加载统计项…
+lock 锁定
+log.activated 已激活
+log.by 由 {name}
+log.by_automation 由自动化： {name}
+log.by_script 由脚本： {name}
+log.by_state 由状态变化： {name}
+log.command_sent 命令已发送
+log.detected 已检测到
+log.devices_gone.x {count} 个设备已不存在。
+log.empty 未发现任何活动。
+log.event_detected 检测到事件
+log.manual_event 收到手动事件
+log.no_cause 未记录此项活动的原因。
+log.pressed 已按下
+log.ran 运行
+log.responded 已响应
+log.scanned 已扫描
+log.scheduled 已安排
+log.sent 已发送
+log.spoke 已播报
+log.starting Home Assistant 启动中
+log.stopping Home Assistant 停止中
+log.transcribed 已转录
+log.triggered 被触发
+log.updated 已更新
+log.via 通过 {name}
+low 低
+mini.12 {d}日{E} {a}{i}:{min}
+mini.24 {d}日{E} {hh}:{min}
+more.aggregate 5 分钟汇总
+more.attributes 属性
+more.details 详情
+more.entity 实体
+more.history 历史
+more.last_changed 上次变化
+more.last_updated 上次更新
+more.logbook 活动
+more.state 状态
+names.B 1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月
+names.E 周一|周二|周三|周四|周五|周六|周日
+names.M 一月|二月|三月|四月|五月|六月|七月|八月|九月|十月|十一月|十二月
+names.N 一|二|三|四|五|六|日
+names.W 星期一|星期二|星期三|星期四|星期五|星期六|星期日
+never 从未
+night 夜间
+no_events 没有事件显示
+no_forecast 暂无预测数据
+no_history 没有找到历史状态。
+no_statistics 未找到统计项。
+none 无
+not_found 未找到实体
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+open 开启
+overview 概览
+panel.apps 应用
+panel.calendar 日历
+panel.climate 空调
+panel.config 设置
+panel.demo 演示
+panel.energy 能源
+panel.history 历史
+panel.home 概览
+panel.light 灯光
+panel.logbook 活动
+panel.maintenance 维护
+panel.map 地图
+panel.media_browser 媒体
+panel.profile 用户资料
+panel.security 安全
+panel.states 概览
+panel.todo 待办事项清单
+plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm 下午
+presets 预设
+press 按下
+range {y:1}/{m:1}/{d:1} – {y:2}/{m:2}/{d:2}
+range.month {y:1}/{m:1}/{d:1} – {y:2}/{m:2}/{d:2}
+range.year {y:1}/{m:1}/{d:1} – {y:2}/{m:2}/{d:2}
+remote.activity 当前活动
+repairs 修复
+repairs.count.x {count} 个问题
+repairs.none 没有问题
+repeat 重复
+repeat.after 指定次数后结束
+repeat.count 重复次数
+repeat.daily 每天
+repeat.days 天
+repeat.end 结束
+repeat.interval 重复周期
+repeat.last 结束日期
+repeat.monthly 每月
+repeat.months 月
+repeat.never 永不结束
+repeat.none 不重复
+repeat.on 每月重复
+repeat.times 次总计出现
+repeat.until 指定日期结束
+repeat.weekly 每周
+repeat.weeks 周
+repeat.yearly 每年
+rule.and 和
+rule.day 天
+rule.days 天
+rule.every 每
+rule.for 持续
+rule.in 在
+rule.last 最近
+rule.month 月
+rule.months 月
+rule.on 在
+rule.on_the 在
+rule.time 次
+rule.times 次
+rule.until 直到
+rule.week 周
+rule.weekday 工作日
+rule.weekdays 工作日
+rule.weeks 周
+rule.year 年
+rule.years 年
+run 运行
+script.fields 运行脚本
+script.idle 空闲
+script.parallel {active} 正在运行...
+script.queued {queued}已排队
+script.running 正在运行...
+seconds.24 {h}:{min}:{sec}
+set_date 设置日期
+settings.automation 自动化
+settings.devices 设备
+settings.entities 实体
+settings.integrations 集成
+settings.scene 场景
+settings.script 脚本
+settings.tools 工具
+sound_mode 声音模式
+source 来源
+source_history 来源：历史
+source_stats 来源：长期统计数据
+statistic.change 变化值
+statistic.max 最大值
+statistic.mean 平均值
+statistic.min 最小值
+statistic.state 状态值
+statistic.sum 总和值
+style.full {y}年{m}月{d}日{W}
+style.long {y}年{m}月{d}日
+style.medium {y}年{m}月{d}日
+style.short {y}/{m}/{d}
+summary.alarms.count.x {count} 个已撤防
+summary.alerts 警报
+summary.alerts.count.x {count} 个活跃警报
+summary.batteries.count.x {count} 个电池电量不足
+summary.energy 今日能源
+summary.light.count.x {count} 个打开
+summary.light.none 全部关闭
+summary.locks.count.x {count} 个已解锁
+summary.maintenance.none 全部良好
+summary.media_players 媒体播放器
+summary.media_players.count.x {count} 项正在播放
+summary.media_players.none 没有播放媒体
+summary.persons 人体存在
+summary.persons.count.x {count} 个人在家
+summary.persons.none 家中无人
+summary.problems.count.x {count} 个问题
+summary.security.none 全部安全
+summary.unavailable.count.x {count} 个设备不可用
+summary.warnings.count.x {count} 个警告
+sun.azimuth 方位角
+sun.elevation 高度角
+sun.rising 日出
+sun.setting 日落
+target 目标
+target_humidity {name} 目标湿度
+target_temperature {name} 目标温度
+target_temperature_mode {name} 目标温度 {mode}
+task.delete 删除项目
+task.description 描述
+task.due 截止日期:
+task.edit 编辑项目
+task.name 任务名称
+task.pick 选择日期
+task.question 您想要删除此项目吗？
+task.required 未填写所有必填项
+task.save 保存项目
+tentative 暂定
+time.24 {h}:{min}
+timer.finish 完成
+timer.pause 暂停
+timer.set 设置
+timer.start 启动
+today 今天
+todo.remove 清除已完成项目吗？
+todo.remove.x {count} 个项目将从待办事项中永久删除。
+todo_add 添加项目
+todo_clear 清除已完成项目
+todo_empty 您还没有待办事项！
+todo_no_status 无状态
+todo_open 进行中
+todo_reorder 重新排列项目
+todo_reorder_end 退出排序模式
+toggle.all 全部开启
+toggle.none 全部关闭
+toggle.some.x {total_count} 中 {on_count} 个开启
+tomorrow 明天
+unavailable 不可用
+unit.day.x {n}天
+unit.hour.x {n}小时
+unit.minute.x {n}分钟
+unit.month.x {n}个月
+unit.second.x {n}秒钟
+unit.week.x {n}周
+unit.year.x {n}年
+units.2 {1}{2}
+units.3 {1}{2}{3}
+unknown 未知
+unlock 解锁
+update.announcement 阅读发行说明
+update.automatic 此项目的自动更新已启用，因此无法跳过。您可以立即安装此更新，或者等待 Home Assistant 自动更新。
+update.backup 创建备份
+update.clear 清除已跳过的更新
+update.install 更新
+update.keep_backup 保留上个版本的备份
+update.restore 轻松还原到版本 {version}
+update.skip 跳过此版本
+updates 更新
+updates.count.x {count} 个可用更新
+updates.none 已是最新
+wind.e 东
+wind.ene 东北偏东
+wind.ese 东南偏东
+wind.n 北
+wind.ne 东北
+wind.nne 东北偏北
+wind.nnw 西北偏北
+wind.nw 西北
+wind.s 南
+wind.se 东南
+wind.sse 东南偏南
+wind.ssw 西南偏南
+wind.sw 西南
+wind.w 西
+wind.wnw 西北偏西
+wind.wsw 西南偏西
+yesterday 昨天

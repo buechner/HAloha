@@ -272,19 +272,19 @@ export component DialView inherits Rectangle {
         }
         if dial.big == "" && dial.has-value: BigNumber {
             x: (parent.width - self.width) / 2; y: labelled ? line + gap : 0px;
-            whole: root.whole(value); decimals: root.decimals(value); unit: dial.unit; below: dial.unit-below; size: number-size;
+            whole: Theme.digits(root.whole(value)); decimals: Theme.digits(root.decimals(value)); unit: dial.unit; below: dial.unit-below; size: number-size;
         }
         if dial.big == "" && dial.dual: Rectangle {
             property <length> space: size < 190px ? 8px : size < 250px ? 16px : 24px;
             x: (parent.width - self.width) / 2; y: labelled ? line + gap : 0px;
             width: one.width + space + two.width; height: middle;
             one := BigNumber {
-                x: 0; whole: root.whole(low); decimals: root.decimals(low); unit: dial.unit; below: dial.unit-below; size: number-size;
+                x: 0; whole: Theme.digits(root.whole(low)); decimals: Theme.digits(root.decimals(low)); unit: dial.unit; below: dial.unit-below; size: number-size;
                 strength: selected == 2 ? 1 : 0.7;
                 TouchArea { clicked => { root.selected = 2; } }
             }
             two := BigNumber {
-                x: one.width + space; whole: root.whole(high); decimals: root.decimals(high); unit: dial.unit; below: dial.unit-below; size: number-size;
+                x: one.width + space; whole: Theme.digits(root.whole(high)); decimals: Theme.digits(root.decimals(high)); unit: dial.unit; below: dial.unit-below; size: number-size;
                 strength: selected == 3 ? 1 : 0.7;
                 TouchArea { clicked => { root.selected = 3; } }
             }

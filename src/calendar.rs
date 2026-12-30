@@ -351,7 +351,7 @@ impl Shown {
     pub fn title(&self, store: &Store, today: NaiveDate) -> String {
         let day = self.day.unwrap_or(today);
         match self.mode {
-            Mode::Month => format!("{} {}", format::month_name(store, day), day.year()),
+            Mode::Month => format::month(store, day, true),
             Mode::Day => format::long_date(store, day),
             Mode::List => format::date_range(store, day, day.checked_add_days(Days::new(6)).unwrap_or(day)),
         }

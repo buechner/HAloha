@@ -1,0 +1,504 @@
+activate Ակտիվացնել
+ago.day.-1 երեկ
+ago.day.-2 նախանցյալ օրը
+ago.day.0 այսօր
+ago.day.1 վաղը
+ago.day.2 վաղը չէ մյուս օրը
+ago.day.next.o {n} օրից
+ago.day.next.x {n} օրից
+ago.day.past.o {n} օր առաջ
+ago.day.past.x {n} օր առաջ
+ago.hour.0 այս ժամին
+ago.hour.next.o {n} ժամից
+ago.hour.next.x {n} ժամից
+ago.hour.past.o {n} ժամ առաջ
+ago.hour.past.x {n} ժամ առաջ
+ago.minute.0 այս րոպեին
+ago.minute.next.o {n} րոպեից
+ago.minute.next.x {n} րոպեից
+ago.minute.past.o {n} րոպե առաջ
+ago.minute.past.x {n} րոպե առաջ
+ago.month.-1 նախորդ ամիս
+ago.month.0 այս ամիս
+ago.month.1 հաջորդ ամիս
+ago.month.next.o {n} ամսից
+ago.month.next.x {n} ամսից
+ago.month.past.o {n} ամիս առաջ
+ago.month.past.x {n} ամիս առաջ
+ago.second.0 հիմա
+ago.second.next.o {n} վայրկյանից
+ago.second.next.x {n} վայրկյանից
+ago.second.past.o {n} վայրկյան առաջ
+ago.second.past.x {n} վայրկյան առաջ
+ago.week.-1 նախորդ շաբաթ
+ago.week.0 այս շաբաթ
+ago.week.1 հաջորդ շաբաթ
+ago.week.next.o {n} շաբաթից
+ago.week.next.x {n} շաբաթից
+ago.week.past.o {n} շաբաթ առաջ
+ago.week.past.x {n} շաբաթ առաջ
+ago.year.-1 նախորդ տարի
+ago.year.0 այս տարի
+ago.year.1 հաջորդ տարի
+ago.year.next.o {n} տարուց
+ago.year.next.x {n} տարուց
+ago.year.past.o {n} տարի առաջ
+ago.year.past.x {n} տարի առաջ
+ago_short.day.-1 երեկ
+ago_short.day.-2 երեկ չէ առաջի օրը
+ago_short.day.0 այսօր
+ago_short.day.1 վաղը
+ago_short.day.2 վաղը չէ մյուս օրը
+ago_short.day.next.o {n} օրից
+ago_short.day.next.x {n} օրից
+ago_short.day.past.o {n} օր առաջ
+ago_short.day.past.x {n} օր առաջ
+ago_short.hour.0 այս ժամին
+ago_short.hour.next.o {n} ժ-ից
+ago_short.hour.next.x {n} ժ-ից
+ago_short.hour.past.o {n} ժ առաջ
+ago_short.hour.past.x {n} ժ առաջ
+ago_short.minute.0 այս րոպեին
+ago_short.minute.next.o {n} ր-ից
+ago_short.minute.next.x {n} ր-ից
+ago_short.minute.past.o {n} ր առաջ
+ago_short.minute.past.x {n} ր առաջ
+ago_short.month.-1 նախորդ ամիս
+ago_short.month.0 այս ամիս
+ago_short.month.1 հաջորդ ամիս
+ago_short.month.next.o {n} ամսից
+ago_short.month.next.x {n} ամսից
+ago_short.month.past.o {n} ամիս առաջ
+ago_short.month.past.x {n} ամիս առաջ
+ago_short.second.0 հիմա
+ago_short.second.next.o {n} վրկ-ից
+ago_short.second.next.x {n} վրկ-ից
+ago_short.second.past.o {n} վրկ առաջ
+ago_short.second.past.x {n} վրկ առաջ
+ago_short.week.-1 նախորդ շաբաթ
+ago_short.week.0 այս շաբաթ
+ago_short.week.1 հաջորդ շաբաթ
+ago_short.week.next.o {n} շաբ-ից
+ago_short.week.next.x {n} շաբ-ից
+ago_short.week.past.o {n} շաբ առաջ
+ago_short.week.past.x {n} շաբ առաջ
+ago_short.year.-1 նախորդ տարի
+ago_short.year.0 այս տարի
+ago_short.year.1 հաջորդ տարի
+ago_short.year.next.o {n} տարուց
+ago_short.year.next.x {n} տարուց
+ago_short.year.past.o {n} տ առաջ
+ago_short.year.past.x {n} տ առաջ
+am AM
+area_not_found Տարածքը չի գտնվել։
+arm Պահպանության դնել
+arm_away Պահպանության դնել (բացակա)
+arm_custom_bypass Անհատական
+arm_home Պահպանության դնել (տանը)
+arm_night Պահպանության դնել (գիշեր)
+arm_vacation Պահպանության դնել (արձակուրդ)
+attribute.assumed_state Ենթադրյալ վիճակ
+attribute.attribution Տվյալների աղբյուր
+attribute.device_class Սարքի դաս
+attribute.entity_picture Տարրի պատկեր
+attribute.friendly_name Ցուցադրվող անուն
+attribute.icon Պատկերակ
+attribute.supported_features Աջակցվող գործառույթներ
+attribute.unit_of_measurement Չափման միավոր
+automation.trigger Կատարել գործողությունները
+badge.armed Պահպ.
+badge.arming Դրվում
+badge.disarmed Հանված
+badge.home Տանը
+badge.not_home Բացակա
+badge.pending Սպաս.
+badge.triggered Տագնապ
+badge.unavailable Անհաս.
+badge.unknown Անհ.
+both.long {date}, {time}
+both.short {date}, {time}
+cancel Չեղարկել
+cancel_all Չեղարկել բոլորը
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code Կոդ
+counter.decrement Նվազեցնել
+counter.increment Ավելացնել
+counter.reset Զրոյացնել
+current_humidity {name}՝ ընթացիկ խոնավություն
+current_temperature {name}՝ ընթացիկ ջերմաստիճան
+currently Հիմա
+date.long {d} {M1}, {y} թ.
+date.medium {d} {B}, {y} թ.
+date.month {y} թ․ {M}
+date.numeric {dd}.{mm}.{y}
+date.short {d} {B}
+date.weekday {M1} {d}, {W}
+date.weekday_short {B} {d}, {E}
+date.year {y}
+day Ցերեկ
+delete Ջնջել
+disarm Հանել պահպանությունից
+discovered Գտնված սարքեր
+discovered.count.o {count} սարք՝ ավելացնելու համար
+discovered.count.x {count} սարք՝ ավելացնելու համար
+discovered.none Ավելացնելու սարքեր չկան
+distribution.classes Բոլոր տարրերը պետք է ունենան սարքի նույն դասը։ Գտնվել է՝
+distribution.domains Բոլոր տարրերը պետք է լինեն նույն դոմենից։ Գտնվել է՝
+distribution.empty Ավելացրեք տարրեր՝ բաշխման գրաֆիկում ցույց տալու համար
+distribution.no_data Ցույց տալու տվյալներ չկան։ Բոլոր տարրերը թաքցված են կամ ունեն զրոյական արժեք։
+door_confirm Իսկապե՞ս բացել
+door_done Պատրաստ է
+door_open Բացել դուռը
+duration Տևողություն
+effect Էֆեկտ
+empty_value (դատարկ արժեք)
+energy.all_exported Ցանց տրված ընդհանուր էներգիա՝ {value} kWh
+energy.all_imported Ցանցից ստացված ընդհանուր էներգիա՝ {value} kWh
+energy.balance Ցանցի էներգետիկ հաշվեկշիռ
+energy.battery Մարտկոց
+energy.battery_total Մարտկոց՝ ընդամենը
+energy.carbon Սպառված ցածր ածխածնային էլեկտրաէներգիա
+energy.carbon_info Այս քարտը ցույց է տալիս, թե ձեր տան սպառած էլեկտրաէներգիայի որ մասն է արտադրվել առանց հանածո վառելիքի (արևային, քամու և ատոմային էներգիա)։ Որքան բարձր, այնքան լավ։
+energy.carbon_unknown Չհաջողվեց հաշվել սպառված ցածր ածխածնային էլեկտրաէներգիան
+energy.charged {name}՝ լիցքավորված
+energy.consumed {name}՝ սպառված
+energy.cost Արժեք
+energy.discharged {name}՝ լիցքաթափված
+energy.energy Էներգիա
+energy.exported {name}՝ ցանց տրված
+energy.forecast Կանխատեսում՝ {name}
+energy.gas Գազ
+energy.gas_total Գազ՝ ընդամենը
+energy.go_to_dashboard Անցնել էներգիայի վահանակ
+energy.grid Ցանց
+energy.grid_total Ցանց՝ ընդամենը
+energy.imported {name}՝ ցանցից ստացված
+energy.last_12_months Վերջին 12 ամիսը
+energy.last_30 Վերջին 30 օրը
+energy.last_365 Վերջին 365 օրը
+energy.last_7 Վերջին 7 օրը
+energy.loading Բեռնվում է…
+energy.low_carbon Ցածր ածխածնային
+energy.net_exported Զուտ տրված էներգիա՝ {value} kWh
+energy.net_from_grid Ցանցից ստացված զուտ էներգիա
+energy.net_imported Զուտ ստացված էներգիա՝ {value} kWh
+energy.net_to_grid Ցանց տրված զուտ էներգիա
+energy.neutral_info Այս քարտը ցույց է տալիս ցանցից էներգիայի օգտագործումը։
+energy.next Հաջորդ
+energy.no_data Ցույց տալու տվյալներ չկան։ Էներգիայի վահանակը կարգավորելուց հետո նոր տվյալների հայտնվելը կարող է տևել մինչև 2 ժամ։
+energy.no_data_period Այս ժամանակահատվածի համար տվյալներ չկան։
+energy.no_solar Դուք արևային էներգիա չեք արտադրել
+energy.now Հիմա
+energy.other Այլ
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.over_reported Ավել հաշվառված սպառում
+energy.power_used Սպառում
+energy.previous Նախորդ
+energy.production Արտադրություն՝ {name}
+energy.select Ընտրել
+energy.solar Արևային
+energy.solar_total Արևային՝ ընդամենը
+energy.solar_used Սեփական սպառման արևային էներգիա
+energy.solar_used_info Այս քարտը ցույց է տալիս, թե ձեր արտադրած արևային էներգիայի որ մասն է օգտագործել ձեր տունը՝ ցանց տալու փոխարեն։
+energy.solar_used_unknown Չհաջողվեց հաշվել սեփական սպառման արևային էներգիան
+energy.source Աղբյուր
+energy.sufficiency Ինքնաբավություն
+energy.sufficiency_info Այս քարտը ցույց է տալիս, թե ձեր տան սպառած էլեկտրաէներգիայի որ մասն է ստացվել տեղում գտնվող աղբյուրներից (օրինակ՝ արևային վահանակներից կամ մարտկոցներից)։
+energy.sufficiency_unknown Չհաջողվեց հաշվել ինքնաբավությունը
+energy.sum Ընդամենը
+energy.this_month Այս ամիս
+energy.this_quarter Այս եռամսյակ
+energy.this_week Այս շաբաթ
+energy.this_year Այս տարի
+energy.total_costs Ընդհանուր արժեք
+energy.total_produced Ընդամենը արտադրված՝ {num}
+energy.total_used Ընդամենը {num}
+energy.untracked չհաշվառված
+energy.untracked_use Չհաշվառված սպառում
+energy.usage Էներգիա
+energy.water Ջուր
+energy.water_total Ջուր՝ ընդամենը
+energy.yesterday Երեկ
+error Սխալ
+event.add Ավելացնել իրադարձություն
+event.adjusted Իրադարձության ավարտը փոխվեց, որ տևողությունը բացասական չլինի
+event.all_day Ամբողջ օրը
+event.calendar Օրացույց
+event.confirm Թարմացնել
+event.delete Ջնջել իրադարձությունը
+event.delete_one Ջնջե՞լ այս իրադարձությունը։
+event.delete_which Ո՞ր իրադարձությունները ջնջել։
+event.duration Իրադարձության տևողությունն անվավեր է։ Ստուգեք սկզբի և ավարտի ամսաթվերը։
+event.edit Խմբագրել իրադարձությունը
+event.end Ավարտ:
+event.future Այս և բոլոր հաջորդ իրադարձությունները
+event.location Վայր
+event.save Պահպանել իրադարձությունը
+event.start Սկիզբ:
+event.this Միայն այս իրադարձությունը
+event.title Վերնագիր
+event.update Թարմացնել իրադարձությունը
+event.update_which Ո՞ր իրադարձությունները թարմացնել։
+events_failed Չհաջողվեց ստանալ օրացույցների իրադարձությունները
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+field.area Տարածք
+field.entity Ընտրեք տարր
+first_weekday mon
+half_days false
+high վերին
+hour.12 {i} {a}
+hour.24 {hh}
+installing Տեղադրվում է
+last_triggered Վերջին գործարկում
+legend.less Ավելի քիչ
+legend.more Ավելին
+loading_history Վիճակների պատմությունը բեռնվում է…
+loading_statistics Վիճակագրությունը բեռնվում է…
+lock Կողպել
+log.activated Ակտիվացվեց
+log.by Կատարել է՝ {name}
+log.by_automation Ավտոմատացում՝ {name}
+log.by_script Սկրիպտ՝ {name}
+log.by_state Վիճակի փոփոխություն՝ {name}
+log.command_sent Հրամանն ուղարկվեց
+log.detected Հայտնաբերվեց
+log.devices_gone.o Այս քարտի օգտագործած սարքն այլևս գոյություն չունի։
+log.devices_gone.x Այս քարտի օգտագործած {count} սարք այլևս գոյություն չունեն։
+log.empty Իրադարձություններ չեն գտնվել։
+log.event_detected Իրադարձություն է հայտնաբերվել
+log.manual_event Իրադարձություն
+log.no_cause Այս իրադարձության պատճառը չի գրանցվել։
+log.pressed Սեղմվեց
+log.ran Կատարվեց
+log.responded Պատասխանեց
+log.scanned Սկանավորվեց
+log.scheduled Ըստ ժամանակացույցի
+log.sent Ուղարկվեց
+log.spoke Արտասանեց
+log.starting Home Assistant-ը գործարկվում է
+log.stopping Home Assistant-ը կանգնում է
+log.transcribed Վերածվեց տեքստի
+log.triggered Գործարկվեց
+log.updated Թարմացվեց
+log.via Միջոցով՝ {name}
+low ստորին
+mini.12 {d}, {E}, {i}:{min} {a}
+mini.24 {d}, {E}, {hh}:{min}
+more.aggregate Միջինացված՝ 5 րոպեով
+more.attributes Հատկանիշներ
+more.details Մանրամասներ
+more.entity Տարր
+more.history Պատմություն
+more.last_changed Վերջին փոփոխություն
+more.last_updated Վերջին թարմացում
+more.logbook Իրադարձությունների մատյան
+more.state Վիճակ
+names.B հնվ|փտվ|մրտ|ապր|մյս|հնս|հլս|օգս|սեպ|հոկ|նոյ|դեկ
+names.E երկ|երք|չրք|հնգ|ուր|շբթ|կիր
+names.M հունվար|փետրվար|մարտ|ապրիլ|մայիս|հունիս|հուլիս|օգոստոս|սեպտեմբեր|հոկտեմբեր|նոյեմբեր|դեկտեմբեր
+names.M1 հունվարի|փետրվարի|մարտի|ապրիլի|մայիսի|հունիսի|հուլիսի|օգոստոսի|սեպտեմբերի|հոկտեմբերի|նոյեմբերի|դեկտեմբերի
+names.N Ե|Ե|Չ|Հ|Ո|Շ|Կ
+names.W երկուշաբթի|երեքշաբթի|չորեքշաբթի|հինգշաբթի|ուրբաթ|շաբաթ|կիրակի
+never Երբեք
+night Գիշեր
+no_history Վիճակների պատմություն չի գտնվել։
+no_statistics Վիճակագրություն չի գտնվել։
+none Չկա
+not_found Տարրը չի գտնվել
+number.decimal ,
+number.from 5
+number.group  
+number.minus -
+open Բացել
+overview Ընդհանուր տեսք
+panel.apps Հավելվածներ
+panel.calendar Օրացույց
+panel.climate Կլիմա
+panel.config Կարգավորումներ
+panel.demo Դեմո
+panel.energy Էներգիա
+panel.history Պատմություն
+panel.home Ընդհանուր տեսք
+panel.light Լույսեր
+panel.logbook Իրադարձությունների մատյան
+panel.maintenance Սպասարկում
+panel.map Քարտեզ
+panel.media_browser Մեդիա
+panel.profile Պրոֆիլ
+panel.security Անվտանգություն
+panel.states Ընդհանուր տեսք
+panel.todo Անելիքներ
+plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+presets Նախադրումներ
+press Սեղմել
+range {dd:1} {B:1}, {y:1} թ․ – {dd:2} {B:2}, {y:2} թ.
+range.month {dd:1}–{dd:2} {B:2}, {y:2} թ.
+range.year {dd:1} {B:1} – {dd:2} {B:2}, {y:2} թ.
+remote.activity Ընթացիկ ակտիվություն
+repairs Ուղղումներ
+repairs.count.o {count} խնդիր
+repairs.count.x {count} խնդիր
+repairs.none Խնդիրներ չկան
+repeat Կրկնություն
+repeat.after Կրկնություններից հետո
+repeat.count Ավարտել
+repeat.daily Ամեն օր
+repeat.days օր
+repeat.end Ավարտ
+repeat.interval Կրկնության միջակայք
+repeat.last Ավարտել ամսաթվին
+repeat.monthly Ամեն ամիս
+repeat.months ամիս
+repeat.never Երբեք
+repeat.none Առանց կրկնության
+repeat.on Կրկնել ամսական
+repeat.times կրկնությունից հետո
+repeat.until Ամսաթվին
+repeat.weekly Ամեն շաբաթ
+repeat.weeks շաբաթ
+repeat.yearly Ամեն տարի
+rule.and և
+rule.day օր
+rule.days օր
+rule.every յուրաքանչյուր
+rule.for ընդամենը
+rule.in ամսին՝
+rule.last վերջին
+rule.month ամիս
+rule.months ամիս
+rule.on օրը՝
+rule.on_the ամսվա
+rule.time անգամ
+rule.times անգամ
+rule.until մինչև
+rule.week շաբաթ
+rule.weekday աշխատանքային օր
+rule.weekdays աշխատանքային օրեր
+rule.weeks շաբաթ
+rule.year տարի
+rule.years տարի
+run Գործարկել
+script.fields Գործարկել սկրիպտը
+script.idle Պարապ
+script.parallel Աշխատում է՝ {active}…
+script.queued Հերթում՝ {queued}
+script.running Աշխատում է…
+seconds.24 {h}:{min}:{sec}
+set_date Սահմանել ամսաթիվը
+settings.devices Սարքեր
+settings.integrations Ինտեգրում
+sound_mode Ձայնի ռեժիմ
+source Աղբյուր
+source_history Աղբյուր՝ պատմություն
+source_stats Աղբյուր՝ երկարաժամկետ վիճակագրություն
+statistic.change փոփոխություն
+statistic.max առավելագույն
+statistic.mean միջին
+statistic.min նվազագույն
+statistic.state վիճակ
+statistic.sum գումար
+style.full {y} թ. {M1} {d}, {W}
+style.long {dd} {M1}, {y} թ.
+style.medium {dd} {B}, {y} թ.
+style.short {dd}.{mm}.{yy}
+summary.alarms.count.o {count} պահպանությունից հանված
+summary.alarms.count.x {count} պահպանությունից հանված
+summary.alerts Ահազանգեր
+summary.alerts.count.o {count} ակտիվ ահազանգ
+summary.alerts.count.x {count} ակտիվ ահազանգ
+summary.batteries.count.o {count} թույլ մարտկոց
+summary.batteries.count.x {count} թույլ մարտկոց
+summary.energy Այսօրվա էներգիա
+summary.light.count.o {count} միացված
+summary.light.count.x {count} միացված
+summary.light.none Բոլորն անջատված են
+summary.locks.count.o {count} ապակողպված
+summary.locks.count.x {count} ապակողպված
+summary.maintenance.none Ամեն ինչ կարգին է
+summary.media_players Մեդիա նվագարկիչներ
+summary.media_players.count.o {count} նվագարկվում է
+summary.media_players.count.x {count} նվագարկվում է
+summary.media_players.none Ոչինչ չի նվագարկվում
+summary.persons Ներկայություն
+summary.persons.count.o {count} մարդ տանը
+summary.persons.count.x {count} մարդ տանը
+summary.persons.none Տանը ոչ ոք չկա
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.security.none Ամեն ինչ ապահով է
+summary.unavailable.count.o {count} անհասանելի սարք
+summary.unavailable.count.x {count} անհասանելի սարք
+summary.warnings.count.o {count} նախազգուշացում
+summary.warnings.count.x {count} նախազգուշացում
+sun.azimuth Ազիմուտ
+sun.elevation Բարձրություն
+sun.rising Արևածագ
+sun.setting Մայրամուտ
+target Նպատակային
+target_humidity {name}՝ նպատակային խոնավություն
+target_temperature {name}՝ նպատակային ջերմաստիճան
+target_temperature_mode {name}՝ {mode} նպատակային ջերմաստիճան
+task.delete Ջնջել անելիքը
+task.description Նկարագրություն
+task.due Վերջնաժամկետ:
+task.edit Խմբագրել անելիքը
+task.name Առաջադրանքի անուն
+task.pick Ընտրել ամսաթիվը
+task.question Ջնջե՞լ այս անելիքը։
+task.required Ոչ բոլոր պարտադիր դաշտերն են լրացված
+task.save Պահպանել անելիքը
+tentative Նախնական
+time.24 {h}:{min}
+timer.finish Ավարտել
+timer.pause Դադարեցնել
+timer.set Սահմանել
+timer.start Սկսել
+todo.remove Հեռացնե՞լ կատարվածները
+todo.remove.o {count} անելիք ընդմիշտ կհեռացվի ցուցակից։
+todo.remove.x {count} անելիք ընդմիշտ կհեռացվի ցուցակից։
+todo_add Ավելացնել անելիք
+todo_clear Հեռացնել կատարվածները
+todo_empty Անելիքներ չունեք։
+todo_no_status Առանց կարգավիճակի
+todo_open Ակտիվ
+todo_reorder Դասավորել
+todo_reorder_end Դուրս գալ դասավորման ռեժիմից
+toggle.all Բոլորը միացված են
+toggle.none Բոլորն անջատված են
+toggle.some.o {on_count}/{total_count} միացված
+toggle.some.x {on_count}/{total_count} միացված
+unavailable Անհասանելի
+unit.day.o {n} օր
+unit.day.x {n} օր
+unit.hour.o {n} ժամ
+unit.hour.x {n} ժամ
+unit.minute.o {n} րոպե
+unit.minute.x {n} րոպե
+unit.month.o {n} ամիս
+unit.month.x {n} ամիս
+unit.second.o {n} վայրկյան
+unit.second.x {n} վայրկյան
+unit.week.o {n} շաբաթ
+unit.week.x {n} շաբաթ
+unit.year.o {n} տարի
+unit.year.x {n} տարի
+units.2 {1} և {2}
+units.3 {1}, {2} և {3}
+unknown Անհայտ
+unlock Ապակողպել
+update.announcement Կարդալ թողարկման հայտարարությունը
+update.automatic Այս տարրի համար միացված է ավտոմատ թարմացումը, ուստի բաց թողնելը հնարավոր չէ։ Կարող եք տեղադրել թարմացումը հիմա կամ սպասել, որ Home Assistant-ը դա անի ավտոմատ։
+update.backup Ստեղծել պահուստային պատճեն
+update.clear Չեղարկել բաց թողնելը
+update.install Թարմացնել
+update.keep_backup Պահել նախորդ տարբերակի պահուստային պատճենը
+update.restore Որ հեշտությամբ վերադառնաք {version} տարբերակին
+update.skip Բաց թողնել
+updates Թարմացումներ
+updates.count.o {count} հասանելի թարմացում
+updates.count.x {count} հասանելի թարմացում
+updates.none Վերջին տարբերակն է

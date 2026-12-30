@@ -1,6 +1,7 @@
 //! Shapes and texts at fixed positions, for cards that are drawings.
 
 use crate::color::Rgb;
+use crate::letters;
 use crate::features::Press;
 use crate::grid::Rect;
 use crate::{Hit, Label, Picture, Shades, Shape};
@@ -84,7 +85,15 @@ static FACES: LazyLock<[ttf_parser::Face; 7]> = LazyLock::new(|| {
     fonts.map(|data| ttf_parser::Face::parse(data, 0).expect("bundled font"))
 });
 
+/// Whether the bundled fonts have a letter.
+pub(crate) fn is_bundled(letter: char) -> bool {
+    FACES[Face::Regular as usize].glyph_index(letter).is_some()
+}
+
 pub fn styled_width(text: &str, size: f32, face: Face) -> f32 {
+    if letters::foreign(text) {
+        return letters::width(text, size, face);
+    }
     let face = &FACES[face as usize];
     let em = f32::from(face.units_per_em());
     let units: f32 = text
@@ -115,6 +124,9 @@ pub fn wrap(text: &str, size: f32, width: f32) -> Vec<String> {
 }
 
 pub fn wrap_styled(text: &str, size: f32, width: f32, face: Face) -> Vec<String> {
+    if letters::foreign(text) {
+        return letters::wrap(text, width, |line| styled_width(line, size, face));
+    }
     let mut lines: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
         if let Some(line) = lines.last_mut() {
@@ -138,10 +150,8 @@ pub fn fit_styled(text: &str, size: f32, face: Face, width: f32) -> String {
     if styled_width(text, size, face) <= width {
         return text.to_string();
     }
-    let mut short = text.to_string();
-    while !short.is_empty() && styled_width(&short, size, face) + styled_width("…", size, face) > width {
-        short.pop();
-    }
+    let room = width - styled_width("…", size, face);
+    let short = letters::start(text, |short| styled_width(short, size, face) <= room);
     format!("{}…", short.trim_end())
 }
 

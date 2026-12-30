@@ -9,6 +9,7 @@ use crate::cards::{Actions, BORDER, Builder, ROW, TITLE, none, or};
 use crate::css;
 use crate::format;
 use crate::grid::Rect;
+use crate::letters;
 use crate::store::Feed;
 use pulldown_cmark::{Alignment, BlockQuoteKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd};
 use serde_json::{Value, json};
@@ -363,6 +364,8 @@ impl Look {
 enum Piece {
     Word(String, Look),
     Space(Look),
+    /// A place within a text where a line can end.
+    Joint,
     Break,
     Icon(String, Look),
     Check(bool),
@@ -749,7 +752,12 @@ impl Layout<'_, '_> {
                         if index > 0 && !matches!(out.last(), Some(Piece::Space(_)) | None) {
                             out.push(Piece::Space(look.clone()));
                         }
-                        if !word.is_empty() {
+                        if letters::foreign(word) {
+                            for (index, part) in letters::parts(word).into_iter().enumerate() {
+                                out.extend((index > 0).then_some(Piece::Joint));
+                                out.push(Piece::Word(part.to_string(), look.clone()));
+                            }
+                        } else if !word.is_empty() {
                             out.push(Piece::Word(word.to_string(), look.clone()));
                         }
                     }
@@ -793,14 +801,16 @@ impl Layout<'_, '_> {
                     groups.push(vec![piece]);
                     groups.push(vec![]);
                 }
+                Piece::Joint => groups.push(vec![]),
                 Piece::Word(text, look) if look.width(&text) > w => {
                     // A word that is wider than the card is broken anywhere.
                     let mut line = String::new();
-                    for c in text.chars() {
-                        line.push(c);
-                        if look.width(&line) > w && line.chars().count() > 1 {
-                            line.pop();
-                            groups.push(vec![Piece::Word(std::mem::replace(&mut line, c.to_string()), look.clone())]);
+                    for letter in letters::graphemes(&text) {
+                        let before = line.len();
+                        line.push_str(letter);
+                        if look.width(&line) > w && before > 0 {
+                            line.truncate(before);
+                            groups.push(vec![Piece::Word(std::mem::replace(&mut line, letter.to_string()), look.clone())]);
                         }
                     }
                     groups.push(vec![Piece::Word(line, look)]);
@@ -844,6 +854,7 @@ impl Layout<'_, '_> {
     }
 
     fn line(&mut self, mut pieces: Vec<Piece>, x: f32, y: f32, w: f32, base: &Look) -> f32 {
+        pieces.retain(|p| !matches!(p, Piece::Joint));
         while matches!(pieces.last(), Some(Piece::Space(_))) {
             pieces.pop();
         }
@@ -888,7 +899,7 @@ impl Layout<'_, '_> {
                     index += 1;
                     continue;
                 }
-                Piece::Break => {
+                Piece::Break | Piece::Joint => {
                     index += 1;
                     continue;
                 }
@@ -964,7 +975,7 @@ fn piece_width(piece: &Piece, before: Option<&Piece>, after: Option<&Piece>) -> 
     let (width, look) = match piece {
         Piece::Word(text, look) => (look.width(text), look),
         Piece::Space(look) => (look.width(" "), look),
-        Piece::Break => return 0.0,
+        Piece::Break | Piece::Joint => return 0.0,
         Piece::Icon(..) => return 24.0,
         Piece::Check(_) => return 16.0,
         Piece::Image { w, .. } => return *w,
@@ -980,6 +991,7 @@ fn extent(pieces: &[Piece]) -> (f32, f32) {
         let w = piece_width(piece, pieces.get(index.wrapping_sub(1)), pieces.get(index + 1));
         match piece {
             Piece::Break => (line, word) = (0.0, 0.0),
+            Piece::Joint => word = 0.0,
             Piece::Space(_) => {
                 line += w;
                 word = 0.0;
@@ -1090,7 +1102,7 @@ impl Builder<'_> {
             if let Some(last) = canvas.labels.last_mut() {
                 let room = area.x + area.w - last.x - styled_width("…", size, Face::Regular);
                 let mut short = last.text.to_string();
-                while styled_width(&short, last.size, Face::Regular) > room && short.pop().is_some() {}
+                while styled_width(&short, last.size, Face::Regular) > room && letters::shorten(&mut short) {}
                 last.text = format!("{}…", short.trim_end()).into();
             }
         }

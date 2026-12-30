@@ -8,6 +8,7 @@ use crate::color::{self, Rgb};
 use crate::dials::{self, Field};
 use crate::features::{self, Press, Spot};
 use crate::grid::Rect;
+use crate::letters;
 use crate::picture_cards::{COVER, Shown};
 use crate::store::{Entity, Feed};
 use crate::{css, format};
@@ -120,9 +121,7 @@ fn shorten(text: &str, size: f32, face: Face, spacing: f32, width: f32) -> Strin
     if spaced(&short, size, face, spacing) <= width {
         return short;
     }
-    while !short.is_empty() && spaced(&short, size, face, spacing) + spaced("…", size, face, spacing) > width {
-        short.pop();
-    }
+    while spaced(&short, size, face, spacing) + spaced("…", size, face, spacing) > width && letters::shorten(&mut short) {}
     format!("{}…", short.trim_end())
 }
 
@@ -130,6 +129,10 @@ fn shorten(text: &str, size: f32, face: Face, spacing: f32, width: f32) -> Strin
 fn lines(text: &str, size: f32, face: Face, spacing: f32, width: f32) -> Vec<String> {
     let mut out = vec![];
     for part in text.trim_end_matches('\n').split('\n') {
+        if letters::foreign(part) {
+            out.extend(letters::wrap(part, width, |line| spaced(line, size, face, spacing)));
+            continue;
+        }
         let mut line = String::new();
         for word in part.split_whitespace() {
             let longer = if line.is_empty() { word.to_string() } else { format!("{line} {word}") };
@@ -595,7 +598,7 @@ const COLOR: u8 = 2;
 fn light_state(ui: &Builder, entity: &Entity) -> String {
     let store = ui.context.store;
     match entity.attr_f64("brightness") {
-        Some(brightness) => format::with_unit(format!("{:.0}", (brightness * 100.0 / 255.0).round()), "%", &store.locale),
+        Some(brightness) => format::with_unit(format::rounded(brightness * 100.0 / 255.0, 0, 0, &store.locale), "%", &store.locale),
         None => format::state(store, entity),
     }
 }

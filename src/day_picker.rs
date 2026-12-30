@@ -103,8 +103,8 @@ impl DayPicker {
         PickerView {
             open: true,
             picked: self.day.map_or_else(|| format::text(store, "task.pick").into(), |day| format::medium_date(store, day)).into(),
-            year: self.day.map(|d| d.year().to_string()).unwrap_or_default().into(),
-            month: format!("{} {}", format::month_name(store, self.month), self.month.year()).into(),
+            year: self.day.map(|d| format::year(store, d)).unwrap_or_default().into(),
+            month: format::month(store, self.month, true).into(),
             clears: self.clears,
         }
     }
@@ -113,14 +113,14 @@ impl DayPicker {
     pub fn days(&self, store: &Store, today: NaiveDate) -> Vec<FormDay> {
         let first = self.first(store);
         let cell = |index| first + Days::new(index);
-        let names = (0..7).map(|i| format::weekday(store, cell(i).weekday()).chars().take(1).collect::<String>());
+        let names = (0..7).map(|i| format::weekday_letter(store, cell(i)));
         let names = names.map(|name| FormDay { text: name.into(), ..Default::default() });
         let days = (0..42).map(|i| {
             let day = cell(i);
             if day.month() != self.month.month() {
                 return FormDay::default();
             }
-            FormDay { text: day.day().to_string().into(), today: day == today, chosen: self.day == Some(day), off: !self.allows(day) }
+            FormDay { text: format::part_of_date(store, day.day()).into(), today: day == today, chosen: self.day == Some(day), off: !self.allows(day) }
         });
         names.chain(days).collect()
     }

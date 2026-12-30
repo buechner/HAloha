@@ -1,0 +1,492 @@
+activate 啟用
+ago.day.-1 昨天
+ago.day.-2 前天
+ago.day.0 今天
+ago.day.1 明天
+ago.day.2 後天
+ago.day.next.x {n} 天後
+ago.day.past.x {n} 天前
+ago.hour.0 這一小時
+ago.hour.next.x {n} 小時後
+ago.hour.past.x {n} 小時前
+ago.minute.0 這一分鐘
+ago.minute.next.x {n} 分鐘後
+ago.minute.past.x {n} 分鐘前
+ago.month.-1 上個月
+ago.month.0 本月
+ago.month.1 下個月
+ago.month.next.x {n} 個月後
+ago.month.past.x {n} 個月前
+ago.second.0 現在
+ago.second.next.x {n} 秒後
+ago.second.past.x {n} 秒前
+ago.week.-1 上週
+ago.week.0 本週
+ago.week.1 下週
+ago.week.next.x {n} 週後
+ago.week.past.x {n} 週前
+ago.year.-1 去年
+ago.year.0 今年
+ago.year.1 明年
+ago.year.next.x {n} 年後
+ago.year.past.x {n} 年前
+ago_short.day.-1 昨天
+ago_short.day.-2 前天
+ago_short.day.0 今天
+ago_short.day.1 明天
+ago_short.day.2 後天
+ago_short.day.next.x {n} 天後
+ago_short.day.past.x {n} 天前
+ago_short.hour.0 這一小時
+ago_short.hour.next.x {n} 小時後
+ago_short.hour.past.x {n} 小時前
+ago_short.minute.0 這一分鐘
+ago_short.minute.next.x {n} 分鐘後
+ago_short.minute.past.x {n} 分鐘前
+ago_short.month.-1 上個月
+ago_short.month.0 本月
+ago_short.month.1 下個月
+ago_short.month.next.x {n} 個月後
+ago_short.month.past.x {n} 個月前
+ago_short.second.0 現在
+ago_short.second.next.x {n} 秒後
+ago_short.second.past.x {n} 秒前
+ago_short.week.-1 上週
+ago_short.week.0 本週
+ago_short.week.1 下週
+ago_short.week.next.x {n} 週後
+ago_short.week.past.x {n} 週前
+ago_short.year.-1 去年
+ago_short.year.0 今年
+ago_short.year.1 明年
+ago_short.year.next.x {n} 年後
+ago_short.year.past.x {n} 年前
+all_day 整天
+am 上午
+area_not_found 找不到分區。
+arm 警戒
+arm_away 離家警戒
+arm_custom_bypass 警戒模式狀態
+arm_home 在家警戒
+arm_night 夜間警戒
+arm_vacation 度假警戒
+attribute.assumed_state 假設狀態
+attribute.attribution 歸屬
+attribute.device_class 裝置類別
+attribute.entity_picture 實體圖片
+attribute.friendly_name 顯示名稱
+attribute.icon 圖示
+attribute.supported_features 支援功能
+attribute.unit_of_measurement 測量單位
+automation.trigger 執行自動化
+badge.armed 已警戒
+badge.arming 開啟警戒中
+badge.disarmed 解除警戒
+badge.home 在家
+badge.not_home 離家
+badge.pending 等待中
+badge.triggered 觸發
+badge.unavailable 不可用
+badge.unknown 未知
+both.long {date} {time}
+both.short {date} {time}
+calendar.failed 無法載入此行事曆行程
+calendar.more +{count} 顯示更多
+calendar.none 未來 7 天內沒有行程
+calendar.upcoming 即將到來行程
+cancel 取消
+cancel_all 全部取消
+choose_dashboard 選擇儀表板
+clock.12 {a}{i}:{min}
+clock.24 {hh}:{min}
+code 密碼
+counter.decrement 遞減
+counter.increment 遞增
+counter.reset 重置
+current_humidity {name} 目前濕度
+current_temperature {name} 目前溫度
+currently 目前狀態
+date.long {y}年{m}月{d}日
+date.medium {y}年{m}月{d}日
+date.month {y}年{m}月
+date.numeric {y}/{m}/{d}
+date.short {m}月{d}日
+date.weekday {m}月{d}日{W}
+date.weekday_short {m}月{d}日{E}
+date.year {y}年
+day 白天
+delete 刪除
+disarm 解除警戒
+discovered 發現裝置
+discovered.count.x {count} 個新增的裝置
+discovered.none 沒有可新增的裝置
+distribution.classes 所有實體必須具有相同的裝置類別。已找到：
+distribution.domains 所有實體必須來自相同的實體類群。已找到：
+distribution.empty 新增要在分佈圖中顯示的實體
+distribution.no_data 沒有資料可顯示。所有實體均已隱藏或數值為零。
+door_confirm 確定開啟？
+door_done 完成
+door_open 打開門
+duration 持續時間
+effect 場景
+empty_value （空白數值）
+energy.all_exported 總輸出能源：{value} kWh
+energy.all_imported 總輸入能源：{value} kWh
+energy.balance 電網能源平衡
+energy.battery 電池
+energy.battery_total 總電池量
+energy.carbon 消耗的低碳電力
+energy.carbon_info 此面板顯示家庭所消耗的電力中有多少來自於非石化能源，例如太陽、風力發電及核能。數字越高越好！
+energy.carbon_unknown 消耗的低碳電力無法計算
+energy.charged {name} 已充電
+energy.combine 合併來源
+energy.consumed 已消耗 {name}
+energy.cost 成本
+energy.discharged {name} 已放電
+energy.energy 能源
+energy.exported {name} 已匯出
+energy.forecast 預估 {name}
+energy.gas 瓦斯
+energy.gas_total 瓦斯總量
+energy.go_to_dashboard 切換至能源面板
+energy.grid 電網
+energy.grid_total 總電網
+energy.imported {name} 已匯入
+energy.last_12_months 過去 12 個月
+energy.last_30 過去 30 天
+energy.last_365 過去 365 天
+energy.last_7 過去 7 天
+energy.loading 正在載入…
+energy.low_carbon 低碳
+energy.net_exported 淨輸出能源：{value} kWh
+energy.net_from_grid 從電網輸入淨能源
+energy.net_imported 淨輸入能源：{value} kWh
+energy.net_to_grid 淨輸出至電網能源
+energy.neutral_info 此面板顯示電網能源用量。
+energy.next 下一頁
+energy.no_data 無成本可顯示。於設定能源面板之後、最多可能需要 2 小時後才能接收到新資料。
+energy.no_data_period 此區段沒有任何資料。
+energy.no_solar 未生產任何太陽能
+energy.now 目前
+energy.other 其他
+energy.other_devices.x {count} 個其他裝置
+energy.over_reported 虛報消耗量
+energy.power_used 耗能
+energy.previous 上一頁
+energy.production 產量 {name}
+energy.select 選擇
+energy.solar 太陽能
+energy.solar_total 太陽能總量
+energy.solar_used 自身消耗太陽能
+energy.solar_used_info 此面板顯示家庭消耗多少自建設備生產的太陽能，而非輸出至電網。
+energy.solar_used_unknown 自身消耗太陽能無法計算
+energy.source 來源
+energy.sufficiency 自給額
+energy.sufficiency_info 此面板顯示家庭所消耗的電力中有多少來自於自建設備（例如太陽能或電池）。
+energy.sufficiency_unknown 自給額無法計算
+energy.sum 總計
+energy.this_month 本月
+energy.this_quarter 本季
+energy.this_week 本週
+energy.this_year 今年
+energy.total_costs 總成本
+energy.total_used 總{num}
+energy.untracked 未追蹤
+energy.untracked_use 未追蹤能耗
+energy.usage 能源
+energy.water 自來水
+energy.water_total 總用水
+energy.yesterday 昨天
+error 錯誤
+event.add 增加行程
+event.adjusted 持續時間無法為負、請調整結束時間
+event.all_day 整日
+event.calendar 行事曆
+event.confirm 更新
+event.delete 刪除行程
+event.delete_one 是否要刪除此行程？
+event.delete_which 想要刪除哪些行程？
+event.duration 行事曆持續時間無效，請檢查開始與結束日期。
+event.edit 編輯行程
+event.end 結束:
+event.future 此次與所有未來活動
+event.location 位置
+event.save 儲存行程
+event.start 開始:
+event.this 僅此活動
+event.title 摘要
+event.update 更新行程
+event.update_which 想要更新哪些行程？
+events_failed 無法搜尋行事曆事件
+exact.12 {a}{i}:{min}:{sec}
+exact.24 {hh}:{min}:{sec}
+field.area 分區
+field.entity 選擇實體
+first_weekday sun
+half_days true
+high 調高
+hour.12 {a}{i}時
+hour.24 {hh}時
+installing 正在安裝
+last_triggered 上次觸發
+legend.less 更少
+legend.more 更多
+loading_history 正在載入狀態歷史…
+loading_statistics 正在載入統計資料…
+lock 上鎖
+log.activated 已啟動
+log.by 由 {name}
+log.by_automation 依自動化：{name}
+log.by_script 依腳本：{name}
+log.by_state 依狀態變更：{name}
+log.command_sent 命令已傳送
+log.detected 已偵測
+log.devices_gone.x {count} 個此面板使用的裝置已不存在。
+log.empty 找不到活動事件。
+log.event_detected 事件已檢測
+log.manual_event 收到手動事件
+log.no_cause 此次事件的原因未被記錄。
+log.pressed 已按下
+log.ran 已執行
+log.responded 已回應
+log.scanned 已掃描
+log.scheduled 已排程
+log.sent 已傳送
+log.spoke 已說出
+log.starting Home Assistant 啟動中
+log.stopping Home Assistant 停止中
+log.transcribed 已轉錄
+log.triggered 已觸發
+log.updated 已更新
+log.via 透過 {name}
+low 調低
+mini.12 {d} {E} {a}{i}:{min}
+mini.24 {d} {E} {hh}:{min}
+more.aggregate 5 分鐘統計
+more.attributes 屬性
+more.details 詳細資訊
+more.entity 實體
+more.history 歷史
+more.last_changed 上次變更
+more.last_updated 最後更新
+more.logbook 活動
+more.state 狀態
+names.B 1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月
+names.E 週一|週二|週三|週四|週五|週六|週日
+names.M 1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月
+names.N 一|二|三|四|五|六|日
+names.W 星期一|星期二|星期三|星期四|星期五|星期六|星期日
+never 未執行
+night 夜晚
+no_events 沒有任何活動
+no_forecast 無可用的預報資料
+no_history 找不到狀態歷史。
+no_statistics 找不到統計資料。
+none 無
+not_found 找不到實體
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+open 開啟
+overview 總覽
+panel.apps 應用程式
+panel.calendar 行事曆
+panel.climate 空調
+panel.config 設定
+panel.demo 展示
+panel.energy 能源
+panel.history 歷史
+panel.home 總覽
+panel.light 燈光
+panel.logbook 活動
+panel.maintenance 維護
+panel.map 地圖
+panel.media_browser 媒體
+panel.profile 個人設定
+panel.security 保全
+panel.states 總覽
+panel.todo 待辦事項列表
+plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm 下午
+preparing 準備中
+presets 預置
+press 按下
+range {y:1}/{m:1}/{d:1}至{y:2}/{m:2}/{d:2}
+range.month {y:1}/{m:1}/{d:1}至{y:2}/{m:2}/{d:2}
+range.year {y:1}/{m:1}/{d:1}至{y:2}/{m:2}/{d:2}
+remote.activity 目前活動
+repairs 修復
+repairs.count.x {count} 個問題
+repairs.none 沒有問題
+repeat 重複
+repeat.after 后
+repeat.count 在...之後結束
+repeat.daily 每天
+repeat.days 日
+repeat.end 結束
+repeat.interval 重複頻率
+repeat.last 結束於
+repeat.monthly 每月
+repeat.months 月
+repeat.never 持續不停
+repeat.none 不重複
+repeat.on 每月重複
+repeat.times 事件
+repeat.until 於
+repeat.weekly 每週
+repeat.weeks 週
+repeat.yearly 每年
+rule.and 且
+rule.day 天
+rule.days 日
+rule.every 每
+rule.for 持續
+rule.in 在
+rule.last 最後
+rule.month 月
+rule.months 月
+rule.on 在
+rule.on_the 在
+rule.time 次
+rule.times 次
+rule.until 直到
+rule.week 週
+rule.weekday 平日
+rule.weekdays 星期幾
+rule.weeks 週
+rule.year 年
+rule.years 年
+run 執行
+script.fields 執行腳本
+script.idle 閒置
+script.parallel {active} 執行中…
+script.queued {queued} 已佇列
+script.running 執行中…
+seconds.24 {hh}:{min}:{sec}
+set_date 設定日期
+settings.automation 自動化
+settings.devices 裝置
+settings.entities 實體
+settings.integrations 整合
+settings.scene 場景
+settings.script 腳本
+settings.tools 工具
+sound_mode 音效模式
+source 來源
+source_history 來源：歷史資料
+source_stats 來源：長期統計資料
+statistic.change 變更
+statistic.max 最高
+statistic.mean 平均
+statistic.min 最低
+statistic.state 狀態
+statistic.sum 總和
+style.full {y}年{m}月{d}日 {W}
+style.long {y}年{m}月{d}日
+style.medium {y}年{m}月{d}日
+style.short {y}/{m}/{d}
+summary.alarms.count.x {count} 個已解除佈防
+summary.alerts 警告
+summary.alerts.count.x {count} 個主動警報
+summary.batteries.count.x {count} 個電量低
+summary.energy 今日能源
+summary.light.count.x {count} 盞為開啟
+summary.light.none 全部關閉
+summary.locks.count.x {count} 道為解鎖
+summary.maintenance.none 全部正常
+summary.media_players 媒體播放器
+summary.media_players.count.x {count} 個正在播放
+summary.media_players.none 沒有正在播放的媒體
+summary.persons 在場
+summary.persons.count.x {count} 位人員在家
+summary.persons.none 沒人在家
+summary.problems.count.x {count} 個問題
+summary.security.none 全部安全
+summary.unavailable.count.x {count} 個不可用裝置
+summary.warnings.count.x {count} 個警告
+sun.azimuth 方位角
+sun.elevation 海拔
+sun.rising 日升
+sun.setting 日落
+target 目標
+target_humidity {name} 設定濕度
+target_temperature {name} 目標溫度
+target_temperature_mode {name} 目標溫度 {mode}
+task.delete 刪除項目
+task.description 說明
+task.due 截止日期:
+task.edit 編輯項目
+task.name 任務名稱
+task.pick 選擇日期
+task.question 是否要刪除此項目？
+task.required 未填寫所有必填欄位
+task.save 儲存項目
+tentative 暫定
+time.24 {hh}:{min}
+timer.finish 完成
+timer.pause 暫停
+timer.set 設定
+timer.start 開始
+timers.add 新增計時器
+timers.duration 持續時間
+timers.finished {name} （已完成）
+timers.name 名稱
+timers.none 無使用中的計時器
+timers.paused {name} （已暫停）
+timers.start 開始
+today 今天
+todo.remove 清除完成項目？
+todo.remove.x {count} 個項目 將由待辦事項列表中永久移除？
+todo_add 增加項目
+todo_clear 清除完成項目
+todo_done 已完成
+todo_empty 沒有待辦事項！
+todo_no_status 無狀態
+todo_open 進行中
+todo_reorder 重新排序項目
+todo_reorder_end 退出重新排序模式
+toggle.all 全部開啟
+toggle.none 全部關閉
+toggle.some.x {on_count} / {total_count} 個開啟
+tomorrow 明天
+unavailable 不可用
+unit.day.x {n} 天
+unit.hour.x {n} 小時
+unit.minute.x {n} 分鐘
+unit.month.x {n} 個月
+unit.second.x {n} 秒
+unit.week.x {n} 週
+unit.year.x {n} 年
+units.2 {1} {2}
+units.3 {1} {2} {3}
+unknown 未知
+unlock 解鎖
+update.announcement 閱讀更新日誌
+update.automatic 已啟用項目的自動更新、因此無法跳過。可以立即安裝此更新，或等待 Home Assistant 自動進行更新。
+update.backup 新增備份
+update.clear 清除已忽略項目
+update.install 更新
+update.keep_backup 保留最後版本備份
+update.restore 輕鬆回復至 {version} 版
+update.skip 略過
+updates 更新
+updates.count.x {count} 個可用更新
+updates.none 已最新
+wind.e 東
+wind.ene 東北東
+wind.ese 西南西
+wind.n 北
+wind.ne 東北
+wind.nne 北北東
+wind.nnw 北北西
+wind.nw 西北
+wind.s 南
+wind.se 東南
+wind.sse 南南東
+wind.ssw 南南西
+wind.sw 西南
+wind.w 西
+wind.wnw 西北西
+wind.wsw 西南西
+yesterday 昨天

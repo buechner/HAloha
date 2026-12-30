@@ -125,6 +125,7 @@ date.numeric {d}.{m}.{y}
 date.short {d}. {B}
 date.weekday {W}, {d}. {M}
 date.weekday_short {E}, {d}. {B}
+date.year {y}
 day Dagur
 delete Eyða
 disarm Taka af verði

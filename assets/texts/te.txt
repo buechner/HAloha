@@ -1,0 +1,475 @@
+activate ui::card::scene::activate
+ago.day.-1 నిన్న
+ago.day.-2 మొన్న
+ago.day.0 ఈ రోజు
+ago.day.1 రేపు
+ago.day.2 ఎల్లుండి
+ago.day.next.o {n} రోజులో
+ago.day.next.x {n} రోజుల్లో
+ago.day.past.o {n} రోజు క్రితం
+ago.day.past.x {n} రోజుల క్రితం
+ago.hour.0 ఈ గంట
+ago.hour.next.o {n} గంటలో
+ago.hour.next.x {n} గంటల్లో
+ago.hour.past.o {n} గంట క్రితం
+ago.hour.past.x {n} గంటల క్రితం
+ago.minute.0 ఈ నిమిషం
+ago.minute.next.o {n} నిమిషంలో
+ago.minute.next.x {n} నిమిషాల్లో
+ago.minute.past.o {n} నిమిషం క్రితం
+ago.minute.past.x {n} నిమిషాల క్రితం
+ago.month.-1 గత నెల
+ago.month.0 ఈ నెల
+ago.month.1 తదుపరి నెల
+ago.month.next.o {n} నెలలో
+ago.month.next.x {n} నెలల్లో
+ago.month.past.o {n} నెల క్రితం
+ago.month.past.x {n} నెలల క్రితం
+ago.second.0 ప్రస్తుతం
+ago.second.next.o {n} సెకనులో
+ago.second.next.x {n} సెకన్లలో
+ago.second.past.o {n} సెకను క్రితం
+ago.second.past.x {n} సెకన్ల క్రితం
+ago.week.-1 గత వారం
+ago.week.0 ఈ వారం
+ago.week.1 తదుపరి వారం
+ago.week.next.o {n} వారంలో
+ago.week.next.x {n} వారాల్లో
+ago.week.past.o {n} వారం క్రితం
+ago.week.past.x {n} వారాల క్రితం
+ago.year.-1 గత సంవత్సరం
+ago.year.0 ఈ సంవత్సరం
+ago.year.1 తదుపరి సంవత్సరం
+ago.year.next.o {n} సంవత్సరంలో
+ago.year.next.x {n} సంవత్సరాల్లో
+ago.year.past.o {n} సంవత్సరం క్రితం
+ago.year.past.x {n} సంవత్సరాల క్రితం
+ago_short.day.-1 నిన్న
+ago_short.day.-2 మొన్న
+ago_short.day.0 ఈ రోజు
+ago_short.day.1 రేపు
+ago_short.day.2 ఎల్లుండి
+ago_short.day.next.o {n} రోజులో
+ago_short.day.next.x {n} రోజుల్లో
+ago_short.day.past.o {n} రోజు క్రితం
+ago_short.day.past.x {n} రోజుల క్రితం
+ago_short.hour.0 ఈ గంట
+ago_short.hour.next.o {n} గం.లో
+ago_short.hour.next.x {n} గం.లో
+ago_short.hour.past.o {n} గం. క్రితం
+ago_short.hour.past.x {n} గం. క్రితం
+ago_short.minute.0 ఈ నిమిషం
+ago_short.minute.next.o {n} నిమి.లో
+ago_short.minute.next.x {n} నిమి.లో
+ago_short.minute.past.o {n} నిమి. క్రితం
+ago_short.minute.past.x {n} నిమి. క్రితం
+ago_short.month.-1 గత నెల
+ago_short.month.0 ఈ నెల
+ago_short.month.1 తదుపరి నెల
+ago_short.month.next.o {n} నెలలో
+ago_short.month.next.x {n} నెలల్లో
+ago_short.month.past.o {n} నెల క్రితం
+ago_short.month.past.x {n} నెలల క్రితం
+ago_short.second.0 ప్రస్తుతం
+ago_short.second.next.o {n} సెకనులో
+ago_short.second.next.x {n} సెకన్లలో
+ago_short.second.past.o {n} సెక. క్రితం
+ago_short.second.past.x {n} సెక. క్రితం
+ago_short.week.-1 గత వారం
+ago_short.week.0 ఈ వారం
+ago_short.week.1 తదుపరి వారం
+ago_short.week.next.o {n} వారంలో
+ago_short.week.next.x {n} వారాల్లో
+ago_short.week.past.o {n} వారం క్రితం
+ago_short.week.past.x {n} వారాల క్రితం
+ago_short.year.-1 గత సంవ.
+ago_short.year.0 ఈ సంవ.
+ago_short.year.1 తదుపరి సంవ.
+ago_short.year.next.o {n} సం.లో
+ago_short.year.next.x {n} సం.ల్లో
+ago_short.year.past.o {n} సం. క్రితం
+ago_short.year.past.x {n} సం. క్రితం
+am AM
+area_not_found ui::card::area::area_not_found
+arm ui::card::alarm_control_panel::arm
+arm_away ui::card::alarm_control_panel::arm_away
+arm_custom_bypass ui::card::alarm_control_panel::arm_custom_bypass
+arm_home ui::card::alarm_control_panel::arm_home
+arm_night ui::card::alarm_control_panel::arm_night
+arm_vacation ui::card::alarm_control_panel::arm_vacation
+automation.trigger ui::card::automation::trigger
+badge.armed state_badge::alarm_control_panel::armed
+badge.arming state_badge::alarm_control_panel::arming
+badge.disarmed state_badge::alarm_control_panel::disarmed
+badge.home state_badge::device_tracker::home
+badge.not_home state_badge::device_tracker::not_home
+badge.pending state_badge::alarm_control_panel::pending
+badge.triggered state_badge::alarm_control_panel::triggered
+badge.unavailable state_badge::default::unavailable
+badge.unknown state_badge::default::unknown
+both.long {date} {time}కి
+both.short {date} {time}
+cancel ui::common::cancel
+cancel_all ui::card::script::cancel_all
+choose_dashboard ui::panel::lovelace::editor::select_dashboard::header
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code ui::card::alarm_control_panel::code
+counter.decrement ui::card::counter::actions::decrement
+counter.increment ui::card::counter::actions::increment
+counter.reset ui::card::counter::actions::reset
+current_humidity ui::card::humidifier::current_humidity_entity
+current_temperature ui::card::climate::current_temperature
+currently ui::card::climate::currently
+date.long {d} {M}, {y}
+date.medium {d}, {B} {y}
+date.month {M} {y}
+date.numeric {d}/{m}/{y}
+date.short {d} {B}
+date.weekday {d} {M}, {W}
+date.weekday_short {d} {B}, {E}
+date.year {y}
+day ui::card::weather::day
+delete ui::common::delete
+disarm ui::card::alarm_control_panel::disarm
+discovered ui::card::discovered-devices::title
+discovered.count.o ui::card::discovered-devices::count_devices
+discovered.count.x ui::card::discovered-devices::count_devices
+discovered.none ui::card::discovered-devices::no_devices
+distribution.empty ui::panel::lovelace::cards::distribution::add_entities
+distribution.no_data ui::panel::lovelace::cards::distribution::no_data
+door_confirm ui::card::lock::open_door_confirm
+door_done ui::card::lock::open_door_done
+door_open ui::card::lock::open_door
+duration ui::components::history_charts::duration
+effect ui::card::light::effect
+empty_value ui::card::text::empty_value
+energy.all_exported ui::panel::lovelace::cards::energy::grid_balance::exported
+energy.all_imported ui::panel::lovelace::cards::energy::grid_balance::imported
+energy.battery ui::panel::lovelace::cards::energy::energy_distribution::battery
+energy.battery_total ui::panel::lovelace::cards::energy::energy_sources_table::battery_total
+energy.carbon ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed
+energy.carbon_info ui::panel::lovelace::cards::energy::carbon_consumed_gauge::card_indicates_energy_used
+energy.carbon_unknown ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated
+energy.cost ui::panel::lovelace::cards::energy::energy_sources_table::cost
+energy.forecast ui::panel::lovelace::cards::energy::energy_solar_graph::forecast
+energy.gas ui::panel::lovelace::cards::energy::energy_distribution::gas
+energy.gas_total ui::panel::lovelace::cards::energy::energy_sources_table::gas_total
+energy.go_to_dashboard ui::panel::lovelace::cards::energy::energy_distribution::go_to_energy_dashboard
+energy.grid ui::panel::lovelace::cards::energy::energy_distribution::grid
+energy.grid_total ui::panel::lovelace::cards::energy::energy_sources_table::grid_total
+energy.last_12_months ui::components::date-range-picker::ranges::now-12m
+energy.last_30 ui::components::date-range-picker::ranges::now-30d
+energy.last_365 ui::components::date-range-picker::ranges::now-365d
+energy.last_7 ui::components::date-range-picker::ranges::now-7d
+energy.loading ui::panel::lovelace::cards::energy::loading
+energy.low_carbon ui::panel::lovelace::cards::energy::energy_distribution::low_carbon
+energy.net_exported ui::panel::lovelace::cards::energy::grid_balance::net_export
+energy.net_from_grid ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_consumed_grid
+energy.net_imported ui::panel::lovelace::cards::energy::grid_balance::net_import
+energy.net_to_grid ui::panel::lovelace::cards::energy::grid_neutrality_gauge::net_returned_grid
+energy.neutral_info ui::panel::lovelace::cards::energy::grid_neutrality_gauge::energy_dependency
+energy.next ui::panel::lovelace::components::energy_period_selector::next
+energy.no_data ui::panel::lovelace::cards::energy::no_data
+energy.no_data_period ui::panel::lovelace::cards::energy::no_data_period
+energy.no_solar ui::panel::lovelace::cards::energy::solar_consumed_gauge::not_produced_solar_energy
+energy.now ui::panel::lovelace::components::energy_period_selector::now
+energy.other ui::panel::lovelace::cards::energy::energy_devices_detail_graph::other
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.power_used ui::panel::lovelace::cards::energy::power_graph::usage
+energy.previous ui::panel::lovelace::components::energy_period_selector::previous
+energy.production ui::panel::lovelace::cards::energy::energy_solar_graph::production
+energy.select ui::components::date-range-picker::select
+energy.solar ui::panel::lovelace::cards::energy::energy_distribution::solar
+energy.solar_total ui::panel::lovelace::cards::energy::energy_sources_table::solar_total
+energy.solar_used ui::panel::lovelace::cards::energy::solar_consumed_gauge::self_consumed_solar_energy
+energy.solar_used_info ui::panel::lovelace::cards::energy::solar_consumed_gauge::card_indicates_solar_energy_used
+energy.solar_used_unknown ui::panel::lovelace::cards::energy::solar_consumed_gauge::self_consumed_solar_could_not_calc
+energy.source ui::panel::lovelace::cards::energy::energy_sources_table::source
+energy.sufficiency ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_quota
+energy.sufficiency_info ui::panel::lovelace::cards::energy::self_sufficiency_gauge::card_indicates_self_sufficiency_quota
+energy.sufficiency_unknown ui::panel::lovelace::cards::energy::self_sufficiency_gauge::self_sufficiency_could_not_calc
+energy.sum ui::panel::lovelace::cards::energy::energy_devices_graph::total_energy_usage
+energy.this_month ui::components::date-range-picker::ranges::this_month
+energy.this_quarter ui::components::date-range-picker::ranges::this_quarter
+energy.this_week ui::components::date-range-picker::ranges::this_week
+energy.this_year ui::components::date-range-picker::ranges::this_year
+energy.total_costs ui::panel::lovelace::cards::energy::energy_sources_table::total_costs
+energy.total_produced ui::panel::lovelace::cards::energy::energy_solar_graph::total_produced
+energy.total_used Total {num}
+energy.untracked ui::panel::lovelace::cards::energy::energy_devices_graph::untracked
+energy.untracked_use ui::panel::lovelace::cards::energy::energy_devices_graph::untracked_consumption
+energy.water ui::panel::lovelace::cards::energy::energy_distribution::water
+energy.water_total ui::panel::lovelace::cards::energy::energy_sources_table::water_total
+energy.yesterday ui::components::date-range-picker::ranges::yesterday
+error state_badge::default::error
+event.add ui::components::calendar::event::add
+event.adjusted ui::components::calendar::event::end_auto_adjusted
+event.all_day ui::components::calendar::event::all_day
+event.calendar ui::components::calendar::label
+event.confirm ui::dialogs::more_info_control::update::update
+event.delete ui::components::calendar::event::delete
+event.delete_one ui::components::calendar::event::confirm_delete::prompt
+event.duration ui::components::calendar::event::invalid_duration
+event.edit ui::components::calendar::event::edit
+event.end ui::components::calendar::event::end:
+event.location ui::components::calendar::event::location
+event.save ui::components::calendar::event::save
+event.start ui::components::calendar::event::start:
+event.title ui::components::calendar::event::summary
+event.update ui::components::calendar::event::confirm_update::update
+events_failed ui::components::calendar::event_retrieval_error
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+field.area ui::components::area-picker::area
+field.entity ui::components::entity::entity-picker::placeholder
+first_weekday sun
+half_days true
+high ui::card::climate::high
+hour.12 {i} {a}
+hour.24 {hh}
+installing ui::card::update::installing
+last_triggered ui::card::automation::last_triggered
+legend.less ui::components::history_charts::collapse_legend
+legend.more ui::components::history_charts::expand_legend
+loading_history ui::components::history_charts::loading_history
+loading_statistics ui::components::statistics_charts::loading_statistics
+lock ui::card::lock::lock
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+log.empty ui::components::logbook::entries_not_found
+low ui::card::climate::low
+mini.12 {d}, {E} {i}:{min} {a}
+mini.24 {d}, {E} {hh}:{min}
+more.aggregate ui::dialogs::more_info_control::aggregate
+more.attributes ui::dialogs::more_info_control::attributes
+more.details ui::dialogs::more_info_control::details
+more.history ui::dialogs::more_info_control::history
+more.last_changed ui::dialogs::more_info_control::last_changed
+more.last_updated ui::dialogs::more_info_control::last_updated
+more.logbook ui::dialogs::more_info_control::logbook
+names.B జన|ఫిబ్ర|మార్చి|ఏప్రి|మే|జూన్|జులై|ఆగ|సెప్టెం|అక్టో|నవం|డిసెం
+names.E సోమ|మంగళ|బుధ|గురు|శుక్ర|శని|ఆది
+names.M జనవరి|ఫిబ్రవరి|మార్చి|ఏప్రిల్|మే|జూన్|జులై|ఆగస్టు|సెప్టెంబర్|అక్టోబర్|నవంబర్|డిసెంబర్
+names.N సో|మ|బు|గు|శు|శ|ఆ
+names.W సోమవారం|మంగళవారం|బుధవారం|గురువారం|శుక్రవారం|శనివారం|ఆదివారం
+never ui::components::relative_time::never
+night ui::card::weather::night
+no_history ui::components::history_charts::no_history_found
+no_statistics ui::components::statistics_charts::no_statistics_found
+not_found state_badge::default::entity_not_found
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+number.pairs true
+open ui::card::lock::open
+overview panel::states
+panel.apps panel::apps
+panel.calendar panel::calendar
+panel.climate panel::climate
+panel.config panel::config
+panel.demo panel::demo
+panel.energy panel::energy
+panel.history panel::history
+panel.home panel::states
+panel.light panel::light
+panel.logbook panel::logbook
+panel.maintenance panel::maintenance
+panel.map panel::map
+panel.media_browser panel::media_browser
+panel.profile panel::profile
+panel.security panel::security
+panel.states panel::states
+panel.todo panel::todo
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+press ui::card::button::press
+range {d:1} {B:1}, {y:1} – {d:2} {B:2}, {y:2}
+range.month {d:1}–{d:2} {B:2}, {y:2}
+range.year {d:1} {B:1} – {d:2} {B:2}, {y:2}
+remote.activity ui::dialogs::more_info_control::remote::activity
+repairs ui::card::repairs::title
+repairs.count.o ui::card::repairs::count_issues
+repairs.count.x ui::card::repairs::count_issues
+repairs.none ui::card::repairs::no_issues
+repeat ui::components::calendar::event::repeat::label
+repeat.after ui::components::calendar::event::repeat::end::after
+repeat.count ui::components::calendar::event::repeat::end_after::label
+repeat.daily ui::components::calendar::event::repeat::freq::daily
+repeat.days ui::components::calendar::event::repeat::interval::daily
+repeat.end ui::components::calendar::event::repeat::end::label
+repeat.interval ui::components::calendar::event::repeat::interval::label
+repeat.last ui::components::calendar::event::repeat::end_on::label
+repeat.monthly ui::components::calendar::event::repeat::freq::monthly
+repeat.months ui::components::calendar::event::repeat::interval::monthly
+repeat.never ui::components::calendar::event::repeat::end::never
+repeat.none ui::components::calendar::event::repeat::freq::none
+repeat.on ui::components::calendar::event::repeat::monthly::label
+repeat.times ui::components::calendar::event::repeat::end_after::ocurrences
+repeat.until ui::components::calendar::event::repeat::end::on
+repeat.weekly ui::components::calendar::event::repeat::freq::weekly
+repeat.weeks ui::components::calendar::event::repeat::interval::weekly
+repeat.yearly ui::components::calendar::event::repeat::freq::yearly
+rule.and ui::components::calendar::event::rrule::and
+rule.day ui::components::calendar::event::rrule::day
+rule.days ui::components::calendar::event::rrule::days
+rule.every ui::components::calendar::event::rrule::every
+rule.for ui::components::calendar::event::rrule::for
+rule.in ui::components::calendar::event::rrule::in
+rule.last ui::components::calendar::event::rrule::last
+rule.month ui::components::calendar::event::rrule::month
+rule.months ui::components::calendar::event::rrule::months
+rule.on ui::components::calendar::event::rrule::on
+rule.on_the ui::components::calendar::event::rrule::on the
+rule.time ui::components::calendar::event::rrule::time
+rule.times ui::components::calendar::event::rrule::times
+rule.until ui::components::calendar::event::rrule::until
+rule.week ui::components::calendar::event::rrule::week
+rule.weekday ui::components::calendar::event::rrule::weekday
+rule.weekdays ui::components::calendar::event::rrule::weekdays
+rule.weeks ui::components::calendar::event::rrule::weeks
+rule.year ui::components::calendar::event::rrule::year
+rule.years ui::components::calendar::event::rrule::years
+run ui::card::script::run
+script.fields ui::card::script::run_script
+script.idle ui::card::script::idle
+script.parallel ui::card::script::running_parallel
+script.queued ui::card::script::running_queued
+script.running ui::card::script::running_single
+seconds.24 {hh}:{min}:{sec}
+set_date ui::card::date::set_date
+settings.automation ui::panel::config::automation::caption
+settings.devices ui::panel::config::devices::caption
+settings.entities ui::panel::config::entities::caption
+settings.integrations ui::panel::config::integrations::caption
+settings.scene ui::panel::config::scene::caption
+settings.script ui::panel::config::script::caption
+sound_mode ui::card::media_player::sound_mode
+source ui::card::media_player::source
+source_history ui::components::history_charts::source_history
+source_stats ui::components::history_charts::source_stats
+statistic.change ui::components::statistics_charts::statistic_types::change
+statistic.max ui::components::statistics_charts::statistic_types::max
+statistic.mean ui::components::statistics_charts::statistic_types::mean
+statistic.min ui::components::statistics_charts::statistic_types::min
+statistic.state ui::components::statistics_charts::statistic_types::state
+statistic.sum ui::components::statistics_charts::statistic_types::sum
+style.full {d}, {M} {y}, {W}
+style.long {d} {M}, {y}
+style.medium {d} {B}, {y}
+style.short {dd}-{mm}-{yy}
+summary.alarms.count.o ui::card::home-summary::count_alarms_disarmed
+summary.alarms.count.x ui::card::home-summary::count_alarms_disarmed
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.o {count} బ్యాటరీ తక్కువగా ఉంది
+summary.batteries.count.x {count} బ్యాటరీలు తక్కువగా ఉన్నాయి
+summary.energy ui::panel::lovelace::strategy::home::summary_list::energy
+summary.light.count.o ui::card::home-summary::count_lights_on
+summary.light.count.x ui::card::home-summary::count_lights_on
+summary.light.none ui::card::home-summary::all_lights_off
+summary.locks.count.o ui::card::home-summary::count_locks_unlocked
+summary.locks.count.x ui::card::home-summary::count_locks_unlocked
+summary.maintenance.none ui::card::home-summary::all_maintenance_good
+summary.media_players ui::panel::lovelace::strategy::home::summary_list::media_players
+summary.media_players.count.o ui::card::home-summary::count_media_playing
+summary.media_players.count.x ui::card::home-summary::count_media_playing
+summary.media_players.none ui::card::home-summary::no_media_playing
+summary.persons ui::panel::lovelace::strategy::home::summary_list::persons
+summary.persons.count.o ui::card::home-summary::count_persons_home
+summary.persons.count.x ui::card::home-summary::count_persons_home
+summary.persons.none ui::card::home-summary::nobody_home
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.security.none ui::card::home-summary::all_secure
+summary.unavailable.count.o {count} అందుబాటులో లేని పరికరం
+summary.unavailable.count.x {count} అందుబాటులో లేని పరికరాలు
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
+sun.azimuth ui::dialogs::more_info_control::sun::azimuth
+sun.elevation ui::dialogs::more_info_control::sun::elevation
+sun.rising ui::dialogs::more_info_control::sun::rising
+sun.setting ui::dialogs::more_info_control::sun::setting
+target ui::card::climate::target
+target_humidity ui::card::humidifier::target_humidity_entity
+target_temperature ui::card::climate::target_temperature_entity
+target_temperature_mode ui::card::climate::target_temperature_mode
+task.delete ui::components::todo::item::delete
+task.description ui::components::todo::item::description
+task.due ui::components::todo::item::due:
+task.edit ui::components::todo::item::edit
+task.name ui::components::todo::item::summary
+task.pick ui::dialogs::date-picker::title
+task.question ui::components::todo::item::confirm_delete::prompt
+task.required ui::components::todo::item::not_all_required_fields
+task.save ui::components::todo::item::save
+time.24 {hh}:{min}
+timer.finish ui::card::timer::actions::finish
+timer.pause ui::card::timer::actions::pause
+timer.start ui::card::timer::actions::start
+today ui::components::selectors::period::periods::today
+todo.remove ui::panel::lovelace::cards::todo-list::delete_confirm_title
+todo.remove.o ui::panel::lovelace::cards::todo-list::delete_confirm_text
+todo.remove.x ui::panel::lovelace::cards::todo-list::delete_confirm_text
+todo_add ui::components::todo::item::add
+todo_clear ui::panel::lovelace::cards::todo-list::clear_items
+todo_empty ui::panel::lovelace::cards::todo-list::no_unchecked_items
+todo_no_status ui::panel::lovelace::cards::todo-list::no_status_items
+todo_open ui::panel::lovelace::cards::todo-list::unchecked_items
+todo_reorder ui::panel::lovelace::cards::todo-list::reorder_items
+todo_reorder_end ui::panel::lovelace::cards::todo-list::exit_reorder_items
+toggle.all ui::card::toggle-group::all_on
+toggle.none ui::card::toggle-group::all_off
+toggle.some.o ui::card::toggle-group::some_on
+toggle.some.x ui::card::toggle-group::some_on
+tomorrow ui::components::selectors::period::periods::tomorrow
+unavailable state::default::unavailable
+unit.day.o {n} రోజు
+unit.day.x {n} రోజులు
+unit.hour.o {n} గంట
+unit.hour.x {n} గంటలు
+unit.minute.o {n} నిమిషం
+unit.minute.x {n} నిమిషాలు
+unit.month.o {n} నెల
+unit.month.x {n} నెలలు
+unit.second.o {n} సెకను
+unit.second.x {n} సెకన్లు
+unit.week.o {n} వారం
+unit.week.x {n} వారాలు
+unit.year.o {n} సంవత్సరం
+unit.year.x {n} సంవత్సరాలు
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
+unknown state::default::unknown
+unlock ui::card::lock::unlock
+update.announcement ui::dialogs::more_info_control::update::release_announcement
+update.automatic ui::dialogs::more_info_control::update::auto_update_enabled_text
+update.backup ui::dialogs::more_info_control::update::create_backup::generic
+update.clear ui::dialogs::more_info_control::update::clear_skipped
+update.install ui::dialogs::more_info_control::update::update
+update.keep_backup ui::dialogs::more_info_control::update::create_backup::app
+update.restore ui::dialogs::more_info_control::update::create_backup::app_description
+update.skip ui::dialogs::more_info_control::update::skip
+updates ui::card::updates::title
+updates.count.o ui::card::updates::count_updates
+updates.count.x ui::card::updates::count_updates
+updates.none ui::card::updates::no_updates
+wind.e ui::card::weather::cardinal_direction::e
+wind.ene ui::card::weather::cardinal_direction::ene
+wind.ese ui::card::weather::cardinal_direction::ese
+wind.n ui::card::weather::cardinal_direction::n
+wind.ne ui::card::weather::cardinal_direction::ne
+wind.nne ui::card::weather::cardinal_direction::nne
+wind.nnw ui::card::weather::cardinal_direction::nnw
+wind.nw ui::card::weather::cardinal_direction::nw
+wind.s ui::card::weather::cardinal_direction::s
+wind.se ui::card::weather::cardinal_direction::se
+wind.sse ui::card::weather::cardinal_direction::sse
+wind.ssw ui::card::weather::cardinal_direction::ssw
+wind.sw ui::card::weather::cardinal_direction::sw
+wind.w ui::card::weather::cardinal_direction::w
+wind.wnw ui::card::weather::cardinal_direction::wnw
+wind.wsw ui::card::weather::cardinal_direction::wsw
+yesterday ui::components::selectors::period::periods::yesterday

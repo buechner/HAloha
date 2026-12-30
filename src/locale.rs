@@ -25,6 +25,10 @@ pub struct Locale {
     pub decimal: &'static str,
     /// How many digits a number has at least to be grouped.
     pub group_from: usize,
+    /// Whether all digits before the last three are in groups of two, as in India.
+    pub pairs: bool,
+    /// The zero of the digits in numbers. The others follow it.
+    pub digits: char,
     pub minus: &'static str,
     pub first_weekday: Weekday,
     /// The file with its texts, or the English one.
@@ -42,38 +46,22 @@ impl Default for Locale {
 impl Locale {
     /// All settings as is usual in a language.
     pub fn new(language: &str) -> Self {
-        // Languages with several scripts are written as "zh-Hant", but regions rarely matter.
+        // Those that are written from right to left have no files yet.
         let main = language.split('-').next().unwrap_or("en");
         let is = |list: &[&str]| list.contains(&main);
-        let half_days = match language {
-            "en-GB" | "zh-Hans" => false,
-            "es-419" => true,
-            _ => is(&["ar", "el", "en", "hi", "ko", "ml", "ms", "ta", "te", "ur", "zh"]),
-        };
-        let first_weekday = match language {
-            "en-GB" | "zh-Hans" => Weekday::Mon,
-            _ if is(&["ar", "fa"]) => Weekday::Sat,
-            _ if is(&["af", "bn", "en", "he", "hi", "id", "is", "ja", "ko", "ml", "pt", "ta", "te", "th", "ur", "zh"]) => Weekday::Sun,
-            _ => Weekday::Mon,
-        };
-        let (group, decimal) = match language {
-            "es-419" => (",", "."),
-            // A narrow space.
-            _ if is(&["fr"]) => ("\u{202f}", ","),
-            _ if is(&["ca", "cy", "da", "de", "el", "eo", "es", "eu", "fy", "ga", "gl", "gsw", "hr", "hy", "id", "is", "it", "ka", "lb", "mk", "nl", "nn", "pt", "ro", "sl", "sq", "sr", "tr", "vi"]) => (".", ","),
-            _ if is(&["af", "bg", "cs", "et", "fi", "hu", "lt", "lv", "nb", "pl", "ru", "sk", "sv", "uk"]) => ("\u{a0}", ","),
-            _ => (",", "."),
-        };
+        let half_days = is(&["ar", "en", "ur"]);
+        let first_weekday = if is(&["ar", "fa"]) { Weekday::Sat } else if is(&["en", "he", "ur"]) { Weekday::Sun } else { Weekday::Mon };
         let mut out = Self {
-            language: language.into(), half_days, group, decimal, group_from: 4, minus: "-", first_weekday, order: None,
+            language: language.into(), half_days, group: ",", decimal: ".", group_from: 4, pairs: false, digits: '0', minus: "-", first_weekday, order: None,
             texts: texts::of(language).unwrap_or(texts::english()),
         };
-        // The lists above are for languages without a file.
         if texts::of(language).is_some() {
             let find = |key| texts::find(out.texts, key).unwrap_or_default();
             (out.half_days, out.group, out.decimal, out.minus) =
                 (find("half_days") == "true", find("number.group"), find("number.decimal"), find("number.minus"));
             out.group_from = find("number.from").parse().unwrap_or(4);
+            out.pairs = find("number.pairs") == "true";
+            out.digits = out.own_zero();
             out.first_weekday = find("first_weekday").parse().unwrap_or(Weekday::Mon);
         }
         out
@@ -90,7 +78,7 @@ impl Locale {
             _ => {}
         }
         if ["comma_decimal", "decimal_comma", "quote_decimal", "space_comma", "none"].contains(&setting("number_format")) {
-            (out.group_from, out.minus) = (4, "-");
+            (out.group_from, out.minus, out.pairs, out.digits) = (4, "-", false, '0');
         }
         match setting("number_format") {
             "comma_decimal" => (out.group, out.decimal) = (",", "."),
@@ -123,6 +111,20 @@ impl Locale {
         texts::find(self.texts, key)
     }
 
+    fn own_zero(&self) -> char {
+        self.own("digits").and_then(|d| d.chars().next()).unwrap_or('0')
+    }
+
+    /// Digits of a date or time, which are always those of the language.
+    pub fn in_digits(&self, text: String) -> String {
+        with_digits(text, self.own_zero())
+    }
+
+    /// What is added to a year in the calendar of the language.
+    pub fn year(&self, year: i32) -> i32 {
+        year + self.own("year.shift").and_then(|y| y.parse().ok()).unwrap_or(0)
+    }
+
     /// The text for a number of things.
     pub fn counted(&self, key: &str, count: u64) -> Option<&'static str> {
         texts::counted(self.texts, key, count).or_else(|| texts::counted(texts::english(), key, count))
@@ -137,6 +139,14 @@ impl Locale {
     pub fn week_start(&self) -> String {
         self.first_weekday.to_string().to_lowercase()
     }
+}
+
+pub fn with_digits(text: String, zero: char) -> String {
+    if zero == '0' {
+        return text;
+    }
+    let digit = |c: char| c.to_digit(10).and_then(|d| char::from_u32(zero as u32 + d)).unwrap_or(c);
+    text.chars().map(digit).collect()
 }
 
 pub fn days_into_week(day: NaiveDate, first: Weekday) -> u32 {
@@ -160,6 +170,8 @@ mod tests {
         assert_eq!(look("de"), (false, Weekday::Mon, ".", ","));
         assert_eq!(look("pt-BR"), (false, Weekday::Sun, ".", ","));
         assert_eq!(look("fr"), (false, Weekday::Mon, "\u{202f}", ","));
+        assert_eq!(look("ja"), (false, Weekday::Sun, ",", "."));
+        assert_eq!(look("ko"), (true, Weekday::Sun, ",", "."));
         assert_eq!(look("fa"), (false, Weekday::Sat, ",", "."));
     }
 

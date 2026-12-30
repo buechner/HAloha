@@ -141,6 +141,7 @@ date.numeric {dd}/{mm}/{y}
 date.short {d} de {B}
 date.weekday {W}, {d} de {M}
 date.weekday_short {E}, {d} de {B}
+date.year {y}
 day Dia
 delete Excluir
 disarm Desarmar

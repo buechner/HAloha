@@ -312,7 +312,7 @@ impl Builder<'_> {
         let step = if plan.kind == "twice_daily" { 2 } else { 1 };
         let letter = |entry: &Value| {
             let day = time(entry).map(local)?.date_naive();
-            format::long_weekday(self.context.store, day).chars().next().map(String::from)
+            Some(format::weekday_letter(self.context.store, day))
         };
         let letters: Vec<String> = entries.step_by(step).map(|e| letter(e).unwrap_or_default()).collect();
         let cell = plan.w / letters.len().max(1) as f32;

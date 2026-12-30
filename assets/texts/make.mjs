@@ -12,8 +12,8 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-const LANGUAGES = `af bg bs ca cs cy da de el en en-GB eo es es-419 et eu fi fr fy ga gl gsw hr hu id is it lb lt lv mk nb nl nn
-  pl pt pt-BR ro ru sk sl sq sr sr-Latn sv tr uk vi`.split(/\s+/);
+const LANGUAGES = `af bg bn bs ca cs cy da de el en en-GB eo es es-419 et eu fi fr fy ga gl gsw hi hr hu hy id is it ja ka ko lb lt lv mk ml nb nl nn
+  pl pt pt-BR ro ru sk sl sq sr sr-Latn sv ta te th tr uk vi zh-Hans zh-Hant`.split(/\s+/);
 const here = import.meta.dirname;
 const [translations, locales] = process.argv.slice(2);
 const KEYS = JSON.parse(readFileSync(join(here, "keys.json"), "utf8"));
@@ -138,10 +138,11 @@ function build(language) {
     put("calendar.more", typeof more === "function" ? more(5).replace("5", "{count}") : more && `+{count} ${more}`);
   }
 
-  // Times and dates.
+  // Times and dates. The program puts in the digits of the language itself.
+  const plain = `${language}-u-nu-latn`;
   const day = (month, date = 5, hour = 8) => new Date(2026, month, date, hour, 4, 9);
-  const parts = (options, at) => new Intl.DateTimeFormat(language, options).formatToParts(at);
-  const text = (options, at) => new Intl.DateTimeFormat(language, options).format(at);
+  const parts = (options, at) => new Intl.DateTimeFormat(plain, options).formatToParts(at);
+  const text = (options, at) => new Intl.DateTimeFormat(plain, options).format(at);
   const twelve = Array.from({ length: 12 }, (_, m) => m);
   const lists = {
     M: twelve.map((m) => text({ month: "long" }, day(m))),
@@ -150,6 +151,9 @@ function build(language) {
     W: twelve.slice(0, 7).map((d) => text({ weekday: "long" }, day(0, 5 + d))),
     E: twelve.slice(0, 7).map((d) => text({ weekday: "short" }, day(0, 5 + d))),
   };
+  // Elsewhere the first letter of the name is the same.
+  const narrow = twelve.slice(0, 7).map((d) => text({ weekday: "narrow" }, day(0, 5 + d)));
+  if (!/[a-z\u0370-\u04ff]/i.test(narrow.join(""))) lists.N = narrow;
   // Many languages have another form beside a day.
   const variants = { month: ["M", "B"], weekday: ["W", "E"] };
   const beside = (type, options, isLong = options[type] === "long") => {
@@ -167,7 +171,7 @@ function build(language) {
   const numeric = (value, one, two) => (value.length === 2 && value.startsWith("0") ? two : one);
   const token = (part, options, suffix = "") => {
     switch (part.type) {
-      case "literal": return part.value;
+      case "literal": case "era": return part.value;
       case "day": return `{${numeric(part.value, "d", "dd")}${suffix}}`;
       case "month": return /^\d+$/.test(part.value) ? `{${numeric(part.value, "m", "mm")}${suffix}}` : `{${beside("month", options)}${suffix}}`;
       case "weekday": return `{${beside("weekday", options)}}`;
@@ -195,6 +199,7 @@ function build(language) {
   out["date.short"] = shape({ month: "short", day: d });
   out["date.numeric"] = shape({ year: y, month: "numeric", day: d });
   out["date.month"] = shape({ year: y, month: "long" });
+  out["date.year"] = shape({ year: y });
   out["date.weekday"] = shape({ weekday: "long", month: "long", day: d });
   out["date.weekday_short"] = shape({ weekday: "short", month: "short", day: d });
   for (const style of ["short", "medium", "long", "full"]) out[`style.${style}`] = styled(style);
@@ -230,7 +235,7 @@ function build(language) {
   // Two dates. What they share is written once.
   const range = (from, to) => {
     const options = { year: y, month: "short", day: d };
-    return new Intl.DateTimeFormat(language, options).formatRangeToParts(from, to).map((p, index, all) => {
+    return new Intl.DateTimeFormat(plain, options).formatRangeToParts(from, to).map((p, index, all) => {
       const second = p.source === "endRange" || (p.source === "shared" && !all.slice(index).some((q) => q.source === "endRange"));
       return token(p, options, p.type === "literal" ? "" : second ? ":2" : ":1");
     }).join("");
@@ -270,6 +275,13 @@ function build(language) {
   out["number.group"] = find(12345, "group");
   out["number.decimal"] = find(1.5, "decimal");
   out["number.minus"] = find(-1, "minusSign");
+  // Such as 1,23,45,678 in India.
+  if (number(12345678).filter((p) => p.type === "group").length === 3) out["number.pairs"] = "true";
+  const zero = new Intl.NumberFormat(language).format(0);
+  if (zero !== "0") out["digits"] = zero;
+  // Thailand counts the years from the death of Buddha.
+  const year = Number(parts({ year: y }, day(0)).find((p) => p.type === "year").value);
+  if (year !== 2026) out["year.shift"] = String(year - 2026);
   // Some languages only group numbers from five digits on.
   out["number.from"] = find(1234, "group") ? "4" : "5";
   out["half_days"] = String(new Date("January 1, 2023 22:00:00").toLocaleString(language).includes("10"));

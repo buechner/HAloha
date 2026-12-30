@@ -152,6 +152,7 @@ date.numeric {d}.{mm}.{y}.
 date.short {d}. {B}
 date.weekday {W1}, {d}. {M}
 date.weekday_short {E1}, {d}. {B}
+date.year {y}. g.
 day Diena
 delete Dzēst
 disarm Atslēgt

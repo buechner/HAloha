@@ -141,6 +141,7 @@ date.numeric {d}.{m}.{y}
 date.short {d}. {B1}
 date.weekday {W} {d}. {M}
 date.weekday_short {E} {d}. {B1}
+date.year {y}
 day Dag
 delete Slett
 disarm Deaktivere

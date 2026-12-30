@@ -1,0 +1,444 @@
+activate സജീവമാക്കുക
+ago.day.-1 ഇന്നലെ
+ago.day.-2 മിനിഞ്ഞാന്ന്
+ago.day.0 ഇന്ന്
+ago.day.1 നാളെ
+ago.day.2 മറ്റന്നാൾ
+ago.day.next.o {n} ദിവസത്തിൽ
+ago.day.next.x {n} ദിവസത്തിൽ
+ago.day.past.o {n} ദിവസം മുമ്പ്
+ago.day.past.x {n} ദിവസം മുമ്പ്
+ago.hour.0 ഈ മണിക്കൂറിൽ
+ago.hour.next.o {n} മണിക്കൂറിൽ
+ago.hour.next.x {n} മണിക്കൂറിൽ
+ago.hour.past.o {n} മണിക്കൂർ മുമ്പ്
+ago.hour.past.x {n} മണിക്കൂർ മുമ്പ്
+ago.minute.0 ഈ മിനിറ്റിൽ
+ago.minute.next.o {n} മിനിറ്റിൽ
+ago.minute.next.x {n} മിനിറ്റിൽ
+ago.minute.past.o {n} മിനിറ്റ് മുമ്പ്
+ago.minute.past.x {n} മിനിറ്റ് മുമ്പ്
+ago.month.-1 കഴിഞ്ഞ മാസം
+ago.month.0 ഈ മാസം
+ago.month.1 അടുത്ത മാസം
+ago.month.next.o {n} മാസത്തിൽ
+ago.month.next.x {n} മാസത്തിൽ
+ago.month.past.o {n} മാസം മുമ്പ്
+ago.month.past.x {n} മാസം മുമ്പ്
+ago.second.0 ഇപ്പോൾ
+ago.second.next.o {n} സെക്കൻഡിൽ
+ago.second.next.x {n} സെക്കൻഡിൽ
+ago.second.past.o {n} സെക്കൻഡ് മുമ്പ്
+ago.second.past.x {n} സെക്കൻഡ് മുമ്പ്
+ago.week.-1 കഴിഞ്ഞ ആഴ്‌ച
+ago.week.0 ഈ ആഴ്ച
+ago.week.1 അടുത്ത ആഴ്ച
+ago.week.next.o {n} ആഴ്ചയിൽ
+ago.week.next.x {n} ആഴ്ചയിൽ
+ago.week.past.o {n} ആഴ്ച മുമ്പ്
+ago.week.past.x {n} ആഴ്ച മുമ്പ്
+ago.year.-1 കഴിഞ്ഞ വർഷം
+ago.year.0 ഈ വർ‌ഷം
+ago.year.1 അടുത്തവർഷം
+ago.year.next.o {n} വർഷത്തിൽ
+ago.year.next.x {n} വർഷത്തിൽ
+ago.year.past.o {n} വർഷം മുമ്പ്
+ago.year.past.x {n} വർഷം മുമ്പ്
+ago_short.day.-1 ഇന്നലെ
+ago_short.day.-2 മിനിഞ്ഞാന്ന്
+ago_short.day.0 ഇന്ന്
+ago_short.day.1 നാളെ
+ago_short.day.2 മറ്റന്നാൾ
+ago_short.day.next.o {n} ദിവസത്തിൽ
+ago_short.day.next.x {n} ദിവസത്തിൽ
+ago_short.day.past.o {n} ദിവസം മുമ്പ്
+ago_short.day.past.x {n} ദിവസം മുമ്പ്
+ago_short.hour.0 ഈ മണിക്കൂറിൽ
+ago_short.hour.next.o {n} മണിക്കൂറിൽ
+ago_short.hour.next.x {n} മണിക്കൂറിൽ
+ago_short.hour.past.o {n} മണിക്കൂർ മുമ്പ്
+ago_short.hour.past.x {n} മണിക്കൂർ മുമ്പ്
+ago_short.minute.0 ഈ മിനിറ്റിൽ
+ago_short.minute.next.o {n} മിനിറ്റിൽ
+ago_short.minute.next.x {n} മിനിറ്റിൽ
+ago_short.minute.past.o {n} മിനിറ്റ് മുമ്പ്
+ago_short.minute.past.x {n} മിനിറ്റ് മുമ്പ്
+ago_short.month.-1 കഴിഞ്ഞ മാസം
+ago_short.month.0 ഈ മാസം
+ago_short.month.1 അടുത്ത മാസം
+ago_short.month.next.o {n} മാസത്തിൽ
+ago_short.month.next.x {n} മാസത്തിൽ
+ago_short.month.past.o {n} മാസം മുമ്പ്
+ago_short.month.past.x {n} മാസം മുമ്പ്
+ago_short.second.0 ഇപ്പോൾ
+ago_short.second.next.o {n} സെക്കൻഡിൽ
+ago_short.second.next.x {n} സെക്കൻഡിൽ
+ago_short.second.past.o {n} സെക്കൻഡ് മുമ്പ്
+ago_short.second.past.x {n} സെക്കൻഡ് മുമ്പ്
+ago_short.week.-1 കഴിഞ്ഞ ആഴ്‌ച
+ago_short.week.0 ഈ ആഴ്ച
+ago_short.week.1 അടുത്ത ആഴ്ച
+ago_short.week.next.o {n} ആഴ്ചയിൽ
+ago_short.week.next.x {n} ആഴ്ചയിൽ
+ago_short.week.past.o {n} ആഴ്ച മുമ്പ്
+ago_short.week.past.x {n} ആഴ്ച മുമ്പ്
+ago_short.year.-1 കഴിഞ്ഞ വർഷം
+ago_short.year.0 ഈ വർ‌ഷം
+ago_short.year.1 അടുത്തവർഷം
+ago_short.year.next.o {n} വർഷത്തിൽ
+ago_short.year.next.x {n} വർഷത്തിൽ
+ago_short.year.past.o {n} വർഷം മുമ്പ്
+ago_short.year.past.x {n} വർഷം മുമ്പ്
+am AM
+area_not_found ഇടം കണ്ടെത്തിയില്ല.
+arm സജ്ജമാക്കുക
+arm_away അകലെ-തയ്യാറാക്കുക
+arm_custom_bypass തനതാക്കിയ ബൈപ്പാസ്
+arm_home വീട്ടിൽ-തയ്യാറാക്കുക
+arm_night രാത്രി തയ്യാറാക്കുക
+arm_vacation വെക്കേഷൻ തയ്യാറാക്കുന്നു
+automation.trigger പ്രവർത്തനങ്ങൾ ഓടിക്കുക
+badge.armed സജ്ജം
+badge.arming സജ്ജമാവുന്നു
+badge.disarmed നിസജ്ജം
+badge.home വീട്
+badge.not_home അകലെ
+badge.pending തീർപ്പില്ല
+badge.triggered കൊളുത്തിയ
+badge.unavailable അലഭ്യം
+badge.unknown അറിയില്ല
+both.long {date}, {time}-ന്
+both.short {date}, {time}
+cancel റദ്ദാക്കുക
+cancel_all എല്ലാം റദ്ദാക്കുക
+choose_dashboard ഒരു ഡാഷ്‌ബോർഡ് തിരഞ്ഞെടുക്കുക
+clock.12 {i}:{min} {a}
+clock.24 {hh}:{min}
+code കോഡ്
+counter.decrement ചുരുക്കം
+counter.increment പെരുക്കം
+counter.reset വീണ്ടുറപ്പിക്കുക
+current_humidity {name} നിലവിലെ ഈർപ്പം
+current_temperature {name} നിലവിലെ താപനില
+currently നിലവിൽ
+date.long {y} {M} {d}
+date.medium {y} {B} {d}
+date.month {y} {M}
+date.numeric {d}/{m}/{y}
+date.short {B} {d}
+date.weekday {M} {d}, {W1}
+date.weekday_short {B} {d}, {E}
+date.year {y}
+day ദിവസം
+delete ഇല്ലാതാക്കുക
+disarm തയ്യാറല്ലാതായി
+discovered ഉപകരണങ്ങൾ കണ്ടെത്തി
+discovered.count.o {count} device to add
+discovered.count.x {count} devices to add
+discovered.none ചേർക്കാൻ ഉപകരണങ്ങളില്ല
+distribution.classes All entities must have the same device class. Found:
+distribution.domains All entities must be from the same domain. Found:
+door_confirm ശരിക്കും തുറക്കണോ?
+door_done കഴിഞ്ഞു
+door_open വാതിൽ തുറക്കുക
+duration കാലയളവ്
+effect എഫക്റ്റ്
+empty_value (ശൂന്യമായ മൂല്യം)
+energy.battery ബാറ്ററി
+energy.battery_total മൊത്തം ബാറ്ററി
+energy.carbon_info സൗരോർജ്ജം, കാറ്റ്, ആണവികം തുടങ്ങിയ ഫോസിൽ-ഇതര ഇന്ധനങ്ങൾ ഉപയോഗിച്ച് നിങ്ങളുടെ വീട്ടിൽ ഉപയോഗിക്കുന്ന ഊർജത്തിന്റെ അളവ് എത്രയാണെന്ന് ഈ ചീട്ട് സൂചിപ്പിക്കുന്നു. ഉയർന്നത്, നല്ലത്!
+energy.cost ചെലവ്
+energy.forecast പ്രവചനം {name}
+energy.gas ഗ്യാസ്
+energy.gas_total ആകെ ഗ്യാസ്
+energy.go_to_dashboard ഊർജ്ജ ഡാഷ്ബോർഡിലേക്ക് പോകുക
+energy.grid ഗ്രിഡ്
+energy.grid_total ഗ്രിഡ് മൊത്തം
+energy.last_12_months കഴിഞ്ഞ 12 മാസം
+energy.last_30 കഴിഞ്ഞ 30 ദിവസം
+energy.last_365 കഴിഞ്ഞ 365 നാളുകൾ
+energy.last_7 കഴിഞ്ഞ 7 ദിവസം
+energy.loading കയറ്റുന്നു...
+energy.low_carbon കാർബൺ-താണ
+energy.next അടുത്തത്
+energy.no_data കാണിക്കാൻ ഡാറ്റയൊന്നുമില്ല. നിങ്ങളുടെ എനർജി ഡാഷ്‌ബോർഡ് കോൺഫിഗർ ചെയ്‌തതിന് ശേഷം പുതിയ ഡാറ്റ വരാൻ 2 മണിക്കൂർ വരെ എടുത്തേക്കാം.
+energy.no_data_period ഈ കാലയളവിനുള്ള ഡാറ്റകളൊന്നുമില്ല.
+energy.no_solar നിങ്ങൾ സൗരോർജ്ജം ഉൽപ്പാദിപ്പിച്ചിട്ടില്ല
+energy.other_devices.o {count} other device
+energy.other_devices.x {count} other devices
+energy.previous മുമ്പത്തേത്
+energy.production നിർമ്മാണം {name}
+energy.select തിരഞ്ഞെടുക്കുക
+energy.solar സോളാർ
+energy.solar_total സോളാർ മൊത്തം
+energy.solar_used സ്വയം ഉപയോഗിച്ച സൗരോർജ്ജം
+energy.solar_used_unknown സ്വയം ഉപയോഗിച്ച സൗരോർജ്ജം കണക്കാക്കാൻ കഴിഞ്ഞില്ല
+energy.source ഉറവിടം
+energy.sufficiency സ്വയം-പര്യാപ്തത
+energy.sufficiency_info നിങ്ങളുടെ വീട്ടിൽ ഉപയോഗിക്കുന്ന വൈദ്യുതിയുടെ എത്ര ഭാഗം ഓൺ-സൈറ്റ് സ്രോതസ്സുകളിൽ നിന്നാണ് (സോളാർ പാനലുകൾ അല്ലെങ്കിൽ ബാറ്ററികൾ പോലുള്ളവ) വന്നതെന്ന് ഈ കാർഡ് സൂചിപ്പിക്കുന്നു.
+energy.sufficiency_unknown സ്വയം-പര്യാപ്തത കണക്കാക്കാൻ കഴിഞ്ഞില്ല
+energy.this_month ഈ മാസം
+energy.this_quarter ഈ പാദം
+energy.this_week ഈ വാരം
+energy.this_year ഈ ആണ്ട്
+energy.total_costs ആകെ ചെലവ്
+energy.total_produced മൊത്തം ഉണ്ടാക്കിയത് {num}
+energy.total_used Total {num}
+energy.untracked_use പിന്തുടരാത്ത ഉപഭോഗം
+energy.water വെള്ളം
+energy.water_total ആകെ വെള്ളം
+energy.yesterday ഇന്നലെ
+error പിശക്
+event.add സംഭവം ചേർക്കുക
+event.adjusted നെഗറ്റീവ് ദൈർഘ്യം തടയുന്നതിന് സംഭവം എൻഡ് ക്രമീകരിച്ചു
+event.all_day ദിവസം മുഴുവൻ
+event.calendar നാൾകാട്ടി
+event.confirm പുതുക്കുക
+event.delete സംഭവം ഇല്ലാതാക്കുക
+event.delete_one നിങ്ങൾക്ക് ഈ സംഭവം ഇല്ലാതാക്കണോ?
+event.duration ഇവന്റിന്റെ ദൈർഘ്യം സാധുതയുള്ളതല്ല. തുടക്ക തീയതിയും ഒടുക്ക തീയതിയും പരിശോധിക്കുക.
+event.edit സംഭവം തിരുത്തുക
+event.end അവസാനം:
+event.future ഇതും ഇനി വരാനിരിക്കുന്ന എല്ലാ സംഭവങ്ങളും
+event.location സ്ഥാനം
+event.save സംഭവം കാക്കുക
+event.start തുടക്കം:
+event.this ഈ സംഭവം മാത്രം
+event.title സംഗ്രഹം
+event.update സംഭവം പുതുക്കുക
+events_failed നാൾകാട്ടികൾക്കായി സംഭവങ്ങൾ വീണ്ടെടുക്കാൻ കഴിഞ്ഞില്ല.
+exact.12 {i}:{min}:{sec} {a}
+exact.24 {hh}:{min}:{sec}
+field.area ഇടം
+first_weekday sun
+half_days true
+high ഉയർന്നത്
+hour.12 {i} {a}
+hour.24 {hh}
+installing സ്ഥാപിക്കുന്നു
+last_triggered അവസാനം പ്രേരിപ്പിക്കപ്പെട്ടത്
+legend.less കുറവ്
+legend.more കൂടുതൽ
+loading_history നിലയുടെ ചരിത്രം കയറ്റുന്നു...
+loading_statistics സ്ഥിതിവിവരക്കണക്കുകൾ കയറ്റുന്നു...
+lock പൂട്ടുക
+log.command_sent കൽപ്പന അയച്ചു
+log.devices_gone.o A device used by this card no longer exists.
+log.devices_gone.x {count} devices used by this card no longer exist.
+log.empty നടപടികളൊന്നും കണ്ടെത്തിയില്ല.
+log.pressed ഞെക്കി
+log.ran ഓടിച്ചു
+log.responded മറുപടി നൽകി
+log.scanned ആലോകനം ചെയ്തത്
+log.scheduled സമയക്രമപ്പെടുത്തിയത്
+log.sent അയച്ചു
+log.spoke സംസാരിച്ചു
+log.starting ഹോം അസിസ്റ്റന്റ് തുടങ്ങുന്നു
+log.stopping ഹോം അസിസ്റ്റന്റ് നിർത്തുന്നു
+log.transcribed എഴുത്താക്കി
+low താഴ്ന്നത്
+mini.12 {d}, {E}, {i}:{min} {a}
+mini.24 {d}, {E}, {hh}:{min}
+more.aggregate 5 മിനിറ്റ് മൊത്തത്തിൽ
+more.details വിശദാംശങ്ങൾ
+more.history ചരിത്രം
+more.last_changed അവസാനം മാറിയത്
+more.last_updated അവസാനമായി പുതുക്കിയത്
+more.logbook നടപടികൾ
+names.B ജനു|ഫെബ്രു|മാർ|ഏപ്രി|മേയ്|ജൂൺ|ജൂലൈ|ഓഗ|സെപ്റ്റം|ഒക്ടോ|നവം|ഡിസം
+names.E തിങ്കൾ|ചൊവ്വ|ബുധൻ|വ്യാഴം|വെള്ളി|ശനി|ഞായർ
+names.M ജനുവരി|ഫെബ്രുവരി|മാർച്ച്|ഏപ്രിൽ|മേയ്|ജൂൺ|ജൂലൈ|ഓഗസ്റ്റ്|സെപ്റ്റംബർ|ഒക്‌ടോബർ|നവംബർ|ഡിസംബർ
+names.N തി|ചൊ|ബു|വ്യാ|വെ|ശ|ഞാ
+names.W തിങ്കളാഴ്‌ച|ചൊവ്വാഴ്‌ച|ബുധനാഴ്‌ച|വ്യാഴാഴ്‌ച|വെള്ളിയാഴ്‌ച|ശനിയാഴ്‌ച|ഞായറാഴ്‌ച
+names.W1 തിങ്കളാഴ്‌ച|ചൊവ്വാഴ്ച|ബുധനാഴ്‌ച|വ്യാഴാഴ്‌ച|വെള്ളിയാഴ്‌ച|ശനിയാഴ്‌ച|ഞായറാഴ്‌ച
+never ഒരിക്കലുമില്ല
+night രാത്രി
+no_history നിലയുടെ ചരിത്രമൊന്നും കണ്ടെത്തിയില്ല.
+no_statistics സ്ഥിതിവിവരക്കണക്കുകളൊന്നും കണ്ടെത്തിയില്ല.
+not_found ഉരു കണ്ടെത്തിയില്ല
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+number.pairs true
+open തുറക്കുക
+overview മേൽക്കാഴ്ച്ച
+panel.calendar നാൾകാട്ടി
+panel.config ക്രമീകരണങ്ങൾ
+panel.demo മാതൃകക്കാഴ്ച
+panel.energy ഊര്‍ജ്ജം
+panel.history ചരിത്രം
+panel.home മേൽക്കാഴ്ച്ച
+panel.light ലൈറ്റുകൾ
+panel.logbook നടപടികൾ
+panel.maintenance പരിപാലനം
+panel.map ഭൂപടം
+panel.media_browser മാധ്യമങ്ങൾ
+panel.profile പ്രൊഫൈൽ
+panel.states മേൽക്കാഴ്ച്ച
+panel.todo ചെയ്യേണ്ട പട്ടിക
+plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm PM
+presets മുൻക്രമങ്ങൾ
+press അമർത്തുക
+range {y:1} {B:1} {d:1} – {y:2} {B:2} {d:2}
+range.month {y:1} {B:1} {d:1} – {d:2}
+range.year {y:1} {B:1} {d:1} – {B:2} {d:2}
+remote.activity നിലവിലെ നടപടി
+repairs അറ്റകുറ്റപ്പണികൾ
+repairs.count.o {count} issue
+repairs.count.x {count} issues
+repairs.none കുഴപ്പങ്ങളൊന്നുമില്ല
+repeat ആവർത്തിക്കുക
+repeat.after ശേഷം
+repeat.count ശേഷം അവസാനിപ്പിക്കുക
+repeat.daily നാൾതോറും
+repeat.days ദിവസങ്ങൾ
+repeat.end അവസാനം
+repeat.interval ആവർത്തിക്കേണ്ട ഇടവേള
+repeat.last അന്ന് അവസാനിപ്പിക്കുക
+repeat.monthly മാസംതോറും
+repeat.months മാസങ്ങൾ
+repeat.never ഒരിക്കലുമില്ല
+repeat.none ആവർത്തിക്കരുത്
+repeat.on മാസംതോറും ആവർത്തിക്കുക
+repeat.times ആവർത്തനങ്ങൾ
+repeat.until ഇൽ
+repeat.weekly ആഴ്ചതോറും
+repeat.weeks ആഴ്ചകൾ
+repeat.yearly വർഷംതോറും
+rule.and ഉം
+rule.day ദിവസം
+rule.days ദിവസങ്ങൾ
+rule.every എല്ലാ
+rule.for വേണ്ടി
+rule.in ൽ
+rule.last അവസാനത്തെ
+rule.month മാസം
+rule.months മാസങ്ങൾ
+rule.on പുറത്ത്
+rule.on_the ന്
+rule.time സമയം
+rule.times തവണ
+rule.until വരെ
+rule.week ആഴ്ച
+rule.weekday പ്രവൃത്തിദിനം
+rule.weekdays പ്രവൃത്തിദിനങ്ങൾ
+rule.weeks ആഴ്ചകൾ
+rule.year വർഷം
+rule.years വർഷങ്ങൾ
+run ഓടിക്കുക
+script.fields സ്ക്രിപ്റ്റ് ഓടിക്കുക
+script.idle പ്രവർത്തിക്കാത്ത
+script.running ഓടുന്നു…
+seconds.24 {hh}:{min}:{sec}
+set_date തീയതി ചിട്ടപ്പെടുത്തുക
+settings.automation താനേചെയ്യൽമുറകൾ
+settings.devices ഉപകരണങ്ങൾ
+settings.entities ഉരുക്കൾ
+settings.integrations സംയോജനങ്ങൾ
+settings.scene രംഗങ്ങൾ
+settings.script സ്ക്രിപ്റ്റുകൾ
+settings.tools കരുവികൾ
+sound_mode ശബ്ദ മോഡ്
+source ഉറവിടം
+source_stats ഉറവിടം: ദീർഘകാല സ്ഥിതിവിവരക്കണക്കുകൾ
+statistic.change മാറ്റുക
+statistic.max ഏറ്റം കൂടുതൽ
+statistic.mean ശരാശരി
+statistic.min ഏറ്റം കുറവ്
+statistic.state നില
+statistic.sum തുക
+style.full {y} {M} {d}, {W1}
+style.long {y} {M} {d}
+style.medium {y} {B} {d}
+style.short {d}/{m}/{yy}
+summary.alarms.count.o {count} നിരായുധീകരിച്ചു
+summary.alarms.count.x {count} നിരായുധീകരിച്ചു
+summary.alerts മുന്നറിയിപ്പുകൾ
+summary.alerts.count.o {count} active alert
+summary.alerts.count.x {count} active alerts
+summary.batteries.count.o {count} low battery
+summary.batteries.count.x {count} low batteries
+summary.energy ഇന്നത്തെ ഊർജം
+summary.light.count.o {count}  ഓൺ
+summary.light.count.x {count}  ഓൺ
+summary.light.none എല്ലാം നിർത്തിയിരിക്കുന്നു
+summary.locks.count.o {count}  പൂട്ടുതുറന്നു
+summary.locks.count.x {count}  പൂട്ടുതുറന്നു
+summary.maintenance.none എല്ലാം നന്ന്
+summary.media_players മാധ്യമ വാദ്യക്കരുവികൾ
+summary.media_players.count.o {count}  ഓടുന്നു
+summary.media_players.count.x {count}  ഓടുന്നു
+summary.media_players.none മാധ്യമങ്ങളൊന്നും വാദ്യപ്പെടുന്നില്ല
+summary.persons.count.o {count} person home
+summary.persons.count.x {count} people home
+summary.persons.none വീട്ടിൽ ആരുമില്ല
+summary.problems.count.o {count} problem
+summary.problems.count.x {count} problems
+summary.security.none എല്ലാം സുരക്ഷിതം
+summary.unavailable.count.o {count} unavailable device
+summary.unavailable.count.x {count} unavailable devices
+summary.warnings.count.o {count} warning
+summary.warnings.count.x {count} warnings
+sun.azimuth ദിശാകോണം
+sun.elevation ഏറ്റക്കോണം
+sun.rising ഉദിക്കുന്നു
+sun.setting അസ്തമിക്കുന്നു
+target ലക്ഷ്യം
+target_humidity {name} ടാർഗെറ്റ് ഈർപ്പം
+target_temperature {name} ടാർഗെറ്റ് താപനില
+target_temperature_mode {name} ടാർഗെറ്റ് താപനില {mode}
+task.description വിവരണം
+task.due തീർക്കേണ്ട നാൾ:
+task.edit ഇനം തിരുത്തുക
+task.name കർത്തവ്യത്തിന്റെ പേര്
+task.pick നാൾ തിരഞ്ഞെടുക്കുക
+task.save ഇനം കാക്കുക
+time.24 {hh}:{min}
+timer.finish പൂർത്തിയാക്കുക
+timer.pause താൽക്കാലികമായി നിർത്തുക
+timer.set ഉറപ്പിക്കുക
+timer.start തുടങ്ങുക
+todo.remove ചെയ്തുകഴിഞ്ഞ ഇനങ്ങൾ നീക്കണോ?
+todo.remove.o {count} item will be permanently removed from the to-do list.
+todo.remove.x {count} items will be permanently removed from the to-do list.
+todo_add ഇനം ചേർക്കുക
+todo_clear പൂർത്തിയായ ഇനങ്ങൾ നീക്കം ചെയ്യുക
+todo_no_status നിലയില്ല
+todo_reorder ഇനങ്ങൾ പുനഃക്രമീകരിക്കുക
+todo_reorder_end വീണ്ടും അടുക്കൽ മട്ടിൽനിന്ന് പുറത്തുകടക്കുക
+toggle.all എല്ലാം പ്രവർത്തിക്കുന്നു
+toggle.none എല്ലാം നിർത്തിയിരിക്കുന്നു
+toggle.some.o {on_count} of {total_count} on
+toggle.some.x {on_count} of {total_count} on
+tomorrow നാളെ
+unavailable ലഭ്യമല്ല
+unit.day.o {n} ദിവസം
+unit.day.x {n} ദിവസം
+unit.hour.o {n} മണിക്കൂർ
+unit.hour.x {n} മണിക്കൂർ
+unit.minute.o {n} മിനിറ്റ്
+unit.minute.x {n} മിനിറ്റ്
+unit.month.o {n} മാസം
+unit.month.x {n} മാസം
+unit.second.o {n} സെക്കൻഡ്
+unit.second.x {n} സെക്കൻഡ്
+unit.week.o {n} ആഴ്ച
+unit.week.x {n} ആഴ്ച
+unit.year.o {n} വർഷം
+unit.year.x {n} വർഷം
+units.2 {1}, {2}
+units.3 {1}, {2}, {3}
+unknown അറിയില്ല
+unlock തുറക്കുക
+update.announcement പുറത്തുവിടൽ അറിയിപ്പ് വായിക്കുക
+update.automatic ഈ ഇനത്തിനായുള്ള സ്വയമേവ പുതുക്കലുകൾ പ്രവർത്തനക്ഷമമാക്കിയിരിക്കുന്നു; അത് ഒഴിവാക്കൽ, ആയതിനാൽ ലഭ്യമല്ല. നിങ്ങൾക്ക് ഒന്നുകിൽ ഈ പുതുക്കൽ ഇപ്പോൾ ഇൻസ്‌റ്റാൾ ചെയ്യാം അല്ലെങ്കിൽ ഹോം അസിസ്റ്റന്റ് ഇത് സ്വയമേവ ചെയ്യാൻ കാത്തിരിക്കാം.
+update.backup മറുപതിപ്പ് ഉണ്ടാക്കുക
+update.clear ഒഴിവാക്കിയത് മായ്ച്ചുകളയുക
+update.install പുതുക്കുക
+update.skip ഒഴിവാക്കുക
+updates പുതുക്കലുകൾ
+updates.count.o {count} പുതുക്കൽ ലഭ്യമാണ്
+updates.count.x {count} പുതുക്കലുകൾ ലഭ്യമാണ്
+updates.none നൂതനമാണ്

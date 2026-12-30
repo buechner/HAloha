@@ -33,7 +33,7 @@ fn title(store: &Store, range: Range, today: NaiveDate) -> (String, String) {
     let date = |day| format::short_date(store, &energy::midnight(day));
     let month = |day| format::short_month(store, day);
     let title = match range.shape() {
-        Shape::Year => return (range.first.year().to_string(), String::new()),
+        Shape::Year => return (format::year(store, range.first), String::new()),
         Shape::Day => format::short_weekday_and_day(store, range.first),
         Shape::Month => format::month_name(store, range.first),
         Shape::Quarter | Shape::TwelveMonths | Shape::Months => format!("{}–{}", month(range.first), month(range.last)),
@@ -41,9 +41,9 @@ fn title(store: &Store, range: Range, today: NaiveDate) -> (String, String) {
     };
     let (first, last) = (range.first.year(), range.last.year());
     let year = if first != last {
-        format!("{first}–{last}")
+        format!("{}–{}", format::year(store, range.first), format::year(store, range.last))
     } else if first != today.year() {
-        first.to_string()
+        format::year(store, range.first)
     } else {
         String::new()
     };
@@ -177,7 +177,7 @@ impl Builder<'_> {
         round(&mut canvas, "mdi:chevron-left", left - 6.0, Turn::Month(-1));
         round(&mut canvas, "mdi:calendar-today", left + 200.0, Turn::ThisMonth);
         round(&mut canvas, "mdi:chevron-right", left + 246.0, Turn::Month(1));
-        let month = format!("{} {}", format::month_name(store, picker.month), picker.month.year());
+        let month = format::month(store, picker.month, true);
         canvas.text(&month, left + 171.0, head, 14.0, palette.text, true, Align::Right);
         let first = picker.month - chrono::Days::new(u64::from(store.locale.days_into_week(picker.month)));
         let today = self.clock().date_naive();
@@ -187,7 +187,7 @@ impl Builder<'_> {
             let (column, line) = ((index % 7) as f32, (index / 7) as f32);
             let x = left + 40.0 * column;
             if index < 7 {
-                let name: String = format::weekday(store, day.weekday()).chars().take(1).collect();
+                let name: String = format::weekday_letter(store, day);
                 canvas.text(&name, x, top + 90.0 - if weeks < 42.0 { 8.0 } else { 0.0 }, 14.0, palette.secondary, true, Align::Center);
             }
             let y = top + if weeks < 42.0 { 116.0 } else { 126.0 } + weeks * line;
@@ -210,7 +210,7 @@ impl Builder<'_> {
                 day if day.month() != picker.month.month() => palette.disabled,
                 _ => palette.text,
             };
-            canvas.text(&day.day().to_string(), x, y, 14.0, color, false, Align::Center);
+            canvas.text(&format::part_of_date(store, day.day()), x, y, 14.0, color, false, Align::Center);
             canvas.hit(Rect { x: x - 18.0, y: y - 18.0, w: 36.0, h: 36.0 }, 18.0, press(Turn::Day(day)));
         }
 

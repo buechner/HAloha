@@ -1,0 +1,493 @@
+activate 활성화
+ago.day.-1 어제
+ago.day.-2 그저께
+ago.day.0 오늘
+ago.day.1 내일
+ago.day.2 모레
+ago.day.next.x {n}일 후
+ago.day.past.x {n}일 전
+ago.hour.0 현재 시간
+ago.hour.next.x {n}시간 후
+ago.hour.past.x {n}시간 전
+ago.minute.0 현재 분
+ago.minute.next.x {n}분 후
+ago.minute.past.x {n}분 전
+ago.month.-1 지난달
+ago.month.0 이번 달
+ago.month.1 다음 달
+ago.month.next.x {n}개월 후
+ago.month.past.x {n}개월 전
+ago.second.0 지금
+ago.second.next.x {n}초 후
+ago.second.past.x {n}초 전
+ago.week.-1 지난주
+ago.week.0 이번 주
+ago.week.1 다음 주
+ago.week.next.x {n}주 후
+ago.week.past.x {n}주 전
+ago.year.-1 작년
+ago.year.0 올해
+ago.year.1 내년
+ago.year.next.x {n}년 후
+ago.year.past.x {n}년 전
+ago_short.day.-1 어제
+ago_short.day.-2 그저께
+ago_short.day.0 오늘
+ago_short.day.1 내일
+ago_short.day.2 모레
+ago_short.day.next.x {n}일 후
+ago_short.day.past.x {n}일 전
+ago_short.hour.0 현재 시간
+ago_short.hour.next.x {n}시간 후
+ago_short.hour.past.x {n}시간 전
+ago_short.minute.0 현재 분
+ago_short.minute.next.x {n}분 후
+ago_short.minute.past.x {n}분 전
+ago_short.month.-1 지난달
+ago_short.month.0 이번 달
+ago_short.month.1 다음 달
+ago_short.month.next.x {n}개월 후
+ago_short.month.past.x {n}개월 전
+ago_short.second.0 지금
+ago_short.second.next.x {n}초 후
+ago_short.second.past.x {n}초 전
+ago_short.week.-1 지난주
+ago_short.week.0 이번 주
+ago_short.week.1 다음 주
+ago_short.week.next.x {n}주 후
+ago_short.week.past.x {n}주 전
+ago_short.year.-1 작년
+ago_short.year.0 올해
+ago_short.year.1 내년
+ago_short.year.next.x {n}년 후
+ago_short.year.past.x {n}년 전
+all_day 종일
+am 오전
+area_not_found 영역을 찾을 수 없습니다.
+arm 경비 설정
+arm_away 외출 모드
+arm_custom_bypass 사용자 지정 우회
+arm_home 재실 모드
+arm_night 야간 모드
+arm_vacation 휴가 모드
+attribute.assumed_state 추정 상태
+attribute.attribution 출처 표시
+attribute.device_class 기기 클래스
+attribute.entity_picture 엔티티 이미지
+attribute.friendly_name 표시 이름
+attribute.icon 아이콘
+attribute.supported_features 지원 기능
+attribute.unit_of_measurement 측정 단위
+automation.trigger 액션 실행
+badge.armed 경비 중
+badge.arming 경비 설정 중
+badge.disarmed 경비 해제
+badge.home 집
+badge.not_home 외출
+badge.pending 대기 중
+badge.triggered 경보 발생
+badge.unavailable 사용 불가
+badge.unknown 알 수 없음
+both.long {date} {time}
+both.short {date} {time}
+calendar.failed 이 캘린더의 일정을 불러올 수 없습니다
+calendar.more +{count}개 더보기
+calendar.none 앞으로 7일 동안 일정이 없습니다
+calendar.upcoming 다가오는 일정
+cancel 취소
+cancel_all 모두 취소
+choose_dashboard 대시보드 선택
+clock.12 {a} {i}:{min}
+clock.24 {hh}:{min}
+code 비밀번호
+counter.decrement 감소
+counter.increment 증가
+counter.reset 초기화
+current_humidity {name} 현재 습도
+current_temperature {name} 현재 온도
+currently 현재 온도
+date.long {y}년 {M} {d}일
+date.medium {y}년 {B} {d}일
+date.month {y}년 {M}
+date.numeric {y}. {m}. {d}.
+date.short {B} {d}일
+date.weekday {M} {d}일 {W}
+date.weekday_short {B} {d}일 ({E})
+date.year {y}년
+day 주간
+delete 삭제
+disarm 경비 해제
+discovered 발견된 기기
+discovered.count.x {count}개 추가할 기기
+discovered.none 추가할 기기가 없음
+distribution.classes 모든 엔티티의 기기 클래스가 같아야 합니다. 현재 감지된 클래스:
+distribution.domains 모든 엔티티는 동일한 도메인에 속해야 합니다. 현재 감지된 도메인:
+distribution.empty 분포도에 표시할 엔티티를 추가하세요
+distribution.no_data 표시할 데이터가 없습니다. 모든 엔티티가 숨겨져 있거나 값이 0입니다.
+door_confirm 문을 여시겠습니까?
+door_done 완료
+door_open 문 열기
+duration 기간
+effect 효과
+empty_value (빈 값)
+energy.all_exported 전력망으로 내보낸 총에너지: {value} kWh
+energy.all_imported 전력망에서 가져온 총에너지: {value} kWh
+energy.balance 전력망 에너지 균형
+energy.battery 배터리
+energy.battery_total 배터리 합계
+energy.carbon 저탄소 전력 소비량
+energy.carbon_info 이 카드는 가정에서 소비한 전기 중 태양광, 풍력, 원자력과 같은 비화석 에너지원으로 생산된 전력의 양을 보여줍니다. 높을수록 좋습니다!
+energy.carbon_unknown 저탄소 전력 소비량을 계산할 수 없음
+energy.charged {name} 충전됨
+energy.combine 소스 합치기
+energy.consumed {name} 소비량
+energy.cost 비용
+energy.discharged {name} 방전됨
+energy.energy 에너지
+energy.exported {name}으로 내보냄
+energy.forecast 예측량 {name}
+energy.gas 가스
+energy.gas_total 총 가스 사용량
+energy.go_to_dashboard 에너지 대시보드로 이동
+energy.grid 전력망
+energy.grid_total 전력망 합계
+energy.imported {name}에서 가져옴
+energy.last_12_months 지난 12개월
+energy.last_30 지난 30일
+energy.last_365 지난 365일
+energy.last_7 지난 7일
+energy.loading 로딩 중…
+energy.low_carbon 저탄소
+energy.net_exported 전력망으로 내보낸 순 에너지: {value} kWh
+energy.net_from_grid 전력망에서 가져온 순 에너지
+energy.net_imported 전력망에서 가져온 순 에너지: {value} kWh
+energy.net_to_grid 전력망으로 내보낸 순 에너지
+energy.neutral_info 이 카드는 전력망 에너지 사용량을 보여줍니다.
+energy.next 다음
+energy.no_data 표시할 데이터가 없습니다. 에너지 대시보드를 구성한 후 새 데이터가 표시되는데 최대 2시간이 걸릴 수 있습니다.
+energy.no_data_period 이 기간에는 데이터가 없습니다.
+energy.no_solar 아직 태양광 에너지를 생산하지 않았습니다.
+energy.now 지금
+energy.other 기타
+energy.other_devices.x 기타 기기 {count}개
+energy.over_reported 실제보다 많이 보고된 소비량
+energy.power_used 소비량
+energy.previous 이전
+energy.production 발전량 {name}
+energy.select 선택
+energy.solar 태양광
+energy.solar_total 태양광 에너지 총량
+energy.solar_used 자가소비 태양광 에너지
+energy.solar_used_info 이 카드는 생산한 태양광 에너지 중 전력망으로 내보내지 않고 가정에서 사용한 양을 보여줍니다.
+energy.solar_used_unknown 자가 소비한 태양광 에너지를 계산할 수 없습니다.
+energy.source 소스
+energy.sufficiency 자급률
+energy.sufficiency_info 이 카드는 가정에서 소비한 전력 중 가정 내 전력원(예: 태양광 패널 또는 배터리)에서 공급된 비율을 나타냅니다.
+energy.sufficiency_unknown 자급률을 계산할 수 없습니다.
+energy.sum 합계
+energy.this_month 이번 달
+energy.this_quarter 이번 분기
+energy.this_week 이번 주
+energy.this_year 올해
+energy.total_costs 총 비용
+energy.total_produced 총 발전량 {num}
+energy.total_used 총 {num}
+energy.untracked 추적되지 않음
+energy.untracked_use 추적되지 않은 소비량
+energy.usage 에너지
+energy.water 수도
+energy.water_total 총 수도 사용량
+energy.yesterday 어제
+error 오류
+event.add 이벤트 추가
+event.adjusted 이벤트 지속 시간이 음수가 되지 않도록 종료 시간이 조정되었습니다.
+event.all_day 하루 종일
+event.calendar 캘린더
+event.confirm 업데이트
+event.delete 이벤트 삭제
+event.delete_one 이 이벤트를 삭제하시겠습니까?
+event.delete_which 어떤 이벤트를 삭제하시겠습니까?
+event.duration 이벤트 기간이 올바르지 않습니다. 시작일과 종료일을 확인하세요.
+event.edit 이벤트 편집
+event.end 종료:
+event.future 이 이벤트와 이후 모든 이벤트
+event.location 위치
+event.save 이벤트 저장
+event.start 시작:
+event.this 이 이벤트만
+event.title 요약
+event.update 이벤트 업데이트
+event.update_which 어떤 이벤트를 업데이트하시겠습니까?
+events_failed 캘린더 이벤트를 가져올 수 없음
+exact.12 {a} {i}:{min}:{sec}
+exact.24 {hh}:{min}:{sec}
+field.area 영역
+field.entity 엔티티를 선택하세요
+first_weekday sun
+half_days true
+high 높음
+hour.12 {a} {i}시
+hour.24 {hh}시
+installing 설치 중
+last_triggered 최근 트리거됨
+legend.less 간략히 보기
+legend.more 더 보기
+loading_history 상태 히스토리 로딩 중…
+loading_statistics 통계 로딩 중…
+lock 잠금
+log.activated 활성화됨
+log.by 실행 주체: {name}
+log.by_automation 자동화: {name}
+log.by_script 스크립트: {name}
+log.by_state 상태 변경: {name}
+log.command_sent 명령 전송됨
+log.detected 감지됨
+log.devices_gone.x 이 카드에서 사용하는 기기 {count}대가 더 이상 존재하지 않습니다.
+log.empty 내역을 찾을 수 없습니다.
+log.event_detected 이벤트 감지됨
+log.manual_event 수동 이벤트 수신
+log.no_cause 이 내역에 대한 원인 정보가 없습니다.
+log.pressed 눌림
+log.ran 실행됨
+log.responded 응답함
+log.scanned 스캔됨
+log.scheduled 예약됨
+log.sent 전송됨
+log.spoke 말함
+log.starting Home Assistant 시작 중
+log.stopping Home Assistant 중지 중
+log.transcribed 텍스트로 변환됨
+log.triggered 트리거됨
+log.updated 업데이트됨
+log.via {name}을 통해
+low 낮음
+mini.12 {d}일 ({E}) {a} {i}:{min}
+mini.24 {d}일 ({E}) {hh}:{min}
+more.aggregate 5분 단위 집계
+more.attributes 속성
+more.details 세부 정보
+more.entity 엔티티
+more.history 기록
+more.last_changed 최근 변경됨
+more.last_updated 마지막 업데이트
+more.logbook 내역
+more.state 상태
+names.B 1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월
+names.E 월|화|수|목|금|토|일
+names.M 1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월
+names.N 월|화|수|목|금|토|일
+names.W 월요일|화요일|수요일|목요일|금요일|토요일|일요일
+never 해당 없음
+night 야간
+no_events 일정이 없습니다
+no_forecast 예보 데이터가 없습니다.
+no_history 상태 히스토리가 없습니다.
+no_statistics 통계를 찾을 수 없습니다.
+none 없음
+not_found 엔티티를 찾을 수 없음
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+open 열기
+overview 개요
+panel.apps 앱
+panel.calendar 캘린더
+panel.climate 냉난방
+panel.config 설정
+panel.demo 데모
+panel.energy 에너지
+panel.history 히스토리
+panel.home 개요
+panel.light 조명
+panel.logbook 로그북
+panel.maintenance 유지보수
+panel.map 지도
+panel.media_browser 미디어
+panel.profile 프로필
+panel.security 보안
+panel.states 개요
+panel.todo 할 일 목록
+plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm 오후
+preparing 준비 중
+presets 프리셋
+press 누르기
+range {y:1}년 {B:1} {d:1}일~{y:2}년 {B:2} {d:2}일
+range.month {y:1}년 {m:1}월 {d:1}일~{d:2}일
+range.year {y:1}년 {B:1} {d:1}일~{B:2} {d:2}일
+remote.activity 현재 실행 항목
+repairs 문제 해결
+repairs.count.x {count}개 문제
+repairs.none 문제 없음
+repeat 반복
+repeat.after 이후
+repeat.count 반복 횟수 후 종료
+repeat.daily 매일
+repeat.days 일
+repeat.end 종료
+repeat.interval 반복 간격
+repeat.last 종료 날짜
+repeat.monthly 매월
+repeat.months 월
+repeat.never 종료 안 함
+repeat.none 반복 없음
+repeat.on 매월 반복
+repeat.times 회
+repeat.until 날짜 지정
+repeat.weekly 매주
+repeat.weeks 주
+repeat.yearly 매년
+rule.and 그리고
+rule.day 일
+rule.days 일
+rule.every 매
+rule.for ~동안
+rule.in ~안에
+rule.last 마지막
+rule.month 월
+rule.months 월
+rule.on ~에
+rule.on_the ~에
+rule.time 시간
+rule.times 횟수
+rule.until ~까지
+rule.week 주
+rule.weekday 평일
+rule.weekdays 평일
+rule.weeks 주
+rule.year 년
+rule.years 년
+run 실행
+script.fields 스크립트 실행
+script.idle 대기 중
+script.parallel {active} 실행 중…
+script.queued {queued} 대기 중
+script.running 실행 중...
+seconds.24 {h}:{min}:{sec}
+set_date 날짜 설정
+settings.automation 자동화
+settings.devices 기기
+settings.entities 엔티티
+settings.integrations 통합 구성 요소
+settings.scene 장면
+settings.script 스크립트
+settings.tools 도구
+sound_mode 사운드 모드
+source 입력 소스
+source_history 소스: 기록
+source_stats 소스: 장기 통계
+statistic.change 변경
+statistic.max 최대
+statistic.mean 평균
+statistic.min 최소
+statistic.state 상태
+statistic.sum 합계
+style.full {y}년 {M} {d}일 {W}
+style.long {y}년 {M} {d}일
+style.medium {y}. {m}. {d}.
+style.short {yy}. {m}. {d}.
+summary.alarms.count.x {count}개 경계 해제됨
+summary.alerts 경보
+summary.alerts.count.x {count}개 활성 경보
+summary.batteries.count.x {count}개 배터리 부족
+summary.energy 오늘 에너지 사용량
+summary.light.count.x {count}개 켜짐
+summary.light.none 모두 끄기
+summary.locks.count.x {count}개 잠금 해제됨
+summary.maintenance.none 모두 양호
+summary.media_players 미디어 플레이어
+summary.media_players.count.x {count}개 재생 중
+summary.media_players.none 재생 중인 미디어 없음
+summary.persons 재실 상태
+summary.persons.count.x 집에 {count}명 있음
+summary.persons.none 집에 아무도 없음
+summary.problems.count.x 문제 {count}개
+summary.security.none 모두 안전함
+summary.unavailable.count.x {count}개 사용할 수 없는 기기
+summary.warnings.count.x {count}개 경고
+sun.azimuth 방위각
+sun.elevation 고도
+sun.rising 해돋이
+sun.setting 해넘이
+target 대상
+target_humidity {name} 희망 습도
+target_temperature {name} 희망 온도
+target_temperature_mode {name} 희망 온도 {mode}
+task.delete 항목 삭제
+task.description 설명
+task.due 마감일:
+task.edit 항목 수정
+task.name 작업 이름
+task.pick 날짜 선택
+task.question 이 항목을 삭제하시겠습니까?
+task.required 필수 입력 항목이 모두 입력되지 않았습니다
+task.save 항목 저장
+tentative 미확정
+time.24 {hh}:{min}
+timer.finish 완료
+timer.pause 일시 정지
+timer.set 설정
+timer.start 시작
+timers.add 타이머 추가
+timers.duration 기간
+timers.finished {name} (완료됨)
+timers.name 이름
+timers.none 활성 타이머 없음
+timers.paused {name} (일시 중지됨)
+timers.start 시작
+today 오늘
+todo.remove 완료된 항목을 제거하시겠습니까?
+todo.remove.x {count}개 항목이 할 일 목록에서 영구적으로 삭제됩니다.
+todo_add 항목 추가
+todo_clear 완료된 항목 제거
+todo_done 완료됨
+todo_empty 할 일 항목이 없습니다!
+todo_no_status 상태 없음
+todo_open 진행 중
+todo_reorder 항목 순서 변경
+todo_reorder_end 재정렬 모드 종료
+toggle.all 모두 켜기
+toggle.none 모두 끄기
+toggle.some.x {total_count}개 중 {on_count}개 켜짐
+tomorrow 내일
+unavailable 사용할 수 없음
+unit.day.x {n}일
+unit.hour.x {n}시간
+unit.minute.x {n}분
+unit.month.x {n}개월
+unit.second.x {n}초
+unit.week.x {n}주
+unit.year.x {n}년
+units.2 {1} {2}
+units.3 {1} {2} {3}
+unknown 알 수 없음
+unlock 잠금 해제
+update.announcement 릴리스 공지 읽기
+update.automatic 이 항목의 자동 업데이트가 활성화되어 있어 건너뛸 수 없습니다. 지금 업데이트를 설치하거나 Home Assistant가 자동으로 설치할 때까지 기다릴 수 있습니다.
+update.backup 백업 생성
+update.clear 건너뜀 취소
+update.install 업데이트
+update.keep_backup 마지막 버전의 백업 유지
+update.restore 버전 {version}으로 쉽게 복원할 수 있습니다
+update.skip 건너뛰기
+updates 업데이트
+updates.count.x {count}개 업데이트 사용 가능
+updates.none 최신 상태
+wind.e 동
+wind.ene 동북동
+wind.ese 동남동
+wind.n 북
+wind.ne 북동
+wind.nne 북북동
+wind.nnw 북북서
+wind.nw 북서
+wind.s 남
+wind.se 남동
+wind.sse 남남동
+wind.ssw 남남서
+wind.sw 남서
+wind.w 서
+wind.wnw 서북서
+wind.wsw 서남서
+yesterday 어제

@@ -169,6 +169,7 @@ date.numeric {d}. {m}. {y}
 date.short {d}. {m}.
 date.weekday {W} {d}. {M1}
 date.weekday_short {E} {d}. {m}.
+date.year {y}
 day Den
 delete Smazat
 disarm Odbezpečit

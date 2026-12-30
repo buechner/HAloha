@@ -82,7 +82,12 @@ if [ ! -e "$SETTINGS/config.toml" ]; then
         url=${url:-http://homeassistant.local:8123}
         [[ $url =~ ^https?://[^\"\\[:space:]]+$ ]] || fail "the address has to start with http:// or https://"
         language=en
-        if grep -qs '^LANG="\?de' /etc/default/locale; then language=de; fi
+        system=$(sed -n 's/^LANG="\?\([A-Za-z_]*\).*/\1/p' /etc/default/locale 2>/dev/null | head -n 1 || true)
+        case "$system" in
+        pt_BR | zh_*) language=${system/_/-} ;;
+        en* | C | POSIX) ;;
+        [a-z][a-z]_*) language=${system%%_*} ;;
+        esac
         install -m 640 -o root -g haloha /dev/stdin "$SETTINGS/config.toml" <<TEXT
 # All settings are explained in config.example.toml.
 # After a change: sudo systemctl restart haloha
@@ -108,6 +113,18 @@ if [ ! -e "$SETTINGS/ha_token" ] && grep -q '^ *token_file *= *"ha_token"' "$SET
         [ -n "$token" ] || fail "no token given"
         install -m 640 -o root -g haloha /dev/stdin "$SETTINGS/ha_token" <<<"$token"
     fi
+fi
+
+# The program has letters for most languages. The others need a font of the system.
+language=$(sed -n 's/^ *language *= *"\([^"]*\)".*/\1/p' "$SETTINGS/config.toml" | head -n 1)
+fonts=
+case "$language" in
+ja* | ko* | zh*) fonts=fonts-noto-cjk ;;
+ar* | bn* | fa* | he* | hi* | hy* | ka* | ml* | ta* | te* | th* | ur*) fonts=fonts-noto-core ;;
+esac
+if [ -n "$fonts" ] && [ "$(dpkg-query -W -f='${db:Status-Status}' "$fonts" 2>/dev/null)" != installed ]; then
+    echo "Installing the font for the language $language ..."
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$fonts" >/dev/null
 fi
 
 # After an uninstall, the group can have another number.

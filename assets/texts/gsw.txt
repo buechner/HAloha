@@ -123,6 +123,7 @@ date.numeric {y}-{mm}-{dd}
 date.short {d}. {B}
 date.weekday {W} {d}. {M}
 date.weekday_short {E} {d}. {B}
+date.year {y}
 day Tag
 delete Lösche
 disarm Entschärfe

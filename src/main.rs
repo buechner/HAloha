@@ -135,6 +135,10 @@ fn main() -> Result<()> {
         window.window().set_fullscreen(display.fullscreen);
     }
 
+    if let Some(advice) = haloha::letters::missing_font(&display.language) {
+        eprintln!("{advice}");
+    }
+
     // Events wait here until the UI thread takes them all in one step.
     let (event_tx, event_rx) = mpsc::channel::<Event>();
     let app = match config {

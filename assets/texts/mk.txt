@@ -140,6 +140,7 @@ date.numeric {d}.{m}.{y} г.
 date.short {d} {B}
 date.weekday {W}, {d} {M}
 date.weekday_short {E}, {d} {B}
+date.year {y} г.
 day Ден
 delete Избриши
 disarm исклучи

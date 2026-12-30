@@ -54,9 +54,9 @@ pub fn time(store: &Store, card: &Value, at: NaiveDateTime) -> (String, String, 
         _ => store.locale.half_days,
     };
     let hour = at.hour12().1;
-    let two = |n: u32| format!("{n:02}");
+    let two = |n: u32| format::part_of_date(store, format!("{n:02}"));
     if short {
-        (hour.to_string(), two(at.minute()), two(at.second()), Some(format::half_of_day(store, at.time())))
+        (format::part_of_date(store, hour), two(at.minute()), two(at.second()), Some(format::half_of_day(store, at.time())))
     } else {
         (two(at.hour()), two(at.minute()), two(at.second()), None)
     }
@@ -119,12 +119,12 @@ pub fn date(store: &Store, card: &Value, at: NaiveDateTime) -> String {
             "month-long" => format::month_name(store, day),
             "month-numeric" => day.month().to_string(),
             "month-2-digit" => format!("{:02}", day.month()),
-            "year-2-digit" => format!("{:02}", day.year() % 100),
-            _ => day.year().to_string(),
+            "year-2-digit" => format!("{:02}", store.locale.year(day.year()) % 100),
+            _ => store.locale.year(day.year()).to_string(),
         };
         after_value = true;
     }
-    out
+    store.locale.in_digits(out)
 }
 
 fn styled(store: &Store, preset: &str, at: NaiveDateTime) -> String {

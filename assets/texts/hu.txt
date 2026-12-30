@@ -141,6 +141,7 @@ date.numeric {y}. {mm}. {dd}.
 date.short {B} {d}.
 date.weekday {M} {d}., {W}
 date.weekday_short {B} {d}., {E}
+date.year {y}.
 day nappal
 delete Törlés
 disarm Hatástalanít

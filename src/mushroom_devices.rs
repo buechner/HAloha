@@ -297,7 +297,7 @@ impl Device {
 
     fn state(self, ui: &Builder, card: &Value, entity: &Entity) -> String {
         let store = ui.context.store;
-        let percent = |value: f64| format::with_unit(format!("{:.0}", value.round()), "%", &store.locale);
+        let percent = |value: f64| format::with_unit(format::rounded(value, 0, 0, &store.locale), "%", &store.locale);
         let mut state = format::state(store, entity);
         let mut more = vec![];
         let shown = |key: &str| format::attribute(store, entity, key).filter(|_| entity.attr(key).is_some_and(|v| !v.is_null()));

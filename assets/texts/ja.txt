@@ -1,0 +1,492 @@
+activate 有効化
+ago.day.-1 昨日
+ago.day.-2 一昨日
+ago.day.0 今日
+ago.day.1 明日
+ago.day.2 明後日
+ago.day.next.x {n} 日後
+ago.day.past.x {n} 日前
+ago.hour.0 1 時間以内
+ago.hour.next.x {n} 時間後
+ago.hour.past.x {n} 時間前
+ago.minute.0 1 分以内
+ago.minute.next.x {n} 分後
+ago.minute.past.x {n} 分前
+ago.month.-1 先月
+ago.month.0 今月
+ago.month.1 来月
+ago.month.next.x {n} か月後
+ago.month.past.x {n} か月前
+ago.second.0 今
+ago.second.next.x {n} 秒後
+ago.second.past.x {n} 秒前
+ago.week.-1 先週
+ago.week.0 今週
+ago.week.1 来週
+ago.week.next.x {n} 週間後
+ago.week.past.x {n} 週間前
+ago.year.-1 昨年
+ago.year.0 今年
+ago.year.1 来年
+ago.year.next.x {n} 年後
+ago.year.past.x {n} 年前
+ago_short.day.-1 昨日
+ago_short.day.-2 一昨日
+ago_short.day.0 今日
+ago_short.day.1 明日
+ago_short.day.2 明後日
+ago_short.day.next.x {n} 日後
+ago_short.day.past.x {n} 日前
+ago_short.hour.0 1 時間以内
+ago_short.hour.next.x {n} 時間後
+ago_short.hour.past.x {n} 時間前
+ago_short.minute.0 1 分以内
+ago_short.minute.next.x {n} 分後
+ago_short.minute.past.x {n} 分前
+ago_short.month.-1 先月
+ago_short.month.0 今月
+ago_short.month.1 来月
+ago_short.month.next.x {n} か月後
+ago_short.month.past.x {n} か月前
+ago_short.second.0 今
+ago_short.second.next.x {n} 秒後
+ago_short.second.past.x {n} 秒前
+ago_short.week.-1 先週
+ago_short.week.0 今週
+ago_short.week.1 来週
+ago_short.week.next.x {n} 週間後
+ago_short.week.past.x {n} 週間前
+ago_short.year.-1 昨年
+ago_short.year.0 今年
+ago_short.year.1 来年
+ago_short.year.next.x {n} 年後
+ago_short.year.past.x {n} 年前
+all_day 終日
+am 午前
+area_not_found エリアが見つかりません。
+arm 警戒
+arm_away 外出警戒モード
+arm_custom_bypass カスタム バイパス
+arm_home 在宅警戒モード
+arm_night 夜間モード
+arm_vacation 長期不在モード
+attribute.assumed_state 想定される状態
+attribute.attribution 出典
+attribute.device_class デバイスクラス
+attribute.entity_picture エンティティ画像
+attribute.friendly_name 分かりやすい名前
+attribute.icon アイコン
+attribute.supported_features サポートされている機能
+attribute.unit_of_measurement 測定単位
+automation.trigger アクションを実行
+badge.armed 警戒
+badge.arming 警戒中
+badge.disarmed 解除
+badge.home ホーム
+badge.not_home 外出
+badge.pending 保留
+badge.triggered 発報
+badge.unavailable 切断
+badge.unknown 不明
+both.long {date} {time}
+both.short {date} {time}
+calendar.failed このカレンダーのイベントを読み込めませんでした
+calendar.more 他 {count} 件
+calendar.none 今後7日間のイベントはありません
+calendar.upcoming 今後のイベント
+cancel キャンセル
+cancel_all すべてキャンセル
+choose_dashboard ダッシュボードを選択
+clock.12 {a}{i}:{min}
+clock.24 {hh}:{min}
+code コード
+counter.decrement 減少
+counter.increment 増加
+counter.reset リセット
+current_humidity {name}現在の湿度
+current_temperature {name}現在の温度
+currently 現在
+date.long {y}年{m}月{d}日
+date.medium {y}年{m}月{d}日
+date.month {y}年{m}月
+date.numeric {y}/{m}/{d}
+date.short {m}月{d}日
+date.weekday {m}月{d}日{W}
+date.weekday_short {m}月{d}日({E})
+date.year {y}年
+day 昼
+delete 削除
+disarm 警戒解除
+discovered 検出されたデバイス
+discovered.count.x {count} 追加するデバイス
+discovered.none 追加するデバイスはありません
+distribution.classes すべてのエンティティは同じデバイスクラスを持つ必要があります。見つかりました:
+distribution.domains すべてのエンティティは同じドメインに属している必要があります。見つかりました:
+distribution.empty 分布図に表示するエンティティを追加する
+distribution.no_data 表示するデータがありません。すべてのエンティティは非表示になっているか、値がゼロになっています。
+door_confirm 本当に開けますか？
+door_done 完了
+door_open ドアを開ける
+duration 期間
+effect 効果
+empty_value （空の値）
+energy.all_exported 売電エネルギー総量： {value} kWh
+energy.all_imported 買電エネルギー総量： {value} kWh
+energy.balance 電力系統のエネルギーバランス
+energy.battery バッテリー
+energy.battery_total バッテリー合計
+energy.carbon 低炭素電力消費
+energy.carbon_info このカードは、家庭で消費されるエネルギーのうち、太陽光、風力、原子力などの非化石燃料を使用して発電された電力の割合を示しています。高ければ高いほど良いです!
+energy.carbon_unknown 消費された低炭素電力は計算できなかった
+energy.charged {name} の充電
+energy.combine ソースを統合
+energy.consumed {name}の消費量
+energy.cost コスト
+energy.discharged {name} の放電
+energy.energy エネルギー
+energy.exported {name} への売電
+energy.forecast 予測 {name}
+energy.gas ガス
+energy.gas_total ガス合計
+energy.go_to_dashboard エネルギーダッシュボードに移動
+energy.grid 電力網
+energy.grid_total 電力網合計
+energy.imported {name} からの買電
+energy.last_12_months 過去12か月
+energy.last_30 過去30日
+energy.last_365 過去365日間
+energy.last_7 過去7日
+energy.loading 読み込み中…
+energy.low_carbon 低炭素
+energy.net_exported 正味売電エネルギー： {value} kWh
+energy.net_from_grid 電力網から買電された正味量
+energy.net_imported 正味買電エネルギー： {value} kWh
+energy.net_to_grid 電力網に売電された正味量
+energy.neutral_info このカードは、電力網のエネルギー使用量を示しています。
+energy.next 次
+energy.no_data 新しいデータがエネルギーダッシュボードに届くまで、最大で2時間かかることがあります。
+energy.no_data_period この期間のデータはありません。
+energy.no_solar あなたは太陽光エネルギーを生産していません
+energy.now 現在
+energy.other その他
+energy.other_devices.x {count} その他のデバイス
+energy.over_reported 過剰報告された消費
+energy.power_used 消費
+energy.previous 前
+energy.production 生産 {name}
+energy.select 選択
+energy.solar ソーラー
+energy.solar_total 太陽光合計
+energy.solar_used 自家消費した太陽光エネルギー
+energy.solar_used_info このカードは、発電した太陽光発電エネルギーのうち、電力網に送電されずに家庭で使用された割合を示しています。
+energy.solar_used_unknown 自家消費した太陽光エネルギーを計算できませんでした
+energy.source ソース供給源
+energy.sufficiency エネルギー自給率
+energy.sufficiency_info このカードは、家庭で消費された電力のうち、自家発電設備（太陽光発電パネルや蓄電池など）から供給された電力の割合を示しています。
+energy.sufficiency_unknown エネルギー自給率を計算できませんでした
+energy.sum 合計
+energy.this_month 今月
+energy.this_quarter 今四半期
+energy.this_week 今週
+energy.this_year 今年
+energy.total_costs 総コスト
+energy.total_produced 総発電量 {num}
+energy.total_used 合計 {num}
+energy.untracked 追跡されていない
+energy.untracked_use 追跡されていない消費
+energy.usage エネルギー
+energy.water 水
+energy.water_total 水合計
+energy.yesterday 昨日
+error エラー
+event.add イベントを追加
+event.adjusted 負になる期間を防ぐため、イベントの終了時間が調整されました
+event.all_day 終日
+event.calendar カレンダー
+event.confirm アップデート
+event.delete イベントを削除
+event.delete_one このイベントを削除しますか?
+event.delete_which どのイベントを削除しますか？
+event.duration イベントの期間が無効です。開始日と終了日を確認してください。
+event.edit イベントを編集
+event.end 終了:
+event.future 今回のイベントおよび今後のすべてのイベント
+event.location 位置情報
+event.save イベントを保存
+event.start 開始:
+event.this このイベントのみ
+event.title 概要
+event.update イベントを更新
+event.update_which どのイベントを更新しますか？
+events_failed カレンダーのイベントを取得できませんでした
+exact.12 {a}{i}:{min}:{sec}
+exact.24 {hh}:{min}:{sec}
+field.area エリア
+field.entity エンティティを選択
+first_weekday sun
+half_days false
+high 強
+hour.12 {a}{i}時
+hour.24 {hh}時
+installing インストール中
+last_triggered 最終トリガー
+legend.less 少ない
+legend.more 多い
+loading_history 状態履歴を読込中…
+loading_statistics 統計を読み込んでいます…
+lock 施錠
+log.activated 有効化しました
+log.by_automation オートメーションによる： {name}
+log.by_script スクリプトによる： {name}
+log.by_state 状態の変化による： {name}
+log.command_sent コマンドを送信しました
+log.detected 検出されました
+log.devices_gone.x {count} このカードで使用されているデバイスは、もはや存在しません。
+log.empty アクティビティが見つかりません。
+log.event_detected イベントが検出されました
+log.manual_event 手動イベントの受信
+log.no_cause この活動については、その理由が記録されていませんでした。
+log.pressed 押されました
+log.ran 実行
+log.responded 返答しました
+log.scanned スキャンしました
+log.scheduled スケジュール済
+log.sent 送信しました
+log.spoke 発話しました
+log.starting Home Assistantの起動
+log.stopping Home Assistant が停止
+log.transcribed 文字起こし
+log.triggered トリガーしました
+log.updated 更新しました
+log.via 経由 {name}
+low 弱
+mini.12 {d}日({E}) {a}{i}:{min}
+mini.24 {d}日({E}) {hh}:{min}
+more.aggregate 5分間の集計
+more.attributes 属性
+more.details 詳細
+more.entity エンティティ
+more.history 履歴
+more.last_changed 最終変更日
+more.last_updated 最終更新
+more.logbook アクティビティ
+more.state 状態
+names.B 1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月
+names.E 月|火|水|木|金|土|日
+names.M 1月|2月|3月|4月|5月|6月|7月|8月|9月|10月|11月|12月
+names.N 月|火|水|木|金|土|日
+names.W 月曜日|火曜日|水曜日|木曜日|金曜日|土曜日|日曜日
+never 未実行
+night 夜
+no_events 表示する予定はありません
+no_forecast 予測データはありません
+no_history 状態履歴がありません。
+no_statistics 統計情報が見つかりません。
+none なし
+not_found エンティティが見つかりません
+number.decimal .
+number.from 4
+number.group ,
+number.minus -
+open 開放
+overview 概要
+panel.apps アプリ
+panel.calendar カレンダー
+panel.climate 空調
+panel.config 設定
+panel.demo デモ
+panel.energy エネルギー
+panel.history 履歴
+panel.home 概要
+panel.light ライト
+panel.logbook アクティビティ
+panel.maintenance メンテナンス
+panel.map 地図
+panel.media_browser メディア
+panel.profile プロファイル
+panel.security セキュリティ
+panel.states 概要
+panel.todo To-Doリスト
+plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+pm 午後
+preparing 準備中
+presets プリセット
+press 押す
+range {y:1}/{mm:1}/{dd:1}～{y:2}/{mm:2}/{dd:2}
+range.month {y:1}/{mm:1}/{dd:1}～{y:2}/{mm:2}/{dd:2}
+range.year {y:1}/{mm:1}/{dd:1}～{y:2}/{mm:2}/{dd:2}
+remote.activity 現在のアクティビティ
+repairs 修復
+repairs.count.x {count} 問題
+repairs.none 問題なし
+repeat 繰り返す
+repeat.after 後
+repeat.count 終了までの回数
+repeat.daily 毎日
+repeat.days 日
+repeat.end 終了
+repeat.interval 繰り返す間隔
+repeat.last 終了日
+repeat.monthly 毎月
+repeat.months 月
+repeat.never なし
+repeat.none 繰り返さない
+repeat.on 毎月繰り返す
+repeat.times 発生
+repeat.until オン
+repeat.weekly 毎週
+repeat.weeks 週間
+repeat.yearly 毎年
+rule.and かつ
+rule.day 日
+rule.days 日
+rule.every 毎日
+rule.for 期間・回数
+rule.in イン
+rule.last ラスト
+rule.month 月
+rule.months 月
+rule.on オン
+rule.on_the 第
+rule.time 時間
+rule.times 時間
+rule.until まで
+rule.week 週
+rule.weekday 平日
+rule.weekdays 曜日
+rule.weeks 週間
+rule.year 年
+rule.years 年
+run 実行
+script.fields スクリプトの実行
+script.idle 待機中
+script.parallel {active}実行中…
+script.queued {queued}キューに入れました
+script.running 実行中…
+seconds.24 {h}:{min}:{sec}
+set_date 日付を設定
+settings.automation オートメーション
+settings.devices デバイス
+settings.entities エンティティ
+settings.integrations 統合
+settings.scene シーン
+settings.script スクリプト
+settings.tools ツール
+sound_mode サウンドモード
+source ソース:
+source_history ソース: 履歴
+source_stats ソース: 長期統計
+statistic.change 変更
+statistic.max 最大
+statistic.mean 平均
+statistic.min 最小
+statistic.state 状態
+statistic.sum 合計
+style.full {y}年{m}月{d}日{W}
+style.long {y}年{m}月{d}日
+style.medium {y}/{mm}/{dd}
+style.short {y}/{mm}/{dd}
+summary.alarms.count.x {count} 警報解除
+summary.alerts アラート
+summary.alerts.count.x {count} アクティブアラート
+summary.batteries.count.x {count} バッテリー残量が少ない
+summary.energy 今日のエネルギー
+summary.light.count.x {count} オン
+summary.light.none すべてオフ
+summary.locks.count.x {count} ロック解除済み
+summary.maintenance.none すべて順調
+summary.media_players メディアプレーヤー
+summary.media_players.count.x {count} 再生中
+summary.media_players.none メディア再生なし
+summary.persons 在宅
+summary.persons.count.x {count} 人在宅
+summary.persons.none 誰も家にいません
+summary.problems.count.x {count} 問題
+summary.security.none すべてセキュア
+summary.unavailable.count.x {count} 利用できないデバイス
+summary.warnings.count.x {count} 警告
+sun.azimuth 方位角
+sun.elevation 高度
+sun.rising 日の出
+sun.setting 日の入り
+target 設定
+target_humidity 設定湿度 {name}
+target_temperature {name}設定温度
+target_temperature_mode {name}設定温度{mode}
+task.delete アイテムを削除
+task.description 説明
+task.due 期日:
+task.edit アイテムの編集
+task.name タスク名
+task.pick 日付を選択
+task.question このアイテムを削除しますか？
+task.required すべての必須項目が入力されていません
+task.save アイテムの保存
+tentative 暫定
+time.24 {h}:{min}
+timer.finish 終了
+timer.pause 一時停止
+timer.set セット
+timer.start 開始
+timers.add タイマーを追加
+timers.duration 期間
+timers.finished {name} (完了)
+timers.name 名前
+timers.none アクティブなタイマーはありません
+timers.paused {name} （一時停止）
+timers.start 開始
+today 今日
+todo.remove 完了した項目を削除しますか？
+todo.remove.x {count} 項目 は To-Do リストから完全に削除されます。
+todo_add アイテムを追加
+todo_clear 完了した項目を削除する
+todo_done 完了
+todo_empty To-do アイテムがありません。
+todo_no_status ステータスなし
+todo_open アクティブ
+todo_reorder アイテムの並べ替え
+todo_reorder_end 並べ替えモードを終了
+toggle.all すべてオン
+toggle.none すべてオフ
+toggle.some.x {total_count}個中{on_count}個がオン
+tomorrow 明日
+unavailable 切断
+unit.day.x {n} 日
+unit.hour.x {n} 時間
+unit.minute.x {n} 分
+unit.month.x {n} か月
+unit.second.x {n} 秒
+unit.week.x {n} 週間
+unit.year.x {n} 年
+units.2 {1} {2}
+units.3 {1} {2} {3}
+unknown 不明
+unlock 解錠
+update.announcement リリースのお知らせを読む
+update.automatic このアイテムの自動更新が有効になっているため、スキップすることはできません。この更新を今すぐインストールするか、Home Assistant が自動的に実行するまで待つことができます。
+update.backup バックアップを作成
+update.clear スキップしたものを戻す
+update.install アップデート
+update.keep_backup 最終バージョンのバックアップをキープしておく
+update.restore バージョン{version}に簡単に復元するため
+update.skip スキップ
+updates アップデート
+updates.count.x {count} アップデートが利用可能
+updates.none 最新の状態
+wind.e 東
+wind.ene 東北東
+wind.ese 東南東
+wind.n 北
+wind.ne 北東
+wind.nne 北北東
+wind.nnw 北北西
+wind.nw 北西
+wind.s 南
+wind.se 南東
+wind.sse 南南東
+wind.ssw 南南西
+wind.sw 南西
+wind.w 西
+wind.wnw 西北西
+wind.wsw 西南西
+yesterday 昨日

@@ -10,10 +10,10 @@ macro_rules! files {
 }
 
 /// Each language with lines of a key and its text, sorted by key.
-static FILES: [(&str, &str); 48] = files! {
-    "af" "bg" "bs" "ca" "cs" "cy" "da" "de" "el" "en" "en-GB" "eo" "es" "es-419" "et" "eu" "fi" "fr" "fy" "ga" "gl" "gsw"
-    "hr" "hu" "id" "is" "it" "lb" "lt" "lv" "mk" "nb" "nl" "nn" "pl" "pt" "pt-BR" "ro" "ru" "sk" "sl" "sq" "sr" "sr-Latn"
-    "sv" "tr" "uk" "vi"
+static FILES: [(&str, &str); 60] = files! {
+    "af" "bg" "bn" "bs" "ca" "cs" "cy" "da" "de" "el" "en" "en-GB" "eo" "es" "es-419" "et" "eu" "fi" "fr" "fy" "ga" "gl"
+    "gsw" "hi" "hr" "hu" "hy" "id" "is" "it" "ja" "ka" "ko" "lb" "lt" "lv" "mk" "ml" "nb" "nl" "nn" "pl" "pt" "pt-BR" "ro"
+    "ru" "sk" "sl" "sq" "sr" "sr-Latn" "sv" "ta" "te" "th" "tr" "uk" "vi" "zh-Hans" "zh-Hant"
 };
 
 #[cfg(test)]
@@ -29,7 +29,15 @@ fn exactly(language: &str) -> Option<&'static str> {
 pub fn of(language: &str) -> Option<&'static str> {
     let language = language.replace('_', "-");
     let main = language.split('-').next().unwrap_or_default();
-    exactly(&language).or_else(|| exactly(if main == "no" { "nb" } else { main }))
+    let traditional = ["zh-hant", "zh-tw", "zh-hk", "zh-mo"].iter().any(|l| language.to_ascii_lowercase().starts_with(l));
+    exactly(&language).or_else(|| {
+        exactly(match main {
+            "no" => "nb",
+            "zh" if traditional => "zh-Hant",
+            "zh" => "zh-Hans",
+            _ => main,
+        })
+    })
 }
 
 pub fn english() -> &'static str {
@@ -86,7 +94,9 @@ mod tests {
     #[test]
     fn a_region_has_the_texts_of_its_language() {
         assert_eq!((of("de-AT"), of("pt_BR"), of("no")), (of("de"), of("pt-BR"), of("nb")));
-        assert!(of("pt-BR") != of("pt") && of("ja").is_none() && of("").is_none());
+        assert_eq!((of("zh"), of("zh-CN"), of("zh_TW"), of("zh-Hant-HK")), (of("zh-Hans"), of("zh-Hans"), of("zh-Hant"), of("zh-Hant")));
+        assert!(of("zh-Hans") != of("zh-Hant"));
+        assert!(of("pt-BR") != of("pt") && of("ar").is_none() && of("").is_none());
     }
 
     #[test]
@@ -97,13 +107,14 @@ mod tests {
         assert_eq!([0, 1, 2].map(|n| days("fr", n)), ["{n}\u{a0}jour", "{n}\u{a0}jour", "{n}\u{a0}jours"]);
     }
 
-    /// Otherwise a device without other fonts shows boxes.
+    /// Otherwise a device without other fonts shows boxes. Languages with other scripts need them.
     #[test]
     fn the_fonts_have_all_letters() {
         for file in ["Light", "Regular", "Medium", "Bold", "Italic", "BoldItalic"] {
             let data = std::fs::read(format!("assets/fonts/Roboto-{file}.ttf")).unwrap();
             let font = ttf_parser::Face::parse(&data, 0).unwrap();
-            for (language, texts) in FILES {
+            let bundled = |texts| !crate::letters::foreign(find(texts, "names.M").unwrap_or_default());
+            for (language, texts) in FILES.into_iter().filter(|f| bundled(f.1)) {
                 let missing: std::collections::BTreeSet<char> =
                     texts.chars().filter(|c| !c.is_control() && font.glyph_index(*c).is_none()).collect();
                 assert!(missing.is_empty(), "{file} {language}: {missing:?}");

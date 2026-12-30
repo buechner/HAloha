@@ -1,7 +1,7 @@
 //! Names, states and icons as Home Assistant shows them.
 
 use crate::color::is_timestamp_domain;
-use crate::locale::{Locale, Order};
+use crate::locale::{Locale, Order, with_digits};
 use crate::store::{Entity, Store};
 use chrono::{DateTime, Datelike, Local, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
 use serde_json::Value;
@@ -42,12 +42,12 @@ pub fn text(store: &Store, key: &'static str) -> &'static str {
 
 /// The text for a number of things, which is at `{count}`.
 pub fn counted(store: &Store, key: &str, count: usize) -> String {
-    store.locale.counted(key, count as u64).unwrap_or_default().replace("{count}", &count.to_string())
+    store.locale.counted(key, count as u64).unwrap_or_default().replace("{count}", &with_digits(count.to_string(), store.locale.digits))
 }
 
 /// A number with its unit, such as "5 seconds".
 pub fn numbered(store: &Store, key: &str, count: i64) -> String {
-    store.locale.counted(key, count.unsigned_abs()).unwrap_or_default().replace("{n}", &count.to_string())
+    store.locale.counted(key, count.unsigned_abs()).unwrap_or_default().replace("{n}", &with_digits(count.to_string(), store.locale.digits))
 }
 
 fn capitalized(text: &str) -> String {
@@ -86,7 +86,9 @@ pub fn number(value: &str, precision: Option<usize>, locale: &Locale) -> String 
         out.push_str(locale.minus);
     }
     for (index, digit) in whole.chars().enumerate() {
-        if index > 0 && whole.len() >= locale.group_from && (whole.len() - index).is_multiple_of(3) {
+        let left = whole.len() - index;
+        let new = if locale.pairs { left == 3 || left > 3 && left % 2 == 1 } else { left.is_multiple_of(3) };
+        if index > 0 && whole.len() >= locale.group_from && new {
             out.push_str(group);
         }
         out.push(digit);
@@ -95,7 +97,7 @@ pub fn number(value: &str, precision: Option<usize>, locale: &Locale) -> String 
         out.push_str(decimal);
         out.push_str(fraction);
     }
-    out
+    with_digits(out, locale.digits)
 }
 
 /// A number with at least `min` and at most `max` decimals.
@@ -132,8 +134,8 @@ fn fill(store: &Store, pattern: &str, first: NaiveDateTime, second: NaiveDateTim
             "dd" => write!(out, "{:02}", at.day()),
             "m" => write!(out, "{}", at.month()),
             "mm" => write!(out, "{:02}", at.month()),
-            "y" => write!(out, "{}", at.year()),
-            "yy" => write!(out, "{:02}", at.year() % 100),
+            "y" => write!(out, "{}", store.locale.year(at.year())),
+            "yy" => write!(out, "{:02}", store.locale.year(at.year()) % 100),
             "h" => write!(out, "{}", at.hour()),
             "hh" => write!(out, "{:02}", at.hour()),
             "i" => write!(out, "{}", at.hour12().1),
@@ -145,7 +147,7 @@ fn fill(store: &Store, pattern: &str, first: NaiveDateTime, second: NaiveDateTim
             name => out.write_str(listed(store, name, at.month0())),
         };
     }
-    out + rest
+    store.locale.in_digits(out + rest)
 }
 
 /// A date or time in one of the formats of the language.
@@ -173,6 +175,25 @@ pub fn half_of_day(store: &Store, time: NaiveTime) -> &'static str {
 
 pub fn weekday(store: &Store, day: chrono::Weekday) -> String {
     listed(store, "E", day.num_days_from_monday()).into()
+}
+
+/// The letter of a weekday in a narrow column.
+pub fn weekday_letter(store: &Store, day: NaiveDate) -> String {
+    let index = day.weekday().num_days_from_monday();
+    match store.locale.own("names.N") {
+        Some(_) => listed(store, "N", index).into(),
+        None => listed(store, "W", index).chars().take(1).collect(),
+    }
+}
+
+/// A number within a date, such as the day.
+pub fn part_of_date(store: &Store, number: impl ToString) -> String {
+    store.locale.in_digits(number.to_string())
+}
+
+/// Only the year, which some languages write with a word.
+pub fn year(store: &Store, day: NaiveDate) -> String {
+    date(store, "date.year", day)
 }
 
 /// Time of day, with 12 or 24 hours. Only some languages leave out the zero in "08:05".
@@ -277,8 +298,8 @@ pub fn date_range(store: &Store, first: NaiveDate, last: NaiveDate) -> String {
 }
 
 /// The name of the month, also with the year.
-pub fn month(store: &Store, at: &DateTime<Local>, year: bool) -> String {
-    if year { date(store, "date.month", at.date_naive()) } else { month_name(store, at.date_naive()) }
+pub fn month(store: &Store, day: NaiveDate, year: bool) -> String {
+    if year { date(store, "date.month", day) } else { month_name(store, day) }
 }
 
 pub fn with_unit(value: String, unit: &str, locale: &Locale) -> String {
@@ -570,7 +591,7 @@ fn distance_text(store: &Store, kind: &str, future: bool, (count, unit): (i64, &
     }
     let way = if future { "next" } else { "past" };
     let text = store.locale.counted(&format!("{kind}.{unit}.{way}"), count.unsigned_abs());
-    text.unwrap_or_default().replace("{n}", &count.to_string())
+    text.unwrap_or_default().replace("{n}", &with_digits(count.to_string(), store.locale.digits))
 }
 
 pub fn relative_time(store: &Store, at: f64, now: f64) -> String {
@@ -594,7 +615,7 @@ pub fn moment(store: &Store, text: &str, wanted: &Value, now: f64) -> Option<Str
             let (from, to) = if seconds <= now { (at.date_naive(), today) } else { (today, at.date_naive()) };
             let (count, unit) = distance(store, (now - seconds).abs(), from, to);
             let text = store.locale.counted(&format!("unit.{unit}"), count.unsigned_abs());
-            text.unwrap_or_default().replace("{n}", &count.to_string())
+            text.unwrap_or_default().replace("{n}", &with_digits(count.to_string(), store.locale.digits))
         }
         _ => due_time(store, seconds, now),
     })
@@ -755,9 +776,30 @@ mod tests {
         assert_eq!(number("12345", None, &Locale::new("pl")), "12\u{a0}345");
         let store = Store::new("pl");
         assert_eq!([1, 2, 5].map(|n| counted(&store, "todo.remove", n).split_whitespace().nth(1).unwrap().to_string()), ["pozycja", "pozycje", "pozycji"]);
-        // Without a file, texts are in English and numbers are not.
-        let armenian = Store::new("hy");
-        assert_eq!((text(&armenian, "cancel"), armenian.locale.decimal), ("Cancel", ","));
+    }
+
+    #[test]
+    fn languages_count_in_their_own_way() {
+        let day = NaiveDate::from_ymd_opt(2026, 1, 5).unwrap();
+        let count = |language, value| number(value, None, &Store::new(language).locale);
+        assert_eq!(count("hi", "-12345678.5"), "-1,23,45,678.5");
+        assert_eq!([count("hi", "999"), count("hi", "1000"), count("hi", "100000")], ["999", "1,000", "1,00,000"]);
+        assert_eq!([count("bn", "123456.7"), count("ja", "123456.7")], ["১,২৩,৪৫৬.৭", "123,456.7"]);
+        let dates = |language| {
+            let store = Store::new(language);
+            [long_date(&store, day), year(&store, day), month(&store, day, true)]
+        };
+        assert_eq!(dates("ja"), ["2026年1月5日", "2026年", "2026年1月"]);
+        assert_eq!(dates("th"), ["5 มกราคม 2569", "พ.ศ. 2569", "มกราคม 2569"]);
+        assert_eq!(dates("bn"), ["৫ জানুয়ারি, ২০২৬", "২০২৬", "জানুয়ারি ২০২৬"]);
+        assert_eq!(dates("de"), ["5. Januar 2026", "2026", "Januar 2026"]);
+        assert_eq!(["zh", "ja", "hi", "de"].map(|l| weekday_letter(&Store::new(l), day)), ["一", "月", "सो", "M"]);
+        let evening = NaiveTime::from_hms_opt(20, 4, 0).unwrap();
+        assert_eq!(["ko", "bn", "zh-TW"].map(|l| clock_time(&Store::new(l), evening)), ["오후 8:04", "২০:০৪", "下午8:04"]);
+        // The profile chooses the digits of numbers, but not those of dates.
+        let mut own = Store::new("bn");
+        own.locale = own.locale.with_profile(&serde_json::json!({"number_format": "comma_decimal"}));
+        assert_eq!((number("123456", None, &own.locale), year(&own, day)), ("123,456".into(), "২০২৬".into()));
     }
 
     #[test]

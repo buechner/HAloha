@@ -97,6 +97,7 @@ date.numeric {dd}/{mm}/{y}
 date.short {d} {B}
 date.weekday {W} {d} {M}
 date.weekday_short {E} {d} {B}
+date.year {y}
 discovered.count.o {count} device to add
 discovered.count.x {count} devices to add
 distribution.classes All entities must have the same device class. Found:

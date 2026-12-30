@@ -13,7 +13,7 @@ use crate::format;
 use crate::grid::Rect;
 use crate::history::{COLORS, luminance};
 use crate::occasion_edit::CREATE;
-use crate::store::Feed;
+use crate::store::{Feed, Store};
 use chrono::{Datelike, Days, NaiveDate};
 use serde_json::Value;
 use slint::Color;
@@ -395,8 +395,8 @@ impl Builder<'_> {
         for column in 0..columns {
             let day = content.day(column);
             let name = match (month, tight) {
-                (false, _) => format!("{} {}", format::long_weekday(store, day), day.day()),
-                (_, true) => format::long_weekday(store, day).chars().take(1).collect(),
+                (false, _) => format!("{} {}", format::long_weekday(store, day), format::part_of_date(store, day.day())),
+                (_, true) => format::weekday_letter(store, day),
                 _ => format::weekday(store, day.weekday()),
             };
             let name = name.to_uppercase();
@@ -456,7 +456,7 @@ impl Builder<'_> {
                 let day = content.day(from + column);
                 let place = Rect { x: left(column), y, w: cell, h: height - border };
                 if month {
-                    self.day_number(content, day, place, if row == 0 { 0.0 } else { 5.0 }, &mut fills, &mut texts);
+                    self.day_number(store, content, day, place, if row == 0 { 0.0 } else { 5.0 }, &mut fills, &mut texts);
                     texts.hit(place, -1.0, content.turn(Turn::Day(day)));
                 }
             }
@@ -499,7 +499,7 @@ impl Builder<'_> {
                 let text = if tight {
                     format!("+{}", hidden.len())
                 } else {
-                    format::text(store, "calendar.more").replace("{count}", &hidden.len().to_string())
+                    format::text(store, "calendar.more").replace("{count}", &format::number(&hidden.len().to_string(), None, &store.locale))
                 };
                 let size = if tight { 11.0 } else { 12.0 };
                 let ink = if faded(column) { mix(palette.text, palette.card, 0.5) } else { palette.text };
@@ -537,7 +537,7 @@ impl Builder<'_> {
         }
     }
 
-    fn day_number(&self, content: &Content, day: NaiveDate, cell: Rect, top: f32, fills: &mut Fills, texts: &mut Canvas) {
+    fn day_number(&self, store: &Store, content: &Content, day: NaiveDate, cell: Rect, top: f32, fills: &mut Fills, texts: &mut Canvas) {
         let shown = content.shown.day.unwrap_or(content.today);
         let x = cell.x + cell.w / 2.0;
         let mut y = cell.y + top + 12.6;
@@ -550,7 +550,7 @@ impl Builder<'_> {
         } else {
             self.palette.text
         };
-        texts.text(&day.day().to_string(), x, y, 12.0, ink, false, Align::Center);
+        texts.text(&format::part_of_date(store, day.day()), x, y, 12.0, ink, false, Align::Center);
     }
 
     fn dot(&self, fills: &mut Fills, event: &Occasion, color: Rgb, (x, y): (f32, f32), faded: bool) {

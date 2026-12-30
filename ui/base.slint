@@ -1,6 +1,10 @@
 // Colours follow the default themes of the Home Assistant frontend.
 export global Theme {
     in property <bool> dark: true;
+    /// The language has digits of its own.
+    in property <bool> own-digits;
+    pure callback in-digits(text: string) -> string;
+    public pure function digits(text: string) -> string { return own-digits ? in-digits(text) : text; }
     out property <color> background: dark ? #111111 : #fafafa;
     out property <color> card: dark ? #1c1c1c : #ffffff;
     out property <color> text: dark ? #e1e1e1 : #141414;
