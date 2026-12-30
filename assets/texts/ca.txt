@@ -169,6 +169,8 @@ energy.carbon_info Aquesta targeta indica quina quantitat d'electricitat consumi
 energy.carbon_unknown No s'ha pogut calcular l'electricitat consumida amb baixes emissions de carboni
 energy.charged {name} carregat
 energy.combine Combina fonts
+energy.compare Compara dades
+energy.comparing Estàs comparant el període {start} amb el període {end}
 energy.consumed Consumida {name}
 energy.discharged {name} descarregat
 energy.energy Energia
@@ -201,6 +203,9 @@ energy.other_devices.x {count} altres dispositius
 energy.over_reported Consum sobre-reportat
 energy.power_used Consum
 energy.previous Anterior
+energy.previous_cost Cost anterior
+energy.previous_energy Energia anterior
+energy.previous_use Energia anterior
 energy.production Producció {name}
 energy.select Selecciona
 energy.solar_total Total solar
@@ -221,6 +226,8 @@ energy.total_used Total: {num}
 energy.untracked sense seguiment
 energy.untracked_use Consum sense seguiment
 energy.usage Energia
+energy.versus_before Compara el període anterior
+energy.versus_year Compara l'any anterior
 energy.water Aigua
 energy.water_total Total d'aigua
 energy.yesterday Ahir

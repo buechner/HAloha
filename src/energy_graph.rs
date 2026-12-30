@@ -88,11 +88,11 @@ pub(crate) fn day_title(store: &Store, day: &DateTime<Local>) -> String {
     format::short_weekday_and_day(store, day.date_naive())
 }
 
-/// The time axis for a period.
-fn span(range: Range) -> Span {
+/// The time axis for a range, with bars for these periods.
+fn span(range: Range, period: Period) -> Span {
     let start = energy::midnight(range.first).timestamp() as f64;
     let last = energy::midnight(range.last).timestamp() as f64;
-    match range.period() {
+    match period {
         Period::Hour => {
             let end = energy::midnight(range.last + Duration::days(1)).timestamp() as f64;
             Span { start, end: end - HOUR / 2.0, band: HOUR, parts: 6.0 }
@@ -141,9 +141,9 @@ impl Builder<'_> {
     fn energy_chart(&self, graph: Graph, card: &Value, energy: &Energy) -> Chart {
         let combine = self.combines(card, energy);
         let half = if energy.range.period() == Period::Hour { HOUR / 2.0 } else { 0.0 };
-        let mut chart = Chart { unit: graph.unit(energy).into(), span: Some(span(energy.range)), slim: true, ..Default::default() };
+        let mut chart = Chart { unit: graph.unit(energy).into(), span: Some(span(energy.range, energy.range.period())), slim: true, ..Default::default() };
         if graph == Graph::Devices {
-            chart.series = self.single_devices(card, energy, half);
+            chart.series = self.single_devices(card, energy, half, None);
             return chart;
         }
         let mut add = |name: String, color: Rgb, points: Points| {
@@ -186,9 +186,37 @@ impl Builder<'_> {
         chart
     }
 
+    /// The same with the bars of the period to compare with, each beside the one of now.
+    fn compared_chart(&self, graph: Graph, card: &Value, energy: &Energy, earlier: Option<&Energy>) -> Chart {
+        let mut chart = self.energy_chart(graph, card, energy);
+        let Some(earlier) = earlier else { return chart };
+        let mut other = self.energy_chart(graph, card, earlier);
+        if graph == Graph::Devices {
+            // They are the same devices in the same order.
+            let half = if earlier.range.period() == Period::Hour { HOUR / 2.0 } else { 0.0 };
+            other.series = self.single_devices(card, earlier, half, Some(energy));
+        }
+        let moved = |time: f64| {
+            let day = local(time).date_naive();
+            let there = energy.range.beside(earlier.range, day);
+            energy::midnight(there).timestamp() as f64 + time - energy::midnight(day).timestamp() as f64
+        };
+        for mut series in other.series {
+            series.points.iter_mut().for_each(|p| p.0 = moved(p.0));
+            (series.opacity, series.fill, series.earlier) = (0.5, 0.2, true);
+            chart.series.push(series);
+        }
+        // The end of a longer month needs more room.
+        let end = energy.range.beside(earlier.range, earlier.range.last);
+        if end > energy.range.last {
+            chart.span = Some(span(Range { last: end, ..energy.range }, energy.range.period()));
+        }
+        chart
+    }
+
     /// The bars of the devices, from the one that has used the most, and of what
-    /// they have not measured.
-    fn single_devices(&self, card: &Value, energy: &Energy, half: f64) -> Vec<Series> {
+    /// they have not measured. `order` is the energy that decides about the order.
+    fn single_devices(&self, card: &Value, energy: &Energy, half: f64, order: Option<&Energy>) -> Vec<Series> {
         let store = self.context.store;
         let bars = |id: &str, name: String, color: Rgb, values: &Values| Series {
             id: id.into(),
@@ -199,7 +227,6 @@ impl Builder<'_> {
             points: values.iter().map(|(at, v)| (*at as f64 + half, Some(*v))).collect(),
             ..Default::default()
         };
-        let total = |id: &str| energy.growth(id).unwrap_or(0.0);
         let mut found: Vec<(f64, Series)> = vec![];
         for (index, device) in energy.devices.iter().enumerate() {
             let children: Vec<&str> = energy.devices.iter().filter(|d| d.parent.as_ref() == Some(&device.id)).map(|d| d.id.as_str()).collect();
@@ -214,7 +241,8 @@ impl Builder<'_> {
             if !children.is_empty() {
                 name = format!("{name} ({})", format::text(store, "energy.untracked"));
             }
-            let used = total(&device.id) - children.iter().map(|id| total(id)).sum::<f64>();
+            let ranked = |id: &str| order.unwrap_or(energy).growth(id).unwrap_or(0.0);
+            let used = ranked(&device.id) - children.iter().map(|id| ranked(id)).sum::<f64>();
             found.push((used, bars(&device.id, name, COLORS[index % COLORS.len()], &own)));
         }
         found.sort_by(|a, b| b.0.total_cmp(&a.0));
@@ -411,33 +439,60 @@ impl Builder<'_> {
     }
 
     fn energy_legend(&self, graph: Graph, card: &Value, chart: &Chart) -> Vec<Entry> {
+        // One entry is for the bars of both periods.
+        let listed = chart.series.iter().filter(|s| !s.earlier || !chart.series.iter().any(|o| !o.earlier && o.key() == s.key()));
         if graph == Graph::Devices {
             let entry = |s: &Series| Entry {
                 id: s.key().into(),
                 name: s.name.clone(),
-                value: if s.points.is_empty() { String::new() } else { self.kwh(s.points.iter().filter_map(|p| p.1).sum()) },
-                color: rgb(s.color).with_alpha(s.fill),
+                value: if s.points.is_empty() || s.earlier { String::new() } else { self.kwh(s.points.iter().filter_map(|p| p.1).sum()) },
+                color: rgb(s.color).with_alpha(0.5),
                 entity: self.context.store.get(&s.id).map(|e| e.id.clone()),
             };
-            return chart.series.iter().map(entry).collect();
+            return listed.map(entry).collect();
         }
         if graph != Graph::Usage || !flag(&card["show_legend"], true) {
             return vec![];
         }
-        let entry = |s: &Series| Entry { id: s.name.clone(), name: s.name.clone(), value: String::new(), color: rgb(s.color).with_alpha(s.fill), entity: None };
-        chart.series.iter().map(entry).collect()
+        let entry = |s: &Series| Entry { id: s.name.clone(), name: s.name.clone(), value: String::new(), color: rgb(s.color).with_alpha(0.5), entity: None };
+        listed.map(entry).collect()
     }
 
-    /// The values at the time that is nearest.
-    fn energy_tip(&self, graph: Graph, energy: &Energy, chart: &Chart, plot: &Plot, at: (f32, f32)) -> Option<Tip> {
-        let store = self.context.store;
+    /// The values at the time that is nearest, and below them those of the
+    /// period to compare with.
+    fn energy_tip(&self, graph: Graph, (energy, earlier): (&Energy, Option<&Energy>), chart: &Chart, plot: &Plot, at: (f32, f32)) -> Option<Tip> {
         let time = chart.nearest(plot.time(at)?)?;
+        let mut lines = self.tip_part(graph, energy, chart, time, time, earlier);
+        if let Some(earlier) = earlier {
+            let day = local(time).date_naive();
+            let mut days = earlier.range.first.iter_days().take_while(|d| *d <= earlier.range.last);
+            if let Some(then) = days.find(|d| energy.range.beside(earlier.range, *d) == day) {
+                let then = energy::midnight(then).timestamp() as f64 + time - energy::midnight(day).timestamp() as f64;
+                let more = self.tip_part(graph, earlier, chart, time, then, Some(energy));
+                if !lines.is_empty() && !more.is_empty() {
+                    lines.push(Line::plain(String::new()));
+                }
+                lines.extend(more);
+            }
+        }
+        if lines.is_empty() {
+            return None;
+        }
+        let mut marks = Canvas::default();
+        chart_touch::pointer(&mut marks, plot.x(time), plot.top, plot.bottom);
+        Some(Tip { place: Place::Free, marks, lines })
+    }
+
+    /// What a touch shows for one of the periods. The bars are at `time` in the
+    /// chart, and `then` is when it was.
+    fn tip_part(&self, graph: Graph, energy: &Energy, chart: &Chart, time: f64, then: f64, other: Option<&Energy>) -> Vec<Line> {
+        let store = self.context.store;
+        let earlier = other.is_some_and(|o| o.range.first > energy.range.first);
         let shown = |value: f64| {
             let text = format::rounded(value, 0, if value < 0.1 { 3 } else { 2 }, &store.locale);
             (text != "0").then(|| format::with_unit(text, &chart.unit, &store.locale))
         };
-        let bars = || chart.series.iter().filter_map(|s| Some((s, s.at(time)?)));
-        let mut sorted: Vec<_> = bars().collect();
+        let mut sorted: Vec<_> = chart.series.iter().filter(|s| s.earlier == earlier).filter_map(|s| Some((s, s.at(time)?))).collect();
         if graph == Graph::Usage {
             // As the bars are on the screen, from the top to the bottom.
             let (mut above, below): (Vec<_>, Vec<_>) = sorted.into_iter().partition(|b| b.1 >= 0.0);
@@ -449,13 +504,20 @@ impl Builder<'_> {
         if graph == Graph::Devices {
             (sorted, others) = self.largest(sorted);
         }
-        let day = local(time);
+        let day = local(then);
+        let years = other.is_some_and(|o| o.range.first.year() != energy.range.first.year());
         let title = match energy.range.period() {
             Period::Month => format::month(store, day.date_naive(), true),
+            Period::Day if years => format::medium_date(store, day.date_naive()),
             Period::Day => day_title(store, &day),
             Period::Hour => {
-                let start = format::time(store, &local(time - HOUR / 2.0));
-                if sorted.is_empty() { start } else { format!("{start} – {}", format::time(store, &local(time + HOUR / 2.0))) }
+                let start = format::time(store, &local(then - HOUR / 2.0));
+                let hour = if sorted.is_empty() { start } else { format!("{start} – {}", format::time(store, &local(then + HOUR / 2.0))) };
+                match other {
+                    None => hour,
+                    Some(_) if years => format!("{}: {hour}", format::medium_date(store, day.date_naive())),
+                    Some(_) => format!("{}: {hour}", format::short_date(store, &day)),
+                }
             }
         };
         let row = |color, name: &str, value| shown(value).map(|text| Line::dot(color, format!("{name}: {text}")));
@@ -468,12 +530,12 @@ impl Builder<'_> {
             let at = 1 + LISTED.min(lines.len() - 1);
             row(Color::default(), &name, value).into_iter().for_each(|line| lines.insert(at, line));
         }
-        for line in &chart.lines {
+        for line in chart.lines.iter().filter(|_| !earlier) {
             let value = line.points.iter().find(|p| p.0 == time).map(|p| p.2);
             lines.extend(value.and_then(|v| row(self.palette.text, &line.name, v)));
         }
         if lines.len() == 1 {
-            return None;
+            return vec![];
         }
         let used: Vec<f64> = sorted.iter().map(|b| b.1).chain(others.map(|o| o.1)).filter(|v| *v > 0.0 && shown(*v).is_some()).collect();
         if used.len() > 1 {
@@ -482,9 +544,7 @@ impl Builder<'_> {
             let text = text.replace("{num}", &format::with_unit(total, &chart.unit, &store.locale));
             lines.push(Line { bold: true, ..Line::plain(text) });
         }
-        let mut marks = Canvas::default();
-        chart_touch::pointer(&mut marks, plot.x(time), plot.top, plot.bottom);
-        Some(Tip { place: Place::Free, marks, lines })
+        lines
     }
 
     /// Says that a graph has nothing to show.
@@ -546,9 +606,11 @@ impl Card for Graph {
     fn height(&self, ui: &mut Builder, card: &Value, width: f32) -> f32 {
         let inner = width - 2.0 * PADDING;
         let mut top = if card["title"].is_string() { TITLE + 1.0 } else { PADDING };
-        let legend = ui.energy_now(card).map_or(0.0, |energy| {
+        let energy = ui.energy_now(card);
+        let earlier = energy.and_then(|energy| ui.compared(card, energy));
+        let legend = energy.map_or(0.0, |energy| {
             top = ui.energy_title(&mut Canvas::default(), card, &ui.energy_chips(*self, energy), width);
-            let chart = ui.energy_chart(*self, card, energy);
+            let chart = ui.compared_chart(*self, card, energy, earlier);
             let entries = ui.energy_legend(*self, card, &chart);
             ui.legend(card, &chart_touch::key(card, 0), entries, inner).height()
         });
@@ -560,7 +622,8 @@ impl Card for Graph {
         // This card stays as high as its content, also in a fixed number of rows.
         let high = if *self == Self::Devices { self.height(ui, card, area.w).min(area.h) } else { area.h };
         let area = Rect { h: high, ..area };
-        let mut chart = ui.energy_chart(*self, card, energy);
+        let earlier = ui.compared(card, energy);
+        let mut chart = ui.compared_chart(*self, card, energy, earlier);
         let empty = chart.series.iter().all(|s| s.points.is_empty());
         if let Some(span) = chart.span.as_mut().filter(|_| empty) {
             span.band = 0.0;
@@ -579,7 +642,7 @@ impl Card for Graph {
         if empty && *self == Graph::Usage {
             ui.no_energy(&mut canvas, energy.range, area);
         }
-        let tip = ui.probed(&key).and_then(|at| ui.energy_tip(*self, energy, &chart, &plot, at));
+        let tip = ui.probed(&key).and_then(|at| ui.energy_tip(*self, (energy, earlier), &chart, &plot, at));
         ui.canvas(area, canvas, true, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
         ui.time_probe(&key, Rect { x: area.x + place.x, y: area.y + place.y, ..place }, tip);
         let legend = ui.legend(card, &key, entries, width);
@@ -619,6 +682,30 @@ mod tests {
     }
 
     #[test]
+    fn an_earlier_period_stands_beside_this_one() {
+        let (store, now) = store();
+        let (earlier, energy) = (crate::energy::tests::sample(), crate::energy::tests::sample_of("2026-12-24"));
+        let ui = Builder::new(&store, 400.0, true, now);
+        let chart = ui.compared_chart(Graph::Solar, &json!({}), &energy, Some(&earlier));
+        let (then, today): (Vec<_>, Vec<_>) = chart.series.iter().partition(|s| s.earlier);
+        assert_eq!((then.len(), today.len()), (2, 2));
+        // A day later, they are at the same time.
+        assert_eq!(then[0].points, today[0].points);
+        let time = energy::midnight(energy.range.first).timestamp() as f64 + 11.5 * HOUR;
+        assert_eq!(then[0].points[0], (time, Some(1.0)));
+        // Both are one entry of the legend.
+        let usage = ui.compared_chart(Graph::Usage, &json!({}), &energy, Some(&earlier));
+        assert_eq!(ui.energy_legend(Graph::Usage, &json!({}), &usage).len() * 2, usage.series.len());
+        let title = |of: &Energy, then: f64, other: &Energy| {
+            let lines = ui.tip_part(Graph::Solar, of, &chart, time, then, Some(other));
+            assert_eq!(lines.len(), 4);
+            lines[0].text.clone()
+        };
+        assert!(title(&earlier, time - DAY, &energy).starts_with("Dec 23: 11:00"));
+        assert!(title(&energy, time, &earlier).starts_with("Dec 24: 11:00"));
+    }
+
+    #[test]
     fn values_go_below_each_other_if_there_is_no_room() {
         let (store, now) = store();
         let ui = Builder::new(&store, 400.0, true, now);
@@ -639,7 +726,7 @@ mod tests {
             let plot = ui.statistics_plot(&mut Canvas::default(), &json!({"chart_type": "bar-stack", "period": "day"}), &chart, place);
             let times: Vec<f64> = chart.series.iter().flat_map(|s| s.points.iter().map(|p| p.0)).collect();
             let at = (plot.x(times[bar]), 100.0);
-            ui.energy_tip(graph, &energy, &chart, &plot, at).map(|t| t.lines.into_iter().map(|l| l.text).collect::<Vec<_>>())
+            ui.energy_tip(graph, (&energy, None), &chart, &plot, at).map(|t| t.lines.into_iter().map(|l| l.text).collect::<Vec<_>>())
         };
         let gas = tip(Graph::Gas, 0).unwrap();
         assert!(gas[0].contains(" – ") && gas[1].ends_with("m³"), "{gas:?}");
@@ -659,7 +746,7 @@ mod tests {
         let (store, now) = store();
         let energy = crate::energy::tests::sample();
         let ui = Builder::new(&store, 400.0, true, now);
-        let series = ui.single_devices(&json!({}), &energy, 0.0);
+        let series = ui.single_devices(&json!({}), &energy, 0.0, None);
         let names: Vec<_> = series.iter().map(|s| s.name.as_str()).collect();
         // The heater is a part of the heat pump and not counted twice.
         assert_eq!(names, ["Heat pump (untracked)", "Heater", "Untracked consumption"]);
@@ -667,7 +754,7 @@ mod tests {
         assert_eq!([sum(&series[0]), sum(&series[1])], [2.0, 0.5]);
         assert!((series.iter().map(sum).sum::<f64>() - energy.flows.used_total).abs() < 1e-6);
         // What is left out belongs to the rest, and the colour stays that of the device.
-        let one = ui.single_devices(&json!({"max_devices": 1}), &energy, 0.0);
+        let one = ui.single_devices(&json!({"max_devices": 1}), &energy, 0.0, None);
         assert_eq!((one.len(), one[0].color, series[1].color), (2, COLORS[0], COLORS[1]));
         assert!((one.iter().map(sum).sum::<f64>() - energy.flows.used_total).abs() < 1e-6);
     }
@@ -678,7 +765,7 @@ mod tests {
         let mut energy = crate::energy::tests::sample();
         energy.steps[1].2.used_total = 1.0;
         let ui = Builder::new(&store, 400.0, true, now);
-        let series = ui.single_devices(&json!({}), &energy, 0.0);
+        let series = ui.single_devices(&json!({}), &energy, 0.0, None);
         let last = series.last().unwrap();
         assert_eq!((last.name.as_str(), last.points[0].1), ("Over-reported consumption", Some(-0.5)));
     }

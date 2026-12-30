@@ -103,7 +103,37 @@ pub fn midnight(day: NaiveDate) -> DateTime<Local> {
     Local.from_local_datetime(&at).earliest().or_else(later).unwrap_or_else(|| at.and_utc().with_timezone(&Local))
 }
 
+/// The period that another one is compared with.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Versus {
+    /// The one before, which is as long.
+    Before,
+    LastYear,
+}
+
 impl Range {
+    /// What this period is compared with.
+    pub fn versus(self, versus: Versus) -> Self {
+        let year = chrono::Months::new(12);
+        match versus {
+            Versus::LastYear => Self { first: self.first - year, last: self.last - year },
+            Versus::Before => {
+                let first = if self.whole_months() { month_start(self.first, -self.months() - 1) } else { add(self.first, -self.days() - 1) };
+                Self { first, last: add(self.first, -1) }
+            }
+        }
+    }
+
+    /// The day of this period next to which a day of an earlier one is shown.
+    pub fn beside(self, earlier: Self, day: NaiveDate) -> NaiveDate {
+        let days = (self.first - earlier.first).num_days();
+        let months = (self.first.year() - earlier.first.year()) * 12 + self.first.month0() as i32 - earlier.first.month0() as i32;
+        let whole = self.first.day() == 1 && earlier.first.day() == 1;
+        // The end of a longer month goes on after a shorter one.
+        let same = |day: NaiveDate| month_start(day, months).with_day(day.day());
+        if whole { same(day) } else { None }.unwrap_or_else(|| add(day, days))
+    }
+
     pub fn day(day: NaiveDate) -> Self {
         Self { first: day, last: day }
     }
@@ -230,6 +260,8 @@ pub struct Selection {
     live: bool,
     /// Whether sources of the same kind are shown as one.
     pub combine: Option<bool>,
+    /// What the period is compared with.
+    pub versus: Option<Versus>,
     /// Cards that show the other kind of chart.
     pub turned: HashSet<String>,
 }
@@ -253,6 +285,7 @@ pub enum Turn {
     Now,
     Preset(Preset),
     Combine(bool),
+    Compare(Option<Versus>),
     /// Opens the calendar of this card.
     Open(String),
     Close,
@@ -297,6 +330,7 @@ impl Selection {
                 *picker = None;
             }
             (Turn::Combine(combine), _) => self.combine = Some(combine),
+            (Turn::Compare(versus), _) => self.versus = versus,
             (Turn::Open(card), _) => *picker = Some(Picker { card, month: month_start(range.last, 0), range: Some(range), half: false }),
             (Turn::Close, _) => *picker = None,
             (Turn::Ring(card), _) => {
@@ -905,6 +939,30 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn periods_have_one_to_compare_with() {
+        let cases = [
+            (("2026-12-23", "2026-12-23"), ("2026-12-22", "2026-12-22"), ("2025-12-23", "2025-12-23")),
+            (("2026-12-21", "2026-12-27"), ("2026-12-14", "2026-12-20"), ("2025-12-21", "2025-12-27")),
+            (("2026-03-01", "2026-03-31"), ("2026-02-01", "2026-02-28"), ("2025-03-01", "2025-03-31")),
+            (("2026-10-01", "2026-12-31"), ("2026-07-01", "2026-09-30"), ("2025-10-01", "2025-12-31")),
+            (("2024-02-29", "2024-02-29"), ("2024-02-28", "2024-02-28"), ("2023-02-28", "2023-02-28")),
+        ];
+        for ((first, last), before, year) in cases {
+            let one = range(first, last);
+            assert_eq!(one.versus(Versus::Before), range(before.0, before.1));
+            assert_eq!(one.versus(Versus::LastYear), range(year.0, year.1));
+        }
+        let beside = |one: Range, versus, day| one.beside(one.versus(versus), date(day));
+        let february = range("2026-02-01", "2026-02-28");
+        assert_eq!(beside(february, Versus::Before, "2026-01-28"), date("2026-02-28"));
+        // January is longer.
+        assert_eq!(beside(february, Versus::Before, "2026-01-31"), date("2026-03-03"));
+        assert_eq!(beside(range("2026-12-21", "2026-12-27"), Versus::Before, "2026-12-15"), date("2026-12-22"));
+        assert_eq!(beside(range("2026-01-01", "2026-12-31"), Versus::Before, "2025-07-01"), date("2026-07-01"));
+        assert_eq!(beside(range("2026-12-23", "2026-12-23"), Versus::LastYear, "2025-12-23"), date("2026-12-23"));
+    }
+
+    #[test]
     fn presets_and_now() {
         let today = date("2026-12-24");
         let preset = |p| Range::preset(p, today, Weekday::Mon);
@@ -967,12 +1025,16 @@ pub(crate) mod tests {
 
     /// Two hours with all kinds of sources.
     pub(crate) fn sample() -> Energy {
-        let start = midnight(date("2026-12-23")).timestamp_millis();
+        sample_of("2026-12-23")
+    }
+
+    pub(crate) fn sample_of(day: &str) -> Energy {
+        let start = midnight(date(day)).timestamp_millis();
         let rows = |values: [f64; 2]| {
             let row = |(i, v): (usize, &f64)| json!({"start": start + (11 + i as i64) * 3_600_000, "end": start + (12 + i as i64) * 3_600_000, "change": v});
             values.iter().enumerate().map(row).collect::<Value>()
         };
-        Energy::parse(range("2026-12-23", "2026-12-23"), &json!({
+        Energy::parse(range(day, day), &json!({
             "preferences": {
                 "energy_sources": [
                     {"type": "grid", "stat_energy_from": "t:in", "stat_energy_to": "t:out", "stat_compensation": "t:pay"},

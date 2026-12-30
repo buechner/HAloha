@@ -169,6 +169,8 @@ energy.carbon_info Questa scheda indica quanta parte dell'elettricità consumata
 energy.carbon_unknown Non è stato possibile calcolare l'elettricità consumata a basse emissioni di carbonio
 energy.charged {name} caricata
 energy.combine Combina sorgenti
+energy.compare Confronta i dati
+energy.comparing Stai confrontando il periodo {start} con il periodo {end}
 energy.consumed {name} consumata
 energy.cost Costo
 energy.discharged {name} scaricata
@@ -202,6 +204,9 @@ energy.other_devices.x {count} altri dispositivi
 energy.over_reported Consumo sovrastimato
 energy.power_used Consumo
 energy.previous Precedente
+energy.previous_cost Costo precedente
+energy.previous_energy Energia precedente
+energy.previous_use Energia precedente
 energy.production Produzione {name}
 energy.select Seleziona
 energy.solar Solare
@@ -224,6 +229,8 @@ energy.total_used {num} totali
 energy.untracked non monitorato
 energy.untracked_use Consumo non monitorato
 energy.usage Energia
+energy.versus_before Confronta il periodo precedente
+energy.versus_year Confronta l'anno precedente
 energy.water Acqua
 energy.water_total Totale acqua
 energy.yesterday Ieri

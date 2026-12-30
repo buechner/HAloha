@@ -167,6 +167,8 @@ energy.carbon_info Deze kaart geeft aan hoeveel van de elektriciteit die je huis
 energy.carbon_unknown Verbruikte koolstofarme energie kon niet worden berekend
 energy.charged {name} opgeladen
 energy.combine Bronnen combineren
+energy.compare Gegevens vergelijken
+energy.comparing Je vergelijkt de periode {start} met de periode {end}
 energy.consumed Verbruik van {name}
 energy.cost Kosten
 energy.discharged {name} ontladen
@@ -200,6 +202,9 @@ energy.other_devices.x {count} andere apparaten
 energy.over_reported Te hoog gerapporteerd verbruik
 energy.power_used Verbruik
 energy.previous Vorige
+energy.previous_cost Vorige kosten
+energy.previous_energy Vorig energieverbruik
+energy.previous_use Vorig energieverbruik
 energy.production Productie {name}
 energy.select Selecteer
 energy.solar Zonne-energie
@@ -222,6 +227,8 @@ energy.total_used Totaal {num}
 energy.untracked niet bijgehouden
 energy.untracked_use Niet bijgehouden verbruik
 energy.usage Energie
+energy.versus_before Met vorige periode vergelijken
+energy.versus_year Met vorig jaar vergelijken
 energy.water_total Totaal water
 energy.yesterday Gisteren
 error Fout

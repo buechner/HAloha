@@ -140,6 +140,8 @@ energy.carbon_info 이 카드는 가정에서 소비한 전기 중 태양광, �
 energy.carbon_unknown 저탄소 전력 소비량을 계산할 수 없음
 energy.charged {name} 충전됨
 energy.combine 소스 합치기
+energy.compare 데이터 비교
+energy.comparing {start} 기간과 {end} 기간을 비교 중입니다
 energy.consumed {name} 소비량
 energy.cost 비용
 energy.discharged {name} 방전됨
@@ -173,6 +175,9 @@ energy.other_devices.x 기타 기기 {count}개
 energy.over_reported 실제보다 많이 보고된 소비량
 energy.power_used 소비량
 energy.previous 이전
+energy.previous_cost 이전 비용
+energy.previous_energy 이전 에너지
+energy.previous_use 이전 에너지 사용량
 energy.production 발전량 {name}
 energy.select 선택
 energy.solar 태양광
@@ -195,6 +200,8 @@ energy.total_used 총 {num}
 energy.untracked 추적되지 않음
 energy.untracked_use 추적되지 않은 소비량
 energy.usage 에너지
+energy.versus_before 이전 기간 비교
+energy.versus_year 전년도 비교
 energy.water 수도
 energy.water_total 총 수도 사용량
 energy.yesterday 어제

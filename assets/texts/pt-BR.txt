@@ -169,6 +169,8 @@ energy.carbon_info Este cartão indica quanto da eletricidade consumida pela sua
 energy.carbon_unknown A eletricidade de baixo carbono consumida não pôde ser calculada
 energy.charged {name} carregado
 energy.combine Combinar fontes
+energy.compare Comparar dados
+energy.comparing Você está comparando o período {start} com o período {end}
 energy.consumed {name} consumido
 energy.cost Custo
 energy.discharged {name} descarregado
@@ -203,6 +205,9 @@ energy.other_devices.x {count} outros dispositivos
 energy.over_reported Consumo superestimado
 energy.power_used Consumo
 energy.previous Anterior
+energy.previous_cost Custo anterior
+energy.previous_energy Energia anterior
+energy.previous_use Energia anterior
 energy.production Produção {name}
 energy.select Selecionar
 energy.solar_total Total solar
@@ -223,6 +228,8 @@ energy.total_used Total {num}
 energy.untracked não rastreado
 energy.untracked_use Consumo não rastreado
 energy.usage Energia
+energy.versus_before Comparar com o período anterior
+energy.versus_year Comparar com o ano anterior
 energy.water Água
 energy.water_total Total de água
 energy.yesterday Ontem

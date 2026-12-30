@@ -136,6 +136,8 @@ effect Effekt
 energy.battery Batteri
 energy.battery_total Totalt batteri
 energy.carbon_unknown Forbruket av lavkarbonelektrisitet kunne ikkje reknast ut
+energy.compare Sammenlign data
+energy.comparing Du samenliknar perioden {start} med perioden {end}
 energy.cost Kostnad
 energy.forecast Prognose {name}
 energy.gas Gass
@@ -167,6 +169,8 @@ energy.total_produced Total produced {num}
 energy.total_used Total {num}
 energy.untracked uregistrert
 energy.untracked_use Ikkjespora forbruk
+energy.versus_before Samanlikn førre periode
+energy.versus_year Samanlikn førre år
 energy.water Vatn
 energy.water_total Vatn totalt
 energy.yesterday I går

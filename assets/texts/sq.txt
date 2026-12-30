@@ -140,6 +140,7 @@ energy.battery_total Totali i baterisë
 energy.carbon Energjia elektrike me karbon të ulët e konsumuar
 energy.carbon_info Kjo kartë tregon se sa nga energjia elektrike e konsumuar nga shtëpia juaj është gjeneruar duke përdorur lëndë djegëse jo-fosile si diellore, e erës dhe bërthamore. Sa më e lartë, aq më mirë!
 energy.carbon_unknown Energjia elektrike e konsumuar me karbon të ulët nuk mund të llogaritej
+energy.compare Krahaso të dhënat
 energy.cost Kosto
 energy.forecast Parashikimi {name}
 energy.gas Gaz
@@ -159,6 +160,7 @@ energy.now Tani
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.previous Mëparshme
+energy.previous_cost Kostoja e mëparshme
 energy.production Prodhimi {name}
 energy.select Zgjidh
 energy.solar Diellor

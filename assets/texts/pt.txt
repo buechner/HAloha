@@ -168,6 +168,8 @@ energy.carbon_info Este cartão indica quanto, da energia consumida pela sua cas
 energy.carbon_unknown Não foi possível calcular a energia de baixo carbono consumida
 energy.charged {name} cobrado
 energy.combine Combinar fontes
+energy.compare Comparar dados
+energy.comparing Está a comparar o período {start} com o período {end}
 energy.consumed Consumido {name}
 energy.cost Custo
 energy.discharged {name} descarregado
@@ -202,6 +204,9 @@ energy.other_devices.x {count} outros dispositivos
 energy.over_reported Consumo sobrestimado
 energy.power_used Consumo
 energy.previous Anterior
+energy.previous_cost Custo anterior
+energy.previous_energy Energia anterior
+energy.previous_use Energia anterior
 energy.production Produção {name}
 energy.select Selecionar
 energy.solar_total Total solar
@@ -222,6 +227,8 @@ energy.total_used Total {num}
 energy.untracked não registado
 energy.untracked_use Consumo não registado
 energy.usage Energia
+energy.versus_before Comparar com o período anterior
+energy.versus_year Comparar com o ano anterior
 energy.water Água
 energy.water_total Total de água
 energy.yesterday Ontem

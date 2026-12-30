@@ -143,6 +143,7 @@ energy.battery_total Rafhlaða samtals
 energy.carbon Lágkolefna rafmagn notað
 energy.carbon_info Þetta spjald gefur til kynna hversu mikið af orkunni sem heimili þitt notaði var framleitt með eldsneyti sem ekki er jarðefnaeldsneyti eins og sól, vindur og kjarnorka. Því hærra, því betra!
 energy.carbon_unknown Ekki er hægt að reikna notkun á grænni orku
+energy.compare Bera saman gögn
 energy.cost Kostnaður
 energy.energy Orka
 energy.forecast Spá {name}
@@ -163,6 +164,7 @@ energy.now Núna
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.previous Fyrri
+energy.previous_cost Fyrri kostnaður
 energy.production Framleiðsla {name}
 energy.select Velja
 energy.solar Sólarorka
@@ -178,6 +180,8 @@ energy.total_costs Heildarkostnaður
 energy.total_produced Samtals framleitt {num}
 energy.total_used Total {num}
 energy.usage Orka
+energy.versus_before Bera saman fyrra tímabil
+energy.versus_year Bera saman fyrra ár
 energy.water Vatn
 energy.water_total Samtals vatnsnotkun
 energy.yesterday Í gær

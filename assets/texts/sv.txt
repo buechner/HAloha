@@ -169,6 +169,8 @@ energy.carbon_info Det här kortet visar hur mycket av ditt hems elförbrukning 
 energy.carbon_unknown Förbrukad el med låga koldioxidutsläpp kunde inte beräknas
 energy.charged {name} laddad
 energy.combine Kombinera källor
+energy.compare Jämför data
+energy.comparing Du jämför perioden {start} med perioden {end}
 energy.consumed {name} förbrukad
 energy.cost Kostnad
 energy.discharged {name} urladdad
@@ -202,6 +204,9 @@ energy.other_devices.x {count} andra enheter
 energy.over_reported Överrapporterad konsumtion
 energy.power_used Förbrukning
 energy.previous Föregående
+energy.previous_cost Föregående kostnad
+energy.previous_energy Föregående energi
+energy.previous_use Föregående energi
 energy.production Produktion {name}
 energy.select Välj
 energy.solar Solenergi
@@ -224,6 +229,8 @@ energy.total_used Totalt {num}
 energy.untracked ospårat
 energy.untracked_use Ospårad förbrukning
 energy.usage Energi
+energy.versus_before Jämför föregående period
+energy.versus_year Jämför föregående år
 energy.water Vatten
 energy.water_total Vatten totalt
 energy.yesterday I går

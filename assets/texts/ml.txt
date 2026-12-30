@@ -147,6 +147,7 @@ empty_value (ശൂന്യമായ മൂല്യം)
 energy.battery ബാറ്ററി
 energy.battery_total മൊത്തം ബാറ്ററി
 energy.carbon_info സൗരോർജ്ജം, കാറ്റ്, ആണവികം തുടങ്ങിയ ഫോസിൽ-ഇതര ഇന്ധനങ്ങൾ ഉപയോഗിച്ച് നിങ്ങളുടെ വീട്ടിൽ ഉപയോഗിക്കുന്ന ഊർജത്തിന്റെ അളവ് എത്രയാണെന്ന് ഈ ചീട്ട് സൂചിപ്പിക്കുന്നു. ഉയർന്നത്, നല്ലത്!
+energy.compare ഡാറ്റ താരതമ്യം ചെയ്യുക
 energy.cost ചെലവ്
 energy.forecast പ്രവചനം {name}
 energy.gas ഗ്യാസ്
@@ -167,6 +168,7 @@ energy.no_solar നിങ്ങൾ സൗരോർജ്ജം ഉൽപ്പ�
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.previous മുമ്പത്തേത്
+energy.previous_cost മുൻ ചെലവ്
 energy.production നിർമ്മാണം {name}
 energy.select തിരഞ്ഞെടുക്കുക
 energy.solar സോളാർ
@@ -185,6 +187,7 @@ energy.total_costs ആകെ ചെലവ്
 energy.total_produced മൊത്തം ഉണ്ടാക്കിയത് {num}
 energy.total_used Total {num}
 energy.untracked_use പിന്തുടരാത്ത ഉപഭോഗം
+energy.versus_before കഴിഞ്ഞ കാലഘട്ടവുമായി ഒത്തുനോക്കുക
 energy.water വെള്ളം
 energy.water_total ആകെ വെള്ളം
 energy.yesterday ഇന്നലെ

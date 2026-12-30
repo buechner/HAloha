@@ -157,6 +157,8 @@ energy.carbon Κατανάλωση ηλεκτρικής ενέργειας με 
 energy.carbon_info Αυτή η κάρτα υποδεικνύει πόση από την ενέργεια που καταναλώθηκε από το σπίτι σας παράχθηκε με χρήση μη ορυκτών καυσίμων όπως ηλιακή, αιολική και πυρηνική ενέργεια. Οσο πιο ψηλά, τόσο το καλύτερο!
 energy.carbon_unknown Δεν ήταν δυνατός ο υπολογισμός της κατανάλωσης ενέργειας με χαμηλές εκπομπές άνθρακα
 energy.charged {name} φόρτισε
+energy.compare Σύγκριση δεδομένων
+energy.comparing Συγκρίνετε την περίοδο {start} με την περίοδο {end}
 energy.cost Κόστος
 energy.discharged {name} αποφόρτισε
 energy.energy Ενέργεια
@@ -190,6 +192,9 @@ energy.other_devices.x {count} other devices
 energy.over_reported Πλασματική αναφορά κατανάλωσης
 energy.power_used Κατανάλωση
 energy.previous Προηγούμενο
+energy.previous_cost Προηγούμενο κόστος
+energy.previous_energy Προηγούμενη ενέργεια
+energy.previous_use Προηγούμενη ενέργεια
 energy.production Παραγωγή {name}
 energy.select Επιλογή
 energy.solar Ηλιακή
@@ -212,6 +217,8 @@ energy.total_used Σύνολο {num}
 energy.untracked χωρίς παρακολούθηση
 energy.untracked_use Μη καταγεγραμμένη κατανάλωση
 energy.usage Ενέργεια
+energy.versus_before Σύγκριση προηγούμενης περιόδου
+energy.versus_year Σύγκριση προηγούμενου έτους
 energy.water Νερό
 energy.water_total Σύνολο νερού
 energy.yesterday Εχθές

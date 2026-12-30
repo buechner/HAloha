@@ -169,6 +169,8 @@ energy.carbon_info Bu kart, evinizin tükettiği elektriğin ne kadarının gün
 energy.carbon_unknown Tüketilen düşük karbonlu elektrik hesaplanamadı
 energy.charged {name} şarj edildi
 energy.combine Kaynakları birleştirin
+energy.compare Verileri karşılaştırın
+energy.comparing {start} dönemini {end} dönemiyle karşılaştırıyorsunuz
 energy.consumed {name} tüketilen
 energy.cost Tutar
 energy.discharged {name} boşaldı
@@ -203,6 +205,9 @@ energy.other_devices.x {count} diğer cihaz
 energy.over_reported Aşırı bildirilen tüketim
 energy.power_used Tüketim
 energy.previous Önceki
+energy.previous_cost Önceki maliyet
+energy.previous_energy Önceki enerji
+energy.previous_use Önceki enerji
 energy.production {name} ürünü
 energy.select Seç
 energy.solar Güneş
@@ -225,6 +230,8 @@ energy.total_used Toplam {num}
 energy.untracked izlenmemiş
 energy.untracked_use Takip edilmeyen tüketim
 energy.usage Enerji
+energy.versus_before Önceki dönemi karşılaştırın
+energy.versus_year Önceki yılı karşılaştırın
 energy.water Su
 energy.water_total Toplam su
 energy.yesterday Dün

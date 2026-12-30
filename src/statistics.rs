@@ -154,6 +154,8 @@ pub(crate) struct Series {
     pub points: Points,
     /// The series below, down to which the area is filled.
     pub band: Option<usize>,
+    /// Bars of the period to compare with, which have a stack of their own.
+    pub earlier: bool,
 }
 
 pub(crate) struct Label {
@@ -447,6 +449,7 @@ fn chart(store: &Store, card: &Value, data: &Statistics, now: f64, disabled: Rgb
                 points,
                 band: (bands && !bars && *kind == top && shown.len() > 1)
                     .then(|| first + shown.iter().position(|t| *t == bottom).unwrap_or(0)),
+                earlier: false,
             });
         }
         let main = shown.iter().position(|t| *t == "mean").unwrap_or(0);
@@ -490,14 +493,14 @@ fn stack(series: &[Series]) -> Vec<Ends> {
     let mut times: Vec<f64> = series.iter().flat_map(|s| s.points.iter().map(|p| p.0)).collect();
     times.sort_by(f64::total_cmp);
     times.dedup();
-    let mut sums = vec![(0.0, 0.0); times.len()];
+    let mut sums = [false, true].map(|_| vec![(0.0, 0.0); times.len()]);
     series
         .iter()
         .map(|s| {
             let mut rest = s.points.iter().peekable();
             times
                 .iter()
-                .zip(&mut sums)
+                .zip(&mut sums[usize::from(s.earlier)])
                 .map(|(at, sum)| {
                     let mut value = None;
                     while let Some(point) = rest.next_if(|p| p.0 <= *at) {
@@ -1068,21 +1071,22 @@ impl Builder<'_> {
         x: &dyn Fn(f64) -> f32,
         scale: &dyn Fn(f64) -> f32,
     ) {
-        let columns = if stacked { 1 } else { ends.len().max(1) };
+        let compared = chart.series.iter().any(|s| s.earlier);
+        let columns = if stacked { 1 + usize::from(compared) } else { ends.len().max(1) };
         let between = room * (35.0 - 4.0 * columns as f32).max(15.0) / 100.0;
         let width = ((room - between) / (columns as f32 + (columns - 1) as f32 * 0.1)).max(1.0);
         let thin = chart.slim;
         let width = if thin { width.min(WIDEST) } else { width };
         let all = width * (columns as f32 + (columns - 1) as f32 * 0.1);
         for (index, (series, list)) in chart.series.iter().zip(ends).enumerate() {
-            let column = if stacked { 0.0 } else { index as f32 * width * 1.1 };
+            let column = if stacked { usize::from(compared && !series.earlier) } else { index } as f32 * width * 1.1;
             let mut path = String::new();
             for (at_index, (at, value)) in list.iter().enumerate() {
                 let Some((from, to)) = value.filter(|v| v.0 != v.1) else { continue };
                 // Only the outermost bar of a stack has round corners.
                 let outermost = !stacked
-                    || !ends[index + 1..].iter().any(|later| {
-                        later[at_index].1.is_some_and(|v| v.0 != v.1 && (v.1 < v.0) == (to < from))
+                    || !ends[index + 1..].iter().zip(&chart.series[index + 1..]).any(|(later, other)| {
+                        other.earlier == series.earlier && later[at_index].1.is_some_and(|v| v.0 != v.1 && (v.1 < v.0) == (to < from))
                     });
                 let (from, to) = (scale(from), scale(to));
                 // The border is inside of the bar, but a thin one is on its edge.

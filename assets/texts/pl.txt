@@ -190,6 +190,8 @@ energy.carbon Zużyta niskoemisyjna energia elektryczna
 energy.carbon_info Ta karta wskazuje, ile energii elektrycznej zużywanej przez Twój dom zostało wygenerowane przy użyciu źródeł odnawialnych, takich jak energia słoneczna, wiatrowa i jądrowa. Im wskaźnik wyższy, tym lepiej!
 energy.carbon_unknown Nie udało się obliczyć zużycia niskoemisyjnej energii elektrycznej
 energy.charged {name} naładowana
+energy.compare Porównaj dane
+energy.comparing Porównujesz okres {start} z okresem {end}
 energy.cost Koszt
 energy.energy Energia
 energy.exported {name} wyeksportowana
@@ -222,6 +224,9 @@ energy.other_devices.m {count} other devices
 energy.other_devices.o {count} other device
 energy.power_used Zużycie
 energy.previous Poprzedni
+energy.previous_cost Poprzedni koszt
+energy.previous_energy Poprzednia energia
+energy.previous_use Wcześniejsze zużycie energii
 energy.production Produkcja {name}
 energy.select Wybierz
 energy.solar Energia słoneczna
@@ -244,6 +249,8 @@ energy.total_used Razem {num}
 energy.untracked nieśledzone
 energy.untracked_use Nieśledzone zużycie
 energy.usage Energia
+energy.versus_before Porównaj poprzedni okres
+energy.versus_year Porównaj poprzedni rok
 energy.water Woda
 energy.water_total Całkowita ilość wody
 energy.yesterday Wczoraj

@@ -25,6 +25,7 @@ const FONT: f32 = 12.0;
 const RIGHT: f32 = 40.0;
 const BELOW: f32 = 20.5;
 const BAR: f32 = 20.0;
+const HALF: f32 = 10.0;
 const BUTTON: f32 = 48.0;
 const LOWEST: f32 = 300.0;
 pub(crate) const UNKNOWN: Rgb = 0x606060;
@@ -36,6 +37,8 @@ pub(crate) struct Devices;
 struct Part {
     name: String,
     value: f64,
+    /// The same in the period to compare with.
+    before: Option<f64>,
     color: Rgb,
     entity: Option<String>,
 }
@@ -79,7 +82,7 @@ fn sector(cx: f32, cy: f32, (inner, outer): (f32, f32), (from, to): (f32, f32)) 
 }
 
 impl Builder<'_> {
-    fn devices(&self, card: &Value, energy: &Energy) -> Shown {
+    fn devices(&self, card: &Value, energy: &Energy, earlier: Option<&Energy>) -> Shown {
         let store = self.context.store;
         let modes: Vec<&str> = card["modes"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
         let modes = if modes.is_empty() { vec!["bar", "pie"] } else { modes };
@@ -87,7 +90,6 @@ impl Builder<'_> {
         let turned = modes.len() > 1 && selection.is_some_and(|s| s.turned.contains(&card.to_string()));
         let ring = modes[usize::from(turned)] == "pie";
 
-        let total = |id: &str| energy.growth(id).unwrap_or(0.0);
         let without_parents = flag(&card["hide_compound_stats"], false);
         let mut parts = vec![];
         for (index, device) in energy.devices.iter().enumerate() {
@@ -96,18 +98,22 @@ impl Builder<'_> {
                 continue;
             }
             // What the devices below have used is shown there.
-            let value = total(&device.id);
-            let value = value - value.min(children.iter().map(|d| total(&d.id)).sum());
+            let used = |energy: &Energy| {
+                let total = |id: &str| energy.growth(id).unwrap_or(0.0);
+                let value = total(&device.id);
+                value - value.min(children.iter().map(|d| total(&d.id)).sum())
+            };
             let mut name = energy.device_label(store, device);
             if !children.is_empty() {
                 let _ = write!(name, " ({})", format::text(store, "energy.untracked"));
             }
             let entity = store.get(&device.id).map(|e| e.id.clone());
-            parts.push(Part { name, value, color: COLORS[index % COLORS.len()], entity });
+            parts.push(Part { name, value: used(energy), before: earlier.map(used), color: COLORS[index % COLORS.len()], entity });
         }
         let rest = energy.flows.used_total - parts.iter().map(|p| p.value).sum::<f64>();
+        let before = earlier.map(|e| (e.flows.used_total - parts.iter().filter_map(|p| p.before).sum::<f64>()).max(0.0));
         if ring && rest > 0.0 {
-            parts.push(Part { name: format::text(store, "energy.untracked_use").into(), value: rest, color: UNKNOWN, entity: None });
+            parts.push(Part { name: format::text(store, "energy.untracked_use").into(), value: rest, before, color: UNKNOWN, entity: None });
         }
         let all_shown = card["max_devices"].as_u64().filter(|m| *m > 0).unwrap_or(u64::MAX);
         parts.sort_by(|a, b| b.value.total_cmp(&a.value));
@@ -131,14 +137,14 @@ impl Builder<'_> {
     }
 
     /// The value of a device, with its part of a ring.
-    fn device_tip(&self, part: &Part, sum: Option<f64>) -> Tip {
+    fn device_tip(&self, part: &Part, (value, before): (f64, bool), sum: Option<f64>) -> Tip {
         let store = self.context.store;
-        let mut text = format::rounded(part.value, 0, if part.value < 0.1 { 3 } else { 2 }, &store.locale) + " kWh";
+        let mut text = format::rounded(value, 0, if value < 0.1 { 3 } else { 2 }, &store.locale) + " kWh";
         if let Some(sum) = sum {
-            let share = format::rounded(part.value / sum * 100.0, 0, 2, &store.locale);
+            let share = format::rounded(value / sum * 100.0, 0, 2, &store.locale);
             let _ = write!(text, " ({})", format::with_unit(share, "%", &store.locale));
         }
-        let value = Line::dot(rgb(part.color).with_alpha(0.5), format!("{}: {text}", format::text(store, "energy.usage")));
+        let value = Line::dot(rgb(part.color).with_alpha(if before { 0.2 } else { 0.5 }), format!("{}: {text}", format::text(store, if before { "energy.previous_use" } else { "energy.usage" })));
         Tip { place: Place::Free, marks: Canvas::default(), lines: vec![Line::title(part.name.clone()), value] }
     }
 
@@ -159,7 +165,7 @@ impl Builder<'_> {
         let store = self.context.store;
         let limit = self.name_limit();
         let left = area.x + self.device_names(parts);
-        let high = parts.iter().map(|p| p.value).fold(0.0, f64::max);
+        let high = parts.iter().map(|p| p.value.max(p.before.unwrap_or(0.0))).fold(0.0, f64::max);
         let axis = axis(0.0, high, "", &json!({}), 0.0);
         let text = |v: f64| format::rounded(v, 0, axis.digits, &store.locale);
         let last = axis.ticks.last().map_or(0.0, |t| text_width(&text(*t), FONT, false));
@@ -181,13 +187,21 @@ impl Builder<'_> {
             if let Some(entity) = &part.entity {
                 canvas.hit(Rect { x: area.x, y: y - 14.0, w: left - area.x, h: 28.0 }, -1.0, Press::Details(entity.clone()));
             }
-            let w = x(part.value.max(0.0)) - left;
-            let shape = crate::canvas::block(left, y - BAR / 2.0, w, BAR, 0.0, 4f32.min(w));
-            canvas.fill(shape.clone(), rgb(part.color).with_alpha(0.5));
-            canvas.stroke(shape, rgb(part.color), 1.0);
-            // Next to a short bar as well, which is hard to hit.
-            if at.is_some_and(|(px, py)| (left..=right).contains(&px) && (py - y).abs() <= band / 2.0) {
-                tip = Some(self.device_tip(part, None));
+            // Two bars are thinner and stand below each other.
+            let bars = match part.before {
+                None => vec![(part.value, false, y - BAR / 2.0, BAR)],
+                Some(before) => vec![(part.value, false, y - HALF - 1.5, HALF), (before, true, y + 1.5, HALF)],
+            };
+            for (value, before, top, high) in bars {
+                let w = x(value.max(0.0)) - left;
+                let shape = crate::canvas::block(left, top, w, high, 0.0, 4f32.min(w));
+                canvas.fill(shape.clone(), rgb(part.color).with_alpha(if before { 0.2 } else { 0.5 }));
+                canvas.stroke(shape, rgb(part.color).with_alpha(if before { 0.5 } else { 1.0 }), 1.0);
+                // Next to a short bar as well, which is hard to hit.
+                let hit = |py: f32| (py - y).abs() <= band / 2.0 && (part.before.is_none() || (py > y) == before);
+                if at.is_some_and(|(px, py)| (left..=right).contains(&px) && hit(py)) {
+                    tip = Some(self.device_tip(part, (value, before), None));
+                }
             }
         }
         tip
@@ -198,17 +212,19 @@ impl Builder<'_> {
         let palette = self.palette;
         let (cx, cy) = (area.x + area.w / 2.0, area.y + area.h / 2.0);
         let half = area.w.min(area.h) / 2.0;
-        let (inner, outer) = (0.4 * half, 0.7 * half);
+        let compared = parts.iter().any(|p| p.before.is_some());
+        let (inner, outer) = (if compared { 0.5 } else { 0.4 } * half, 0.7 * half);
         let sum: f64 = parts.iter().map(|p| p.value.max(0.0)).sum();
         // Labels of the same side do not cover each other.
         let mut used: [Vec<(f32, f32)>; 2] = [vec![], vec![]];
         let mut at = -PI / 2.0;
         // The distance from the middle, and the angle after that of the first part.
+        let start = at;
         let touched = touched.map(|(x, y)| ((x - cx).hypot(y - cy), ((y - cy).atan2(x - cx) - at).rem_euclid(TAU) + at));
         for part in parts.iter().filter(|p| p.value > 0.0) {
             let to = at + (part.value / sum) as f32 * TAU;
             if touched.is_some_and(|(r, angle)| (inner..=outer).contains(&r) && (at..to).contains(&angle)) {
-                tip = Some(self.device_tip(part, Some(sum)));
+                tip = Some(self.device_tip(part, (part.value, false), Some(sum)));
             }
             let shape = sector(cx, cy, (inner, outer), (at, to));
             canvas.fill(shape.clone(), rgb(part.color).with_alpha(0.5));
@@ -239,6 +255,19 @@ impl Builder<'_> {
                 let align = if right { Align::Left } else { Align::Right };
                 canvas.text(line, end + side * 5.0, place.0 + 6.5 + 13.0 * index as f32, FONT, palette.text, false, align);
             }
+        }
+        // The period to compare with is a ring inside, without names.
+        let all: f64 = parts.iter().filter_map(|p| p.before).sum();
+        let mut at = start;
+        for (part, value) in parts.iter().filter_map(|p| Some((p, p.before.filter(|v| *v > 0.0)?))) {
+            let to = at + (value / all) as f32 * TAU;
+            if touched.is_some_and(|(r, angle)| (0.3 * half..inner).contains(&r) && (at..to).contains(&angle)) {
+                tip = Some(self.device_tip(part, (value, true), Some(all)));
+            }
+            let shape = sector(cx, cy, (0.3 * half, inner), (at, to));
+            canvas.fill(shape.clone(), rgb(part.color).with_alpha(0.2));
+            canvas.stroke(shape, rgb(part.color).with_alpha(0.5), 1.0);
+            at = to;
         }
         for (text, y) in [(format::text(self.context.store, "energy.sum").to_string(), cy - 12.0), (self.kwh(sum), cy + 12.0)] {
             let x = cx - styled_width(&text, 14.0, Face::Bold) / 2.0;
@@ -272,7 +301,8 @@ impl Card for Devices {
 
     fn height(&self, ui: &mut Builder, card: &Value, width: f32) -> f32 {
         let Some(energy) = ui.energy_now(card) else { return LOWEST };
-        let shown = ui.devices(card, energy);
+        let earlier = ui.compared(card, energy);
+        let shown = ui.devices(card, energy, earlier);
         let entries = ui.device_legend(&shown);
         let legend = ui.legend(card, &chart_touch::key(card, 0), entries, width - 2.0 * PADDING);
         head(card, shown.both) + shown.height(&legend) + PADDING
@@ -281,7 +311,8 @@ impl Card for Devices {
     fn draw(&self, ui: &mut Builder, card: &Value, area: Rect) {
         let Some(energy) = ui.energy_or_notice(card, area) else { return };
         let palette = ui.palette;
-        let shown = ui.devices(card, energy);
+        let earlier = ui.compared(card, energy);
+        let shown = ui.devices(card, energy, earlier);
         let width = area.w - 2.0 * PADDING;
         let mut canvas = Canvas::default();
         let middle = if shown.both { 45.0 } else { 35.4 };

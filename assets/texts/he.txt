@@ -204,6 +204,8 @@ energy.carbon_info כרטיס זה מציין כמה מהחשמל שצרך הב�
 energy.carbon_unknown לא ניתן היה לחשב צריכת חשמל דלת פחמן
 energy.charged {name} טעון
 energy.combine איחוד מקורות
+energy.compare השוואת נתונים
+energy.comparing הינך משווה את התקופה {start} עם התקופה {end}
 energy.consumed צריכת {name}
 energy.cost עלות
 energy.discharged {name} נפרקה
@@ -239,6 +241,9 @@ energy.other_devices.x {count} מכשירים נוספים
 energy.over_reported צריכת יתר מדווחת
 energy.power_used צריכה
 energy.previous הקודם
+energy.previous_cost עלות קודמת
+energy.previous_energy אנרגיה קודמת
+energy.previous_use אנרגיה קודמת
 energy.production הפקה {name}
 energy.select בחירה
 energy.solar סולארי
@@ -261,6 +266,8 @@ energy.total_used סך הכל {num}
 energy.untracked ללא מעקב
 energy.untracked_use צריכה לא מנוטרת
 energy.usage אנרגיה
+energy.versus_before השוואה לתקופה קודמת
+energy.versus_year השוואה לשנה קודמת
 energy.water מים
 energy.water_total סך הכל מים
 energy.yesterday אתמול

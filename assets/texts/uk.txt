@@ -198,6 +198,8 @@ energy.carbon_info Ця картка показує, яка частина ел�
 energy.carbon_unknown Неможливо розрахувати споживання електроенергії, одержаної з низьковуглецевих джерел
 energy.charged {name} заряджений
 energy.combine Об'єднати джерела
+energy.compare Порівняти Дані
+energy.comparing Ви порівнюєте період {start} із періодом {end}
 energy.consumed {name} спожито
 energy.cost Вартість
 energy.discharged {name} розряджений
@@ -233,6 +235,9 @@ energy.other_devices.o {count} інший пристрій
 energy.over_reported Завищене споживання
 energy.power_used Споживання
 energy.previous Назад
+energy.previous_cost Попередня вартість
+energy.previous_energy Попереднє споживання енергії
+energy.previous_use Попереднє споживання енергії
 energy.production Виробництво {name}
 energy.select Вибрати
 energy.solar Сонячна
@@ -255,6 +260,8 @@ energy.total_used Всього {num}
 energy.untracked не відстежується
 energy.untracked_use Не відстежуване споживання
 energy.usage Енергія
+energy.versus_before Порівняти з попереднім періодом
+energy.versus_year Порівняти з попереднім роком
 energy.water Вода
 energy.water_total Вода загальна
 energy.yesterday Вчора

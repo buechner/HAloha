@@ -169,6 +169,8 @@ energy.carbon_info Esta tarxeta indica canta da electricidade consumida pola tú
 energy.carbon_unknown Non se puido calcular a electricidade de baixas emisións consumida
 energy.charged {name} cargada
 energy.combine Combinar fontes
+energy.compare Comparar datos
+energy.comparing Estás comparando o período {start} co período {end}
 energy.consumed {name} consumida
 energy.cost Custo
 energy.discharged {name} descargada
@@ -202,6 +204,9 @@ energy.other_devices.x {count} outros dispositivos
 energy.over_reported Consumo sobrestimado
 energy.power_used Consumo
 energy.previous Anterior
+energy.previous_cost Custo anterior
+energy.previous_energy Enerxía anterior
+energy.previous_use Enerxía anterior
 energy.production Produción {name}
 energy.select Seleccionar
 energy.solar_total Total solar
@@ -222,6 +227,8 @@ energy.total_used Total {num}
 energy.untracked sen seguimento
 energy.untracked_use Consumo sen seguimento
 energy.usage Enerxía
+energy.versus_before Comparar co período anterior
+energy.versus_year Comparar co ano anterior
 energy.water Auga
 energy.water_total Total auga
 energy.yesterday Onte

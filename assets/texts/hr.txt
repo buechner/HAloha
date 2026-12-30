@@ -171,6 +171,7 @@ duration Trajanje
 effect Efekt
 energy.battery Baterija
 energy.battery_total Ukupno baterija
+energy.compare Usporedite podatke
 energy.cost Trošak
 energy.forecast Prognoza {name}
 energy.gas Plin
@@ -189,6 +190,7 @@ energy.other_devices.f {count} other devices
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.previous Prethodno
+energy.previous_cost Trošak za prošlo razdoblje
 energy.production Proizvodnja {name}
 energy.select Izaberi
 energy.solar Solarna

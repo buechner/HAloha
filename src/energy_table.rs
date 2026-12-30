@@ -4,7 +4,7 @@
 //! NOTICE.md.
 
 use crate::Kind as ItemKind;
-use crate::canvas::{Align, Canvas, bar, block, fit, rgb, text_width};
+use crate::canvas::{Align, Canvas, bar, block, fit, rgb, text_width, wrap};
 use crate::card::Card;
 use crate::cards::{Actions, BORDER, Builder, flag, none};
 use crate::color::Rgb;
@@ -21,6 +21,8 @@ use serde_json::Value;
 const HEAD: f32 = 56.0;
 const ROW: f32 = 52.0;
 const FONT: f32 = 14.0;
+/// Size of the values of the period to compare with.
+const SMALL: f32 = 12.0;
 /// Width of the column with colours, and the smallest one for names.
 const MARK: f32 = 50.0;
 const NAME: f32 = 100.0;
@@ -53,16 +55,20 @@ impl Sum {
     }
 }
 
-/// A source has a row if anything was counted.
-fn counted(energy: &Energy, ids: &[String], cost: Option<&String>) -> Option<Sum> {
-    let there = ids.iter().any(|id| energy.growth(id).is_some());
-    let cost = cost.map(|id| energy.growth(id).unwrap_or(0.0));
-    (there || cost.is_some_and(|c| c != 0.0)).then(|| Sum { amount: energy.sum(ids), cost })
+/// The energy to show, and that of the other period.
+type Pair<'e> = (&'e Energy, Option<&'e Energy>);
+
+/// A source has a row if anything was counted
+/// in one of the two periods.
+fn counted((energy, other): Pair, ids: &[String], cost: Option<&String>) -> Option<Sum> {
+    let there = |e: &Energy| ids.iter().any(|id| e.growth(id).is_some()) || cost.is_some_and(|id| e.growth(id).is_some_and(|c| c != 0.0));
+    let any = there(energy) || other.is_some_and(there);
+    any.then(|| Sum { amount: energy.sum(ids), cost: cost.map(|id| energy.growth(id).unwrap_or(0.0)) })
 }
 
 impl Builder<'_> {
     /// Whether there is a column for costs, and the rows.
-    fn source_rows(&self, card: &Value, energy: &Energy) -> (bool, Vec<Row>) {
+    fn source_rows(&self, card: &Value, (energy, other): Pair) -> (bool, Vec<Row>) {
         let store = self.context.store;
         let text = |key| format::text(store, key);
         let picked = card["types"].as_array();
@@ -99,7 +105,7 @@ impl Builder<'_> {
         let mut costs: Vec<f64> = vec![];
 
         for source in of(Kind::Home) {
-            let Some(sum) = counted(energy, &source.to, None) else { continue };
+            let Some(sum) = counted((energy, other), &source.to, None) else { continue };
             let name = source.name.clone().unwrap_or_else(|| store.home_name.clone());
             rows.push(Row { entity: known(&source.to), ..row(Some(PRIMARY), name, sum, Kind::Home, false) });
         }
@@ -127,9 +133,9 @@ impl Builder<'_> {
                     }
                     let nth = index[way];
                     index[way] += 1;
-                    let other = if kind == Kind::Battery { counted(energy, if way == 0 { &source.to } else { &source.from }, None) } else { None };
+                    let opposite = if kind == Kind::Battery { counted((energy, other), if way == 0 { &source.to } else { &source.from }, None) } else { None };
                     let cost = cost.as_ref().filter(|_| kind != Kind::Battery && kind != Kind::Solar);
-                    let Some(mut sum) = counted(energy, ids, cost).or(other.map(|_| Sum::default())) else { continue };
+                    let Some(mut sum) = counted((energy, other), ids, cost).or(opposite.map(|_| Sum::default())) else { continue };
                     if way == 1 {
                         sum = Sum { amount: -sum.amount, cost: sum.cost.map(|c| -c) };
                     }
@@ -171,7 +177,7 @@ impl Builder<'_> {
                 }
             }
             if kind == Kind::Grid {
-                total.cost = energy.net_cost();
+                total.cost = energy.net_cost().or(other.and_then(Energy::net_cost).map(|_| 0.0));
             }
             costs.extend(total.cost);
             let mark = (only_totals || together && !two_ways).then_some(color);
@@ -197,7 +203,10 @@ impl Card for Table {
     }
 
     fn height(&self, ui: &mut Builder, card: &Value, _width: f32) -> f32 {
-        let rows = ui.energy_now(card).map_or(0, |energy| ui.source_rows(card, energy).1.len());
+        let rows = ui.energy_now(card).map_or(0, |energy| {
+            let earlier = ui.compared(card, energy);
+            ui.source_rows(card, (energy, earlier)).1.len()
+        });
         BORDER + if card["title"].is_string() { TITLE } else { 0.0 } + HEAD + ROW * rows as f32
     }
 
@@ -205,26 +214,53 @@ impl Card for Table {
         let Some(energy) = ui.energy_or_notice(card, area) else { return };
         let store = ui.context.store;
         let palette = ui.palette;
-        let (with_costs, rows) = ui.source_rows(card, energy);
+        let earlier = ui.compared(card, energy);
+        let (with_costs, rows) = ui.source_rows(card, (energy, earlier));
+        // It has the same rows.
+        let before = earlier.map(|earlier| ui.source_rows(card, (earlier, Some(energy))).1).unwrap_or_default();
         let (amount, cost) = (format::text(store, "energy.energy"), format::text(store, "energy.cost"));
-        let column = |head: &str, value: &dyn Fn(&Row) -> String| {
-            let widest = rows.iter().map(|r| text_width(&value(r), FONT, r.total)).fold(text_width(head, FONT, true), f32::max);
+        let small = |key| if before.is_empty() { "" } else { format::text(store, key) };
+        let (amount_before, cost_before) = (small("energy.previous_energy"), small("energy.previous_cost"));
+        let column = |heads: [&str; 2], value: &dyn Fn(&Row) -> String| {
+            // The second heading can break between its words.
+            let words = heads[1].split_whitespace().map(|word| text_width(word, SMALL, false));
+            let head = words.fold(text_width(heads[0], FONT, true), f32::max);
+            let widest = rows.iter().map(|r| text_width(&value(r), FONT, r.total)).fold(head, f32::max);
+            let widest = before.iter().map(|r| text_width(&value(r), SMALL, r.total)).fold(widest, f32::max);
             widest + 2.0 * PADDING + 2.0
         };
-        let amounts = column(amount, &|r| r.amount.clone());
-        let costs = if with_costs { column(cost, &|r| r.cost.clone()) } else { 0.0 };
+        let amounts = column([amount, amount_before], &|r| r.amount.clone());
+        let costs = if with_costs { column([cost, cost_before], &|r| r.cost.clone()) } else { 0.0 };
         let shown = area.w - BORDER;
         let width = shown.max(MARK + NAME + amounts + costs);
         let names = width - MARK - amounts - costs;
 
         let mut canvas = Canvas::default();
-        let line = |canvas: &mut Canvas, y: f32, name: &str, values: (&str, &str), medium: bool| {
+        // Below the values are those of the other period.
+        let up = if before.is_empty() { 0.0 } else { 8.0 };
+        let line = |canvas: &mut Canvas, y: f32, name: &str, values: (&str, &str), under: (&str, &str), medium: bool| {
             canvas.text(&fit(name, FONT, medium, names - 2.0 * PADDING), MARK + PADDING, y, FONT, palette.text, medium, Align::Left);
             let values = [values.0, values.1].map(|v| store.locale.isolated_value(v.to_string()));
-            canvas.text(&values[0], MARK + names + amounts - PADDING, y, FONT, palette.text, medium, Align::Right);
-            canvas.text(&values[1], width - PADDING, y, FONT, palette.text, medium, Align::Right);
+            canvas.text(&values[0], MARK + names + amounts - PADDING, y - up, FONT, palette.text, medium, Align::Right);
+            canvas.text(&values[1], width - PADDING, y - up, FONT, palette.text, medium, Align::Right);
+            for (text, x, medium) in [(under.0, MARK + names + amounts - PADDING, medium), (under.1, width - PADDING, medium)] {
+                if !text.is_empty() {
+                    canvas.text(&store.locale.isolated_value(text.to_string()), x, y + 10.0, SMALL, palette.secondary, medium, Align::Right);
+                }
+            }
         };
-        line(&mut canvas, HEAD / 2.0, format::text(store, "energy.source"), (amount, if with_costs { cost } else { "" }), true);
+        canvas.text(&fit(format::text(store, "energy.source"), FONT, true, names - 2.0 * PADDING), MARK + PADDING, HEAD / 2.0, FONT, palette.text, true, Align::Left);
+        for (head, second, w, x) in [(amount, amount_before, amounts, MARK + names + amounts), (cost, cost_before, costs, width)] {
+            if w == 0.0 {
+                continue;
+            }
+            let lines = wrap(second, SMALL, w - 2.0 * PADDING);
+            let up = 7.5 * lines.len() as f32;
+            canvas.text(head, x - PADDING, HEAD / 2.0 - up, FONT, palette.text, true, Align::Right);
+            for (index, text) in lines.iter().enumerate() {
+                canvas.text(text, x - PADDING, HEAD / 2.0 - up + 17.0 + 15.0 * index as f32, SMALL, palette.secondary, false, Align::Right);
+            }
+        }
         canvas.fill(bar(0.0, HEAD - 1.0, width, 1.0, [0.0; 2]), palette.divider);
         for (index, row) in rows.iter().enumerate() {
             let y = HEAD + ROW * index as f32;
@@ -239,7 +275,7 @@ impl Card for Table {
                 canvas.fill(shape.clone(), rgb(color).with_alpha(0.5));
                 canvas.stroke(shape, rgb(color), 1.0);
             }
-            line(&mut canvas, y + if row.total { 26.5 } else { 25.5 }, &row.name, (&row.amount, &row.cost), row.total);
+            line(&mut canvas, y + if row.total { 26.5 } else { 25.5 }, &row.name, (&row.amount, &row.cost), before.get(index).map_or(("", ""), |b| (&b.amount, &b.cost)), row.total);
             if let Some(entity) = &row.entity {
                 canvas.hit(Rect { x: 0.0, y, w: width, h: ROW }, 0.0, Press::Details(entity.clone()));
             }
@@ -277,7 +313,7 @@ mod tests {
         let energy = crate::energy::tests::sample();
         let ui = Builder::new(&store, 400.0, true, now);
         let rows = |card: Value| -> Vec<String> {
-            let (_, rows) = ui.source_rows(&card, &energy);
+            let (_, rows) = ui.source_rows(&card, (&energy, None));
             rows.iter().map(|r| format!("{}|{}|{}|{}", r.name, r.amount, r.cost, if r.total { "total" } else { "" })).collect()
         };
         let all = rows(json!({}));
@@ -286,6 +322,16 @@ mod tests {
         assert!(all.contains(&"Grid total|2.5 kWh|€0.86|total".into()), "{all:?}");
         // Only the grid costs something, so that there is no sum of all costs.
         assert_eq!(all.last().unwrap(), "Water total|120 L||total");
+        // With another period, both have the same rows.
+        let nothing = Energy::parse(energy.range.shifted(true), &json!({"preferences": {"energy_sources": [
+            {"type": "grid", "stat_energy_from": "t:in", "stat_energy_to": "t:out", "stat_compensation": "t:pay"},
+            {"type": "solar", "stat_energy_from": "t:sun"},
+        ]}, "costs": {"t:in": "t:cost"}}));
+        assert!(ui.source_rows(&json!({}), (&nothing, None)).1.iter().all(|r| r.total));
+        let card = json!({"types": ["grid"]});
+        let both = [(&nothing, &energy), (&energy, &nothing)].map(|(a, b)| ui.source_rows(&card, (a, Some(b))).1);
+        assert_eq!(both[0].len(), both[1].len());
+        assert_eq!((both[0][0].amount.as_str(), both[1][0].amount.as_str()), ("0 kWh", "3 kWh"));
         // Without its parts, a sum looks like any other row.
         assert_eq!(rows(json!({"types": ["solar", "grid"], "show_only_totals": true})), ["Solar total|5 kWh||", "Grid total|2.5 kWh|€0.86|"]);
         assert_eq!(rows(json!({"types": ["solar"], "combine_sources": true})), ["Solar total|5 kWh||"]);

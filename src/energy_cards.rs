@@ -126,6 +126,18 @@ impl<'a> Builder<'a> {
         Ok(known)
     }
 
+    /// The energy of the period to compare with, once it is there.
+    pub(crate) fn compared(&mut self, card: &Value, energy: &Energy) -> Option<&'a Energy> {
+        let key = energy::key(card).ok()?;
+        let versus = self.context.store.selections.get(key)?.versus?;
+        // While another period is loading, the last one is still shown.
+        let earlier = energy.range.versus(versus);
+        match self.ask_energy(&format!("versus {key}"), self.energy_range(key).versus(versus).feed()) {
+            Ok(Known::There(energy)) if energy.range == earlier => Some(energy),
+            _ => None,
+        }
+    }
+
     /// Only the energy, for the height of a card.
     pub(crate) fn energy_now(&mut self, card: &Value) -> Option<&'a Energy> {
         match self.energy(card) {

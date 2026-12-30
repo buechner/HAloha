@@ -7,7 +7,7 @@ use crate::action::Effect;
 use crate::canvas::{Align, Canvas, block, fit, rgb, text_width};
 use crate::card::{Card, GridSize};
 use crate::cards::{Actions, BORDER, Builder, flag, none};
-use crate::energy::{self, PRESETS, Picker, Range, Shape, Turn};
+use crate::energy::{self, PRESETS, Picker, Range, Shape, Turn, Versus};
 use crate::features::{Entry, Press};
 use crate::format;
 use crate::grid::Rect;
@@ -95,6 +95,12 @@ impl Card for DateSelection {
             let icon = if combine { "mdi:checkbox-outline" } else { "mdi:checkbox-blank-outline" };
             entries.push(entry("energy.combine", icon, Turn::Combine(!combine)));
         }
+        if !flag(&card["disable_compare"], false) {
+            let versus = store.selections.get(&key).and_then(|s| s.versus);
+            let icon = if versus.is_some() { "mdi:checkbox-outline" } else { "mdi:checkbox-blank-outline" };
+            let other = if versus.is_some() { None } else { Some(Versus::Before) };
+            entries.push(entry("energy.compare", icon, Turn::Compare(other)));
+        }
         let mut button = |canvas: &mut Canvas, icon: &str, press: Press| {
             right -= BUTTON;
             canvas.icon(&format::glyph(icon), right + BUTTON / 2.0, cy, 24.0, palette.text);
@@ -133,6 +139,120 @@ impl Card for DateSelection {
         if let Some(picker) = store.picker.as_ref().filter(|p| p.card == own) {
             ui.period_picker(picker, &key, Rect { x: area.x + PADDING, y: area.y + cy + if narrow { 12.0 } else { 24.0 }, w: 0.0, h: 0.0 });
         }
+    }
+}
+
+/// Says which periods are compared.
+pub(crate) struct Comparison;
+
+/// Then the card that says so is hidden.
+pub(crate) fn not_compared(store: &Store, card: &Value) -> bool {
+    energy::key(card).is_ok_and(|key| store.selections.get(key).is_none_or(|s| s.versus.is_none()))
+}
+
+/// A word of a text in several styles, and whether it belongs to the link.
+struct Word {
+    text: String,
+    bold: bool,
+    link: bool,
+}
+
+const ALERT: u32 = 0x039be5;
+const TEXT_LINE: f32 = 20.0;
+
+impl Comparison {
+    /// The words of the text, in lines.
+    fn lines(ui: &Builder, card: &Value, width: f32) -> (Option<Versus>, Vec<Vec<(f32, Word)>>) {
+        let store = ui.context.store;
+        let Ok(key) = energy::key(card) else { return (None, vec![]) };
+        let Some(versus) = store.selections.get(key).and_then(|s| s.versus) else { return (None, vec![]) };
+        let range = ui.energy_range(key);
+        let dates = |range: Range| {
+            let day = |day| format::long_date(store, day);
+            if range.first == range.last { day(range.first) } else { format!("{} - {}", day(range.first), day(range.last)) }
+        };
+        let (other, label) = match versus {
+            Versus::Before => (Versus::LastYear, "energy.versus_year"),
+            Versus::LastYear => (Versus::Before, "energy.versus_before"),
+        };
+        let mut words: Vec<Word> = vec![];
+        let mut add = |text: &str, bold: bool, link: bool| {
+            for part in crate::letters::parts(text) {
+                match words.last_mut() {
+                    // Without a space between them, they belong together.
+                    Some(last) if !last.text.ends_with(' ') && last.bold == bold && last.link == link && !link => last.text.push_str(part),
+                    _ => words.push(Word { text: part.into(), bold, link }),
+                }
+            }
+        };
+        let mut rest = format::text(store, "energy.comparing");
+        while let Some(at) = rest.find('{') {
+            let end = rest[at..].find('}').map_or(rest.len(), |e| at + e + 1);
+            add(&rest[..at], false, false);
+            add(&dates(if &rest[at..end] == "{start}" { range } else { range.versus(versus) }), true, false);
+            rest = &rest[end..];
+        }
+        add(rest, false, false);
+        add(" ", false, false);
+        add(&format!("({})", format::text(store, label)), false, true);
+
+        let mut lines: Vec<Vec<(f32, Word)>> = vec![vec![]];
+        let mut x = 0.0;
+        for word in words {
+            let w = text_width(&word.text, 14.0, word.bold);
+            if x > 0.0 && x + text_width(word.text.trim_end(), 14.0, word.bold) > width {
+                lines.push(vec![]);
+                x = 0.0;
+            }
+            if let Some(line) = lines.last_mut() {
+                line.push((x, word));
+            }
+            x += w;
+        }
+        (Some(other), lines)
+    }
+
+    /// Without the icon and the button to close it.
+    fn room(width: f32) -> f32 {
+        (width - 40.0 - BUTTON).max(60.0)
+    }
+}
+
+impl Card for Comparison {
+    fn height(&self, ui: &mut Builder, card: &Value, width: f32) -> f32 {
+        let lines = Self::lines(ui, card, Self::room(width)).1.len().max(1);
+        (TEXT_LINE * lines as f32 + 16.0).max(BUTTON)
+    }
+
+    fn draw(&self, ui: &mut Builder, card: &Value, area: Rect) {
+        let key = match energy::key(card) {
+            Ok(key) => key.to_string(),
+            Err(problem) => return ui.notice(area, problem),
+        };
+        let (other, lines) = Self::lines(ui, card, Self::room(area.w));
+        let palette = ui.palette;
+        let press = |versus| Press::Energy { key: key.clone(), turn: Turn::Compare(versus) };
+        let high = TEXT_LINE * lines.len() as f32;
+        let (h, middle) = ((high + 16.0).max(BUTTON), (high + 16.0).max(BUTTON) / 2.0);
+        let mut canvas = Canvas::default();
+        canvas.fill(block(0.0, 0.0, area.w, h, 4.0, 4.0), rgb(ALERT).with_alpha(0.12));
+        canvas.icon(&format::glyph("mdi:information-outline"), 20.0, middle, 24.0, rgb(ALERT));
+        for (index, line) in lines.iter().enumerate() {
+            let y = middle - high / 2.0 + TEXT_LINE * (index as f32 + 0.5);
+            for (x, word) in line {
+                let color = if word.link { palette.accent } else { palette.text };
+                canvas.text(&word.text, 40.0 + x, y, 14.0, color, word.bold, Align::Left);
+            }
+            let link: Vec<_> = line.iter().filter(|w| w.1.link).collect();
+            if let (Some(first), Some(last)) = (link.first(), link.last()) {
+                let w = last.0 + text_width(&last.1.text, 14.0, false) - first.0;
+                canvas.hit(Rect { x: 40.0 + first.0, y: y - TEXT_LINE / 2.0 - 4.0, w, h: TEXT_LINE + 8.0 }, 4.0, press(other));
+            }
+        }
+        let x = area.w - BUTTON;
+        canvas.icon(&format::glyph("mdi:close"), x + BUTTON / 2.0, middle, 24.0, palette.text);
+        canvas.hit(Rect { x, y: middle - BUTTON / 2.0, w: BUTTON, h: BUTTON }, BUTTON / 2.0, press(None));
+        ui.canvas(area, canvas, false, 0.0, Actions { tap: none(), hold: none(), ..Default::default() });
     }
 }
 
@@ -242,6 +362,28 @@ impl Builder<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn says_what_is_compared() {
+        let mut store = Store::new("en");
+        let card = serde_json::json!({"type": "energy-compare"});
+        assert!(not_compared(&store, &card));
+        let now = energy::midnight("2026-12-23".parse().unwrap()) + chrono::Duration::hours(12);
+        let text = |store: &Store| -> String {
+            let ui = Builder::new(store, 400.0, true, now.timestamp() as f64);
+            assert!(ui.visible(&card));
+            Comparison::lines(&ui, &card, 300.0).1.into_iter().flatten().map(|w| w.1.text).collect()
+        };
+        let compare = |store: &mut Store, versus| {
+            store.selections.entry(String::new()).or_default().turn(&mut None, Turn::Compare(versus), now, chrono::Weekday::Mon);
+        };
+        compare(&mut store, Some(Versus::Before));
+        assert_eq!(text(&store), "You are comparing the period December 23, 2026 with the period December 22, 2026 (Compare previous year)");
+        compare(&mut store, Some(Versus::LastYear));
+        assert!(text(&store).ends_with("December 23, 2025 (Compare previous period)"));
+        compare(&mut store, None);
+        assert!(not_compared(&store, &card));
+    }
 
     #[test]
     fn titles() {

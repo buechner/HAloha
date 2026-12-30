@@ -391,5 +391,12 @@
  "media.search": "ui.common.search",
  "media.search_in": "ui.components.media-browser.search.search_placeholder",
  "media.title": "ui.components.media-browser.media-player-browser",
- "media.unavailable": "ui.components.media-browser.media_player_unavailable"
+ "media.unavailable": "ui.components.media-browser.media_player_unavailable",
+ "energy.compare": "ui.panel.lovelace.components.energy_period_selector.compare",
+ "energy.comparing": "ui.panel.lovelace.cards.energy.energy_compare.info",
+ "energy.versus_year": "ui.panel.lovelace.cards.energy.energy_compare.compare_previous_year",
+ "energy.versus_before": "ui.panel.lovelace.cards.energy.energy_compare.compare_previous_period",
+ "energy.previous_energy": "ui.panel.lovelace.cards.energy.energy_sources_table.previous_energy",
+ "energy.previous_cost": "ui.panel.lovelace.cards.energy.energy_sources_table.previous_cost",
+ "energy.previous_use": "ui.panel.lovelace.cards.energy.energy_devices_graph.previous_energy_usage"
 }

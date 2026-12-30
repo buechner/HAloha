@@ -307,6 +307,8 @@ energy.carbon الكهرباء منخفضة الكربون المستهلكة
 energy.carbon_info تُشير هذه البطاقة إلى نسبة الكهرباء التي استهلكها منزلك والتي تم توليدها باستخدام مصادر طاقة غير أحفورية، كالطاقة الشمسية وطاقة الرياح والطاقة النووية. كلما ارتفعت النسبة، كان ذلك أفضل!
 energy.carbon_unknown لم يكن من الممكن حساب كمية الكهرباء منخفضة الكربون المستهلكة
 energy.charged {name} تم شحنه
+energy.compare مقارنة البيانات
+energy.comparing أنت تقارن الفترة {start} بالفترة {end}
 energy.consumed تم استهلاك {name}
 energy.cost التكلفة
 energy.discharged {name} تم التفريغ
@@ -345,6 +347,9 @@ energy.other_devices.z {count} other devices
 energy.over_reported استهلاك مُبالغ فيه
 energy.power_used استهلاك
 energy.previous السابق
+energy.previous_cost التكلفة السابقة
+energy.previous_energy الاستخدام السابق
+energy.previous_use استهلاك الطاقة السابق
 energy.production الإنتاج {name}
 energy.select اختر
 energy.solar الطاقة الشمسية
@@ -367,6 +372,8 @@ energy.total_used إجمالي المستهلك {num}
 energy.untracked غير متتبع
 energy.untracked_use الاستهلاك غير المتتبع
 energy.usage استخدام الطاقة
+energy.versus_before المقارنة مع الفترات سابقة
+energy.versus_year المقارنة مع السنة السابقة
 energy.water مياه
 energy.water_total مجموع المياه
 energy.yesterday أمس

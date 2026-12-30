@@ -197,6 +197,8 @@ energy.carbon_info Na tejto karte je uvedené, koľko elektrickej energie spotre
 energy.carbon_unknown Spotrebovanú nízkouhlíkovú elektrinu nebolo možné vypočítať
 energy.charged {name} nabitá
 energy.combine Zlúčiť zdroje
+energy.compare Porovnať údaje
+energy.comparing Porovnávate obdobie {start} s obdobím {end}
 energy.consumed {name} spotrebované
 energy.cost Náklady
 energy.discharged {name} vybitá
@@ -232,6 +234,9 @@ energy.other_devices.x {count} iných zariadení
 energy.over_reported Nadhodnotená spotreba
 energy.power_used Spotreba
 energy.previous Predchádzajúci
+energy.previous_cost Predchádzajúce náklady
+energy.previous_energy Predchádzajúca energia
+energy.previous_use Predchádzajúca energia
 energy.production Výroba {name}
 energy.select Výber
 energy.solar Solárna
@@ -254,6 +259,8 @@ energy.total_used Celkom {num}
 energy.untracked nesledované
 energy.untracked_use Nesledovaná spotreba
 energy.usage Energia
+energy.versus_before Porovnajte predchádzajúce obdobie
+energy.versus_year Porovnajte predchádzajúci rok
 energy.water Voda
 energy.water_total Voda celkom
 energy.yesterday Včera

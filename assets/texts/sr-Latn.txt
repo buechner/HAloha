@@ -198,6 +198,8 @@ energy.carbon_info Ova kartica prikazuje koliki je udeo električne energije pot
 energy.carbon_unknown Potrošena niskougljenična električna energija nije mogla biti izračunata
 energy.charged {name} – napunjeno
 energy.combine Kombinuj izvore
+energy.compare Uporedite podatke
+energy.comparing Upoređujete period {start} sa periodom {end}
 energy.consumed {name} – potrošeno
 energy.cost Trošak
 energy.discharged {name} ispražnjeno
@@ -232,6 +234,9 @@ energy.other_devices.x {count} drugih uređaja
 energy.over_reported Prevelika prijavljena potrošnja
 energy.power_used Potrošnja
 energy.previous Prethodni
+energy.previous_cost Prethodni trošak
+energy.previous_energy Prethodna potrošnja
+energy.previous_use Prethodna potrošnja energije
 energy.production Proizvodnja {name}
 energy.select Izaberi
 energy.solar Solarna energija
@@ -254,6 +259,8 @@ energy.total_used Ukupno {num}
 energy.untracked nepraćeno
 energy.untracked_use Nepraćena potrošnja
 energy.usage Potrošnja
+energy.versus_before Uporedite sa prethodnim periodom
+energy.versus_year Uporedite sa prethodnom godinom
 energy.water Voda
 energy.water_total Ukupna potrošnja vode
 energy.yesterday Juče

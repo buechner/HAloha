@@ -168,6 +168,8 @@ energy.carbon_info See kaart näitab, kui palju kodu tarbitavast energiast toode
 energy.carbon_unknown Tarbitud vähese süsinikdioksiidiheitega elektrienergiat ei saanud arvutada
 energy.charged {name} laetud
 energy.combine Allikate ühendamine
+energy.compare Võrdle andmeid
+energy.comparing Võrdled perioodi {start} perioodiga {end}
 energy.consumed {name} tarbitud
 energy.cost Hind
 energy.discharged {name} tühjaks lastud
@@ -202,6 +204,9 @@ energy.other_devices.x {count} muud seadet
 energy.over_reported Tarbimise ülehindamine
 energy.power_used Tarbimine
 energy.previous Eelmine
+energy.previous_cost Eelmine hind
+energy.previous_energy Eelnev tarbimine
+energy.previous_use Eelnev tarbimine
 energy.production Tootmine {name}
 energy.select Vali
 energy.solar Päikeseenergia
@@ -224,6 +229,8 @@ energy.total_used Kokku {num}
 energy.untracked jälgimata
 energy.untracked_use Jälgimata tarbimine
 energy.usage Energia
+energy.versus_before Võrdle eelmise perioodiga
+energy.versus_year Võrdle eelmise aastaga
 energy.water Tarbevesi
 energy.water_total Tarbevesi kokku
 energy.yesterday Eile

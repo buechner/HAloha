@@ -140,6 +140,8 @@ energy.carbon_info 此卡片展示了您家消耗的电力中，有多少是由�
 energy.carbon_unknown 无法计算消耗的低碳电力
 energy.charged 已充电 {name}
 energy.combine 合并源
+energy.compare 比较数据
+energy.comparing 您正在比较周期 {start} 至 {end}
 energy.consumed {name} 消耗
 energy.cost 费用
 energy.discharged 已放电 {name}
@@ -173,6 +175,9 @@ energy.other_devices.x {count} other devices
 energy.over_reported 多报的用电量
 energy.power_used 消耗
 energy.previous 后退
+energy.previous_cost 上次费用
+energy.previous_energy 上期用电量
+energy.previous_use 上期用电量
 energy.production {name}产出
 energy.select 选定
 energy.solar 太阳能
@@ -195,6 +200,8 @@ energy.total_used 总量 {num}
 energy.untracked 未追踪
 energy.untracked_use 未追踪消耗
 energy.usage 用电量
+energy.versus_before 比较上期
+energy.versus_year 比较去年
 energy.water 自来水
 energy.water_total 自来水总量
 energy.yesterday 昨天

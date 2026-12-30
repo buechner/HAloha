@@ -104,6 +104,7 @@ distribution.classes All entities must have the same device class. Found:
 distribution.domains All entities must be from the same domain. Found:
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
+energy.previous_cost Previous Cost
 energy.total_produced Total produced {num}
 energy.total_used Total {num}
 event.add Add Event

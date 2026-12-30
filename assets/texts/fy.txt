@@ -160,6 +160,8 @@ energy.carbon_info Dizze kaart jout oan hoefolle fan de enerzjy dy’t dyn hûs 
 energy.carbon_unknown Brûkte koalstofearme enerzjy koe net berekkene wurde
 energy.charged {name} opladen
 energy.combine Boarnen kombinearje
+energy.compare Gegevens fergelykje
+energy.comparing Do fergelikest de perioade {start} mei de perioade {end}
 energy.cost Kosten
 energy.discharged {name} ûntladen
 energy.energy Enerzjy
@@ -192,6 +194,9 @@ energy.other_devices.x {count} oare apparaten
 energy.over_reported Oer-rapportearre konsumpsje
 energy.power_used Ferbrûk
 energy.previous Foarige
+energy.previous_cost Foarige kosten
+energy.previous_energy Foarige enerzjy
+energy.previous_use Foarige enerzjy
 energy.production Produksje {name}
 energy.select Selektearje
 energy.solar Sinne-enerzjy
@@ -214,6 +219,8 @@ energy.total_used Totaal {num}
 energy.untracked net trasearre
 energy.untracked_use Net opnommen ferbrûk
 energy.usage Enerzjy
+energy.versus_before Mei foarige perioade fergelykje
+energy.versus_year Mei foarich jier fergelykje
 energy.water Wetter
 energy.water_total Totaal wetter
 energy.yesterday Juster

@@ -205,6 +205,8 @@ energy.battery_total Skupna vrednost baterije
 energy.carbon Nizkoogljična poraba energije
 energy.carbon_info Na tej kartici je navedeno, koliko energije, porabljene v vašem domu, je bilo proizvedene z uporabo nefosilnih goriv, kot so sonce, veter in jedrska energija. Čim več, tem bolje!
 energy.carbon_unknown Porabljene nizkoogljične energije ni bilo mogoče izračunati
+energy.compare Primerjava podatkov
+energy.comparing Primerjate periodo {start} s periodo {end}
 energy.cost Stroški
 energy.forecast Napoved {name}
 energy.gas Plin
@@ -232,6 +234,7 @@ energy.other_devices.x {count} other devices
 energy.over_reported Precenjena poraba
 energy.power_used Poraba
 energy.previous Prejšnji
+energy.previous_cost Prejšnji strošek
 energy.production Proizvodnja {name}
 energy.select Izberite
 energy.solar Sončna
@@ -249,6 +252,8 @@ energy.this_year To leto
 energy.total_costs Skupni stroški
 energy.total_produced Skupaj proizvedeno {num}
 energy.total_used Total {num}
+energy.versus_before Primerjaj prejšnjo periodo
+energy.versus_year Primerjaj prejšnje leto
 energy.water Voda
 energy.water_total Skupaj voda
 energy.yesterday Včeraj

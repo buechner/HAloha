@@ -140,6 +140,8 @@ energy.carbon_info Thẻ này cho biết lượng điện tiêu thụ của ngô
 energy.carbon_unknown Không thể tính toán được lượng điện carbon thấp đã tiêu thụ
 energy.charged {name} được sạc vào
 energy.combine Kết hợp các nguồn
+energy.compare So sánh dữ liệu
+energy.comparing Bạn đang so sánh khoảng thời gian {start} với khoảng thời gian {end}
 energy.consumed {name} đã tiêu thụ
 energy.cost Chi phí
 energy.discharged {name} được tiêu thụ
@@ -173,6 +175,9 @@ energy.other_devices.x {count} thiết bị khác
 energy.over_reported Mức tiêu thụ được báo cáo quá cao
 energy.power_used Mức tiêu thụ
 energy.previous Trước
+energy.previous_cost Chi phí trước đó
+energy.previous_energy Năng lượng trước đó
+energy.previous_use Năng lượng trước đó
 energy.production Sản xuất {name}
 energy.select Lựa chọn
 energy.solar Mặt trời
@@ -195,6 +200,8 @@ energy.total_used Tổng cộng {num}
 energy.untracked chưa theo dõi
 energy.untracked_use Mức tiêu thụ không được theo dõi
 energy.usage Năng lượng
+energy.versus_before So sánh với kỳ trước
+energy.versus_year So sánh với năm trước
 energy.water Nước
 energy.water_total Tổng lượng nước
 energy.yesterday Hôm qua

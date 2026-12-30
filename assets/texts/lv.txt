@@ -169,6 +169,7 @@ energy.battery_total Akumulators kopā
 energy.carbon Patērētais zema oglekļa daudzuma elektrības apjoms
 energy.carbon_info Šī kartīte norāda, cik daudz elektroenerģijas, ko patērē jūsu māja, tika saražots, izmantojot nefosilo kurināmo, piemēram, saules, vēja un kodolenerģiju. Jo vairāk, jo labāk!
 energy.carbon_unknown Patērētās zema oglekļa daudzuma elektrības apjomu neizdevās aprēķināt
+energy.compare Salīdzināt datus
 energy.cost Izmaksas
 energy.forecast Prognoze {name}
 energy.gas Gāze
@@ -191,6 +192,7 @@ energy.other_devices.x {count} other devices
 energy.other_devices.z {count} other devices
 energy.power_used Patēriņš
 energy.previous Iepriekšējais
+energy.previous_cost Iepriekšējās izmaksas
 energy.production Ražošana {name}
 energy.select Pielietot
 energy.solar Saules

@@ -165,6 +165,8 @@ energy.carbon Vähäpäästöinen sähkönkulutus
 energy.carbon_info Tämä kortti kertoo, kuinka suuri osa kotisi sähkönkulutuksesta on tuotettu muilla kuin fossiilisilla polttoaineilla, kuten aurinko-, tuuli- ja ydinvoimalla. Mitä suurempi luku, sitä parempi!
 energy.carbon_unknown Vähäpäästöisen sähkön kulutusta ei voitu laskea
 energy.charged {name} ladattu
+energy.compare Vertaa tietoja
+energy.comparing Olet vertaamassa ajanjaksoa {start} ajanjaksoon {end}
 energy.consumed {name} kulutettu
 energy.cost Kustannus
 energy.discharged {name} purettu
@@ -199,6 +201,9 @@ energy.other_devices.x {count} other devices
 energy.over_reported Yliraportoitu kulutus
 energy.power_used Kulutus
 energy.previous Edellinen
+energy.previous_cost Aikaisempi hinta
+energy.previous_energy Aikaisempi kulutus
+energy.previous_use Aikaisempi kulutus
 energy.production Tuotanto {name}
 energy.select Valitse
 energy.solar Aurinko
@@ -221,6 +226,8 @@ energy.total_used Yhteensä {num}
 energy.untracked seuraamaton
 energy.untracked_use Seuraamaton kulutus
 energy.usage Energia
+energy.versus_before Vertaile edelliseen jaksoon
+energy.versus_year Vertaile edelliseen vuoteen
 energy.water Vesi
 energy.water_total Veden kokonaiskulutus
 energy.yesterday Eilen

@@ -140,6 +140,8 @@ energy.carbon_info 此面板顯示家庭所消耗的電力中有多少來自於�
 energy.carbon_unknown 消耗的低碳電力無法計算
 energy.charged {name} 已充電
 energy.combine 合併來源
+energy.compare 比較數據
+energy.comparing 正在比較 {start} 期間與 {end} 期間資料
 energy.consumed 已消耗 {name}
 energy.cost 成本
 energy.discharged {name} 已放電
@@ -173,6 +175,9 @@ energy.other_devices.x {count} 個其他裝置
 energy.over_reported 虛報消耗量
 energy.power_used 耗能
 energy.previous 上一頁
+energy.previous_cost 前期成本
+energy.previous_energy 前期能源
+energy.previous_use 前期能源
 energy.production 產量 {name}
 energy.select 選擇
 energy.solar 太陽能
@@ -194,6 +199,8 @@ energy.total_used 總{num}
 energy.untracked 未追蹤
 energy.untracked_use 未追蹤能耗
 energy.usage 能源
+energy.versus_before 與前一期間比較
+energy.versus_year 與前一年比較
 energy.water 自來水
 energy.water_total 總用水
 energy.yesterday 昨天

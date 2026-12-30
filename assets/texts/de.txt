@@ -169,6 +169,8 @@ energy.carbon_info Diese Karte zeigt an, wie viel des von deinem Zuhause verbrau
 energy.carbon_unknown Verbrauch von CO₂-neutralem Strom konnte nicht berechnet werden
 energy.charged {name}-Aufladung
 energy.combine Quellen zusammenführen
+energy.compare Daten vergleichen
+energy.comparing Vergleich des Zeitraums {start} mit dem Zeitraum {end}
 energy.consumed {name}-Verbrauch
 energy.cost Kosten
 energy.discharged {name}-Entladung
@@ -202,6 +204,9 @@ energy.other_devices.x {count} weitere Geräte
 energy.over_reported Übererfasster Verbrauch
 energy.power_used Verbrauch
 energy.previous Zurück
+energy.previous_cost Vorherige Kosten
+energy.previous_energy Vorherige Energie
+energy.previous_use Vorherige Energie
 energy.production Erzeugung {name}
 energy.select Auswählen
 energy.solar PV
@@ -224,6 +229,8 @@ energy.total_used {num} gesamt
 energy.untracked nicht erfasst
 energy.untracked_use Nicht erfasster Verbrauch
 energy.usage Energie
+energy.versus_before Mit Vorzeitraum vergleichen
+energy.versus_year Mit Vorjahr vergleichen
 energy.water Wasser
 energy.water_total Wasser gesamt
 energy.yesterday Gestern

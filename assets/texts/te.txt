@@ -151,6 +151,8 @@ energy.battery_total ui::panel::lovelace::cards::energy::energy_sources_table::b
 energy.carbon ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_consumed
 energy.carbon_info ui::panel::lovelace::cards::energy::carbon_consumed_gauge::card_indicates_energy_used
 energy.carbon_unknown ui::panel::lovelace::cards::energy::carbon_consumed_gauge::low_carbon_energy_not_calculated
+energy.compare ui::panel::lovelace::components::energy_period_selector::compare
+energy.comparing ui::panel::lovelace::cards::energy::energy_compare::info
 energy.cost ui::panel::lovelace::cards::energy::energy_sources_table::cost
 energy.forecast ui::panel::lovelace::cards::energy::energy_solar_graph::forecast
 energy.gas ui::panel::lovelace::cards::energy::energy_distribution::gas
@@ -179,6 +181,7 @@ energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.power_used ui::panel::lovelace::cards::energy::power_graph::usage
 energy.previous ui::panel::lovelace::components::energy_period_selector::previous
+energy.previous_cost ui::panel::lovelace::cards::energy::energy_sources_table::previous_cost
 energy.production ui::panel::lovelace::cards::energy::energy_solar_graph::production
 energy.select ui::components::date-range-picker::select
 energy.solar ui::panel::lovelace::cards::energy::energy_distribution::solar
@@ -200,6 +203,8 @@ energy.total_produced ui::panel::lovelace::cards::energy::energy_solar_graph::to
 energy.total_used Total {num}
 energy.untracked ui::panel::lovelace::cards::energy::energy_devices_graph::untracked
 energy.untracked_use ui::panel::lovelace::cards::energy::energy_devices_graph::untracked_consumption
+energy.versus_before ui::panel::lovelace::cards::energy::energy_compare::compare_previous_period
+energy.versus_year ui::panel::lovelace::cards::energy::energy_compare::compare_previous_year
 energy.water ui::panel::lovelace::cards::energy::energy_distribution::water
 energy.water_total ui::panel::lovelace::cards::energy::energy_sources_table::water_total
 energy.yesterday ui::components::date-range-picker::ranges::yesterday

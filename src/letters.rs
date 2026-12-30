@@ -92,6 +92,9 @@ pub(crate) fn width(text: &str, size: f32, face: Face) -> f32 {
 
 /// The parts between which a line can end. Spaces belong to the part before them.
 pub(crate) fn parts(text: &str) -> Vec<&str> {
+    if text.is_empty() {
+        return vec![];
+    }
     let layout = measure(|m| m.layout(text, Face::Regular, Some(0.0)));
     let mut out: Vec<&str> = layout.lines().map(|l| &text[l.text_range()]).filter(|p| !p.is_empty()).collect();
     // Nothing gets lost, whatever the layout does.
@@ -189,6 +192,7 @@ mod tests {
     #[test]
     fn lines_end_where_the_language_allows_it() {
         assert_eq!(parts("寝室の設定"), ["寝", "室", "の", "設", "定"]);
+        assert!(parts("").is_empty());
         // Not before a full stop.
         assert_eq!(parts("你好。再见"), ["你", "好。", "再", "见"]);
         assert_eq!(parts("거실 조명 ABC"), ["거", "실 ", "조", "명 ", "ABC"]);

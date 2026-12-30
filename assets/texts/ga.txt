@@ -247,6 +247,8 @@ energy.battery Ceallraí
 energy.battery_total Iomlán ceallraí
 energy.charged cúisithe ag {name}
 energy.combine Comhcheangail foinsí
+energy.compare Déan comparáid idir sonraí
+energy.comparing Tá tú ag comparáid idir an tréimhse {start} agus an tréimhse {end}
 energy.cost Costas
 energy.discharged {name} scaoilte
 energy.exported easpórtáladh {name}
@@ -277,6 +279,7 @@ energy.other_devices.t {count} gléas eile
 energy.other_devices.x {count} gléas eile
 energy.over_reported Tomhaltas ró-thuairiscithe
 energy.previous Roimhe Seo
+energy.previous_cost Costas roimhe seo
 energy.production Táirgeadh {name}
 energy.select Roghnaigh
 energy.solar Gréine
@@ -295,6 +298,8 @@ energy.total_produced Iomlán táirgthe {num}
 energy.total_used Total {num}
 energy.untracked gan rianú
 energy.untracked_use Tomhaltas neamhrianaithe
+energy.versus_before Déan comparáid idir an tréimhse roimhe sin
+energy.versus_year Déan comparáid idir an bhliain roimhe sin
 energy.water Uisce
 energy.water_total Iomlán uisce
 energy.yesterday Inné

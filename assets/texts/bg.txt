@@ -155,6 +155,8 @@ energy.battery_total Общо батерия
 energy.carbon Консумирана нисковъглеродна електроенергия
 energy.carbon_info Тази карта показва каква част от консумираната от вашия дом електроенергия е генерирана с помощта на неизкопаеми горива като слънчева, вятърна и ядрена енергия. Колкото по-високо е това, толкова по-добре!
 energy.carbon_unknown Консумираната нисковъглеродна електроенергия не може да бъде изчислена
+energy.compare Сравняване на данни
+energy.comparing Сравнявате периода {start} с периода {end}
 energy.cost Цена
 energy.energy Енергия
 energy.forecast Прогноза {name}
@@ -179,6 +181,8 @@ energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.power_used Консумация
 energy.previous Предишен
+energy.previous_cost Предишна цена
+energy.previous_energy Предишна енергия
 energy.production Производство {name}
 energy.select Изберете
 energy.solar Слънчева
@@ -198,6 +202,8 @@ energy.total_costs Общо разходи
 energy.total_produced Общо произведени {num}
 energy.total_used Общо {num}
 energy.untracked_use Непроследена консумация
+energy.versus_before Сравняване с предходния период
+energy.versus_year Сравняване с предходната година
 energy.water Вода
 energy.water_total Общо вода
 energy.yesterday Вчера

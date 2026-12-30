@@ -163,6 +163,8 @@ energy.carbon Électricité bas-carbone consommée
 energy.carbon_info Cette carte indique la part de l'électricité consommée par votre foyer qui a été produite à partir de combustibles non fossiles tels que l'énergie solaire, éolienne et nucléaire. Plus c'est élevé, mieux c'est !
 energy.carbon_unknown La consommation d'électricité bas-carbone n'a pas pu être calculée
 energy.charged {name} chargé
+energy.compare Comparer les données
+energy.comparing Vous comparez la période {start} avec la période {end}
 energy.consumed {name} consommé
 energy.cost Coût
 energy.discharged {name} déchargé
@@ -197,6 +199,9 @@ energy.other_devices.x {count} other devices
 energy.over_reported Surestimation de la consommation
 energy.power_used Consommation
 energy.previous Précédent
+energy.previous_cost Coût précédent
+energy.previous_energy Usage précédent
+energy.previous_use Consommation d'énergie précédente
 energy.select Sélectionner
 energy.solar Solaire
 energy.solar_total Total solaire
@@ -216,6 +221,8 @@ energy.total_used Total consommé {num}
 energy.untracked non suivie
 energy.untracked_use Consommation non suivie
 energy.usage Énergie
+energy.versus_before Comparer à la période précédente
+energy.versus_year Comparer à l'année précédente
 energy.water Eau
 energy.water_total Total eau
 energy.yesterday Hier

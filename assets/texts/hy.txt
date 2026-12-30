@@ -162,6 +162,8 @@ energy.carbon Սպառված ցածր ածխածնային էլեկտրաէնե�
 energy.carbon_info Այս քարտը ցույց է տալիս, թե ձեր տան սպառած էլեկտրաէներգիայի որ մասն է արտադրվել առանց հանածո վառելիքի (արևային, քամու և ատոմային էներգիա)։ Որքան բարձր, այնքան լավ։
 energy.carbon_unknown Չհաջողվեց հաշվել սպառված ցածր ածխածնային էլեկտրաէներգիան
 energy.charged {name}՝ լիցքավորված
+energy.compare Համեմատել տվյալները
+energy.comparing Համեմատում եք {start} ժամանակահատվածը {end} ժամանակահատվածի հետ
 energy.consumed {name}՝ սպառված
 energy.cost Արժեք
 energy.discharged {name}՝ լիցքաթափված
@@ -196,6 +198,9 @@ energy.other_devices.x {count} other devices
 energy.over_reported Ավել հաշվառված սպառում
 energy.power_used Սպառում
 energy.previous Նախորդ
+energy.previous_cost Նախորդ արժեք
+energy.previous_energy Նախորդ էներգիա
+energy.previous_use Նախորդ էներգիա
 energy.production Արտադրություն՝ {name}
 energy.select Ընտրել
 energy.solar Արևային
@@ -218,6 +223,8 @@ energy.total_used Ընդամենը {num}
 energy.untracked չհաշվառված
 energy.untracked_use Չհաշվառված սպառում
 energy.usage Էներգիա
+energy.versus_before Համեմատել նախորդ ժամանակահատվածի հետ
+energy.versus_year Համեմատել նախորդ տարվա հետ
 energy.water Ջուր
 energy.water_total Ջուր՝ ընդամենը
 energy.yesterday Երեկ

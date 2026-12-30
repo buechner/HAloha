@@ -168,6 +168,8 @@ energy.carbon_info Оваа картичка покажува колку од е
 energy.carbon_unknown Потрошената електрична енергија со ниски емисии на јаглерод не може да се пресмета
 energy.charged {name} наполнето
 energy.combine Комбинирај извори
+energy.compare Споредете податоци
+energy.comparing Го споредувате периодот {start} со периодот {end}
 energy.consumed {name} консумирано
 energy.cost Трошок
 energy.discharged {name} испразнет
@@ -202,6 +204,9 @@ energy.other_devices.x {count} други уреди
 energy.over_reported Прекумерно пријавена потрошувачка
 energy.power_used Потрошувачка
 energy.previous Претходен
+energy.previous_cost Претходен трошок
+energy.previous_energy Претходна енергија
+energy.previous_use Претходна употреба на енергија
 energy.production Производство {name}
 energy.select Изберете
 energy.solar Соларна
@@ -224,6 +229,8 @@ energy.total_used Вкупно {num}
 energy.untracked неследено
 energy.untracked_use Неследена потрошувачка
 energy.usage Енергија
+energy.versus_before Споредете го претходниот период
+energy.versus_year Споредете ја претходната година
 energy.water Вода
 energy.water_total Вкупно вода
 energy.yesterday Вчера

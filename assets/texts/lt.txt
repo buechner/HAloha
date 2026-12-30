@@ -198,6 +198,8 @@ energy.carbon_info Ši kortelė rodo, kiek jūsų namuose sunaudotos elektros en
 energy.carbon_unknown Sunaudotos mažai anglies dioksido į aplinką išskiriančios elektros energijos apskaičiuoti nepavyko
 energy.charged {name} įkrautas
 energy.combine Sujungti šaltinius
+energy.compare Palyginti duomenis
+energy.comparing Lyginate laikotarpį {start} su laikotarpiu {end}
 energy.consumed {name} suvartotas
 energy.cost Išlaidos
 energy.discharged {name} iškrautas
@@ -233,6 +235,9 @@ energy.other_devices.x {count} kiti įrenginiai
 energy.over_reported Pernelyg didelis suvartojimas
 energy.power_used Vartojimas
 energy.previous Atgal
+energy.previous_cost Ankstesnės išlaidos
+energy.previous_energy Ankstesnė energija
+energy.previous_use Ankstesnė energija
 energy.production Gamyba {name}
 energy.select Pasirinkti
 energy.solar Saulė
@@ -255,6 +260,8 @@ energy.total_used Iš viso {num}
 energy.untracked nesekamas
 energy.untracked_use Neapskaitytas vartojimas
 energy.usage Energija
+energy.versus_before Palyginti ankstesnį laikotarpį
+energy.versus_year Palyginti su ankstesniais metais
 energy.water Vanduo
 energy.water_total Vanduo iš viso
 energy.yesterday Vakar

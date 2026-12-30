@@ -138,6 +138,7 @@ duration Duur
 effect Effekt
 energy.battery Batterie
 energy.battery_total Batterie Total
+energy.compare Date verglyche
 energy.cost Choste
 energy.forecast Vorhärsag {name}
 energy.gas_total Total Gas
@@ -153,6 +154,7 @@ energy.no_solar Du hesch no ke Solarstrom produziert
 energy.other_devices.o {count} other device
 energy.other_devices.x {count} other devices
 energy.previous Vorhärigi
+energy.previous_cost Früecheri Choste
 energy.production Produktion {name}
 energy.select Uswähle
 energy.solar_used Solarstrom Eigeverbruuch

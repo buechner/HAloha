@@ -164,6 +164,8 @@ energy.carbon_info This card indicates how much of the electricity consumed by y
 energy.carbon_unknown Consumed low-carbon electricity couldn't be calculated
 energy.charged {name} charged
 energy.combine Combine sources
+energy.compare Compare data
+energy.comparing You are comparing the period {start} with the period {end}
 energy.consumed {name} consumed
 energy.cost Cost
 energy.discharged {name} discharged
@@ -198,6 +200,9 @@ energy.other_devices.x {count} other devices
 energy.over_reported Over-reported consumption
 energy.power_used Consumption
 energy.previous Previous
+energy.previous_cost Previous cost
+energy.previous_energy Previous energy
+energy.previous_use Previous energy
 energy.production Production {name}
 energy.select Select
 energy.solar Solar
@@ -220,6 +225,8 @@ energy.total_used Total {num}
 energy.untracked untracked
 energy.untracked_use Untracked consumption
 energy.usage Energy
+energy.versus_before Compare previous period
+energy.versus_year Compare previous year
 energy.water Water
 energy.water_total Water total
 energy.yesterday Yesterday

@@ -52,7 +52,7 @@ display, create a separate user without administrator rights.
 
 | Area | Supported |
 | --- | --- |
-| Cards | tile, heading, button (also as `entity-button`), entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, activity (`logbook`), clock, date, entity filter, shortcut, alert, to-do list (also as `shopping-list`), timer list, webpage (pictures and camera streams only), toggle group, home summary, repairs, updates, discovered devices, empty state, distribution, plant status, energy (date selection, distribution, usage, solar, gas and water graph, sources table, the two devices graphs, grid balance, sankey, the four gauges), power sources graph, power, water and gas sankey, water and gas flow sankey, grid, horizontal and vertical stack, conditional |
+| Cards | tile, heading, button (also as `entity-button`), entities, entity, glance, gauge, sensor, picture, picture-entity, picture-glance, picture-elements, markdown, light, thermostat, humidifier, weather forecast, history graph, statistics graph, statistic, area, media control, calendar, alarm panel, activity (`logbook`), clock, date, entity filter, shortcut, alert, to-do list (also as `shopping-list`), timer list, webpage (pictures and camera streams only), toggle group, home summary, repairs, updates, discovered devices, empty state, distribution, plant status, energy (date selection with comparing the previous period or year, compare alert, distribution, usage, solar, gas and water graph, sources table, the two devices graphs, grid balance, sankey, the four gauges), power sources graph, power, water and gas sankey, water and gas flow sankey, grid, horizontal and vertical stack, conditional |
 | Custom cards | `button-card`, `mini-graph-card`, `stack-in-card`, `vertical-stack-in-card`, and all cards of Mushroom, without the need to install them for the viewer |
 | Languages | texts, dates, numbers and plurals in all 64 languages of Home Assistant, with `language` in the configuration or `--language fr`. Where its translation has gaps, the text is in English. In Arabic, Hebrew, Persian and Urdu the pages are mirrored as in the original, and Persian has its own calendar |
 | Graphs | a tap or a finger moving sideways shows the exact values; a tap in the legend hides a line or bar, a long press shows only that one; a double tap zooms into the time around it, with a slider below to move on, and a second one shows all again; the arrow beside the title opens the graph in a large window |
@@ -79,7 +79,7 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Summaries of the home: things added to Home Assistant later are counted after connecting again
 - Entities card: a `weblink` only opens pages of the dashboards, and nothing can be cast.
   On small screens, buttons in a row break into the next line instead of scrolling sideways
-- Energy: comparing with another period, downloading data, and a battery capacity
+- Energy: downloading data, and a battery capacity
   that comes from a sensor. After a restart the cards show today again. The energy dashboard itself
   cannot be opened, because Home Assistant generates it in the browser. The dots
   of the distribution move ten times a second, to save power

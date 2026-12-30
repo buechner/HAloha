@@ -160,6 +160,8 @@ energy.carbon Lav-CO2-energi forbrugt
 energy.carbon_info Dette kort angiver, hvor meget af den energi, der forbruges af dit hjem, der blev genereret ved hjælp af ikke-fossile brændstoffer som sol, vind og atomkraft. Jo højere, jo bedre!
 energy.carbon_unknown Forbruget af lav-CO2-energi kunne ikke udregnes
 energy.charged {name} opladet
+energy.compare Sammenlign data
+energy.comparing Du sammenligner perioden {start} med perioden {end}
 energy.consumed {name} forbrugt
 energy.cost Pris
 energy.discharged {name} afladet
@@ -191,6 +193,9 @@ energy.other_devices.x {count} other devices
 energy.over_reported Overrapporteret forbrug
 energy.power_used Forbrug
 energy.previous Forrige
+energy.previous_cost Tidligere omkostninger
+energy.previous_energy Tidligere energi
+energy.previous_use Tidligere energi
 energy.production Produktion {name}
 energy.select Vælg
 energy.solar Solenergi
@@ -212,6 +217,8 @@ energy.total_used Total {num}
 energy.untracked ikke-sporet
 energy.untracked_use Usporet forbrug
 energy.usage Energi
+energy.versus_before Sammenlign med forrige periode
+energy.versus_year Sammenlign med forrige år
 energy.water Vand
 energy.water_total Vand i alt
 energy.yesterday I går

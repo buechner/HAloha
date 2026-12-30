@@ -91,6 +91,7 @@ pub(crate) fn find(name: &str) -> Option<&'static dyn Card> {
         "date" => &clock_card::Date,
         "distribution" => &distribution_card::Distribution,
         "energy-carbon-consumed-gauge" => &Gauge::Carbon,
+        "energy-compare" => &energy_date::Comparison,
         "energy-date-selection" => &energy_date::DateSelection,
         "energy-devices-detail-graph" => &Graph::Devices,
         "energy-devices-graph" => &energy_devices::Devices,

@@ -169,6 +169,8 @@ energy.carbon_info Ez a kártya azt jelzi, hogy az otthonában elfogyasztott vil
 energy.carbon_unknown A kis szén-dioxid-kibocsátású villamosenergia-fogyasztás nem számítható ki.
 energy.charged {name} töltve
 energy.combine Források összevonása
+energy.compare Összehasonlítás
+energy.comparing A(z) {start} időszakot hasonlítja össze a(z) {end} időszakkal
 energy.consumed {name} fogyasztása
 energy.cost Költség
 energy.discharged {name} kisütve
@@ -203,6 +205,9 @@ energy.other_devices.x {count} másik eszköz
 energy.over_reported Túljelentett fogyasztás
 energy.power_used Fogyasztás
 energy.previous Előző
+energy.previous_cost Előző költség
+energy.previous_energy Előző energia
+energy.previous_use Előző energia
 energy.production {name} termelés
 energy.select Kiválasztás
 energy.solar Nap
@@ -225,6 +230,8 @@ energy.total_used Összesen {num}
 energy.untracked nem követett
 energy.untracked_use Nem követett fogyasztás
 energy.usage Energia
+energy.versus_before Előző időszak összehasonlítása
+energy.versus_year Előző év összehasonlítása
 energy.water Víz
 energy.water_total Víz összesen
 energy.yesterday Tegnap

@@ -303,6 +303,7 @@ impl<'a> Builder<'a> {
             && config["disabled"] != true
             && !(kind(config) == "markdown" && self.markdown_hidden(config))
             && !(kind(config) == "entity-filter" && entity_filter::hidden(self, config))
+            && !(kind(config) == "energy-compare" && crate::energy_date::not_compared(self.context.store, config))
             && !crate::summary_cards::hidden(self.context.store, config)
     }
 

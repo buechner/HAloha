@@ -169,6 +169,8 @@ energy.carbon_info Txartel honek zure etxeak kontsumitzen duen elektrizitatearen
 energy.carbon_unknown Ezin izan da karbono gutxiko elektrizitate-kontsumoa kalkulatu
 energy.charged {name} kargatua
 energy.combine Iturriak konbinatu
+energy.compare Data konparatu
+energy.comparing {start} tartea {end} tartearekin konparatzen ari zara.
 energy.consumed {name} kontsumitua
 energy.cost Kostua
 energy.discharged {name} deskargatua
@@ -203,6 +205,9 @@ energy.other_devices.x beste {count} gailuak
 energy.over_reported Jakinarazitako kontsumo handiegia
 energy.power_used Kontsumoa
 energy.previous Aurrekoa
+energy.previous_cost Aurreko kostua
+energy.previous_energy Aurreko energia
+energy.previous_use Aurreko energia
 energy.production Ekoizpena {name}
 energy.select Hautatu
 energy.solar Eguzkiarena
@@ -225,6 +230,8 @@ energy.total_used Guztira {num}
 energy.untracked jarraitu gabea
 energy.untracked_use Jarraipenik gabeko kontsumoa
 energy.usage Energia
+energy.versus_before Aurreko tartearekin alderatu
+energy.versus_year Aurreko urtearekin alderatu
 energy.water Ura
 energy.water_total Ur guztira
 energy.yesterday Atzo

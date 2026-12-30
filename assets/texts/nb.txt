@@ -168,6 +168,8 @@ energy.carbon Forbruk av lavkarbon elektrisitet
 energy.carbon_info Dette kortet indikerer hvor mye av strømforbruket i hjemmet ditt som ble generert ved bruk av ikke-fossilt brensel som sol, vind og kjernekraft. Jo høyere, jo bedre!
 energy.carbon_unknown Forbrukt lavkarbon elektrisitet kunne ikke beregnes
 energy.charged {name} ladet
+energy.compare Sammenlign data
+energy.comparing Du sammenligner perioden {start} med {end}
 energy.consumed {name} forbrukt
 energy.cost Kostnad
 energy.discharged {name} utladet
@@ -202,6 +204,9 @@ energy.other_devices.x {count} other devices
 energy.over_reported Overrapportert forbruk
 energy.power_used Forbruk
 energy.previous Forrige
+energy.previous_cost Tidligere kostnad
+energy.previous_energy Tidligere energi
+energy.previous_use Tidligere energi
 energy.production Produksjon {name}
 energy.select Velg
 energy.solar Solenergi
@@ -223,6 +228,8 @@ energy.total_used Total {num}
 energy.untracked uregistrert
 energy.untracked_use Usporet forbruk
 energy.usage Energi
+energy.versus_before Sammenlign forrige periode
+energy.versus_year Sammenlign forrige år
 energy.water Vann
 energy.water_total Totalt vann
 energy.yesterday I går

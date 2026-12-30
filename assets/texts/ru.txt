@@ -198,6 +198,8 @@ energy.carbon_info Эта карточка показывает, какая ча
 energy.carbon_unknown Невозможно рассчитать потребление электроэнергии, полученной из низкоуглеродных источников
 energy.charged Заряжено {name}
 energy.combine Объединить источники
+energy.compare Сравнить данные
+energy.comparing Для сравнения отображаются данные за периоды {start} и {end}
 energy.consumed Потреблено {name}
 energy.cost Расходы
 energy.discharged Разряжено {name}
@@ -233,6 +235,9 @@ energy.other_devices.o ещё {count} устройство
 energy.over_reported Завышенное потребление
 energy.power_used Потребление
 energy.previous Предыдущий
+energy.previous_cost Расходы за предыдущий период
+energy.previous_energy Энергия за предыдущий период
+energy.previous_use Энергия за предыдущий период
 energy.production Генерация {name}
 energy.select Выбрать
 energy.solar Солнечная
@@ -255,6 +260,8 @@ energy.total_used Всего {num}
 energy.untracked не отслеживается
 energy.untracked_use Неотслеживаемое потребление
 energy.usage Энергия
+energy.versus_before Сравнить с предыдущим периодом
+energy.versus_year Сравнить с предыдущим годом
 energy.water Вода
 energy.water_total Вода
 energy.yesterday Вчера

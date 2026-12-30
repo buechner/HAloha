@@ -189,6 +189,7 @@ energy.carbon Energia (cu emisii scăzute de carbon) consumată
 energy.carbon_info Acest card arată cât de mult din energia consumată de casa ta a fost generată folosind combustibili non-fosili, cum ar fi solare, eolian și nuclear. Cu cât este mai multă, cu atât mai bine!
 energy.carbon_unknown Electricitatea cu emisii reduse de carbon consumată nu a putut fi calculată
 energy.charged Energie încărcată în {name}
+energy.compare Compară date
 energy.discharged Energie descărcată din {name}
 energy.energy Energie
 energy.forecast Prognoză {name}
@@ -216,6 +217,7 @@ energy.other_devices.x {count} other devices
 energy.over_reported Consum supraestimat
 energy.power_used Consum
 energy.previous Anterior
+energy.previous_cost Costul anterior
 energy.production Producție {name}
 energy.select Selectare
 energy.solar_total Total solar

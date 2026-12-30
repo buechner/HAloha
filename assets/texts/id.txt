@@ -140,6 +140,8 @@ energy.carbon_info Kartu ini menunjukkan berapa banyak daya listrik yang dikonsu
 energy.carbon_unknown Listrik karbon rendah yang dikonsumsi tidak dapat dihitung
 energy.charged {name} dicas
 energy.combine Gabungkan sumber
+energy.compare Bandingkan data
+energy.comparing Anda membandingkan periode {start} dengan periode {end}
 energy.consumed {name} yang dikonsumsi
 energy.cost Biaya
 energy.discharged {name} berhenti dicas
@@ -172,6 +174,9 @@ energy.other_devices.x {count} perangkat lainnya
 energy.over_reported Konsumsi yang dilaporkan secara berlebihan
 energy.power_used Konsumsi
 energy.previous Sebelumnya
+energy.previous_cost Biaya sebelumnya
+energy.previous_energy Energi sebelumnya
+energy.previous_use Energi sebelumnya
 energy.production Produksi {name}
 energy.select Pilih
 energy.solar Surya
@@ -193,6 +198,8 @@ energy.total_used Total {num}
 energy.untracked tidak terlacak
 energy.untracked_use Konsumsi yang tidak terlacak
 energy.usage Energi
+energy.versus_before Bandingkan periode sebelumnya
+energy.versus_year Bandingkan tahun sebelumnya
 energy.water Air
 energy.water_total Total air
 energy.yesterday Kemarin

@@ -198,6 +198,8 @@ energy.carbon_info Ова картица указује на то колико �
 energy.carbon_unknown Потрошена нискоугљенична електрична енергија није могла бити израчуната
 energy.charged {name} напуњено
 energy.combine Комбинуј изворе
+energy.compare Упореди податке
+energy.comparing Упоређујете период {start} са периодом {end}
 energy.consumed {name} – потрошено
 energy.cost Цена
 energy.discharged {name} – испражњено
@@ -233,6 +235,9 @@ energy.other_devices.x {count} других уређаја
 energy.over_reported Превелика пријављена потрошња
 energy.power_used Потрошња
 energy.previous Претходни
+energy.previous_cost Претходни трошак
+energy.previous_energy Претходна потрошња
+energy.previous_use Претходна потрошња енергије
 energy.production Производња {name}
 energy.select Изабери
 energy.solar Соларна
@@ -255,6 +260,8 @@ energy.total_used Укупно {num}
 energy.untracked непраћено
 energy.untracked_use Непраћена потрошња
 energy.usage Потрошња
+energy.versus_before Упореди са претходним периодом
+energy.versus_year Упореди са претходном годином
 energy.water Вода
 energy.water_total Укупна потрошња воде
 energy.yesterday Јуче

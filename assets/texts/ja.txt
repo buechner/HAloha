@@ -140,6 +140,8 @@ energy.carbon_info このカードは、家庭で消費されるエネルギー�
 energy.carbon_unknown 消費された低炭素電力は計算できなかった
 energy.charged {name} の充電
 energy.combine ソースを統合
+energy.compare データを比較
+energy.comparing {start} と {end} の期間を比較
 energy.consumed {name}の消費量
 energy.cost コスト
 energy.discharged {name} の放電
@@ -173,6 +175,9 @@ energy.other_devices.x {count} その他のデバイス
 energy.over_reported 過剰報告された消費
 energy.power_used 消費
 energy.previous 前
+energy.previous_cost 以前のコスト
+energy.previous_energy 以前のエネルギー
+energy.previous_use 以前のエネルギー
 energy.production 生産 {name}
 energy.select 選択
 energy.solar ソーラー
@@ -195,6 +200,8 @@ energy.total_used 合計 {num}
 energy.untracked 追跡されていない
 energy.untracked_use 追跡されていない消費
 energy.usage エネルギー
+energy.versus_before 前期との比較
+energy.versus_year 前年との比較
 energy.water 水
 energy.water_total 水合計
 energy.yesterday 昨日
