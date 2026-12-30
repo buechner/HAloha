@@ -91,6 +91,8 @@ ago_short.year.past.o {n} سال پیش
 ago_short.year.past.x {n} سال پیش
 all_day تمام روز
 am ق.ظ.
+areas.actions اقدامات
+areas.security امنیت
 arm_away حفاظت بیرون
 arm_custom_bypass بایگانی سفارشی
 arm_home حفاظت خانه
@@ -161,6 +163,13 @@ group.apply اعمال
 group.title پخش‌کننده‌های‌رسانه
 half_days false
 high inalt
+home.areas مناطق
+home.other_areas مناطق دیگر
+home.others سایر
+home.summaries خلاصه‌ها
+home.usage_empty این مکان به زودی بر اساس فعالیت شما با موجودیتهایی که اغلب استفاده می کنید, پر می شود.
+home.usage_missing یکپارچه‌سازی پیش‌بینی میزان استفاده, بارگذاری نشده است.
+home.welcome_user خوش‌آمدید، {user}
 hour.12 {i} {a}
 hour.24 {hh}
 last_triggered آخرین راه اندازی

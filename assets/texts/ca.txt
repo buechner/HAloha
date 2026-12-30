@@ -92,6 +92,13 @@ ago_short.year.past.x fa {n} anys
 all_day Tot el dia
 am a. m.
 area_not_found No s'ha trobat l'àrea.
+areas.actions Accions
+areas.climate Climatització
+areas.covers Persianes
+areas.lights Llums
+areas.media_players Reproductors multimèdia
+areas.others Altres
+areas.security Seguretat
 arm Activa
 arm_away Activa, a fora
 arm_custom_bypass Bypass personalitzat
@@ -262,6 +269,36 @@ group.apply Aplica
 group.title Reproductors multimèdia
 half_days false
 high alt
+home.active_alerts Alertes actives
+home.activity Activitat
+home.area_empty_content Per començar, afegeix els teus llums, interruptors o sensors intel·ligents a aquesta àrea.
+home.area_empty_title Això està en blanc
+home.areas Àrees
+home.automations Automatitzacions
+home.devices Dispositius
+home.energy_today Distribució de l'energia d'avui
+home.favorites Preferits
+home.helpers Ajudants
+home.lights Llums
+home.media Reproductors multimèdia
+home.off Apagat
+home.on Encès
+home.organized_content No queden dispositius sense assignar. Tots els dispositius estan organitzats en àrees.
+home.organized_title Tots els dispositius estan organitzats
+home.other_areas Altres àrees
+home.other_devices Altres dispositius
+home.other_lights Altres llums
+home.other_media Altres reproductors multimèdia
+home.others Altres
+home.scenes Escenes
+home.summaries Resums
+home.unnamed_device Dispositiu sense nom
+home.usage_empty Aquest lloc aviat s'omplirà amb les entitats que utilitzis més sovint, en funció de la teva activitat.
+home.usage_missing La integració de Predicció d'ús no està carregada.
+home.weather Temps
+home.welcome_content Per començar, afegeix llums, interruptors, sensors o altres dispositius intel·ligents.
+home.welcome_title Encara no hi ha dispositius
+home.welcome_user Hola {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Instal·lant
@@ -453,6 +490,7 @@ sound_mode Mode de so
 source Entrada
 source_history Font: historial
 source_stats Font: estadístiques de llarga durada
+starting Home Assistant s'està iniciant, espera un moment…
 statistic.change canvi
 statistic.max màx.
 statistic.mean mitjana

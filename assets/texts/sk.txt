@@ -120,6 +120,13 @@ ago_short.year.past.x pred {n} r.
 all_day Celý deň
 am AM
 area_not_found Oblasť sa nenašla.
+areas.actions Akcie
+areas.climate Klimatizácia
+areas.covers Kryty
+areas.lights Svetlá
+areas.media_players Prehrávače médií
+areas.others Iné
+areas.security Zabezpečenie
 arm Zaistiť
 arm_away Zaistiť pri odchode
 arm_custom_bypass Prispôsobené vylúčenie
@@ -296,6 +303,36 @@ group.apply Použiť
 group.title Prehrávače médií
 half_days false
 high vysoká
+home.active_alerts Aktívne upozornenia
+home.activity Aktivita
+home.area_empty_content Ak chcete začať, pridajte do tejto oblasti inteligentné svetlá, vypínače alebo snímače.
+home.area_empty_title Toto je prázdne plátno
+home.areas Oblasti
+home.automations Automatizácie
+home.devices Zariadenia
+home.energy_today Dnešná distribúcia energie
+home.favorites Obľúbené
+home.helpers Pomocníci
+home.lights Svetlá
+home.media Prehrávače médií
+home.off Vypnutý
+home.on Zapnutý
+home.organized_content Nie sú žiadne nepriradené zariadenia. Všetky zariadenia sú usporiadané do oblastí.
+home.organized_title Všetky zariadenia sú usporiadané
+home.other_areas Ostatné oblasti
+home.other_devices Iné zariadenia
+home.other_lights Ostatné svetlá
+home.other_media Iné prehrávače médií
+home.others Iné
+home.scenes Scény
+home.summaries Súhrny
+home.unnamed_device Nepomenované zariadenie
+home.usage_empty Toto miesto sa čoskoro zaplní entitami, ktoré na základe vašej aktivity používate najčastejšie.
+home.usage_missing Integrácia predikcie používania nie je načítaná.
+home.weather Počasie
+home.welcome_content Ak chcete začať, pridajte svetlá, spínače, snímače alebo iné zariadenia inteligentnej domácnosti.
+home.welcome_title Zatiaľ tu nie sú žiadne zariadenia
+home.welcome_user Vitajte {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Inštaluje sa
@@ -481,6 +518,7 @@ sound_mode Režim zvuku
 source Zdroj
 source_history Zdroj: História
 source_stats Zdroj: Dlhodobá štatistika
+starting Home Assistant sa spúšťa, čakajte prosím…
 statistic.change upraviť
 statistic.max maximum
 statistic.mean priemer

@@ -120,6 +120,13 @@ ago_short.year.past.x pre {n} god.
 all_day Cеo dan
 am AM
 area_not_found Prostorija nije pronađena.
+areas.actions Akcije
+areas.climate Klimatizacija
+areas.covers Pokrivači
+areas.lights Rasveta
+areas.media_players Medija plejeri
+areas.others Ostali
+areas.security Bezbednost
 arm Aktiviran
 arm_away Režim van kuće
 arm_custom_bypass Prilagođeni režim
@@ -296,6 +303,36 @@ group.apply Primeni
 group.title Medija plejeri
 half_days false
 high visok
+home.active_alerts Aktivni kritični statusi
+home.activity Aktivnost
+home.area_empty_content Dodajte svoja pametna svetla, prekidače ili senzore u ovu prostoriju da biste započeli.
+home.area_empty_title Prostorija je prazana
+home.areas Prostorije
+home.automations Automatizacije
+home.devices Uređaji
+home.energy_today Današanja distribucija energije
+home.favorites Omiljeno
+home.helpers Pomoćnici
+home.lights Rasveta
+home.media Medija plejeri
+home.off Isključeno
+home.on Uključeno
+home.organized_content Nema više nedodeljenih uređaja. Svi uređaji su organizovani po prostorijama.
+home.organized_title Svi uređaji su organizovani
+home.other_areas Ostale prostorije
+home.other_devices Ostali uređaji
+home.other_lights Ostala rasveta
+home.other_media Ostali medija plejeri
+home.others Ostali
+home.scenes Scene
+home.summaries Brzi pregled
+home.unnamed_device Neimenovani uređaj
+home.usage_empty Prikaz najčešće korišćenih entiteta na osnovu korisničkih aktivnosti.
+home.usage_missing Integracija za predviđanje potrošnje nije učitana.
+home.weather Vreme
+home.welcome_content Dodajte svetla, prekidače, senzore ili druge pametne kućne uređaje da biste započeli.
+home.welcome_title Ovde još nema uređaja
+home.welcome_user Dobro došli, {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Instaliranje
@@ -488,6 +525,7 @@ sound_mode Režim zvuka
 source Izvor
 source_history Izvor: Istorija
 source_stats Izvor: Dugoročna statistika
+starting Home Assistant se pokreće, sačekajte…
 statistic.change promena
 statistic.max maks
 statistic.mean srednja

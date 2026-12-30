@@ -139,7 +139,9 @@ async fn lists_only_dashboards_that_can_be_shown() {
             send(&mut socket, answer).await;
         }
     });
-    wait_for(&mut events, |e| matches!(e, Event::DashboardError { url_path: None, reason: None })).await;
+    // The default one is not saved, so it is generated. This home has nothing.
+    let generated = |e: &Event| matches!(e, Event::Dashboard { url_path: None, config } if config["generated"] == true);
+    wait_for(&mut events, generated).await;
     let only_wall = |e: &Event| matches!(e, Event::Dashboards(d) if d.len() == 1 && d[0]["title"] == "Wall");
     wait_for(&mut events, only_wall).await;
     commands.send(Command::OpenDashboard(Some("wall-panel".into()))).unwrap();
@@ -952,4 +954,63 @@ async fn asks_for_members_and_release_notes() {
     wait_for(&mut events, |e| matches!(e, Event::Feed(f, answer) if *f == notes && answer.is_object())).await;
     serve_until(&mut socket, "hassio/update/config/info", &mut last_id).await;
     wait_for(&mut events, |e| matches!(e, Event::Feed(Feed::BackupSettings, _))).await;
+}
+
+/// Areas can be added while the dashboard is open.
+#[tokio::test]
+#[ignore = "takes a minute, because the client waits for more changes"]
+async fn generates_the_dashboard_again_after_changes() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let (mut events, _commands) = start(listener.local_addr().unwrap().port());
+    let mut socket = login(&listener).await;
+    send(&mut socket, json!({"type": "auth_ok"})).await;
+    let (change, mut changes) = unbounded_channel::<Option<&str>>();
+    tokio::spawn(async move {
+        let mut areas = vec![json!({"area_id": "a", "name": "Attic"})];
+        let mut registry = Value::Null;
+        loop {
+            tokio::select! {
+                Some(name) = changes.recv() => {
+                    areas.extend(name.map(|name| json!({"area_id": "b", "name": name})));
+                    send(&mut socket, json!({"id": registry, "type": "event", "event": {}})).await;
+                }
+                request = receive(&mut socket) => {
+                    let mut answer = json!({"id": request["id"], "type": "result", "success": true, "result": {}});
+                    match request["type"].as_str().unwrap() {
+                        "lovelace/config" => {
+                            answer["success"] = json!(false);
+                            answer["error"] = json!({"code": "config_not_found"});
+                        }
+                        "config/area_registry/list" => answer["result"] = json!(areas),
+                        "get_panels" => answer["result"] = json!({"home": {}}),
+                        "ping" => answer = json!({"id": request["id"], "type": "pong"}),
+                        _ => {}
+                    }
+                    if request["event_type"] == "area_registry_updated" {
+                        registry = request["id"].clone();
+                    }
+                    send(&mut socket, answer).await;
+                }
+            }
+        }
+    });
+    let has = |e: &Event, name: &str| matches!(e, Event::Dashboard { config, .. } if config.to_string().contains(name));
+    wait_for(&mut events, |e| has(e, "Attic")).await;
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    let mut dashboards = async |time| {
+        let mut found = vec![];
+        let end = tokio::time::Instant::now() + Duration::from_secs(time);
+        while let Ok(Some(event)) = tokio::time::timeout_at(end, events.recv()).await {
+            if matches!(event, Event::Dashboard { .. }) {
+                found.push(event);
+            }
+        }
+        found
+    };
+    // Not every change matters.
+    change.send(None).unwrap();
+    assert!(dashboards(22).await.is_empty());
+    change.send(Some("Cellar")).unwrap();
+    let found = dashboards(32).await;
+    assert!(found.len() == 1 && has(&found[0], "Cellar"));
 }

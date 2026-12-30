@@ -64,6 +64,13 @@ ago_short.year.past.x {n}年前
 all_day 全天
 am 上午
 area_not_found 未找到区域。
+areas.actions 动作
+areas.climate 空调
+areas.covers 遮盖
+areas.lights 灯光
+areas.media_players 媒体播放器
+areas.others 其他
+areas.security 安全
 arm 警戒
 arm_away 离家警戒
 arm_custom_bypass 自定义旁路
@@ -237,6 +244,36 @@ group.apply 应用
 group.title 媒体播放器
 half_days false
 high 高
+home.active_alerts 活跃警报
+home.activity 活动
+home.area_empty_content 首先，您可以将灯光、开关或传感器添加到此区域。
+home.area_empty_title 这是一张空白的画布
+home.areas 区域
+home.automations 自动化
+home.devices 设备
+home.energy_today 今日能源分布
+home.favorites 收藏夹
+home.helpers 辅助元素
+home.lights 灯光
+home.media 媒体播放器
+home.off 关闭
+home.on 开启
+home.organized_content 所有设备均已分配完毕，没有未分配的设备。所有设备都已按区域分类。
+home.organized_title 所有设备都已整理完毕。
+home.other_areas 其它区域
+home.other_devices 其它设备
+home.other_lights 其它灯光
+home.other_media 其它媒体播放器
+home.others 其他
+home.scenes 场景
+home.summaries 摘要
+home.unnamed_device 未命名设备
+home.usage_empty 依据您的活动，这个地方很快就会填满您最常使用的实体。
+home.usage_missing 未加载 Usage Prediction 集成。
+home.weather 天气
+home.welcome_content 添加灯光、开关、传感器或其它智能家居设备即可开始使用。
+home.welcome_title 这里还没有设备。
+home.welcome_user 欢迎 {user}
 hour.12 {a}{i}时
 hour.24 {hh}时
 installing 正在安装
@@ -426,6 +463,7 @@ sound_mode 声音模式
 source 来源
 source_history 来源：历史
 source_stats 来源：长期统计数据
+starting Home Assistant 正在启动，请稍候。
 statistic.change 变化值
 statistic.max 最大值
 statistic.mean 平均值

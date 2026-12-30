@@ -64,6 +64,13 @@ ago_short.year.past.x {n} 年前
 all_day 終日
 am 午前
 area_not_found エリアが見つかりません。
+areas.actions アクション
+areas.climate 空調
+areas.covers カバー
+areas.lights ライト
+areas.media_players メディアプレーヤー
+areas.others その他
+areas.security セキュリティ
 arm 警戒
 arm_away 外出警戒モード
 arm_custom_bypass カスタム バイパス
@@ -237,6 +244,36 @@ group.apply 適用
 group.title メディアプレーヤー
 half_days false
 high 強
+home.active_alerts アクティブアラート
+home.activity アクティビティ
+home.area_empty_content 開始するには、このエリアにスマートライト、スイッチ、またはセンサーを追加します。
+home.area_empty_title これは白紙のキャンバスです
+home.areas エリア
+home.automations オートメーション
+home.devices デバイス
+home.energy_today 今日のエネルギー分布
+home.favorites お気に入り
+home.helpers ヘルパー
+home.lights ライト
+home.media メディアプレーヤー
+home.off オフ
+home.on オン
+home.organized_content 未割り当てのデバイスはありません。すべてのデバイスはエリアに整理されています。
+home.organized_title すべてのデバイスが整理されています
+home.other_areas その他のエリア
+home.other_devices その他のデバイス
+home.other_lights その他のライト
+home.other_media その他のメディアプレーヤー
+home.others その他
+home.scenes シーン
+home.summaries まとめ
+home.unnamed_device 名前のないデバイス
+home.usage_empty この場所は、あなたのアクティビティに基づいて、あなたが最も頻繁に使用するエンティティですぐにいっぱいになります。
+home.usage_missing 使用状況予測統合が読み込まれていません。
+home.weather 天気
+home.welcome_content 始めるには、照明、スイッチ、センサー、その他のスマート ホーム デバイスを追加します。
+home.welcome_title まだデバイスはありません
+home.welcome_user ようこそ{user}さん
 hour.12 {a}{i}時
 hour.24 {hh}時
 installing インストール中
@@ -423,6 +460,7 @@ sound_mode サウンドモード
 source ソース:
 source_history ソース: 履歴
 source_stats ソース: 長期統計
+starting Home Assistant を開始しています。しばらくお待ちください…
 statistic.change 変更
 statistic.max 最大
 statistic.mean 平均

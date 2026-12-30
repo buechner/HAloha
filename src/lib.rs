@@ -43,6 +43,7 @@ mod detail_rows;
 pub mod details;
 pub mod dials;
 mod distribution_card;
+pub mod generate;
 pub mod energy;
 pub mod energy_balance;
 pub mod energy_cards;

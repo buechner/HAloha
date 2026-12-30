@@ -239,6 +239,13 @@ ago_short.year.past.z قبل {n} سنة
 all_day اليوم كله
 am ص
 area_not_found الغرفة غير موجودة.
+areas.actions الإجراءات
+areas.climate المناخ
+areas.covers الأغطية
+areas.lights الاضاءة
+areas.media_players مشغلات الوسائط
+areas.others أخرى
+areas.security الأمان
 arm ذراع
 arm_away تفعيل (وضع المغادرة)
 arm_custom_bypass تجاوز مخصص
@@ -407,6 +414,35 @@ group.apply تطبيق
 group.title مشغلات الوسائط
 half_days true
 high عالي
+home.activity النشاط
+home.area_empty_content أضف أضواءك الذكية أو مفاتيحك أو مستشعراتك إلى هذه الغرفة للبدء.
+home.area_empty_title هذه لوحة فارغة
+home.areas الغرف
+home.automations الأتمتة
+home.devices الأجهزة
+home.energy_today توزيع الطاقة اليوم
+home.favorites المفضلة
+home.helpers المساعدين
+home.lights الأضواء
+home.media مشغلات الوسائط
+home.off مطفأ
+home.on مشتغل
+home.organized_content لا توجد أي أجهزة غير مخصصة متبقية. تم تنظيم جميع الأجهزة ضمن مناطق.
+home.organized_title جميع الأجهزة منظمة
+home.other_areas غرف أخرى
+home.other_devices أجهزة أخرى
+home.other_lights أضواء أخرى
+home.other_media مشغلات الوسائط الأخرى
+home.others أخرى
+home.scenes مشاهد
+home.summaries الملخصات
+home.unnamed_device جهاز غير مسمى
+home.usage_empty سيتم قريبًا ملء هذا المكان بالكيانات التي تستخدمها غالبًا، بناءً على نشاطك.
+home.usage_missing لم يتم تحميل تكامل التنبؤ بالاستخدام.
+home.weather الطقس
+home.welcome_content أضِف الأضواء أو المفاتيح أو الحساسات أو غيرها من أجهزة المنزل الذكي للبدء.
+home.welcome_title لا توجد أجهزة هنا حتى الآن
+home.welcome_user أهلاً وسهلاً بك يا {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing التثبيت
@@ -601,6 +637,7 @@ sound_mode وضع الصوت
 source مصدر
 source_history المصدر: التاريخ
 source_stats المصدر: الإحصاءات الطويلة الأجل.
+starting Home Assistant يبدأ، يرجى الانتظار…
 statistic.change تغيير
 statistic.max الحد الأقصى
 statistic.mean المتوسط

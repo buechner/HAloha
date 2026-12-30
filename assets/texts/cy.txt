@@ -212,6 +212,10 @@ ago_short.year.past.x {n} o flynyddoedd yn ôl
 ago_short.year.past.z {n} o flynyddoedd yn ôl
 all_day Trwy'r dydd
 am AM
+areas.climate Hinsawdd
+areas.lights Goleuadau
+areas.media_players Chwaraewyr cyfryngau
+areas.security Diogelwch
 arm_away Arfogi i ffwrdd
 arm_custom_bypass Osgoi cyfaddas
 arm_home Arfogi'r cartref
@@ -298,6 +302,22 @@ group.all Dewis y cyfan
 group.title Cyfryngau...
 half_days false
 high uchel
+home.activity Gweithgaredd
+home.area_empty_content Ychwanegwch eich goleuadau, switshis neu synwyryddion clyfar i'r ardal hon i ddechrau.
+home.area_empty_title Cynfas gwag yw hwn
+home.automations Awtomeiddiadau
+home.devices Dyfeisiau
+home.lights Goleuadau
+home.media Chwaraewyr cyfryngau
+home.organized_content Nid oes unrhyw ddyfeisiau heb eu neilltuo ar ôl. Mae pob dyfais wedi'i threfnu mewn ardaloedd.
+home.organized_title Mae pob dyfais wedi'i threfnu
+home.other_areas Ardaloedd eraill
+home.other_media Chwaraewyr cyfryngau eraill
+home.scenes Golygfeydd
+home.summaries Crynodebau
+home.weather Tywydd
+home.welcome_content Ychwanegwch oleuadau, switshis, synwyryddion, neu ddyfeisiau cartref clyfar eraill i ddechrau.
+home.welcome_user Croeso {user}
 hour.12 {i} {a}
 hour.24 {hh}
 last_triggered Sbardunwyd ddiwethaf
@@ -408,6 +428,7 @@ settings.scene Golygfeydd
 settings.script Sgriptiau
 sound_mode Modd sain
 source Ffynhonnell
+starting Mae Home Assistant wrthi'n dechrau, arhoswch…
 style.full {W}, {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B1} {y}

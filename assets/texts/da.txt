@@ -92,6 +92,13 @@ ago_short.year.past.x {n} år siden
 all_day Hele dagen
 am AM
 area_not_found Område ikke fundet.
+areas.actions Handlinger
+areas.climate Klima
+areas.covers Gardiner/porte
+areas.lights Lys
+areas.media_players Medieafspillere
+areas.others Andre
+areas.security Sikkerhed
 arm Tilkobl
 arm_away Tilkobl ude
 arm_custom_bypass Brugerdefineret bypass
@@ -254,6 +261,36 @@ group.apply Anvend
 group.title Medieafspillere
 half_days false
 high høj
+home.active_alerts Aktive varsler
+home.activity Aktivitet
+home.area_empty_content Tilføj dine smarte lys, kontakter eller sensorer til dette område for at komme i gang.
+home.area_empty_title Dette er et blankt lærred
+home.areas Områder
+home.automations Automatiseringer
+home.devices Enheder
+home.energy_today Energifordeling i dag
+home.favorites Favoritter
+home.helpers Hjælpere
+home.lights Lys
+home.media Medieafspillere
+home.off Fra
+home.on Til
+home.organized_content Der er ikke længere nogen enheder, der ikke er tildelt. Alle enheder er inddelt i områder.
+home.organized_title Alle enheder er organiseret
+home.other_areas Andre områder
+home.other_devices Andre enheder
+home.other_lights Andre lys
+home.other_media Andre medieafspillere
+home.others Andre
+home.scenes Scener
+home.summaries Oversigter
+home.unnamed_device Enhed uden navn
+home.usage_empty Dette sted vil snart blive fyldt med de entiteter, du bruger oftest, ud fra din aktivitet.
+home.usage_missing Integrationen af brugsforudsigelse er ikke indlæst.
+home.weather Vejr
+home.welcome_content Tilføj lys, kontakter, sensorer eller andre smarthome-enheder for at komme i gang.
+home.welcome_title Ingen enheder her endnu
+home.welcome_user Velkommen {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Installerer
@@ -431,6 +468,7 @@ sound_mode Lydtilstand
 source Kilde
 source_history Kilde: Historik
 source_stats Kilde: Langtidsstatistik
+starting Home Assistant starter. Vent venligst...
 statistic.change forskel
 statistic.state tilstand
 style.full {W} den {d}. {M} {y}

@@ -92,6 +92,13 @@ ago_short.year.past.x {n} évvel ezelőtt
 all_day Egész nap
 am de.
 area_not_found Terület nem található.
+areas.actions Műveletek
+areas.climate Klíma
+areas.covers Árnyékolók
+areas.lights Világítás
+areas.media_players Médialejátszók
+areas.others Egyéb
+areas.security Biztonság
 arm Élesít
 arm_away Élesít távol
 arm_custom_bypass Élesít áthidalással
@@ -267,6 +274,36 @@ group.apply Alkalmaz
 group.title Médialejátszók
 half_days false
 high magas
+home.active_alerts Aktív riasztások
+home.activity Aktivitás
+home.area_empty_content Kezdéshez adja hozzá ehhez a területhez az okos lámpáit, kapcsolóit vagy érzékelőit.
+home.area_empty_title Ez egy üres vászon
+home.areas Területek
+home.automations Automatizmusok
+home.devices Eszközök
+home.energy_today Energiaáramlás - ma
+home.favorites Kedvencek
+home.helpers Segéd entitások
+home.lights Lámpák
+home.media Médialejátszók
+home.off Kikapcsolva
+home.on Bekapcsolva
+home.organized_content Nincsenek nem hozzárendelt eszközök. Minden eszköz területekbe van rendezve.
+home.organized_title Minden eszköz rendezve van
+home.other_areas Egyéb területek
+home.other_devices Egyéb eszközök
+home.other_lights Egyéb lámpák
+home.other_media Egyéb médialejátszók
+home.others Egyebek
+home.scenes Jelenetek
+home.summaries Összesítések
+home.unnamed_device Névtelen eszköz
+home.usage_empty Ez a rész hamarosan megtelik a leggyakrabban használt entitásaival a tevékenysége alapján.
+home.usage_missing A Használatbecslés integráció nincs betöltve
+home.weather Időjárás
+home.welcome_content Kezdéshez adjon hozzá lámpákat, kapcsolókat, érzékelőket vagy más okosotthon-eszközöket.
+home.welcome_title Itt még nincsenek eszközök
+home.welcome_user Üdvözöljük, {user}
 hour.12 {a} {i}
 hour.24 {hh}
 installing Telepítés
@@ -455,6 +492,7 @@ sound_mode Hangzás
 source Forrás
 source_history Forrás: Előzmények
 source_stats Forrás: Hosszú távú statisztikák
+starting A Home Assistant elindul, kérjük várjon...
 statistic.change változás
 statistic.mean átlag
 statistic.state állapot

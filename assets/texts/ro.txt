@@ -120,6 +120,13 @@ ago_short.year.past.x acum {n} de ani
 all_day Toată ziua
 am a.m.
 area_not_found Spațiu negăsit.
+areas.actions Acţiuni
+areas.climate Climatizare
+areas.covers Dispozitive de umbrire
+areas.lights Lumini
+areas.media_players Playere media
+areas.others Altele
+areas.security Securitate
 arm Armare
 arm_away Armează (plecat)
 arm_custom_bypass Bypass personalizat
@@ -267,6 +274,36 @@ group.apply Aplică
 group.title Playere media
 half_days false
 high ridicat
+home.active_alerts Alerte active
+home.activity Activitate
+home.area_empty_content Adaugă în această zonă luminile, întrerupătoarele sau senzorii inteligenți pentru a începe.
+home.area_empty_title Aceasta este o pagină goală
+home.areas Zone
+home.automations Automatizări
+home.devices Dispozitive
+home.energy_today Distribuția energiei de astăzi
+home.favorites Favorite
+home.helpers Elemente auxiliare
+home.lights Lumini
+home.media Playere media
+home.off Stins
+home.on Aprins
+home.organized_content Nu au mai rămas dispozitive neatribuite. Toate dispozitivele sunt organizate în zone.
+home.organized_title Toate dispozitivele sunt organizate
+home.other_areas Alte zone
+home.other_devices Alte dispozitive
+home.other_lights Alte lumini
+home.other_media Alte playere media
+home.others Altele
+home.scenes Scene
+home.summaries Rezumate
+home.unnamed_device Dispozitiv fără nume
+home.usage_empty Aici vor apărea în curând entitățile pe care le folosești cel mai des, în funcție de activitatea ta.
+home.usage_missing Integrarea pentru anticiparea consumului nu a fost încărcată.
+home.weather Vreme
+home.welcome_content Pentru a începe, adaugă corpuri de iluminat, întrerupătoare, senzori sau alte dispozitive pentru casa inteligentă.
+home.welcome_title Nu există încă dispozitive aici
+home.welcome_user Bun venit, {user}!
 hour.12 {i} {a}
 hour.24 {hh}
 installing Se instalează
@@ -423,6 +460,7 @@ sound_mode Mod sunet
 source Sursă
 source_history Sursa: Istorie
 source_stats Sursa: Statistici pe termen lung
+starting Home Assistant pornește, te rog să aștepți…
 statistic.change schimbare
 statistic.mean medie
 statistic.state stare

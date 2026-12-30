@@ -92,6 +92,7 @@ ago_short.year.past.x fyrir {n} árum
 all_day Allan daginn
 am f.h.
 area_not_found Svæði ekki fundið
+areas.actions Aðgerðir
 arm_away Vörður úti
 arm_custom_bypass Sérsniðin hjáleið
 arm_home Vörður heima
@@ -203,6 +204,14 @@ field.area Svæði
 first_weekday sun
 half_days false
 high hátt
+home.automations Sjálfvirkni
+home.energy_today Orkudreifing í dag
+home.lights Ljós
+home.media Margmiðlunarspilarar
+home.other_devices Önnur tæki
+home.other_lights Önnur ljós
+home.other_media Aðrir margmiðlunarspilarar
+home.scenes Senur
 hour.12 {i} {a}
 hour.24 {hh}
 installing Uppsetning
@@ -335,6 +344,7 @@ settings.script Skriftur
 settings.tools Verkfæri
 sound_mode Hljóðhamur
 source Uppruni
+starting Home Assistant er að ræsast, bíddu aðeins...
 statistic.change breyta
 statistic.max hámark
 statistic.mean meðalgildi

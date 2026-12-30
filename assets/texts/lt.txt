@@ -120,6 +120,13 @@ ago_short.year.past.x prieš {n} m.
 all_day Visą dieną
 am priešpiet
 area_not_found Sritis nerasta
+areas.actions Veiksmai
+areas.climate Klimatas
+areas.covers Viršeliai
+areas.lights Šviesos
+areas.media_players Medijos grotuvai
+areas.others Kiti
+areas.security Saugumas
 arm Įjungti
 arm_away Įjungti - išvykęs
 arm_custom_bypass Individualizuotas apėjimas
@@ -297,6 +304,36 @@ group.apply Taikyti
 group.title Medijos grotuvai
 half_days false
 high aukštas
+home.active_alerts Aktyvūs įspėjimai
+home.activity Veikla
+home.area_empty_content Norėdami pradėti, šioje srityje pridėkite išmaniąsias lemputes, jungiklius ar jutiklius.
+home.area_empty_title Tai tuščia drobė
+home.areas Sritys
+home.automations Automatikos
+home.devices Prietaisai
+home.energy_today Elektros pasiskirstymas šiandien
+home.favorites Mėgstamiausi
+home.helpers Pagalbininkai
+home.lights Šviesos
+home.media Medijos grotuvai
+home.off Išjungta
+home.on Įjungta
+home.organized_content Neliko nepriskirtų prietaisų. Visi prietaisai suskirstyti į sritis.
+home.organized_title Visi prietaisai yra sutvarkyti
+home.other_areas Kitos sritys
+home.other_devices Kiti prietaisai
+home.other_lights Kiti žibintai
+home.other_media Kiti medijos leistuvai
+home.others Kiti
+home.scenes Scenos
+home.summaries Santraukos
+home.unnamed_device Neįvardytas prietaisas
+home.usage_empty Ši vieta netrukus prisipildys subjektais, kuriuos naudojate dažniausiai, atsižvelgiant į jūsų aktyvumą.
+home.usage_missing Naudojimo prognozavimo integracija neįkelta.
+home.weather Orai
+home.welcome_content Norėdami pradėti, pridėkite šviestuvus, jungiklius, jutiklius ar kitus išmaniuosius namų prietaisus.
+home.welcome_title Čia dar nėra jokių prietaisų
+home.welcome_user Sveiki atvykę {user}
 hour.12 {ii} {a}
 hour.24 {hh}
 installing Įdiegiama
@@ -490,6 +527,7 @@ sound_mode Garso režimas
 source Šaltinis
 source_history Šaltinis: istorija
 source_stats Šaltinis: Ilgalaikė statistika
+starting Pasileidžia Home Assistant, palaukite...
 statistic.change pakeisti
 statistic.max maks
 statistic.mean vidurkis

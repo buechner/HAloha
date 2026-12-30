@@ -119,6 +119,7 @@ exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
 first_weekday mon
 half_days false
+home.favorites Favourites
 hour.12 {i} {a}
 hour.24 {hh}
 log.devices_gone.o A device used by this card no longer exists.

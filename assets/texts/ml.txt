@@ -91,6 +91,7 @@ ago_short.year.past.o {n} വർഷം മുമ്പ്
 ago_short.year.past.x {n} വർഷം മുമ്പ്
 am AM
 area_not_found ഇടം കണ്ടെത്തിയില്ല.
+areas.covers മറകൾ
 arm സജ്ജമാക്കുക
 arm_away അകലെ-തയ്യാറാക്കുക
 arm_custom_bypass തനതാക്കിയ ബൈപ്പാസ്
@@ -219,6 +220,24 @@ group.apply ചെലുത്തുക
 group.title മാധ്യമ വാദ്യക്കരുവികൾ
 half_days true
 high ഉയർന്നത്
+home.active_alerts നടപ്പിലുള്ള മുന്നറിയിപ്പുകൾ
+home.area_empty_title ഇതൊരു ഒഴിഞ്ഞ വരതാളാണ്
+home.areas ഇടങ്ങൾ
+home.energy_today ഇന്നത്തെ ഊർജ്ജ വിതരണം
+home.favorites ഇഷ്ടപ്പെട്ടവ
+home.helpers സഹായികൾ
+home.other_areas മറ്റ് ഇടങ്ങൾ
+home.other_devices മറ്റു ഉപകരണങ്ങൾ
+home.other_lights മറ്റു വിളക്കുകൾ
+home.other_media മറ്റു മാധ്യമ ഓട്ടുകരുവികൾ
+home.others മറ്റുള്ളവ
+home.summaries ചുരുക്കങ്ങൾ
+home.unnamed_device പേരിടാത്ത ഉപകരണം
+home.usage_empty നിങ്ങളുടെ കർമ്മനിരത അടിസ്ഥാനമാക്കി, നിങ്ങൾ ഏറ്റവും കൂടുതൽ ഉപയോഗിക്കുന്ന ഉരുക്കളാൽ ഈ സ്ഥലം ഉടൻ നിറയും.
+home.usage_missing ഉപയോഗ പ്രവചന സംയോജനം കയറ്റിയിട്ടില്ല.
+home.weather കാലാവസ്ഥ
+home.welcome_title ഇവിടെ ഇതുവരെ ഉപകരണങ്ങളില്ല
+home.welcome_user സ്വാഗതം {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing സ്ഥാപിക്കുന്നു
@@ -381,6 +400,7 @@ settings.tools കരുവികൾ
 sound_mode ശബ്ദ മോഡ്
 source ഉറവിടം
 source_stats ഉറവിടം: ദീർഘകാല സ്ഥിതിവിവരക്കണക്കുകൾ
+starting ഹോം അസിസ്റ്റന്റ് തുടങ്ങുന്നു, കാത്തിരിക്കൂ...
 statistic.change മാറ്റുക
 statistic.max ഏറ്റം കൂടുതൽ
 statistic.mean ശരാശരി

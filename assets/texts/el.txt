@@ -92,6 +92,13 @@ ago_short.year.past.x πριν από {n} έτη
 all_day Ολοήμερο
 am π.μ.
 area_not_found Η περιοχή δεν βρέθηκε.
+areas.actions Ενέργειες
+areas.climate Κλίμα
+areas.covers Ρολά
+areas.lights Φώτα
+areas.media_players Συσκευές αναπαραγωγής πολυμέσων
+areas.others Αλλα
+areas.security Ασφάλεια
 arm Οπλισμός
 arm_away Οπλισμός ως Εκτός σπιτιού
 arm_custom_bypass Προσαρμοσμένη παράκαμψη
@@ -254,6 +261,35 @@ group.apply Εφαρμογή
 group.title Συσκευές αναπαραγωγής πολυμέσων
 half_days true
 high υψηλός
+home.activity Δραστηριότητα
+home.area_empty_content Προσθέστε τα έξυπνα φώτα, τους διακόπτες ή τους αισθητήρες σας σε αυτή την περιοχή για να ξεκινήσετε.
+home.area_empty_title Αυτός είναι ένας άδειος καμβάς
+home.areas Περιοχές
+home.automations Αυτοματισμοί
+home.devices Συσκευές
+home.energy_today Διανομή ενέργειας σήμερα
+home.favorites Αγαπημένα
+home.helpers Βοηθοί
+home.lights Φώτα
+home.media Συσκευές αναπαραγωγής πολυμέσων
+home.off Ανενεργό
+home.on Ενεργό
+home.organized_content Δεν έχουν απομείνει μη εκχωρημένες συσκευές. Ολες οι συσκευές είναι οργανωμένες σε περιοχές.
+home.organized_title Ολες οι συσκευές είναι οργανωμένες
+home.other_areas Αλλες περιοχές
+home.other_devices Αλλες συσκευές
+home.other_lights Αλλα φώτα
+home.other_media Αλλες συσκευές αναπαραγωγής πολυμέσων
+home.others Αλλα
+home.scenes Σκηνές
+home.summaries Συνόψεις
+home.unnamed_device Ανώνυμη συσκευή
+home.usage_empty Αυτός ο χώρος θα γεμίσει σύντομα με τις οντότητες που χρησιμοποιείτε πιο συχνά, με βάση τη δραστηριότητά σας.
+home.usage_missing Η ενσωμάτωση πρόβλεψης χρήσης δεν έχει φορτωθεί.
+home.weather Καιρός
+home.welcome_content Προσθέστε φώτα, διακόπτες, αισθητήρες ή άλλες έξυπνες οικιακές συσκευές για να ξεκινήσετε.
+home.welcome_title Δεν υπάρχουν ακόμα συσκευές εδώ
+home.welcome_user Καλώς όρισες {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Εκτελείται εγκατάσταση
@@ -432,6 +468,7 @@ sound_mode Λειτουργία ήχου
 source Πηγή
 source_history Πηγή: Ιστορικό
 source_stats Πηγή: Μακροπρόθεσμα στατιστικά στοιχεία
+starting Το Home Assistant ξεκινά, παρακαλώ περιμένετε…
 statistic.change αλλαγή
 statistic.max μέγιστο
 statistic.mean μέσος όρος

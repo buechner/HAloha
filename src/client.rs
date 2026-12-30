@@ -10,6 +10,7 @@ use crate::config::websocket_url;
 use crate::energy::Range;
 use crate::energy_load::{Loader, Requests, Ticket};
 use crate::features;
+use crate::generate::{self, Home};
 use crate::history;
 use crate::markdown;
 use crate::background;
@@ -38,6 +39,8 @@ const PING_EVERY: Duration = Duration::from_secs(20);
 /// Without any message for this long, the connection is considered dead.
 const SILENCE_LIMIT: Duration = Duration::from_secs(45);
 const STEP_TIMEOUT: Duration = Duration::from_secs(10);
+/// After a change to the areas or devices, a generated dashboard waits this long for more.
+const SETTLED: Duration = Duration::from_secs(10);
 
 #[derive(Debug, Clone)]
 pub enum Event {
@@ -151,6 +154,8 @@ enum Pending {
     ComponentIcons,
     EntityIcons,
     Dashboard(Option<String>),
+    /// Something that is needed to generate the dashboard.
+    Part(&'static str),
     DashboardList,
     /// A look at a listed dashboard, to see whether it can be shown.
     Probe(Value),
@@ -261,6 +266,9 @@ struct Socket {
     /// Domains whose texts and icons are there.
     known: BTreeSet<String>,
     language: String,
+    making: Option<Making>,
+    /// The subscriptions that tell when the areas and devices change.
+    home_events: Vec<u64>,
 }
 
 impl Socket {
@@ -499,7 +507,32 @@ impl Socket {
         Ok(())
     }
 
+    /// Asks for everything that is needed to generate a dashboard.
+    async fn make_dashboard(&mut self, config: Value, path: Option<String>, instead: bool) -> Result<()> {
+        self.making = Some(Making { config, path, instead, answers: HashMap::new() });
+        for (name, request) in generate::requests(&self.language) {
+            self.request(request, Pending::Part(name)).await?;
+        }
+        Ok(())
+    }
+
+    async fn watch_home(&mut self) -> Result<()> {
+        if self.home_events.is_empty() {
+            for event in generate::EVENTS {
+                let id = self.request(json!({"type": "subscribe_events", "event_type": event}), Pending::Ignore).await?;
+                self.home_events.push(id);
+            }
+        }
+        Ok(())
+    }
+
     async fn load_dashboard(&mut self, path: Option<String>) -> Result<()> {
+        // Answers for the last one no longer count.
+        self.making = None;
+        self.pending.retain(|_, p| !matches!(p, Pending::Part(_)));
+        if let Some(page) = path.as_deref().filter(|p| generate::PAGES.contains(p)) {
+            return self.make_dashboard(generate::page(page), path.clone(), false).await;
+        }
         self.request(
             json!({"type": "lovelace/config", "url_path": path, "force": false}),
             Pending::Dashboard(path),
@@ -507,6 +540,15 @@ impl Socket {
         .await?;
         Ok(())
     }
+}
+
+/// A dashboard that is being generated.
+struct Making {
+    config: Value,
+    path: Option<String>,
+    /// Whether it stands for one that is not saved.
+    instead: bool,
+    answers: HashMap<&'static str, Value>,
 }
 
 /// What is known about the areas of a dashboard until the last answer arrives.
@@ -575,6 +617,8 @@ async fn session(
         asked_people: false,
         known: BTreeSet::new(),
         language: options.language.clone(),
+        making: None,
+        home_events: vec![],
     };
 
     if socket.receive_json().await?["type"] != "auth_required" {
@@ -639,6 +683,9 @@ async fn session(
     // While no dashboard can be shown, the list of the others is kept current.
     let mut choosing = false;
     let mut found: Vec<Value> = Vec::new();
+    // The dashboard that was generated, and when it is time to do that again.
+    let mut made: Option<(Option<String>, Value)> = None;
+    let mut again: Option<Instant> = None;
     let mut last_message = Instant::now();
     let mut ping = tokio::time::interval_at(Instant::now() + PING_EVERY, PING_EVERY);
     loop {
@@ -677,6 +724,11 @@ async fn session(
                         emit(Event::Feed(feed.clone(), message["event"].clone()));
                     } else if id == profile {
                         socket.set_profile(&message["event"]["value"], &mut periodic, emit);
+                    } else if socket.home_events.contains(&id) {
+                        // Many changes can come at once, above all when Home Assistant starts.
+                        if made.is_some() {
+                            again = Some(Instant::now() + SETTLED);
+                        }
                     } else if id == updates && choosing {
                         socket.load_dashboard(options.dashboard.clone()).await?;
                     } else if id == updates
@@ -694,7 +746,45 @@ async fn session(
                 } else {
                     Err(message["error"].clone())
                 };
-                let pending = socket.pending.remove(&id);
+                let mut pending = socket.pending.remove(&id);
+                let mut result = result;
+                let mut instead = false;
+                if let Some(Pending::Part(name)) = pending {
+                    let Some(making) = socket.making.as_mut() else { continue };
+                    // What Home Assistant does not have, or not for this user, stays empty.
+                    making.answers.insert(name, result.unwrap_or(Value::Null));
+                    if socket.pending.values().any(|p| matches!(p, Pending::Part(_))) {
+                        continue;
+                    }
+                    let Some(making) = socket.making.take() else { continue };
+                    let old = !making.answers["panels"]["home"].is_object();
+                    let home = Home::new(making.answers, &options.language);
+                    // Before there was a page for the home, the default was the one with all entities.
+                    let config = if making.instead && old { json!({"strategy": {"type": "original-states"}}) } else { making.config };
+                    let config = home.expand(config);
+                    socket.watch_home().await?;
+                    if made.as_ref() == Some(&(making.path.clone(), config.clone())) {
+                        // It was only generated again after a change that does not matter.
+                        if making.instead {
+                            socket.list_dashboards().await?;
+                        }
+                        continue;
+                    }
+                    made = Some((making.path.clone(), config.clone()));
+                    instead = making.instead;
+                    pending = Some(Pending::Dashboard(making.path));
+                    result = Ok(config);
+                } else if let Some(Pending::Dashboard(path)) = &pending
+                    && *path == options.dashboard
+                {
+                    let missing = path.is_none() && result.as_ref().is_err_and(|error| error["code"] == "config_not_found");
+                    let config = if missing { generate::page("home") } else { result.as_ref().map(Value::clone).unwrap_or_default() };
+                    if generate::needed(&config) {
+                        socket.make_dashboard(config, path.clone(), missing).await?;
+                        continue;
+                    }
+                    made = None;
+                }
                 match (pending, result) {
                     (Some(Pending::Config), Ok(r)) => {
                         energy.metric = r["unit_system"]["length"] == "km";
@@ -782,6 +872,11 @@ async fn session(
                         let mut known = links.take_views(options.dashboard.as_deref().unwrap_or("lovelace"), &config);
                         known.extend(links.fixed(&options.language));
                         emit(Event::Dashboard { url_path: path, config });
+                        if instead {
+                            // There may be others that somebody has made.
+                            choosing = true;
+                            socket.list_dashboards().await?;
+                        }
                         for old in std::mem::take(&mut subscriptions) {
                             socket.request(json!({"type": "unsubscribe_events", "subscription": old}), Pending::Ignore).await?;
                         }
@@ -876,7 +971,7 @@ async fn session(
                         }
                     }
                     (Some(Pending::Probe(dashboard)), result) => {
-                        if result.is_ok_and(|config| config.get("strategy").is_none()) {
+                        if result.is_ok_and(|config| generate::can(&config)) {
                             found.push(dashboard);
                         }
                         if !socket.pending.values().any(|p| matches!(p, Pending::Probe(_))) {
@@ -1000,6 +1095,7 @@ async fn session(
                     extra = wanted;
                 }
                 Some(Command::OpenDashboard(path)) => {
+                    (made, again) = (None, None);
                     options.dashboard = path.clone();
                     socket.load_dashboard(path).await?;
                 }
@@ -1030,6 +1126,9 @@ async fn session(
                     }
                 }
                 socket.request_energy(energy.refresh(Instant::now())).await?;
+                if again.take_if(|due| *due <= Instant::now()).is_some() {
+                    socket.load_dashboard(options.dashboard.clone()).await?;
+                }
                 for feed in std::mem::take(&mut retry) {
                     feeds.insert(socket.subscribe_feed(feed.clone()).await?, feed);
                 }

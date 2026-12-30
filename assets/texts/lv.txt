@@ -120,6 +120,8 @@ ago_short.year.past.z pirms {n} g.
 all_day Visu dienu
 am priekšp.
 area_not_found Apgabals nav atrasts.
+areas.climate Klimats
+areas.security Drošība
 arm_away Prombūtnes režīms
 arm_custom_bypass Pielāgots apvedceļš
 arm_home Mājās režīms
@@ -239,6 +241,16 @@ first_weekday mon
 group.apply Piemērot
 half_days false
 high augsts
+home.automations Automatizācijas
+home.devices Ierīces
+home.energy_today Enerģijas sadale šodien
+home.favorites Izlase
+home.helpers Palīgrīki
+home.other_devices Citas ierīces
+home.summaries Kopsavilkumi
+home.unnamed_device Nenosaukta ierīce
+home.usage_empty Šis lauks drīz vien tiks aizpildīts ar vienībām, kuras visbiežāk izmantojat, pamatojoties uz jūsu aktivitāti.
+home.usage_missing Lietojuma prognozēšanas integrācija nav ielādēta.
 hour.12 {i} {a}
 hour.24 {hh}
 installing Uzstādīšana
@@ -392,6 +404,7 @@ settings.script Skripti
 settings.tools Rīki
 sound_mode Skaņas režīms
 source Avots
+starting Tiek startēts Home Assistant, lūdzu uzgaidiet…
 statistic.change mainīt
 statistic.max maks.
 statistic.mean vidējais

@@ -152,6 +152,10 @@ field.area এলাকা
 first_weekday sun
 half_days false
 high উচ্চ
+home.areas এলাকা
+home.other_areas অন্যান্য এলাকা
+home.others অন্যান্য
+home.welcome_user স্বাগতম {user}
 hour.12 {i} {a}
 hour.24 {hh}
 last_triggered সর্বশেষ ট্রিগার হয়েছে
@@ -237,6 +241,7 @@ settings.scene দৃশ্য
 settings.script স্ক্রিপ্ট
 sound_mode সাউন্ড মোড
 source উৎস
+starting Home Assistant শুরু হচ্ছে, দয়া করে অপেক্ষা করুন…
 style.full {W}, {d} {M}, {y}
 style.long {d} {M}, {y}
 style.medium {d} {B1}, {y}

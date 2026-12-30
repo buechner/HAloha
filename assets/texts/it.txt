@@ -92,6 +92,13 @@ ago_short.year.past.x {n} anni fa
 all_day Tutto il giorno
 am AM
 area_not_found Area non trovata.
+areas.actions Azioni
+areas.climate Climatizzazione
+areas.covers Schermature
+areas.lights Luci
+areas.media_players Lettori multimediali
+areas.others Altri
+areas.security Sicurezza
 arm Attivo
 arm_away Attiva fuori casa
 arm_custom_bypass Esclusione personalizzata
@@ -265,6 +272,36 @@ group.apply Applica
 group.title Lettori multimediali
 half_days false
 high alto
+home.active_alerts Avvisi attivi
+home.activity Attività
+home.area_empty_content Per iniziare, aggiungi le tue luci, interruttori o sensori intelligenti a quest'area.
+home.area_empty_title Questa è una tela bianca
+home.areas Aree
+home.automations Automazioni
+home.devices Dispositivi
+home.energy_today Distribuzione dell'energia oggi
+home.favorites Preferiti
+home.helpers Aiutanti
+home.lights Luci
+home.media Riproduttori multimediali
+home.off Spento
+home.on Acceso
+home.organized_content Non sono rimasti dispositivi non assegnati. Tutti i dispositivi sono stati organizzati in aree.
+home.organized_title Tutti i dispositivi sono organizzati
+home.other_areas Altre aree
+home.other_devices Altri dispositivi
+home.other_lights Altre luci
+home.other_media Altri riproduttori multimediali
+home.others Altri
+home.scenes Scene
+home.summaries Riepiloghi
+home.unnamed_device Dispositivo senza nome
+home.usage_empty Questo spazio si riempirà presto con le entità che utilizzi più spesso, in base alla tua attività.
+home.usage_missing L'integrazione Predizione Utilizzo non è caricata.
+home.weather Meteo
+home.welcome_content Per iniziare, aggiungi luci, interruttori, sensori o altri dispositivi per la casa intelligente.
+home.welcome_title Ancora nessun dispositivo qui
+home.welcome_user Benvenuto/a {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Installazione
@@ -447,6 +484,7 @@ sound_mode Modalità audio
 source Fonte
 source_history Fonte: Storia
 source_stats Fonte: statistiche a lungo termine
+starting Home Assistant sta per avviarsi, attendi…
 statistic.change cambiamento
 statistic.mean media
 statistic.state stato

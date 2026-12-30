@@ -92,6 +92,13 @@ ago_short.year.past.x for {n} år siden
 all_day Hele dagen
 am a.m.
 area_not_found Fant ikke området.
+areas.actions Handlinger
+areas.climate Klima
+areas.covers Solskjerming og porter
+areas.lights Lys
+areas.media_players Mediespillere
+areas.others Annet
+areas.security Sikkerhet
 arm Aktiver
 arm_away Aktiver borte
 arm_custom_bypass Tilpasset bypass
@@ -265,6 +272,36 @@ group.apply Bruk
 group.title Mediespillere
 half_days false
 high høy
+home.active_alerts Aktive varsler
+home.activity Aktivitet
+home.area_empty_content Legg til smartlys, brytere eller sensorer i dette området for å komme i gang.
+home.area_empty_title Dette er et blankt lerret
+home.areas Områder
+home.automations Automasjoner
+home.devices Enheter
+home.energy_today Energidistribusjon i dag
+home.favorites Favoritter
+home.helpers Hjelpere
+home.lights Lys
+home.media Mediespillere
+home.off Av
+home.on På
+home.organized_content Det er ingen ledige enheter igjen. Alle enhetene er organisert i områder.
+home.organized_title Alle enheter er organisert
+home.other_areas Andre områder
+home.other_devices Andre enheter
+home.other_lights Andre lys
+home.other_media Andre mediespillere
+home.others Andre
+home.scenes Scener
+home.summaries Sammendrag
+home.unnamed_device Ikke navngitt enhet
+home.usage_empty Basert på aktiviteten din, vil dette stedet snart fylles opp med entitetene du bruker oftest.
+home.usage_missing Integrasjonen for bruksprognoser er ikke lastet inn.
+home.weather Vær
+home.welcome_content Legg til lys, brytere, sensorer eller andre smarthjemenheter for å komme i gang.
+home.welcome_title Ingen enheter her ennå
+home.welcome_user Velkommen {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Installerer
@@ -445,6 +482,7 @@ sound_mode Lydmodus
 source Kilde
 source_history Kilde: Historikk
 source_stats Kilde: Langtidsstatistikk
+starting Home Assistant starter, vennligst vent…
 statistic.change endre
 statistic.max maks
 statistic.mean gjennomsnitt

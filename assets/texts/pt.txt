@@ -92,6 +92,13 @@ ago_short.year.past.x há {n} anos
 all_day Todo o dia
 am AM
 area_not_found Área não encontrada.
+areas.actions Ações
+areas.climate Climatização
+areas.covers Coberturas
+areas.lights Luzes
+areas.media_players Leitores multimédia
+areas.others Outros
+areas.security Segurança
 arm Armar
 arm_away Armar ausente
 arm_custom_bypass Bypass personalizado
@@ -264,6 +271,36 @@ group.apply Aplicar
 group.title Leitores multimédia
 half_days false
 high alta
+home.active_alerts Alertas ativos
+home.activity Atividade
+home.area_empty_content Adicione as suas luzes, interruptores ou sensores inteligentes a esta área para começar.
+home.area_empty_title Esta é uma tela em branco
+home.areas Áreas
+home.automations Automatizações
+home.devices Dispositivos
+home.energy_today Distribuição de energia hoje
+home.favorites Favoritos
+home.helpers Auxiliares
+home.lights Luzes
+home.media Leitores multimédia
+home.off Desligado
+home.on Ligado
+home.organized_content Já não existem dispositivos não atribuídos. Todos os dispositivos estão organizados em áreas.
+home.organized_title Todos os dispositivos estão organizados
+home.other_areas Outras áreas
+home.other_devices Outros dispositivos
+home.other_lights Outras luzes
+home.other_media Outros leitores multimédia
+home.others Outros
+home.scenes Cenas
+home.summaries Sumários
+home.unnamed_device Dispositivo sem nome
+home.usage_empty Em breve, este espaço será preenchido com as entidades que utiliza mais frequentemente, com base na sua atividade.
+home.usage_missing A integração da Previsão de utilização não está carregada.
+home.weather Clima
+home.welcome_content Adicione luzes, interruptores, sensores ou outros dispositivos domésticos inteligentes para começar.
+home.welcome_title Ainda não há dispositivos aqui
+home.welcome_user Bem-vindo {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing A instalar
@@ -449,6 +486,7 @@ sound_mode Modo de som
 source Fonte
 source_history Fonte: Histórico
 source_stats Fonte: Estatísticas de longo prazo
+starting O Home Assistant está a inicializar, por favor aguarde…
 statistic.change alterar
 statistic.max máximo
 statistic.mean média

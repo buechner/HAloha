@@ -91,6 +91,13 @@ ago_short.year.past.o {n} jier lyn
 ago_short.year.past.x {n} jier lyn
 am AM
 area_not_found Romte net fûn
+areas.actions Aksjes
+areas.climate Klimaat
+areas.covers Bedekkingen
+areas.lights Ferljochting
+areas.media_players Mediaspilers
+areas.others Oare
+areas.security Befeiliging
 arm Ynskeakelje
 arm_away Ynskeakele foar ôfreis
 arm_custom_bypass Ynskeakelje mei oerbrêging
@@ -256,6 +263,35 @@ group.apply Tapasse
 group.title Mediaspilers
 half_days false
 high heech
+home.active_alerts Aktive alarmen
+home.activity Aktiviteit
+home.area_empty_content Foegje hjir dyn tûke lampen, skeakelers of sensoaren ta om oan de slach te gean.
+home.area_empty_title Dit is in blanko kanvas
+home.areas Romten
+home.automations Automatisearringen
+home.devices Apparaten
+home.energy_today Enerzjydistribúsje hjoed
+home.favorites Favoriten
+home.lights Ljochten
+home.media Mediaspilers
+home.off Ut
+home.on Oan
+home.organized_content Der binne gjin apparaten mear dy’t net tawiisd binne. Alle apparaten binne yn sônen organisearre.
+home.organized_title Alle apparaten binne organisearre
+home.other_areas Oare romten
+home.other_devices Oare apparaten
+home.other_lights Oare ljochten
+home.other_media Oare mediaspilers
+home.others Oare
+home.scenes Sênen
+home.summaries Gearfettingen
+home.unnamed_device Net beneamd apparaat
+home.usage_empty Dit plak sil gau mei de troch dy faaks brûkte entiteiten fold wurde, basearre op dyn aktiviteit.
+home.usage_missing De gebrûksprognoazeyntegraasje is net laden.
+home.weather It waar
+home.welcome_content Foegje lampen, skeakelers, sensoaren of oare tûke apparaten foar yn ’e hûs ta om te begjinnen.
+home.welcome_title Noch gjin apparaten hjir
+home.welcome_user Wolkom {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Ynstallearje
@@ -434,6 +470,7 @@ sound_mode Lûdsmodus
 source Boarne
 source_history Boarne: Skiednis
 source_stats Boarne: Langetermynstatistiken
+starting Home Assistant komt op gong, efkes geduld…
 statistic.change wizigje
 statistic.max maks
 statistic.mean gemiddeld

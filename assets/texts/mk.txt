@@ -92,6 +92,13 @@ ago_short.year.past.x пред {n} год.
 all_day Цел ден
 am претпл.
 area_not_found Областа не е пронајдена.
+areas.actions Акции
+areas.climate Клима
+areas.covers Ролетни
+areas.lights Светла
+areas.media_players Медиумски плеери
+areas.others Други
+areas.security Безбедност
 arm Активирај
 arm_away Вклучи режим „Надвор од дома“
 arm_custom_bypass Прилагодлив бајпас
@@ -266,6 +273,36 @@ group.apply Примени
 group.title Медиумски плеери
 half_days false
 high високо
+home.active_alerts Активни предупредувања
+home.activity Активност
+home.area_empty_content Додајте ги вашите паметни светла, прекинувачи или сензори во оваа област за да започнете.
+home.area_empty_title Ова е празно платно
+home.areas Области
+home.automations Автоматизации
+home.devices Уреди
+home.energy_today Дистрибуција на енергија денес
+home.favorites Омилени
+home.helpers Помошници
+home.lights Светла
+home.media Медиумски плеери
+home.off Исклучено
+home.on Вклучено
+home.organized_content Нема повеќе недоделени уреди. Сите уреди се организирани во области.
+home.organized_title Сите уреди се организирани
+home.other_areas Други области
+home.other_devices Други уреди
+home.other_lights Други светла
+home.other_media Други медиумски плеери
+home.others Други
+home.scenes Сцени
+home.summaries Резимеа
+home.unnamed_device Неименуван уред
+home.usage_empty Ова место наскоро ќе се пополни со ентитетите што најчесто ги користите, врз основа на вашата активност.
+home.usage_missing Интеграцијата за предвидување на употреба не е вчитана.
+home.weather Време
+home.welcome_content Додајте светла, прекинувачи, сензори или други паметни домашни уреди за да започнете.
+home.welcome_title Сè уште нема уреди тука
+home.welcome_user Добредојде {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Инсталирање
@@ -457,6 +494,7 @@ sound_mode Режим на звук
 source Извор
 source_history Извор: Историја
 source_stats Извор: Долгорочна статистика
+starting Home Assistant се стартува, ве молиме почекајте...
 statistic.change промена
 statistic.max макс
 statistic.mean просек

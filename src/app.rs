@@ -26,7 +26,7 @@ use crate::todo_edit::{Editor, Step};
 use crate::day_picker::{DayPicker, Pick};
 use crate::features::{self, Press, day_of, set_day};
 use crate::occasion_edit::{self, Question};
-use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, OccasionButton, PickerButton, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, keyboard, letters, links};
+use crate::{Clock, Details, EventDetails, Item, GripMove, MainWindow, MenuEntry, OccasionButton, PickerButton, Slide, Tab, TaskButton, Theme, Typing, color, condition, format, generate, keyboard, letters, links};
 use chrono::{NaiveDate, Timelike};
 use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
@@ -144,10 +144,8 @@ struct FirstTap {
 /// Seconds until a camera may try moving pictures again.
 const STILLS: f64 = 120.0;
 /// Pages of Home Assistant itself. The path of an own dashboard has a hyphen.
-const BUILT_IN: [&str; 16] = [
-    "app", "calendar", "climate", "config", "energy", "history", "home", "light", "logbook", "maintenance", "map", "media-browser", "profile",
-    "security", "todo", "marketplace",
-];
+const BUILT_IN: [&str; 11] =
+    ["app", "calendar", "config", "energy", "history", "logbook", "map", "media-browser", "profile", "todo", "marketplace"];
 const DOUBLE_TAP: Duration = Duration::from_millis(250);
 /// The same for graphs, which do not wait for it.
 const DOUBLE_GRAPH_TAP: Duration = Duration::from_millis(400);
@@ -286,6 +284,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.remember();
         app.open_view(index as usize);
     });
+    connect!(on_leave_view, |app| app.leave_view());
     connect!(on_resized, |app| ());
     connect!(on_close_details, |app| if !app.close_media() {
         app.store.probe = None;
@@ -468,8 +467,19 @@ impl App {
             Event::Translations(result) => self.store.add_translations(&result),
             Event::ComponentIcons(icons) => self.store.add_component_icons(icons),
             Event::EntityIcons(icons) => self.store.entity_icons = icons,
-            Event::Dashboard { url_path, config } => {
-                if self.choices.take().is_some() {
+            Event::Dashboard { url_path, mut config } => {
+                if self.dashboard_path == url_path && self.dashboard["generated"] == true && config["generated"] == true {
+                    // It was generated again and may have more views than before.
+                    let list = self.dashboard["views"].as_array().and_then(|views| views.iter().find(|v| v["path"] == "dashboards"));
+                    if let (Some(list), Some(views)) = (list, config["views"].as_array_mut()) {
+                        views.push(list.clone());
+                    }
+                    if self.wanted_view.is_none() {
+                        self.wanted_view = self.dashboard["views"][self.view]["path"].as_str().map(str::to_string);
+                    }
+                }
+                let page = url_path.as_deref().is_none_or(|path| generate::PAGES.contains(&path));
+                if self.choices.take().is_some() && !page {
                     self.explain_start(url_path.as_deref());
                 }
                 if self.dashboard_path != url_path {
@@ -503,6 +513,16 @@ impl App {
                     }
                     self.choices = Some(list);
                     self.dashboard = self.chooser();
+                } else if self.dashboard["generated"] == true && self.dashboard_path.is_none() {
+                    // The overview stands for a dashboard that is not saved, but others can be.
+                    self.choices = Some(list);
+                    let list = self.chooser()["views"][0].take();
+                    if let Some(views) = self.dashboard["views"].as_array_mut() {
+                        views.retain(|view| view["path"] != "dashboards");
+                        if list.is_object() {
+                            views.push(list);
+                        }
+                    }
                 }
             }
             Event::StatesReset => {
@@ -687,7 +707,7 @@ impl App {
                 "grid_options": {"rows": 3},
             })
         }));
-        json!({"views": [{"title": title, "sections": [{"column_span": 2, "cards": cards}]}]})
+        json!({"views": [{"title": title, "path": "dashboards", "icon": "mdi:view-dashboard", "sections": [{"column_span": 2, "cards": cards}]}]})
     }
 
     /// The choice is not saved, so tell how to make it permanent.
@@ -704,6 +724,32 @@ impl App {
         }
         if self.trail.len() > 50 {
             self.trail.remove(0);
+        }
+    }
+
+    /// Opens the view that was open before.
+    fn go_back(&mut self) -> bool {
+        let path = self.trail.pop();
+        if let Some(path) = &path {
+            self.navigate(path);
+        }
+        path.is_some()
+    }
+
+    fn is_sub_view(&self) -> bool {
+        self.dashboard["views"][self.view]["subview"] == true
+    }
+
+    /// From a view that belongs to another one. It may have been the first one that was open.
+    fn leave_view(&mut self) {
+        if let Some(path) = self.dashboard["views"][self.view]["back_path"].as_str().map(str::to_string) {
+            self.navigate(&path);
+        } else if !self.go_back() {
+            let first = cards::tabs(&self.dashboard, self.store.user.as_deref()).first().map(|tab| tab.0);
+            match first {
+                Some(index) => self.open_view(index),
+                None => self.navigate("/lovelace"),
+            }
         }
     }
 
@@ -1211,11 +1257,7 @@ impl App {
                 self.remember();
                 self.navigate(&path);
             }
-            Effect::Back => {
-                if let Some(path) = self.trail.pop() {
-                    self.navigate(&path);
-                }
-            }
+            Effect::Back => _ = self.go_back(),
         }
     }
 
@@ -1440,7 +1482,10 @@ impl App {
             window.set_tabs(ModelRc::new(VecModel::from(tabs)));
         }
         window.set_current_view(self.view as i32);
-        window.set_show_header(!self.hide_header && !self.dashboard.is_null());
+        let sub = self.is_sub_view();
+        window.set_sub_view(sub);
+        // Without the button, there would be no way back.
+        window.set_show_header((!self.hide_header || sub) && !self.dashboard.is_null());
         window.set_banner(self.offline.as_ref().or(self.problem.as_ref()).cloned().unwrap_or_default().into());
 
         window.set_menu_open(!self.menu.is_empty());

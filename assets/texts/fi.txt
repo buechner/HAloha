@@ -92,6 +92,13 @@ ago_short.year.past.x {n} v sitten
 all_day Koko päivä
 am ap.
 area_not_found Huonetta ei löydy.
+areas.actions Toiminnot
+areas.climate Ilmasto
+areas.covers Verhot
+areas.lights Valot
+areas.media_players Mediasoittimet
+areas.others Muut
+areas.security Turvallisuus
 arm Viritä
 arm_away Viritä (poissa)
 arm_custom_bypass Mukautettu ohitus
@@ -263,6 +270,36 @@ group.apply Käytä
 group.title Mediasoittimet
 half_days false
 high korkea
+home.active_alerts Aktiiviset hälytykset
+home.activity Aktiviteetti
+home.area_empty_content Lisää älyvalot, kytkimet tai anturit tälle alueelle, niin pääset alkuun.
+home.area_empty_title Tämä on tyhjä kangas
+home.areas Huoneet
+home.automations Automaatiot
+home.devices Laitteet
+home.energy_today Energian jakelu tänään
+home.favorites Suosikit
+home.helpers Apurit
+home.lights Valot
+home.media Mediasoittimet
+home.off Pois
+home.on Päällä
+home.organized_content Määrittämättömiä laitteita ei ole jäljellä. Kaikki laitteet on järjestetty huoneisiin.
+home.organized_title Kaikki laitteet on järjestelty
+home.other_areas Muut huoneet
+home.other_devices Muut laitteet
+home.other_lights Muut valot
+home.other_media Muut mediasoittimet
+home.others Muut
+home.scenes Tilanteet
+home.summaries Yhteenvedot
+home.unnamed_device Nimetön laite
+home.usage_empty Tämä paikka täyttyy pian useimmin käyttämistäsi entiteeteistä toimintasi perusteella.
+home.usage_missing Käyttöennuste-integraatiota ei ole ladattu.
+home.weather Sää
+home.welcome_content Lisää älyvaloja, kytkimiä, antureita tai muita älykotilaitteita, niin pääset alkuun.
+home.welcome_title Täällä ei ole vielä laitteita
+home.welcome_user Tervetuloa {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Asennetaan
@@ -448,6 +485,7 @@ sound_mode Äänitila
 source Äänilähde
 source_history Lähde: Historia
 source_stats Lähde: Pitkän aikavälin tilastot
+starting Home Assistant käynnistyy…
 statistic.change muutos
 statistic.max maks
 statistic.mean keskiarvo

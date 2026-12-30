@@ -92,6 +92,13 @@ ago_short.year.past.x hai {n} anos
 all_day Todo o día
 am a.m.
 area_not_found Área non atopada
+areas.actions Accións
+areas.climate Climatización
+areas.covers Persianas
+areas.lights Luces
+areas.media_players Reprodutores multimedia
+areas.others Outros
+areas.security Seguridade
 arm Armar
 arm_away Armar ausente
 arm_custom_bypass Desvío personalizado
@@ -264,6 +271,36 @@ group.apply Aplicar
 group.title Reprodutores multimedia
 half_days false
 high alto
+home.active_alerts Alertas activas
+home.activity Actividade
+home.area_empty_content Engade a esta área as túas luces, interruptores ou sensores intelixentes para comezar.
+home.area_empty_title Isto é un lenzo en branco
+home.areas Áreas
+home.automations Automatizacións
+home.devices Dispositivos
+home.energy_today Distribución da enerxía hoxe
+home.favorites Favoritos
+home.helpers Axudantes
+home.lights Luces
+home.media Reprodutores multimedia
+home.off Apagadas
+home.on Acendidas
+home.organized_content Non quedan dispositivos sen asignar. Todos os dispositivos están organizados en áreas.
+home.organized_title Todos os dispositivos están organizados
+home.other_areas Outras áreas
+home.other_devices Outros dispositivos
+home.other_lights Outras luces
+home.other_media Outros reprodutores multimedia
+home.others Outros
+home.scenes Escenas
+home.summaries Resumos
+home.unnamed_device Dispositivo sen nome
+home.usage_empty Moi pronto, este espazo encherase coas entidades que empregues máis a miúdo, segundo a túa actividade.
+home.usage_missing A integración Usage Prediction non está cargada.
+home.weather Tempo
+home.welcome_content Engade luces, interruptores, sensores ou outros dispositivos intelixentes para comezar.
+home.welcome_title Aínda non hai dispositivos aquí
+home.welcome_user Benvido/a, {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Instalando
@@ -453,6 +490,7 @@ sound_mode Modo de son
 source Fonte
 source_history Fonte: Historial
 source_stats Fonte: Estatísticas a longo prazo
+starting Home Assistant está a iniciar, por favor agarda…
 statistic.change cambiar
 statistic.max máx
 statistic.mean media

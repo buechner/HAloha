@@ -92,6 +92,13 @@ ago_short.year.past.x vor {n} Jahren
 all_day Ganztägig
 am AM
 area_not_found Bereich nicht gefunden.
+areas.actions Aktionen
+areas.climate Raumklima
+areas.covers Abdeckungen
+areas.lights Beleuchtung
+areas.media_players Mediaplayer
+areas.others Andere
+areas.security Sicherheit
 arm Aktivieren
 arm_away Aktivieren (Abwesend)
 arm_custom_bypass Aktivieren (Mit Bypass)
@@ -267,6 +274,36 @@ group.apply Anwenden
 group.title Mediaplayer
 half_days false
 high hoch
+home.active_alerts Aktive Warnmeldungen
+home.activity Aktivität
+home.area_empty_content Füge deine smarten Leuchten, Schalter oder Sensoren in diesem Bereich hinzu, um loszulegen.
+home.area_empty_title Dies ist eine leere Arbeitsfläche
+home.areas Bereiche
+home.automations Automationen
+home.devices Geräte
+home.energy_today Energieverteilung heute
+home.favorites Favoriten
+home.helpers Helfer
+home.lights Leuchten
+home.media Mediaplayer
+home.off Aus
+home.on Ein
+home.organized_content Es gibt keine nicht zugeordneten Geräte mehr. Alle Geräte sind in Bereichen organisiert.
+home.organized_title Alle Geräte sind organisiert
+home.other_areas Andere Bereiche
+home.other_devices Andere Geräte
+home.other_lights Andere Leuchten
+home.other_media Andere Mediaplayer
+home.others Andere
+home.scenes Szenen
+home.summaries Zusammenfassungen
+home.unnamed_device Unbenanntes Gerät
+home.usage_empty Dieser Platz wird sich bald mit den am häufigsten genutzten Entitäten füllen, basierend auf deiner Aktivität.
+home.usage_missing Die Nutzungsprognose-Integration ist nicht geladen.
+home.weather Wetter
+home.welcome_content Füge Leuchten, Schalter, Sensoren oder andere Smarthome-Geräte hinzu, um loszulegen.
+home.welcome_title Hier sind noch keine Geräte
+home.welcome_user Willkommen {user}
 hour.12 {i} {a}
 hour.24 {hh} Uhr
 image_failed Bild kann nicht geladen werden
@@ -462,6 +499,7 @@ sound_mode Sound-Modus
 source Quelle
 source_history Quelle: Verlauf
 source_stats Quelle: Langzeitstatistik
+starting Home Assistant wird gestartet, bitte warten …
 statistic.change Änderung
 statistic.max Maximum
 statistic.mean Mittel

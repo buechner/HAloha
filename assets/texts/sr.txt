@@ -120,6 +120,13 @@ ago_short.year.past.x пре {n} год.
 all_day Cеo dan
 am AM
 area_not_found Просторија није пронађена.
+areas.actions Акције
+areas.climate Климатизација
+areas.covers Покривачи
+areas.lights Расвета
+areas.media_players Медија плејери
+areas.others Остали
+areas.security Безбедност
 arm Активиран
 arm_away Режим одсуства
 arm_custom_bypass Прилагођени заобилазак
@@ -297,6 +304,36 @@ group.apply Примени
 group.title Медија плејери
 half_days false
 high висок
+home.active_alerts Активни критични статуси
+home.activity Активност
+home.area_empty_content Додајте ваша паметна светла, прекидаче или сензоре у ову просторију да бисте започели.
+home.area_empty_title Просторија је празна
+home.areas Просторијe
+home.automations Аутоматизације
+home.devices Уређаји
+home.energy_today Дистрибуција енергије данас
+home.favorites Омиљено
+home.helpers Помоћници
+home.lights Расвета
+home.media Медија плејери
+home.off Искључено
+home.on Укључено
+home.organized_content Нема више недодељених уређаја. Сви уређаји су организовани по просторијама.
+home.organized_title Сви уређаји су организовани
+home.other_areas Остале просторије
+home.other_devices Остали уређаји
+home.other_lights Остала расвета
+home.other_media Остали медија плејери
+home.others Остали
+home.scenes Сцене
+home.summaries Брзи преглед
+home.unnamed_device Неименовани уређај
+home.usage_empty Ово место ће се ускоро попунити ентитетима које најчешће користите, на основу ваше активности.
+home.usage_missing Интеграција за предвиђање потрошње није учитана.
+home.weather Време
+home.welcome_content Додајте светла, прекидаче, сензоре или друге паметне кућне уређаје да бисте започели.
+home.welcome_title Овде још нема уређаја
+home.welcome_user Добро дошли, {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Инсталирање
@@ -492,6 +529,7 @@ sound_mode Режим звука
 source Извор
 source_history Извор: Историја
 source_stats Извор: Дугорочна статистика
+starting „Home Assistant“ се покреће, сачекајте…
 statistic.change промена
 statistic.max макс
 statistic.mean средња

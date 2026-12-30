@@ -92,6 +92,13 @@ ago_short.year.past.x för {n} år sen
 all_day Heldag
 am fm
 area_not_found Området hittades inte.
+areas.actions Åtgärder
+areas.climate Klimat
+areas.covers Skydd
+areas.lights Lampor
+areas.media_players Mediaspelare
+areas.others Övrigt
+areas.security Säkerhet
 arm Larma på
 arm_away Larma bortaläge
 arm_custom_bypass Larm förbikopplat
@@ -266,6 +273,36 @@ group.apply Tillämpa
 group.title Mediaspelare
 half_days false
 high hög
+home.active_alerts Aktiva varningar
+home.activity Aktivitet
+home.area_empty_content Lägg till dina smarta lampor, strömbrytare eller sensorer i det här området för att komma igång.
+home.area_empty_title Det här är en tom yta
+home.areas Områden
+home.automations Automatiseringar
+home.devices Enheter
+home.energy_today Energidistribution i dag
+home.favorites Favoriter
+home.helpers Hjälpare
+home.lights Lampor
+home.media Mediaspelare
+home.off Av
+home.on På
+home.organized_content Det finns inga otilldelade enheter kvar. Alla enheter är organiserade i områden.
+home.organized_title Alla enheter är organiserade
+home.other_areas Andra områden
+home.other_devices Andra enheter
+home.other_lights Andra lampor
+home.other_media Andra mediaspelare
+home.others Andra
+home.scenes Scener
+home.summaries Sammanfattningar
+home.unnamed_device Namnlös enhet
+home.usage_empty Den här platsen kommer snart att fyllas med de entiteter du använder oftast, baserat på din aktivitet.
+home.usage_missing Integrationen användningsförutsägelse är inte inläst.
+home.weather Väder
+home.welcome_content Lägg till lampor, strömbrytare, sensorer eller andra smarta hemenheter för att komma igång.
+home.welcome_title Inga enheter här ännu
+home.welcome_user Välkommen {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Installerar
@@ -445,6 +482,7 @@ sound_mode Ljudläge
 source Källa
 source_history Källa: Historik
 source_stats Källa: Långtidsstatistik
+starting Home Assistant startar. Vänta…
 statistic.change förändring
 statistic.mean medel
 statistic.state tillstånd

@@ -92,6 +92,13 @@ ago_short.year.past.x {n} jaar geleden
 all_day Hele dag
 am a.m.
 area_not_found Ruimte niet gevonden.
+areas.actions Acties
+areas.climate Klimaat
+areas.covers Bedekkingen
+areas.lights Lampen
+areas.media_players Mediaspelers
+areas.others Andere
+areas.security Beveiliging
 arm Inschakelen
 arm_away Schakel in op afwezig
 arm_custom_bypass Aangepaste overbrugging
@@ -263,6 +270,35 @@ group.apply Toepassen
 group.title Mediaspelers
 half_days false
 high hoog
+home.active_alerts Actieve alarmen
+home.activity Activiteit
+home.area_empty_content Voeg je slimme lampen, schakelaars of sensoren toe aan deze ruimte om aan de slag te gaan.
+home.area_empty_title Dit is een schone lei
+home.areas Ruimtes
+home.automations Automatiseringen
+home.devices Apparaten
+home.energy_today Energieverdeling vandaag
+home.favorites Favorieten
+home.lights Lampen
+home.media Mediaspelers
+home.off Uit
+home.on Aan
+home.organized_content Er zijn geen apparaten meer die niet zijn toegewezen. Alle apparaten zijn onderverdeeld in ruimtes.
+home.organized_title Alle apparaten zijn onderverdeeld
+home.other_areas Andere ruimtes
+home.other_devices Andere apparaten
+home.other_lights Andere lampen
+home.other_media Andere mediaspelers
+home.others Andere
+home.scenes Scènes
+home.summaries Samenvattingen
+home.unnamed_device Naamloos apparaat
+home.usage_empty Deze plek vult zich binnenkort met de entiteiten die je het vaakst gebruikt, op basis van je activiteit.
+home.usage_missing De gebruiksprognose-integratie is niet geladen.
+home.weather Het weer
+home.welcome_content Voeg lampen, schakelaars, sensoren of andere slimme apparaten toe om aan de slag te gaan.
+home.welcome_title Nog geen apparaten hier
+home.welcome_user Welkom {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Installeren
@@ -438,6 +474,7 @@ sound_mode Geluidsmodus
 source Bron
 source_history Bron: Geschiedenis
 source_stats Bron: Langetermijnstatistieken
+starting Home Assistant is aan het opstarten, even geduld…
 statistic.change verandering
 statistic.mean gemiddeld
 statistic.state status

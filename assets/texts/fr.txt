@@ -92,6 +92,12 @@ ago_short.year.past.x il y a {n} a
 all_day Toute la journée
 am AM
 area_not_found Pièce non trouvée.
+areas.climate Climatisation
+areas.covers Ouvertures
+areas.lights Lumières
+areas.media_players Lecteurs multimédias
+areas.others Autres
+areas.security Sécurité
 arm Armer
 arm_away Activer (absence)
 arm_custom_bypass Contournement personnalisé
@@ -258,6 +264,36 @@ group.apply Appliquer
 group.title Lecteurs multimédias
 half_days false
 high haute
+home.active_alerts Alertes actives
+home.activity Activité
+home.area_empty_content Ajoutez vos éclairages, interrupteurs ou capteurs connectés à cette pièce pour commencer.
+home.area_empty_title Cet espace est vide
+home.areas Pièces
+home.automations Automatisations
+home.devices Appareils
+home.energy_today Distribution d'énergie aujourd'hui
+home.favorites Favoris
+home.helpers Entrées
+home.lights Lumières
+home.media Lecteurs multimédias
+home.off Éteint
+home.on Allumé
+home.organized_content Aucun orphelin. Tous les appareils sont affectés à une pièce.
+home.organized_title Tous les appareils sont organisés
+home.other_areas Autres pièces
+home.other_devices Autres appareils
+home.other_lights Autres lumières
+home.other_media Autres lecteurs multimédias
+home.others Autres
+home.scenes Scènes
+home.summaries Résumés
+home.unnamed_device Appareil sans nom
+home.usage_empty Cet espace se remplira rapidement des entités que vous utilisez le plus souvent, en fonction de votre activité.
+home.usage_missing L'intégration de la prédiction d'utilisation n'est pas chargée.
+home.weather Météo
+home.welcome_content Ajoutez vos éclairages, interrupteurs, capteurs ou autres appareils domotiques pour commencer.
+home.welcome_title Aucun appareil ici pour le moment
+home.welcome_user Bienvenue {user}
 hour.12 {i} {a}
 hour.24 {hh} h
 installing Installation en cours
@@ -436,6 +472,7 @@ settings.tools Outils
 sound_mode Mode sonore
 source_history Source : Historique
 source_stats Source : Statistiques à long terme
+starting Home Assistant est en train de démarrer, veuillez patienter...
 statistic.change variation
 statistic.mean moyenne
 statistic.state état

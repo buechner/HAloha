@@ -120,6 +120,13 @@ ago_short.year.past.o {n} р. тому
 all_day Увесь день
 am дп
 area_not_found Приміщення не знайдено.
+areas.actions Дії
+areas.climate Клімат
+areas.covers Штори, жалюзі, ворота
+areas.lights Світло
+areas.media_players Медіа плеєри
+areas.others Інше
+areas.security Безпека
 arm Охорона
 arm_away Охорона (не вдома)
 arm_custom_bypass Охорона з винятками
@@ -297,6 +304,36 @@ group.apply Застосувати
 group.title Медіа плеєри
 half_days false
 high високий
+home.active_alerts Активні тривоги
+home.activity Активність
+home.area_empty_content Додайте свої розумні лампи, вимикачі або датчики до цієї області, щоб розпочати.
+home.area_empty_title Це порожнє полотно
+home.areas Приміщення
+home.automations Автоматизація
+home.devices Пристрої
+home.energy_today Розподіл енергії сьогодні
+home.favorites Вибране
+home.helpers Помічники
+home.lights Освітлення
+home.media Медіа плеєри
+home.off Вимкнено
+home.on Увімкнено
+home.organized_content Незазначених пристроїв більше немає. Усі пристрої розподілені по приміщеннях.
+home.organized_title Усі пристрої упорядковані
+home.other_areas Інші приміщення
+home.other_devices Інші пристрої
+home.other_lights Інші освітлення
+home.other_media Інші медіа плеєри
+home.others Інше
+home.scenes Сцени
+home.summaries Підсумки
+home.unnamed_device Пристрій без назви
+home.usage_empty Незабаром це місце заповниться сутностями, які ви використовуєте найчастіше, виходячи з вашої діяльності.
+home.usage_missing Інтеграцію прогнозування використання не завантажено.
+home.weather Погода
+home.welcome_content Додайте освітлення, вимикачі, датчики або інші пристрої розумного дому, щоб розпочати.
+home.welcome_title Пристроїв не виявлено
+home.welcome_user Ласкаво просимо, {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Встановлення
@@ -493,6 +530,7 @@ sound_mode Режим звуку
 source Джерело
 source_history Джерело: історія
 source_stats Джерело: довгострокова статистика
+starting Home Assistant запускається, будь ласка, зачекайте…
 statistic.change зміна
 statistic.max макс.
 statistic.mean серед.

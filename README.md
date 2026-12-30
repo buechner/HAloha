@@ -106,8 +106,8 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Standard cards: map. The webpage card (`iframe`) shows addresses of pictures and of camera streams (MJPEG), but no web pages:
   HAloha has no browser engine, and will not get one, because that would need more memory than everything else together.
   Pictures that are larger than the card get smaller instead of scrolling
-- Pages of Home Assistant itself, such as its settings or the page with all lights. The cards for repairs, updates and discovered devices
-  and the summaries show how many there are, and a tap says that the page cannot be opened
+- Pages of Home Assistant itself, such as its settings. The cards for repairs, updates and discovered devices
+  show how many there are, and a tap says that the page cannot be opened
 - Summaries of the home: things added to Home Assistant later are counted after connecting again
 - Entities card: a `weblink` only opens pages of the dashboards, and nothing can be cast.
   On small screens, buttons in a row break into the next line instead of scrolling sideways
@@ -152,9 +152,12 @@ No rush, we are on island time. These are still missing or differ from the origi
   filtered by domain, class and features. The button "Run" in lists starts a script at once, also
   if it has required fields. The activity shows users with their initials
   instead of their picture, and its details name the cause but not the whole chain before it
-- Dashboards that are generated in the browser, including the automatic
-  default dashboard. The viewer then lists the saved ones to choose from.
-  Set `display.dashboard` to always start with one of them.
+- Dashboards that Home Assistant generates in the browser: the overview of the home, its pages for lights, climate, security
+  and maintenance, the older dashboard with all entities and the one with areas are shown. The map, dashboards with a web page,
+  those of custom cards, and sections made for a single device or a filter of entities are not. New areas and devices
+  appear about half a minute later. Buttons that lead to settings are missing.
+  Without a saved default dashboard, a tab of the overview lists the others.
+  Set `display.dashboard` to always start with one of them
 - Visibility conditions: times are those of this computer. Conditions such as `template`,
   `sun` and `zone` are evaluated by Home Assistant, which needs a version that knows the
   command `subscribe_condition`. Otherwise, and until the answer arrives, the card is hidden

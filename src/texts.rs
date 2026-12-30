@@ -76,7 +76,7 @@ mod tests {
     /// A text that is missing in English would show its key in many languages.
     #[test]
     fn every_text_in_the_code_exists() {
-        let call = regex_lite::Regex::new(r#"format::text\(\s*[&\w.]+,\s*"([^"]+)"\s*\)"#).unwrap();
+        let call = regex_lite::Regex::new(r#"(?:format::text\(\s*[&\w.]+,|self\.text\()\s*"([a-z][^" ]*)"\s*\)"#).unwrap();
         let mut count = 0;
         for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
             let path = file.unwrap().path();

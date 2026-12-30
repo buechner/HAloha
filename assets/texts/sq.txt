@@ -88,6 +88,11 @@ ago_short.year.past.x {n} vjet më parë
 all_day Gjithë ditën
 am p.d.
 area_not_found Zona nuk u gjet.
+areas.climate Klima
+areas.covers Kopertina
+areas.lights Dritat
+areas.others Të tjerë
+areas.security Siguria
 arm Krah
 arm_away Krahu larg
 arm_custom_bypass Anashkalimi i personalizuar
@@ -204,6 +209,8 @@ field.entity Zgjidh një entitet
 first_weekday mon
 half_days true
 high e lartë
+home.energy_today Shpërndarja e energjisë sot
+home.helpers Ndihmësit
 hour.12 {i} {a}
 hour.24 {hh}
 installing Instalimi
@@ -342,6 +349,7 @@ sound_mode Modaliteti i zërit
 source Burimi
 source_history Burimi: Historia
 source_stats Burimi: Statistikat afatgjata
+starting Asistenti i Shtëpisë po fillon, ju lutemi prisni…
 statistic.change ndryshim
 statistic.max maksimumi
 statistic.mean i keq

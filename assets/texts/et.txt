@@ -92,6 +92,13 @@ ago_short.year.past.x {n} a eest
 all_day Kogu päev
 am AM
 area_not_found Ala ei leitud.
+areas.actions Toimingud
+areas.climate Kliimaseade
+areas.covers Avakatted
+areas.lights Valgustid
+areas.media_players Meediamängijad
+areas.others Muud
+areas.security Turvalisus
 arm Valvesta
 arm_away Valvesta eemal
 arm_custom_bypass Eranditega
@@ -266,6 +273,36 @@ group.apply Rakenda
 group.title Meediamängijad
 half_days false
 high kiire
+home.active_alerts Aktiivsed hoiatused
+home.activity Tegevused
+home.area_empty_content Alustamiseks lisa siia oma nutikad tuled, lülitid või andurid.
+home.area_empty_title See on tühi leht
+home.areas Alad
+home.automations Automatiseeringud
+home.devices Seadmed
+home.energy_today Energiajaotus täna
+home.favorites Lemmikud
+home.helpers Abimehed
+home.lights Valgustid
+home.media Meediamängijad
+home.off Väljas
+home.on Sees
+home.organized_content Määramata seadmeid ei ole jäänud. Kõik seadmed on määratud aladesse.
+home.organized_title Kõik seadmed on korrastatud
+home.other_areas Muud alad
+home.other_devices Muud seadmed
+home.other_lights Muud valgustid
+home.other_media Muud meediamängijad
+home.others Muud
+home.scenes Stseenid
+home.summaries Kokkuvõtted
+home.unnamed_device Nimetu seade
+home.usage_empty See koht täitub peagi olemitega, mida sa oma tegevuse põhjal kõige sagedamini kasutad.
+home.usage_missing Kasutusennustuse sidumine pole laaditud.
+home.weather Ilm
+home.welcome_content Lisa tuled, lülitid, andurid või muud nutika kodu seadmed, et alustada.
+home.welcome_title Siin pole veel seadmeid
+home.welcome_user Tere tulemast {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Paigaldan
@@ -452,6 +489,7 @@ sound_mode Heli režiim
 source Allikas
 source_history Allikas: Ajalugu
 source_stats Allikas: Pikaajaline statistika
+starting Home Assistant käivitub, palun oota…
 statistic.change muutus
 statistic.mean keskmine
 statistic.state olek

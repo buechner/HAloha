@@ -64,6 +64,13 @@ ago_short.year.past.x {n} năm trước
 all_day Cả ngày
 am SA
 area_not_found Không tìm thấy khu vực.
+areas.actions Hành động
+areas.climate Điều hòa
+areas.covers Màn cửa
+areas.lights Đèn
+areas.media_players Trình phát phương tiện
+areas.others Khác
+areas.security An ninh
 arm Bảo vệ
 arm_away Bảo vệ đi vắng
 arm_custom_bypass Bỏ qua tùy chỉnh
@@ -237,6 +244,36 @@ group.apply Áp dụng
 group.title Trình phát phương tiện
 half_days false
 high cao
+home.active_alerts Cảnh báo đang hoạt động
+home.activity Hoạt động
+home.area_empty_content Thêm đèn thông minh, công tắc hoặc cảm biến của bạn vào khu vực này để bắt đầu.
+home.area_empty_title Đây là một bức tranh trống.
+home.areas Khu vực
+home.automations Tự động hóa
+home.devices Thiết bị
+home.energy_today Phân bố năng lượng hôm nay
+home.favorites Mục yêu thích
+home.helpers Biến trợ giúp
+home.lights Đèn
+home.media Trình phát phương tiện
+home.off Tắt
+home.on Bật
+home.organized_content Hiện không còn thiết bị nào chưa được phân bổ. Tất cả các thiết bị đã được sắp xếp vào các khu vực.
+home.organized_title Tất cả các thiết bị đều được sắp xếp gọn gàng.
+home.other_areas Các khu vực khác
+home.other_devices Các thiết bị khác
+home.other_lights Đèn khác
+home.other_media Các trình phát phương tiện khác
+home.others Khác
+home.scenes Cảnh
+home.summaries Tóm tắt
+home.unnamed_device Thiết bị không tên
+home.usage_empty Nơi này sẽ sớm được lấp đầy với các thực thể mà bạn sử dụng thường xuyên nhất, dựa trên hoạt động của bạn.
+home.usage_missing Bộ tích hợp Dự đoán sử dụng chưa được tải.
+home.weather Thời tiết
+home.welcome_content Hãy thêm đèn, công tắc, cảm biến hoặc các thiết bị nhà thông minh khác để bắt đầu.
+home.welcome_title Chưa có thiết bị nào ở đây.
+home.welcome_user Xin chào {user}
 hour.12 {i} {a}
 hour.24 {hh} giờ
 installing Đang cài đặt
@@ -424,6 +461,7 @@ sound_mode Chế độ âm thanh
 source Nguồn
 source_history Nguồn: Lịch sử
 source_stats Nguồn: Thống kê dài hạn
+starting Home Assistant đang khởi động, vui lòng chờ…
 statistic.change thay đổi
 statistic.max tối đa
 statistic.mean trung bình

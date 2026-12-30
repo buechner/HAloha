@@ -148,6 +148,13 @@ ago_short.year.past.x pred {n} leti
 all_day Ves dan
 am dop.
 area_not_found Območja ni bilo mogoče najti.
+areas.actions Akcije
+areas.climate Klima
+areas.covers Senčila
+areas.lights Luči
+areas.media_players Medijski predvajalniki
+areas.others Ostalo
+areas.security Varnost
 arm Aktiviraj
 arm_away Vklopi odsoten
 arm_custom_bypass Izjeme po meri
@@ -285,6 +292,24 @@ group.apply Uporabi
 group.title Medijski predvajalniki
 half_days false
 high visoka
+home.areas Območja
+home.automations Avtomatizacije
+home.devices Naprave
+home.energy_today Distribucija energije danes
+home.favorites Priljubljene
+home.helpers Pripomočki
+home.lights Luči
+home.media Predvajalniki medijev
+home.other_areas Ostala območja
+home.other_devices Ostale naprave
+home.other_lights Druge luči
+home.other_media Drugi predvajalniki medijev
+home.others Ostali
+home.scenes Scene
+home.summaries Povzetki
+home.usage_empty Ta prostor se bo kmalu napolnil z entitetami, ki jih najpogosteje uporabljate, glede na vašo dejavnost.
+home.weather Vreme
+home.welcome_user Dobrodošel uporabnik {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Nameščanje
@@ -463,6 +488,7 @@ settings.script Skripte
 settings.tools Orodja
 sound_mode Zvočni način
 source Vir
+starting Home Assistant se zaganja, prosimo počakajte …
 statistic.change spremeni
 statistic.max Največ
 statistic.mean Povprečje

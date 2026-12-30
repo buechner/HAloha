@@ -91,6 +91,7 @@ ago_short.year.past.o -{n} y
 ago_short.year.past.x -{n} y
 am vorm.
 area_not_found Bereich nid gfunde.
+areas.actions Aktione
 arm Aktiviere
 arm_away Alarm abwesend stelle
 arm_custom_bypass Benutzerdefinierti überbrüggig
@@ -197,6 +198,8 @@ group.apply Aawende
 group.title Mediaplayer
 half_days false
 high höch
+home.energy_today Hüttegi Energieverteilig
+home.helpers Häufer
 hour.12 {i} {a}
 hour.24 {hh}
 installing Am installiere
@@ -324,6 +327,7 @@ sound_mode Sound-Modus
 source Queue
 source_history Queue: Verlouf
 source_stats Queue: Langzytstatistik
+starting Home Assistant isch am ufstarte, bitte wart...
 statistic.change gänderet
 statistic.max Maximum
 statistic.mean Mittu

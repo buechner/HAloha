@@ -92,6 +92,13 @@ ago_short.year.past.x duela {n} urte
 all_day Egun osoa
 am AM
 area_not_found Ez da gunea aurkitu.
+areas.actions Ekintzak
+areas.climate Klimatizazioa
+areas.covers Azalak
+areas.lights Argiak
+areas.media_players Multimedia erreproduzitzaileak
+areas.others Beste batzuk
+areas.security Segurtasuna
 arm Armatua
 arm_away Armatu kanpoan
 arm_custom_bypass Saihesbide pertsonalizatua
@@ -267,6 +274,36 @@ group.apply Aplikatu
 group.title Multimedia erreproduzitzaileak
 half_days false
 high altua
+home.active_alerts Alerta aktiboak
+home.activity Jarduera
+home.area_empty_content Argiak, etengailuak, sentsoreak edo beste etxe adimenduneko gailuak gune honetara gehitu hasteko.
+home.area_empty_title Hau horma huts bat da
+home.areas Guneak
+home.automations Automatizazioak
+home.devices Gailuak
+home.energy_today Gaurko energia-banaketa
+home.favorites Gogokoak
+home.helpers Laguntzaileak
+home.lights Argiak
+home.media Multimedia erreproduzitzaileak
+home.off Itzalita
+home.on Piztuta
+home.organized_content Ez dago esleitu gabeko gailurik. Gailu guztiak gunetan antolatuta daude.
+home.organized_title Gailu guztiak antolatuta daude
+home.other_areas Beste guneak
+home.other_devices Beste gailuak
+home.other_lights Beste argiak
+home.other_media Beste multimedia erreproduzitzaileak
+home.others Beste batzuk
+home.scenes Eszenak
+home.summaries Laburpenak
+home.unnamed_device Izenik gabeko gailua
+home.usage_empty Leku hau laster beteko da gehien erabiltzen dituzun entitateekin, zure jardueraren arabera.
+home.usage_missing Erabilera-aurreikuspenaren integrazioa ez dago kargatuta.
+home.weather Eguraldia
+home.welcome_content Argiak, etengailuak, sentsoreak edo beste etxe adimenduneko gailuak gehitu abiarazteko.
+home.welcome_title Ez dago gailurik hemen oraindik
+home.welcome_user Ongi etorri {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Instalatzen
@@ -459,6 +496,7 @@ sound_mode Soinu modua
 source Iturria
 source_history Iturria: Historia
 source_stats Iturria: Epe luzeko estatistikak
+starting Home Assistant abiarazten ari da, itxaron mesedez...
 statistic.change aldatu
 statistic.max maximoa
 statistic.mean batez bestekoa

@@ -156,6 +156,7 @@ repairs.count.x {count} issues
 second सेकंड
 seconds सेकंड
 seconds.24 {hh}:{min}:{sec}
+starting होम असिस्टेंट शुरू हो रहा है, कृपया प्रतीक्षा करें …
 style.full {W}, {d} {M} {y}
 style.long {d} {M} {y}
 style.medium {d} {B} {y}

@@ -92,6 +92,12 @@ ago_short.year.past.x преди {n} г.
 all_day Цял ден
 am am
 area_not_found Областта не е намерена.
+areas.actions Действия
+areas.climate Климат
+areas.lights Светлини
+areas.media_players Медийни плейъри
+areas.others Други
+areas.security Сигурност
 arm Под охрана
 arm_away Под охрана
 arm_custom_bypass Потребителски байпас
@@ -237,6 +243,32 @@ group.apply Приложете
 group.title Медийни плейъри
 half_days false
 high високо
+home.activity Дейност
+home.area_empty_content Добавете вашите интелигентни светлини, ключове или сензори към тази област, за да започнете.
+home.areas Области
+home.automations Автоматизации
+home.devices Устройства
+home.energy_today Разпределение на енергията днес
+home.favorites Любими
+home.helpers Помощници
+home.lights Светлини
+home.media Медийни плейъри
+home.off Изкл.
+home.on Вкл.
+home.organized_content Няма останали неразпределени устройства. Всички устройства са организирани в области.
+home.organized_title Всички устройства са организирани
+home.other_areas Други области
+home.other_devices Други устройства
+home.other_lights Други светлини
+home.other_media Други медийни плейъри
+home.others Други
+home.scenes Сцени
+home.summaries Резюмета
+home.unnamed_device Неназовано устройство
+home.weather Времето
+home.welcome_content Добавете светлини, ключове, сензори или други устройства за интелигентен дом, за да започнете.
+home.welcome_title Все още няма устройства тук
+home.welcome_user Добре дошли {user}
 hour.12 {i} ч. {a}
 hour.24 {hh} ч.
 installing Инсталиране
@@ -399,6 +431,7 @@ sound_mode Режим на звука
 source Източник
 source_history Източник: История
 source_stats Източник: Дългосрочна статистика
+starting Home Assistant стартира, моля, изчакайте …
 statistic.change промяна
 statistic.max макс.
 statistic.mean средно

@@ -120,6 +120,13 @@ ago_short.year.past.x před {n} l.
 all_day Celý den
 am dop.
 area_not_found Oblast nenalezena.
+areas.actions Akce
+areas.climate Klima
+areas.covers Kryty
+areas.lights Světla
+areas.media_players Přehrávače médií
+areas.others Ostatní
+areas.security Zabezpečení
 arm Zabezpečit
 arm_away Zapnout Pryč
 arm_custom_bypass Vlastní překlenutí
@@ -297,6 +304,36 @@ group.apply Použít
 group.title Přehrávače médií
 half_days false
 high vysoká
+home.active_alerts Aktivní upozornění
+home.activity Aktivita
+home.area_empty_content Přidejte do této oblasti chytrá světla, spínače nebo senzory a začněte.
+home.area_empty_title Toto je prázdné plátno
+home.areas Oblasti
+home.automations Automatizace
+home.devices Zařízení
+home.energy_today Dnešní rozdělení energie
+home.favorites Oblíbené
+home.helpers Pomocníci
+home.lights Světla
+home.media Přehrávače médií
+home.off Vypnuto
+home.on Zapnuto
+home.organized_content Nezbývají žádná nepřiřazená zařízení. Všechna zařízení jsou uspořádána do oblastí.
+home.organized_title Všechna zařízení jsou uspořádána
+home.other_areas Další oblasti
+home.other_devices Ostatní zařízení
+home.other_lights Ostatní světla
+home.other_media Ostatní přehrávače médií
+home.others Ostatní
+home.scenes Scény
+home.summaries Souhrny
+home.unnamed_device Nepojmenované zařízení
+home.usage_empty Toto místo se brzy zaplní entitami, které dle vaší aktivity používáte nejčastěji.
+home.usage_missing Integrace Predikce využití není načtena.
+home.weather Počasí
+home.welcome_content Přidejte světla, spínače, senzory nebo jiná chytrá domácí zařízení a začněte.
+home.welcome_title Zatím zde nejsou žádná zařízení
+home.welcome_user Vítejte {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Instalování
@@ -487,6 +524,7 @@ sound_mode Režim zvuku
 source Zdroj
 source_history Zdroj: Historie
 source_stats Zdroj: Dlouhodobé statistiky
+starting Home Assistant se spouští. Prosím, čekejte…
 statistic.change změna
 statistic.max maximum
 statistic.mean průměr

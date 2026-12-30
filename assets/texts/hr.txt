@@ -120,6 +120,7 @@ ago_short.year.past.x prije {n} g.
 all_day Cijeli dan
 am AM
 area_not_found Područje nije pronađeno.
+areas.actions Akcije
 arm Aktiviran
 arm_away Aktiviran odsutno
 arm_custom_bypass Prilagođena premosnica
@@ -233,6 +234,9 @@ group.all Odaberi sve
 group.apply Primijeni
 half_days false
 high visok
+home.energy_today Distribucija energije danas
+home.helpers Pomagači
+home.off Isključeno
 hour.12 {i} {a}
 hour.24 {hh}
 installing Instaliranje
@@ -373,6 +377,7 @@ sound_mode Način zvuka
 source Izvor
 source_history Izvor: Povijest
 source_stats Izvor: Dugoročna statistika
+starting Home Assistant se pokreće, pričekajte...
 statistic.change promijeniti
 statistic.mean srednja
 statistic.state stanje

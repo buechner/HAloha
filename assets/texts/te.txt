@@ -91,6 +91,13 @@ ago_short.year.past.o {n} సం. క్రితం
 ago_short.year.past.x {n} సం. క్రితం
 am AM
 area_not_found ui::card::area::area_not_found
+areas.actions ui::panel::lovelace::strategy::areas::groups::actions
+areas.climate ui::panel::lovelace::strategy::areas::groups::climate
+areas.covers ui::panel::lovelace::strategy::areas::groups::covers
+areas.lights ui::panel::lovelace::strategy::areas::groups::lights
+areas.media_players ui::panel::lovelace::strategy::areas::groups::media_players
+areas.others ui::panel::lovelace::strategy::areas::groups::others
+areas.security ui::panel::lovelace::strategy::areas::groups::security
 arm ui::card::alarm_control_panel::arm
 arm_away ui::card::alarm_control_panel::arm_away
 arm_custom_bypass ui::card::alarm_control_panel::arm_custom_bypass
@@ -236,6 +243,35 @@ group.apply ui::common::apply
 group.title ui::card::media_player::media_players
 half_days true
 high ui::card::climate::high
+home.activity ui::panel::lovelace::strategy::security::activity
+home.area_empty_content ui::panel::lovelace::strategy::home-area::no_devices_content
+home.area_empty_title ui::panel::lovelace::strategy::home-area::no_devices_title
+home.areas ui::panel::lovelace::strategy::home::areas
+home.automations ui::panel::lovelace::strategy::home::automations
+home.devices ui::panel::lovelace::strategy::home::devices
+home.energy_today ui::panel::lovelace::cards::energy::energy_distribution::title_today
+home.favorites ui::panel::lovelace::strategy::home::favorites
+home.helpers ui::panel::lovelace::strategy::original-states::helpers
+home.lights ui::panel::lovelace::strategy::light::lights
+home.media ui::panel::lovelace::strategy::home_media_players::media_players
+home.off ui::panel::lovelace::strategy::light::off
+home.on ui::panel::lovelace::strategy::light::on
+home.organized_content ui::panel::lovelace::strategy::home-other-devices::all_organized_content
+home.organized_title ui::panel::lovelace::strategy::home-other-devices::all_organized_title
+home.other_areas ui::panel::lovelace::strategy::home::other_areas
+home.other_devices ui::panel::lovelace::strategy::climate::other_devices
+home.other_lights ui::panel::lovelace::strategy::light::other_lights
+home.other_media ui::panel::lovelace::strategy::home_media_players::other_media_players
+home.others ui::panel::lovelace::strategy::home::others
+home.scenes ui::panel::lovelace::strategy::home::scenes
+home.summaries ui::panel::lovelace::strategy::home::summaries
+home.unnamed_device ui::panel::lovelace::strategy::home::unnamed_device
+home.usage_empty ui::panel::lovelace::strategy::common_controls::no_data
+home.usage_missing ui::panel::lovelace::strategy::common_controls::not_loaded
+home.weather ui::panel::lovelace::strategy::home::summary_list::weather
+home.welcome_content ui::panel::lovelace::strategy::home::welcome_content
+home.welcome_title ui::panel::lovelace::strategy::home::welcome_title
+home.welcome_user ui::panel::lovelace::strategy::home::welcome_user
 hour.12 {i} {a}
 hour.24 {hh}
 installing ui::card::update::installing
@@ -395,6 +431,7 @@ sound_mode ui::card::media_player::sound_mode
 source ui::card::media_player::source
 source_history ui::components::history_charts::source_history
 source_stats ui::components::history_charts::source_stats
+starting ui::panel::lovelace::cards::starting::description
 statistic.change ui::components::statistics_charts::statistic_types::change
 statistic.max ui::components::statistics_charts::statistic_types::max
 statistic.mean ui::components::statistics_charts::statistic_types::mean

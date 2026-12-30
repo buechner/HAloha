@@ -91,6 +91,13 @@ ago_short.year.past.o {n} տ առաջ
 ago_short.year.past.x {n} տ առաջ
 am AM
 area_not_found Տարածքը չի գտնվել։
+areas.actions Գործողություններ
+areas.climate Կլիմա
+areas.covers Վարագույրներ
+areas.lights Լույսեր
+areas.media_players Մեդիա նվագարկիչներ
+areas.others Այլ
+areas.security Անվտանգություն
 arm Պահպանության դնել
 arm_away Պահպանության դնել (բացակա)
 arm_custom_bypass Անհատական
@@ -260,6 +267,35 @@ group.apply Կիրառել
 group.title Մեդիա նվագարկիչներ
 half_days false
 high վերին
+home.active_alerts Ակտիվ ահազանգեր
+home.activity Իրադարձություններ
+home.area_empty_content Սկսելու համար այս տարածքին ավելացրեք ձեր խելացի լույսերը, անջատիչները կամ սենսորները։
+home.area_empty_title Այստեղ դեռ դատարկ է
+home.areas Տարածքներ
+home.automations Ավտոմատացումներ
+home.devices Սարքեր
+home.energy_today Էներգիայի բաշխումն այսօր
+home.favorites Ընտրյալներ
+home.lights Լույսեր
+home.media Մեդիա նվագարկիչներ
+home.off Անջատված
+home.on Միացված
+home.organized_content Տարածք չնշանակված սարքեր այլևս չկան։ Բոլոր սարքերը դասավորված են ըստ տարածքների։
+home.organized_title Բոլոր սարքերը դասավորված են
+home.other_areas Այլ տարածքներ
+home.other_devices Այլ սարքեր
+home.other_lights Այլ լույսեր
+home.other_media Այլ մեդիա նվագարկիչներ
+home.others Այլ
+home.scenes Սցենարներ
+home.summaries Ամփոփումներ
+home.unnamed_device Անանուն սարք
+home.usage_empty Շուտով այստեղ կհայտնվեն ձեր ամենահաճախ օգտագործվող տարրերը՝ ըստ ձեր ակտիվության։
+home.usage_missing Usage Prediction ինտեգրումը բեռնված չէ։
+home.weather Եղանակ
+home.welcome_content Սկսելու համար ավելացրեք լույսեր, անջատիչներ, սենսորներ կամ խելացի տան այլ սարքեր։
+home.welcome_title Այստեղ դեռ սարքեր չկան
+home.welcome_user Բարի գալուստ, {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Տեղադրվում է
@@ -443,6 +479,7 @@ sound_mode Ձայնի ռեժիմ
 source Աղբյուր
 source_history Աղբյուր՝ պատմություն
 source_stats Աղբյուր՝ երկարաժամկետ վիճակագրություն
+starting Home Assistant-ը գործարկվում է, սպասեք…
 statistic.change փոփոխություն
 statistic.max առավելագույն
 statistic.mean միջին

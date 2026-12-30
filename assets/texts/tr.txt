@@ -92,6 +92,13 @@ ago_short.year.past.x {n} yıl önce
 all_day Tüm gün
 am ÖÖ
 area_not_found Alan bulunamadı.
+areas.actions Eylemler
+areas.climate İklim
+areas.covers Kapaklar
+areas.lights Işıklar
+areas.media_players Medya oynatıcılar
+areas.others Diğerleri
+areas.security Güvenlik
 arm Devrede
 arm_away Dışarıda
 arm_custom_bypass Özel atlatma
@@ -267,6 +274,36 @@ group.apply Uygula
 group.title Medya oynatıcılar
 half_days false
 high yüksek
+home.active_alerts Aktif uyarılar
+home.activity Etkinlik
+home.area_empty_content Başlamak için akıllı ışıklarınızı, anahtarlarınızı veya sensörlerinizi bu alana ekleyin.
+home.area_empty_title Bu boş bir tuval
+home.areas Alanlar
+home.automations Otomasyonlar
+home.devices Cihazlar
+home.energy_today Bugünün enerji dağılımı
+home.favorites Sık kullanılanlar
+home.helpers Yardımcılar
+home.lights Işıklar
+home.media Medya oynatıcılar
+home.off Kapalı
+home.on Açık
+home.organized_content Atanmamış cihaz kalmadı. Tüm cihazlar alanlara göre düzenlenmiştir.
+home.organized_title Tüm cihazlar düzenlenmiştir
+home.other_areas Diğer alanlar
+home.other_devices Diğer cihazlar
+home.other_lights Diğer ışıklar
+home.other_media Diğer medya oynatıcılar
+home.others Diğerleri
+home.scenes Sahneler
+home.summaries Özetler
+home.unnamed_device İsimsiz cihaz
+home.usage_empty Burası, aktivitenize bağlı olarak en sık kullandığınız varlıklarla yakında dolacak.
+home.usage_missing Kullanım Tahmini entegrasyonu yüklenmedi.
+home.weather Hava durumu
+home.welcome_content Başlamak için ışıklar, anahtarlar, sensörler veya diğer akıllı ev cihazlarını ekleyin.
+home.welcome_title Burada henüz cihaz yok
+home.welcome_user Hoş geldiniz {user}
 hour.12 {a} {i}
 hour.24 {hh}
 installing Kuruluyor
@@ -455,6 +492,7 @@ sound_mode Ses modu
 source Kaynak
 source_history Kaynak: Tarih
 source_stats Kaynak: Uzun vadeli istatistikler
+starting Home Assistant başlıyor, lütfen bekleyin …
 statistic.change değiştir
 statistic.max maksimum
 statistic.mean Ortalama

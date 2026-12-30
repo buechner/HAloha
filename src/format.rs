@@ -476,7 +476,8 @@ pub fn attribute_parts(store: &Store, entity: &Entity, key: &str) -> Option<(Str
     Some((text, unit))
 }
 
-/// Second line of a tile: `state_content` or the default of the domain.
+/// Second line of a tile: `state_content` or the default of the domain. An object with a `text`,
+/// which only generated dashboards have, is shown as it is.
 pub fn state_content(store: &Store, entity: &Entity, configured: &Value, now: f64) -> String {
     let default: &[&str] = match entity.domain() {
         "climate" => &["state", "current_temperature"],
@@ -488,14 +489,14 @@ pub fn state_content(store: &Store, entity: &Entity, configured: &Value, now: f6
         "update" => &["install_status"],
         _ => &["state"],
     };
-    let parts: Vec<&str> = match configured {
-        Value::String(one) => vec![one.as_str()],
-        Value::Array(many) => many.iter().filter_map(Value::as_str).collect(),
-        _ => default.to_vec(),
+    let parts: Vec<Result<&str, &str>> = match configured {
+        Value::String(one) => vec![Ok(one.as_str())],
+        Value::Array(many) => many.iter().filter_map(|part| part.as_str().map(Ok).or_else(|| part["text"].as_str().map(Err))).collect(),
+        _ => default.iter().copied().map(Ok).collect(),
     };
     let texts: Vec<String> = parts
         .into_iter()
-        .filter_map(|part| match part {
+        .filter_map(|part| part.map_or_else(|text| Some(text.to_string()), |part| match part {
             "state" => Some(match parse_time(&entity.state) {
                 Some(at) if is_timestamp(entity) => relative_time(store, at, now),
                 _ => state(store, entity),
@@ -508,7 +509,7 @@ pub fn state_content(store: &Store, entity: &Entity, configured: &Value, now: f6
             // Without a value only the state counts, such as "off" or "closed".
             "brightness" | "percentage" | "current_position" if entity.attr_f64(part) == Some(0.0) => None,
             other => attribute(store, entity, other),
-        })
+        }))
         .collect();
     if texts.is_empty() {
         state(store, entity)

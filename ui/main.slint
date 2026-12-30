@@ -25,6 +25,9 @@ export struct Details { name: string, state: string, icon: string, color: color,
 
 export component MainWindow inherits Window {
     in property <string> dashboard-title;
+    // Whether the open view belongs to another one and has a button to go back.
+    in property <bool> sub-view;
+    callback leave-view();
     in property <[Tab]> tabs;
     in property <int> current-view;
     in property <[Item]> items;
@@ -155,6 +158,7 @@ export component MainWindow inherits Window {
     function back() {
         if root.setup.open { if root.setup.running { root.setup.open = false; } }
         else if root.details-open { root.go(1); }
+        else if root.sub-view { root.go(11); }
         else { root.setup-open(); }
     }
     preferred-width: start-width;
@@ -166,7 +170,7 @@ export component MainWindow inherits Window {
     changed view-height => { root.resized(); }
     property <bool> writing: TextInputInterface.text-input-focused;
     // What to open when the field in use has sent its text, which happens a moment after the cursor leaves it:
-    // 1 closes the details, 2 and more are their pages, 10 is a button in them, and 100 and more are the views.
+    // 1 closes the details, 2 and more are their pages, 10 is a button in them, 11 leaves the view, and 100 and more are the views.
     property <int> next;
     property <int> pressed-item;
     property <int> pressed-part;
@@ -179,6 +183,7 @@ export component MainWindow inherits Window {
     changed next => { now = next; }
     changed now => {
         if now >= 100 { root.select-view(now - 100); }
+        else if now == 11 { root.leave-view(); }
         else if now == 10 { root.control(pressed-item, pressed-part); }
         else if now >= 2 { root.show-page(now - 2); }
         else if now == 1 { root.close-details(); }
@@ -200,12 +205,19 @@ export component MainWindow inherits Window {
             height: 56px;
             background: Theme.card;
             Rectangle { y: parent.height - 1px; height: 1px; background: Theme.divider; }
-            if root.tabs.length <= 1: Text {
-                x: 24px; height: 100%; width: parent.width - 48px;
+            if root.sub-view: Rectangle {
+                x: Theme.at(4px, self.width, parent.width); width: 48px; height: 48px; y: 4px;
+                border-radius: 24px; background: leaving.pressed ? Theme.divider : transparent;
+                Icon { glyph: Theme.rtl ? "\u{F0054}" : "\u{F004D}"; size: 24px; color: Theme.text; }
+                leaving := TouchArea { clicked => { root.go(11); } }
+            }
+            if root.tabs.length <= 1 || root.sub-view: Text {
+                property <length> start: root.sub-view ? 60px : 24px;
+                x: Theme.at(start, self.width, parent.width); height: 100%; width: parent.width - start - 24px;
                 text: root.dashboard-title; font-size: 20px; color: Theme.text;
                 horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide;
             }
-            if root.tabs.length > 1: Flickable {
+            if root.tabs.length > 1 && !root.sub-view: Flickable {
                 content-width: max(self.width, tab-row.preferred-width);
                 content-x: Theme.rtl ? self.width - self.content-width : 0px;
                 tab-row := HorizontalLayout {

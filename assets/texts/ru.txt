@@ -120,6 +120,13 @@ ago_short.year.past.o {n} г. назад
 all_day Весь день
 am AM
 area_not_found Пространство не найдено.
+areas.actions Действия
+areas.climate Климат
+areas.covers Ограждающие устройства
+areas.lights Освещение
+areas.media_players Медиаплееры
+areas.others Прочее
+areas.security Безопасность
 arm Охрана
 arm_away Охрана (не дома)
 arm_custom_bypass Охрана с исключениями
@@ -297,6 +304,36 @@ group.apply Применить
 group.title Медиаплееры
 half_days false
 high высокий
+home.active_alerts Активные оповещения
+home.activity Активность
+home.area_empty_content Для начала добавьте в это пространство свои умные светильники, выключатели или датчики.
+home.area_empty_title Это чистый холст
+home.areas Пространства
+home.automations Автоматизации
+home.devices Устройства
+home.energy_today Распределение энергии за сегодня
+home.favorites Избранное
+home.helpers Вспомогательное
+home.lights Освещение
+home.media Медиаплееры
+home.off Выключено
+home.on Включено
+home.organized_content Все устройства уже назначены и распределены по пространствам.
+home.organized_title Все устройства организованы
+home.other_areas Другие пространства
+home.other_devices Прочие устройства
+home.other_lights Прочее освещение
+home.other_media Прочие медиаплееры
+home.others Прочее
+home.scenes Сцены
+home.summaries Сводка
+home.unnamed_device Устройство без названия
+home.usage_empty Это место скоро заполнится объектами, которые вы используете чаще всего, на основе вашей активности.
+home.usage_missing Интеграции прогнозирования использования не загружена.
+home.weather Погода
+home.welcome_content Для начала добавьте светильники, выключатели, датчики или другие устройства умного дома.
+home.welcome_title Здесь пока нет устройств
+home.welcome_user Добро пожаловать, {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Установка
@@ -494,6 +531,7 @@ sound_mode Режим звука
 source Источник
 source_history Источник: История
 source_stats Источник: Долгосрочная статистика
+starting Home Assistant запускается, пожалуйста, подождите…
 statistic.change изменение
 statistic.max максимум
 statistic.mean среднее

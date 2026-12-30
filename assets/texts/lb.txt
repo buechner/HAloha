@@ -142,6 +142,7 @@ field.area Beräich
 first_weekday mon
 half_days false
 high héich
+home.automations Automatiséierungen
 hour.12 {i} {a}
 hour.24 {hh} Auer
 last_triggered Läscht ausgeléist
@@ -242,6 +243,7 @@ settings.scene Zeene
 settings.script Skripter
 sound_mode Toun Modus
 source Quell
+starting Home Assistant start, waart w.e.g…
 style.full {W}, {d}. {M} {y}
 style.long {d}. {M} {y}
 style.medium {d}. {B1} {y}

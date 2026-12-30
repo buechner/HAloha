@@ -197,6 +197,7 @@ settings.scene Tonele
 settings.script Skripte
 sound_mode Klank modus
 source Bron
+starting Home Assistant begin tans, wag asseblief …
 style.full {W} {dd} {M} {y}
 style.long {dd} {M} {y}
 style.medium {dd} {B} {y}

@@ -175,6 +175,12 @@ ago_short.year.past.t {n} bhl. ó shin
 ago_short.year.past.x {n} bl. ó shin
 am r.n.
 area_not_found Achar gan aimsiú.
+areas.actions Gníomhartha
+areas.climate Aeráid
+areas.covers Clúdaíonn
+areas.lights Soilse
+areas.others Eile
+areas.security Slándáil
 arm Lámh
 arm_away Lámh ar shiúl
 arm_custom_bypass Seachbhóthar saincheaptha
@@ -332,6 +338,36 @@ group.apply Cuir isteach
 group.title Imreoirí meán
 half_days false
 high ard
+home.active_alerts Foláirimh ghníomhacha
+home.activity Gníomhaíocht
+home.area_empty_content Cuir do shoilse, lasca nó braiteoirí cliste leis an limistéar seo le tosú.
+home.area_empty_title Is chanbhás bán é seo
+home.areas Ceantair
+home.automations Uathoibrithe
+home.devices Gléasanna
+home.energy_today Dáileadh fuinnimh inniu
+home.favorites Ceanáin
+home.helpers Cúntóirí
+home.lights Soilse
+home.media Imreoirí meán
+home.off As
+home.on Ar
+home.organized_content Níl aon fheistí neamhshannta fágtha. Tá na feistí uile eagraithe i gceantair.
+home.organized_title Tá gach gléas eagraithe
+home.other_areas Ceantair eile
+home.other_devices Gléasanna eile
+home.other_lights Soilse eile
+home.other_media Imreoirí meán eile
+home.others Eile
+home.scenes Radharcanna
+home.summaries Achoimrí
+home.unnamed_device Gléas gan ainm
+home.usage_empty Líonfar an áit seo go luath leis na heintitis is minice a úsáideann tú, bunaithe ar do ghníomhaíocht.
+home.usage_missing Níl comhtháthú Réamhaisnéise Úsáide lódáilte.
+home.weather Aimsir
+home.welcome_content Cuir soilse, lasca, braiteoirí, nó gléasanna cliste baile eile leis chun tús a chur leis.
+home.welcome_title Níl aon fheistí anseo fós
+home.welcome_user Fáilte {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Suiteáil
@@ -523,6 +559,7 @@ sound_mode Modh fuaime
 source Foinse
 source_history Foinse: Stair
 source_stats Foinse: Staitisticí fadtéarmacha
+starting Tá Home Assistant ag tosú, fan go fóill…
 statistic.change athrú
 statistic.max uas
 statistic.min íosta

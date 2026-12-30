@@ -120,6 +120,13 @@ ago_short.year.past.o {n} rok temu
 all_day Cały dzień
 am AM
 area_not_found Nie znaleziono obszaru.
+areas.actions Akcje
+areas.climate Klimat
+areas.covers Rolety
+areas.lights Światła
+areas.media_players Odtwarzacze multimedialne
+areas.others Inne
+areas.security Bezpieczeństwo
 arm Uzbrojony
 arm_away Uzbrój (poza domem)
 arm_custom_bypass Niestandardowy bypass
@@ -286,6 +293,33 @@ group.apply Zastosuj
 group.title Odtwarzacze multimedialne
 half_days false
 high wysoka
+home.active_alerts Aktywne alerty
+home.activity Aktywność
+home.area_empty_content Aby rozpocząć, dodaj do tego obszaru inteligentne oświetlenie, przełączniki lub czujniki.
+home.areas Obszary
+home.automations Automatyzacje
+home.devices Urządzenia
+home.energy_today Dzisiejsza dystrybucja energii
+home.favorites Ulubione
+home.helpers Pomocnicy
+home.lights Światła
+home.media Odtwarzacze mediów
+home.organized_content Nie ma już nieprzypisanych urządzeń. Wszystkie urządzenia są podzielone na obszary.
+home.organized_title Wszystkie urządzenia są uporządkowane
+home.other_areas Inne obszary
+home.other_devices Inne urządzenia
+home.other_lights Inne światła
+home.other_media Inne odtwarzacze mediów
+home.others Inne
+home.scenes Sceny
+home.summaries Podsumowania
+home.unnamed_device Nienazwane urządzenie
+home.usage_empty To miejsce wkrótce zapełni się encjami, których używasz najczęściej, na podstawie twojej aktywności.
+home.usage_missing Integracja przewidywania użycia nie została załadowana.
+home.weather Pogoda
+home.welcome_content Aby rozpocząć, dodaj oświetlenie, przełączniki, czujniki i inne inteligentne urządzenia domowe.
+home.welcome_title Nie ma tu jeszcze żadnych urządzeń
+home.welcome_user Witaj {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing instalacja
@@ -475,6 +509,7 @@ sound_mode Tryb dźwięku
 source Źródło
 source_history Źródło: Historia
 source_stats Źródło: Statystyki długoterminowe
+starting Home Assistant uruchamia się, proszę czekać…
 statistic.change zmiana
 statistic.max maksimum
 statistic.mean średnia

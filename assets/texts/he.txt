@@ -126,6 +126,13 @@ ago_short.year.past.x לפני {n} שנים
 all_day כל היום
 am AM
 area_not_found מרחב לא נמצא.
+areas.actions פעולות
+areas.climate אקלים
+areas.covers וילונות
+areas.lights תאורה
+areas.media_players נגני מדיה
+areas.others אחרים
+areas.security אבטחה
 arm דרוך
 arm_away דרוך לא בבית
 arm_custom_bypass מעקף מותאם אישית
@@ -303,6 +310,36 @@ group.apply החלה
 group.title נגני מדיה
 half_days false
 high גבוה
+home.active_alerts התראות פעילות
+home.activity פעילות
+home.area_empty_content הוספת האורות, המתגים או החיישנים החכמים שלך למרחב זה כדי להתחיל.
+home.area_empty_title זהו בד ציור ריק
+home.areas מרחבים
+home.automations אוטומציות
+home.devices מכשירים
+home.energy_today חלוקת אנרגיה יומית
+home.favorites מועדפים
+home.helpers עוזרים
+home.lights תאורה
+home.media נגני מדיה
+home.off כבוי
+home.on מופעל
+home.organized_content לא נותרו מכשירים לא מוקצים. כל המכשירים מאורגנים לפי מרחבים.
+home.organized_title כל המכשירים מאורגנים
+home.other_areas מרחבים אחרים
+home.other_devices מכשירים אחרים
+home.other_lights תאורה אחרת
+home.other_media נגני מדיה אחרים
+home.others אחרים
+home.scenes סצנות
+home.summaries סיכומים
+home.unnamed_device מכשיר ללא שם
+home.usage_empty מקום זה יתמלא בקרוב בישויות בהן אתה משתמש בתדירות הגבוהה ביותר, בהתבסס על הפעילות שלך.
+home.usage_missing שילוב חיזוי שימוש אינו נטען.
+home.weather מזג אוויר
+home.welcome_content הוספת אורות, מתגים, חיישנים או מכשירי בית חכם אחרים כדי להתחיל.
+home.welcome_title אין כאן עדיין מכשירים
+home.welcome_user ברוך בואך {user}
 hour.12 ‏{i} {a}
 hour.24 {hh}
 installing מתקין
@@ -499,6 +536,7 @@ sound_mode מצב קול
 source מקור
 source_history מקור: היסטוריה
 source_stats מקור: סטטיסטיקה ארוכת טווח
+starting Home Assistant מאתחל. נא להמתין…
 statistic.change שינוי
 statistic.max מקסימום
 statistic.mean ממוצע

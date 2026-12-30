@@ -64,6 +64,13 @@ ago_short.year.past.x {n} thn lalu
 all_day Sehari penuh
 am AM
 area_not_found Area tidak ditemukan.
+areas.actions Aksi
+areas.climate Iklim
+areas.covers Penutup
+areas.lights Lampu
+areas.media_players Pemutar media
+areas.others Lainnya
+areas.security Keamanan
 arm Aktifkan
 arm_away Aktifkan utk keluar
 arm_custom_bypass Diaktifkan khusus
@@ -234,6 +241,36 @@ group.apply Terapkan
 group.title Pemutar media
 half_days false
 high tinggi
+home.active_alerts Peringatan aktif
+home.activity Aktivitas
+home.area_empty_content Tambahkan lampu cerdas, sakelar, atau sensor Anda ke area ini untuk memulai.
+home.area_empty_title Ini adalah kanvas kosong.
+home.areas Area
+home.automations Otomasi
+home.devices Perangkat
+home.energy_today Distribusi energi hari ini
+home.favorites Favorit
+home.helpers Pembantu
+home.lights Lampu
+home.media Pemutar media
+home.off Mati
+home.on Nyala
+home.organized_content Tidak ada sisa perangkat yang belum ditetapkan. Semua perangkat telah dikelompokkan ke dalam area.
+home.organized_title Semua perangkat telah dikelompokkan
+home.other_areas Area lainnya
+home.other_devices Perangkat lainnya
+home.other_lights Lampu lainnya
+home.other_media Pemutar media lainnya
+home.others Lainnya
+home.scenes Skenario
+home.summaries Ringkasan
+home.unnamed_device Perangkat tanpa nama
+home.usage_empty Tempat ini akan segera terisi dengan entitas yang paling sering digunakan, berdasarkan aktivitas Anda.
+home.usage_missing Integrasi Prediksi Penggunaan tidak dimuat.
+home.weather Cuaca
+home.welcome_content Tambahkan lampu, sakelar, atau sensor atau perangkat rumah cerdas lainnya untuk memulai.
+home.welcome_title Belum ada perangkat di sini.
+home.welcome_user Selamat datang {user}
 hour.12 {i} {a}
 hour.24 {hh}
 installing Menginstal
@@ -411,6 +448,7 @@ sound_mode Mode suara
 source Sumber
 source_history Sumber: Riwayat
 source_stats Sumber: Statistik jangka panjang
+starting Home Assistant sedang memulai, harap tunggu…
 statistic.change ubah
 statistic.max maks
 statistic.mean rata-rata

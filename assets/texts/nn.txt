@@ -193,6 +193,18 @@ group.apply Bruk
 group.title Mediaspelarar
 half_days false
 high høg
+home.areas Område
+home.automations Automasjonar
+home.energy_today Energidistribusjon i dag
+home.helpers Hjelparar
+home.lights Lys
+home.media Mediespelarar
+home.other_areas Andre område
+home.other_devices Andre einingar
+home.other_lights Andre lys
+home.other_media Andre mediespelarar
+home.others Andre
+home.scenes Scener
 hour.12 {i} {a}
 hour.24 {hh}
 installing Installerer
@@ -317,6 +329,7 @@ sound_mode Lydmodus
 source Kjelde
 source_history Kjelde: Historie
 source_stats Kjelde: Langtidsstatistikkar
+starting Home Assistant held på å starte. Ver vennleg og vent.
 statistic.change endre
 statistic.max maks
 statistic.mean gjennomsnittleg

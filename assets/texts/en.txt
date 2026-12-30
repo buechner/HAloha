@@ -88,6 +88,13 @@ ago_short.year.past.x {n} yr. ago
 all_day all-day
 am AM
 area_not_found Area not found.
+areas.actions Actions
+areas.climate Climate
+areas.covers Covers
+areas.lights Lights
+areas.media_players Media players
+areas.others Others
+areas.security Security
 arm Arm
 arm_away Arm away
 arm_custom_bypass Custom bypass
@@ -265,6 +272,36 @@ group.apply Apply
 group.title Media players
 half_days true
 high high
+home.active_alerts Active alerts
+home.activity Activity
+home.area_empty_content Add your smart lights, switches, or sensors to this area to get started.
+home.area_empty_title This is a blank canvas
+home.areas Areas
+home.automations Automations
+home.devices Devices
+home.energy_today Energy distribution today
+home.favorites Favorites
+home.helpers Helpers
+home.lights Lights
+home.media Media players
+home.off Off
+home.on On
+home.organized_content There are no unassigned devices left. All devices are organized into areas.
+home.organized_title All devices are organized
+home.other_areas Other areas
+home.other_devices Other devices
+home.other_lights Other lights
+home.other_media Other media players
+home.others Others
+home.scenes Scenes
+home.summaries Summaries
+home.unnamed_device Unnamed device
+home.usage_empty This place will soon fill up with the entities you use most often, based on your activity.
+home.usage_missing Usage Prediction integration is not loaded.
+home.weather Weather
+home.welcome_content Add lights, switches, sensors, or other smart home devices to get started.
+home.welcome_title No devices here yet
+home.welcome_user Welcome {user}
 hour.12 {i} {a}
 hour.24 {hh}
 image_failed The image cannot be loaded
@@ -469,6 +506,7 @@ sound_mode Sound mode
 source Source
 source_history Source: History
 source_stats Source: Long term statistics
+starting Home Assistant is starting, please wait…
 statistic.change change
 statistic.max max
 statistic.mean mean

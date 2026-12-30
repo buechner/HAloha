@@ -64,6 +64,13 @@ ago_short.year.past.x {n}년 전
 all_day 종일
 am 오전
 area_not_found 영역을 찾을 수 없습니다.
+areas.actions 액션
+areas.climate 냉난방
+areas.covers 커버
+areas.lights 조명
+areas.media_players 미디어 플레이어
+areas.others 기타
+areas.security 보안
 arm 경비 설정
 arm_away 외출 모드
 arm_custom_bypass 사용자 지정 우회
@@ -237,6 +244,36 @@ group.apply 적용
 group.title 미디어 플레이어
 half_days true
 high 높음
+home.active_alerts 활성 알림
+home.activity 내역
+home.area_empty_content 시작하려면 스마트 조명, 스위치 또는 센서를 이 영역에 추가하세요.
+home.area_empty_title 이곳은 빈 캔버스입니다
+home.areas 영역
+home.automations 자동화
+home.devices 기기
+home.energy_today 오늘의 에너지 현황
+home.favorites 즐겨찾기
+home.helpers 도우미
+home.lights 조명
+home.media 미디어 플레이어
+home.off 꺼짐
+home.on 켜짐
+home.organized_content 할당되지 않은 기기가 남아 있지 않습니다. 모든 기기는 영역으로 정리되어 있습니다.
+home.organized_title 모든 기기가 정리되었습니다
+home.other_areas 기타 영역
+home.other_devices 기타 기기
+home.other_lights 기타 조명
+home.other_media 기타 미디어 플레이어
+home.others 기타
+home.scenes 장면
+home.summaries 요약
+home.unnamed_device 이름 없는 기기
+home.usage_empty 이곳은 사용 내역을 바탕으로 자주 사용하는 엔티티로 채워질 것입니다.
+home.usage_missing 사용량 예측 통합 구성 요소가 로드되지 않았습니다.
+home.weather 날씨
+home.welcome_content 시작하려면 조명, 스위치, 센서 또는 기타 스마트홈 기기를 추가하세요.
+home.welcome_title 아직 기기가 없습니다
+home.welcome_user 환영합니다, {user}
 hour.12 {a} {i}시
 hour.24 {hh}시
 installing 설치 중
@@ -426,6 +463,7 @@ sound_mode 사운드 모드
 source 입력 소스
 source_history 소스: 기록
 source_stats 소스: 장기 통계
+starting Home Assistant가 시작 중입니다. 잠시 기다려 주세요…
 statistic.change 변경
 statistic.max 최대
 statistic.mean 평균

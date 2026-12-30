@@ -41,7 +41,7 @@ fn timers_can_be_used() {
     let paused = json!({"timer_id": "t1", "name": "Tea", "status": "paused", "created_duration": 240, "total_duration": 240, "paused_remaining": 95.2});
     {
         let card = json!({"type": "timer-list", "entity": "timer_list.a"});
-        let light = json!({"type": "home-summary", "summary": "light", "tap_action": {"action": "navigate", "navigation_path": "/light?historyBack=1"}});
+        let light = json!({"type": "home-summary", "summary": "light", "tap_action": {"action": "navigate", "navigation_path": "/energy?historyBack=1"}});
         let mut app = app.borrow_mut();
         app.handle(Event::Connected);
         app.handle(Event::Dashboard { url_path: None, config: json!({"views": [{"cards": [card, {"type": "entity", "entity": "timer_list.a"}, light]}]}) });
