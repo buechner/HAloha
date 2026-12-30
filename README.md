@@ -234,7 +234,8 @@ Measure with `footprint <pid>` on macOS before and after larger changes.
 
 `cargo test` runs the tests. One of them replays events recorded from Home
 Assistant 2026.12. On Debian and Ubuntu, building needs `cmake`, `clang`, `pkg-config`,
-`libfontconfig-dev` and `libxkbcommon-dev`.
+`libfontconfig-dev` and `libxkbcommon-dev`. One test is skipped without a font for Chinese, such as
+`fonts-droid-fallback`.
 
 For a release, raise the version in `Cargo.toml`, describe it in `CHANGELOG.md` and push a tag such as
 `v0.2.0`. GitHub then runs the tests, builds both packages and creates a draft of the release, with

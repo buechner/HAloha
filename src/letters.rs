@@ -212,6 +212,10 @@ mod tests {
 
     #[test]
     fn widths_grow_with_the_size() {
+        if !measure(|m| m.has_letters("客厅主灯")) {
+            eprintln!("Skipped: this system has no font for Chinese");
+            return;
+        }
         let wide = canvas::text_width("客厅主灯", 14.0, false);
         assert!(wide > 40.0 && (canvas::text_width("客厅主灯", 28.0, false) - 2.0 * wide).abs() < 0.01);
         let short = canvas::fit("客厅主灯客厅主灯", 14.0, false, wide);
