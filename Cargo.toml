@@ -35,6 +35,10 @@ ureq = { version = "3", default-features = false, features = ["platform-verifier
 [target.'cfg(target_os = "android")'.dependencies]
 rustls-native-certs = "0.8"
 
+[dev-dependencies]
+# For touches with two fingers, which Slint has no public event for.
+i-slint-core = { version = "1.19", default-features = false }
+
 [build-dependencies]
 slint-build = "1.19"
 

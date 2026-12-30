@@ -1554,6 +1554,7 @@ dependencies = [
  "anyhow",
  "chrono",
  "futures-util",
+ "i-slint-core",
  "icu_normalizer",
  "image",
  "parley",

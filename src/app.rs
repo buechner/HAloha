@@ -6,7 +6,7 @@ use crate::action::{self, Effect};
 use crate::calendar::{self, Occasion, Shown};
 use crate::cards::{self, Actions, Builder};
 use crate::chart_touch::{self, Probe};
-use crate::zoom::Zoom;
+use crate::zoom::{Pinch, Zoom};
 use crate::client::{self, Command, Event};
 use crate::details::{self, Page};
 use crate::dials::Field;
@@ -130,6 +130,8 @@ pub struct App {
     first_tap: Option<FirstTap>,
     /// A graph that was tapped, and when.
     graph_tap: Option<(Rc<str>, Instant)>,
+    /// Two fingers that are on a graph.
+    pinching: Option<Pinch>,
     tap_timer: Timer,
 }
 
@@ -254,6 +256,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         door_timer: Timer::default(),
         first_tap: None,
         graph_tap: None,
+        pinching: None,
         tap_timer: Timer::default(),
     }));
 
@@ -279,6 +282,7 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.step_dial(index as usize, target, up);
     });
     connect!(on_probe, |app, index, x, y, share| app.probe(index as usize, x, y, share));
+    connect!(on_pinch, |app, index, kind, share, scale| app.pinch(index as usize, kind, share, scale));
     connect!(on_slide, |app, index, kind, x, width| app.slide(index as usize, kind, x, width));
     connect!(on_leave, |app| app.store.probe = None);
     connect!(on_select_view, |app, index| {
@@ -876,6 +880,26 @@ impl App {
         true
     }
 
+    /// Two fingers on a graph, with their middle as a part of the width.
+    fn pinch(&mut self, index: usize, kind: GripMove, share: f32, scale: f32) {
+        if kind == GripMove::Start {
+            (self.store.probe, self.graph_tap) = (None, None);
+            self.pinching = Some(Pinch::start());
+        }
+        // Only a Mac tells about gestures on a trackpad, and it has no touchscreen.
+        let by = self.pinching.as_mut().map_or(1.0, |pinch| pinch.step(scale, cfg!(target_os = "macos")));
+        if matches!(kind, GripMove::End | GripMove::Cancel) {
+            self.pinching = None;
+            return;
+        }
+        let Some(chart) = self.zoomed(index) else { return };
+        let mut zoom = self.store.zooms.remove(&chart).unwrap_or_else(Zoom::all);
+        zoom.stretch(share, by);
+        if !zoom.is_over() {
+            self.store.zooms.insert(chart, zoom);
+        }
+    }
+
     fn slide(&mut self, index: usize, kind: GripMove, x: f32, width: f32) {
         self.store.probe = None;
         let Some(chart) = self.zoomed(index) else { return };
@@ -1469,6 +1493,9 @@ impl App {
             self.feeds = view.feeds.clone();
             (self.send)(Command::Feeds(view.feeds));
         }
+        if self.pinching.is_some() {
+            resize(&self.items, &view.items);
+        }
         update(&self.items, view.items);
         update(&self.above, view.above);
         let strip = view.strip.unwrap_or_default();
@@ -1554,6 +1581,9 @@ impl App {
         let (items, above, actions) = controls.map(|c| (c.items, c.above, c.actions)).unwrap_or_default();
         update(&self.detail_above, above);
         self.actions.extend(actions);
+        if self.pinching.is_some() {
+            resize(&self.detail_items, &items);
+        }
         update(&self.detail_items, items);
         if let Some(browser) = &self.media {
             let name = browser.title(&self.store).into();
@@ -1585,6 +1615,16 @@ impl App {
             });
         }
     }
+}
+
+/// Adds or removes only the items that make the difference, such as the slider of a graph.
+/// The others stay the same areas for fingers that are on them.
+fn resize(model: &VecModel<Item>, items: &[Item]) {
+    let (before, now) = (model.row_count(), items.len());
+    let least = before.min(now);
+    let same = (0..least).take_while(|i| model.row_data(*i).is_some_and(|old| old.kind == items[*i].kind)).count();
+    (now..before).for_each(|_| _ = model.remove(same));
+    (before..now).for_each(|i| model.insert(same + i - before, items[same + i - before].clone()));
 }
 
 /// Replace only the items that changed, so the renderer repaints less.

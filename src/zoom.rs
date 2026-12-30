@@ -1,4 +1,4 @@
-//! Shows a part of the time in a graph, after a double tap.
+//! Shows a part of the time in a graph, after a double tap or with two fingers.
 //!
 //! Sizes and behaviour follow the Home Assistant frontend (Apache-2.0), see
 //! NOTICE.md.
@@ -44,7 +44,44 @@ pub struct Zoom {
     grabbed: Option<(Part, f32, (f32, f32))>,
 }
 
+/// Two fingers on a graph.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Pinch {
+    /// The last scale that Slint has reported.
+    scale: f32,
+    /// How far apart the fingers are, compared with the start.
+    apart: f32,
+}
+
+impl Pinch {
+    pub fn start() -> Self {
+        Self { scale: 1.0, apart: 1.0 }
+    }
+
+    /// How much larger everything gets since the last time. Slint multiplies the steps, which is right
+    /// for those of a trackpad. The steps of a touchscreen are parts of the first distance instead.
+    pub fn step(&mut self, scale: f32, trackpad: bool) -> f32 {
+        let step = scale / std::mem::replace(&mut self.scale, scale).max(0.001);
+        let before = self.apart;
+        self.apart = if trackpad { before * step } else { before + step - 1.0 }.max(0.01);
+        self.apart / before
+    }
+}
+
 impl Zoom {
+    /// The whole time.
+    pub fn all() -> Self {
+        Self { start: 0.0, end: 100.0, grabbed: None }
+    }
+
+    /// Makes everything larger or smaller. What is at `share` of the width stays there.
+    pub fn stretch(&mut self, share: f32, by: f32) {
+        let span = self.end - self.start;
+        let new = (span / by).max(LEAST.min(span));
+        let start = self.start + (span - new) * share.clamp(0.0, 1.0);
+        (self.start, self.end) = (start.max(0.0), (start + new).min(100.0));
+    }
+
     /// The part around a tap, which is a share of the width.
     pub fn around(share: f32) -> Self {
         let start = (share * 100.0 - PART / 2.0).clamp(0.0, 100.0 - PART);
@@ -160,6 +197,38 @@ mod tests {
         assert_eq!([around(0.5), around(0.05), around(1.0)], [(35.0, 65.0), (0.0, 30.0), (70.0, 100.0)]);
         assert_eq!(Zoom::around(0.5).of((1000.0, 2000.0)), (1350.0, 1650.0));
         assert!((Zoom::around(0.5).share() - 0.3).abs() < 1e-6);
+    }
+
+    #[test]
+    fn two_fingers_show_less_or_more() {
+        let after = |mut zoom: Zoom, share, by| {
+            zoom.stretch(share, by);
+            (zoom.start, zoom.end)
+        };
+        assert_eq!(after(Zoom::all(), 0.5, 2.0), (25.0, 75.0));
+        assert_eq!(after(Zoom::all(), 0.0, 4.0), (0.0, 25.0));
+        assert_eq!(after(zoom(20.0, 60.0), 0.25, 2.0), (25.0, 45.0));
+        assert_eq!(after(zoom(20.0, 60.0), 0.5, 0.8), (15.0, 65.0));
+        assert_eq!(after(zoom(0.0, 40.0), 0.5, 0.5), (0.0, 60.0));
+        assert_eq!(after(zoom(20.0, 60.0), 0.5, 1000.0), (39.5, 40.5));
+        assert_eq!(after(zoom(20.0, 60.0), 0.5, 0.001), (0.0, 100.0));
+    }
+
+    #[test]
+    fn the_time_follows_the_fingers() {
+        // The fingers get twice as far apart, and back, in 100 steps each.
+        let (mut pinch, mut scale, mut all) = (Pinch::start(), 1.0, 1.0);
+        let mut run = |by: f32| {
+            for _ in 0..100 {
+                scale *= 1.0 + by;
+                all *= pinch.step(scale, false);
+            }
+            all
+        };
+        assert!((run(0.01) - 2.0).abs() < 0.01);
+        assert!((run(-0.01) - 1.0).abs() < 0.01);
+        let mut pinch = Pinch::start();
+        assert_eq!(pinch.step(1.5, true) * pinch.step(3.0, true), 3.0);
     }
 
     #[test]

@@ -109,6 +109,7 @@ export component MainWindow inherits Window {
     callback leave();
     // A move of the slider of a graph.
     callback slide(int, GripMove, float, float);
+    callback pinch(int, GripMove, float, float);
     in property <bool> probing;
     callback close-event();
     // A list whose entries are moved.
@@ -266,6 +267,7 @@ export component MainWindow inherits Window {
                 item: item;
                 probe(x, y, share) => { root.probe(index, x, y, share); }
                 slide(kind, x, width) => { root.slide(index, kind, x, width); }
+                pinch(kind, share, scale) => { root.pinch(index, kind, share, scale); }
                 act(part, hold) => { nothing.focus(); root.act(index, part, hold); }
                 control(part) => {
                     if item.kind != Kind.entry { nothing.focus(); }
@@ -398,6 +400,7 @@ export component MainWindow inherits Window {
                         y: (item.clipped ? item.clip-y : item.y) * 1px + (item.pinned ? min(0px, scroll.height - body - scroll.content-y) : 0px);
                         probe(x, y, share) => { root.probe(root.details-start + index, x, y, share); }
                         slide(kind, x, width) => { root.slide(root.details-start + index, kind, x, width); }
+                        pinch(kind, share, scale) => { root.pinch(root.details-start + index, kind, share, scale); }
                         control(part) => {
                             // A menu or a calendar opens beside it.
                             Touched.x = self.absolute-position.x;
