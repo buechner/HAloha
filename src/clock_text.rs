@@ -35,13 +35,7 @@ fn offset(name: &str, at: i64) -> Option<i32> {
         return Some(0);
     }
     ZONES.with_borrow_mut(|zones| {
-        let zone = zones.entry(name.to_string()).or_insert_with(|| {
-            // Only names, because this would also accept rules and any file.
-            let valid = name.starts_with(|c: char| c.is_ascii_uppercase())
-                && name.chars().all(|c| c.is_ascii_alphanumeric() || "/_+-".contains(c));
-            let known = valid && std::path::Path::new("/usr/share/zoneinfo").join(name).is_file();
-            TimeZone::from_posix_tz(name).ok().filter(|_| known)
-        });
+        let zone = zones.entry(name.to_string()).or_insert_with(|| crate::zones::find(name));
         zone.as_ref()?.find_local_time_type(at).ok().map(|kind| kind.ut_offset())
     })
 }

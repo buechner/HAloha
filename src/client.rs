@@ -187,6 +187,19 @@ impl<E: Into<anyhow::Error>> From<E> for End {
     }
 }
 
+type Connected = tokio_tungstenite::tungstenite::Result<(WebSocketStream<MaybeTlsStream<TcpStream>>, tokio_tungstenite::tungstenite::handshake::client::Response)>;
+
+#[cfg(not(target_os = "android"))]
+async fn connect(url: &str) -> Connected {
+    tokio_tungstenite::connect_async(url).await
+}
+
+#[cfg(target_os = "android")]
+async fn connect(url: &str) -> Connected {
+    let connector = tokio_tungstenite::Connector::Rustls(crate::trust::client());
+    tokio_tungstenite::connect_async_tls_with_config(url, None, false, Some(connector)).await
+}
+
 pub async fn run(
     mut options: Options,
     emit: impl Fn(Event),
@@ -549,7 +562,7 @@ async fn session(
     commands: &mut UnboundedReceiver<Command>,
 ) -> Result<(), End> {
     let url = websocket_url(&options.url)?;
-    let (stream, _) = timeout(STEP_TIMEOUT, tokio_tungstenite::connect_async(url.as_str()))
+    let (stream, _) = timeout(STEP_TIMEOUT, connect(url.as_str()))
         .await
         .context("connection timed out")??;
     let mut socket = Socket {

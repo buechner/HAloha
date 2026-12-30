@@ -52,6 +52,17 @@ xattr -d com.apple.quarantine haloha
 The program is not registered with Apple, so macOS refuses to open it after a download with a browser.
 The command with `xattr` allows it, for this one file. If it says `No such xattr`, all is fine already.
 
+### On Android
+
+There is a first version of an app for tablets and phones from Android 8 on. It is a native app like
+the others, without a web view. It is not among the releases yet, and was only tried in the emulator with Android 15.
+`android/build.sh` makes it, on a computer with Rust and Android Studio with version 30 or newer of the NDK. Then
+install it with `adb install -r build/haloha-*-android-test.apk`.
+
+It asks for the address and the token when it starts for the first time, and keeps both in its own
+folder, which other apps cannot read. The back button opens the settings again.
+The screen stays on while the app is open.
+
 ## Connect it to Home Assistant 🌴
 
 1. Create a long-lived access token in your Home Assistant profile (Security)
@@ -88,6 +99,7 @@ A card that is not supported shows a notice in its place.
 
 No rush, we are on island time. These are still missing or differ from the original:
 
+- Android: the keyboard can cover a field at the lower end of a page, and the app does not start by itself after the device does
 - Standard cards: map. The webpage card (`iframe`) shows addresses of pictures and of camera streams (MJPEG), but no web pages:
   HAloha has no browser engine, and will not get one, because that would need more memory than everything else together.
   Pictures that are larger than the card get smaller instead of scrolling

@@ -1,0 +1,15 @@
+[package]
+name = "haloha-android"
+version = "0.2.0"
+edition = "2024"
+license = "GPL-3.0-only"
+description = "HAloha as an app for Android"
+publish = false
+
+[lib]
+name = "haloha_android"
+crate-type = ["cdylib"]
+
+[target.'cfg(target_os = "android")'.dependencies]
+haloha = { path = "..", default-features = false }
+slint = { version = "1.19", default-features = false, features = ["compat-1-18", "std", "backend-android-activity-06"] }

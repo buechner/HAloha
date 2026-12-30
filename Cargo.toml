@@ -32,8 +32,16 @@ unicode-bidi = "0.3"
 unicode-segmentation = "1"
 ureq = { version = "3", default-features = false, features = ["platform-verifier", "rustls-no-provider"] }
 
+[target.'cfg(target_os = "android")'.dependencies]
+rustls-native-certs = "0.8"
+
 [build-dependencies]
 slint-build = "1.19"
+
+# The app for Android. It is only built by android/build.sh.
+[workspace]
+members = ["android"]
+default-members = ["."]
 
 [features]
 default = ["desktop"]

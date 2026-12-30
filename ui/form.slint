@@ -62,6 +62,7 @@ export component Field inherits Rectangle {
     callback typed(string);
     // Where the cursor is, in this field.
     callback cursor(length);
+    public function paste() { input.focus(); input.paste(); }
     property <string> last;
     property <bool> raised: input.has-focus || input.text != "";
     height: several ? max(96px, input.preferred-height + 40px) : 56px;

@@ -15,9 +15,10 @@ import { BackdropView, Backdrop, Gradient, Tint } from "backdrop.slint";
 import { Dial } from "dial.slint";
 import { Typing, Keyboard } from "keyboard.slint";
 import { FormDay, PickerButton, PickerView, DatePicker } from "form.slint";
+import { SetupView, SetupForm, SetupWords } from "setup.slint";
 import { TaskDialog, TaskForm, TaskText, TaskButton } from "task.slint";
 import { OccasionDialog, OccasionForm, OccasionText, OccasionButton, RangeDialog, RangeForm } from "occasion.slint";
-export { Backdrop, Gradient, Tint, Item, Kind, Badge, Stop, Page, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, FormDay, PickerButton, PickerView, TaskForm, TaskText, TaskButton, OccasionForm, OccasionText, OccasionButton, RangeForm, GripMove }
+export { Backdrop, Gradient, Tint, Item, Kind, Badge, Stop, Page, Plate, Typing, Theme, Clock, Shape, Label, Picture, Dial, Slide, MenuEntry, Hit, EventDetails, FormDay, PickerButton, PickerView, TaskForm, TaskText, TaskButton, OccasionForm, OccasionText, OccasionButton, RangeForm, GripMove, SetupForm, SetupWords }
 
 export struct Tab { title: string, icon: string, index: int }
 export struct Details { name: string, state: string, icon: string, color: color, changed: string, toggle: int, two-buttons: bool, chart: bool, back: bool, page: string, graph: bool, browse: bool }
@@ -140,7 +141,21 @@ export component MainWindow inherits Window {
     // A key of the keyboard on the screen.
     callback key(string);
 
+    // Only on devices without a file for the settings.
+    in-out property <SetupForm> setup;
+    in property <SetupWords> setup-words;
+    callback setup-open();
+    callback setup-connect(string, string, bool);
+    callback setup-demo();
+
     title: "HAloha";
+    forward-focus: nothing;
+    // The button of Android to go back. It opens the settings if there is nothing else to close.
+    function back() {
+        if root.setup.open { if root.setup.running { root.setup.open = false; } }
+        else if root.details-open { root.go(1); }
+        else { root.setup-open(); }
+    }
     preferred-width: start-width;
     preferred-height: start-height;
     background: Theme.background;
@@ -431,11 +446,26 @@ export component MainWindow inherits Window {
     }
 
     // Takes the keyboard away from a field, which closes the one on the screen.
-    nothing := FocusScope { width: 0px; height: 0px; }
+    nothing := FocusScope {
+        width: 0px; height: 0px;
+        key-pressed(event) => {
+            if event.text != Key.Back { return reject; }
+            root.back();
+            return accept;
+        }
+    }
     if Typing.open: Keyboard {
         y: parent.height - self.height; width: 100%; height: Typing.height;
         key(text) => { root.key(text); }
         close => { nothing.focus(); }
+    }
+
+    if root.setup.open: SetupView {
+        form: root.setup; words: root.setup-words;
+        rest => { nothing.focus(); }
+        close => { root.setup.open = false; }
+        demo => { root.setup-demo(); }
+        connect(address, token, light) => { root.setup-connect(address, token, light); }
     }
 
     if root.toast != "": Rectangle {

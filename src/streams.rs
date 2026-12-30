@@ -28,13 +28,23 @@ const AGAIN: Duration = Duration::from_secs(1);
 /// What `load` answers for a web page, which cannot be shown.
 pub const PAGE: &str = "a web page";
 
+#[cfg(not(target_os = "android"))]
+fn roots() -> RootCerts {
+    RootCerts::PlatformVerifier
+}
+
+#[cfg(target_os = "android")]
+fn roots() -> RootCerts {
+    crate::trust::certificates().iter().map(|c| ureq::tls::Certificate::from_der(c).to_owned()).collect::<Vec<_>>().into()
+}
+
 static AGENT: LazyLock<Agent> = LazyLock::new(|| {
     Agent::config_builder()
         .timeout_connect(Some(Duration::from_secs(15)))
         .timeout_recv_response(Some(PATIENCE))
         // A camera may be silent while nothing changes.
         .timeout_per_read(Some(PATIENCE))
-        .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
+        .tls_config(TlsConfig::builder().root_certs(roots()).build())
         .build()
         .into()
 });

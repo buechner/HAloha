@@ -1,17 +1,14 @@
 use anyhow::{Context, Result, bail};
-use haloha::app::{self, Shared};
-use haloha::client::{self, Command, Event, Options};
-use haloha::config::{Config, Display};
-use haloha::demo::Demo;
-use haloha::headless::Headless;
 use haloha::MainWindow;
-use slint::{ComponentHandle, LogicalSize, Timer};
-use std::cell::RefCell;
+use haloha::app::Shared;
+use haloha::client::Event;
+use haloha::config::{Config, Display};
+use haloha::headless::Headless;
+use haloha::run;
+use slint::{ComponentHandle, LogicalSize};
 use std::path::PathBuf;
-use std::rc::Rc;
-use std::sync::{Arc, Mutex, mpsc};
+use std::sync::mpsc;
 use std::time::{Duration, Instant};
-use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 
 const HELP: &str = "Usage: haloha (--config <file> | --demo) [options]
 
@@ -139,36 +136,7 @@ fn main() -> Result<()> {
         eprintln!("{advice}");
     }
 
-    // Events wait here until the UI thread takes them all in one step.
-    let (event_tx, event_rx) = mpsc::channel::<Event>();
-    let app = match config {
-        Some(config) => {
-            let (command_tx, command_rx) = unbounded_channel();
-            let app = app::start(&window, &display, move |command| {
-                let _ = command_tx.send(command);
-            });
-            let options = Options {
-                token: config.token()?,
-                url: config.home_assistant.url,
-                language: display.language.clone(),
-                dashboard: display.dashboard.clone(),
-            };
-            spawn_client(options, event_tx, command_rx, headless.is_none())?;
-            app
-        }
-        None => {
-            let (demo, events) = Demo::start();
-            for event in events {
-                event_tx.send(event)?;
-            }
-            app::start(&window, &display, move |command: Command| {
-                for event in demo.answer(&command) {
-                    let _ = event_tx.send(event);
-                }
-                wake();
-            })
-        }
-    };
+    let (app, event_rx) = run::start(&window, &display, config.as_ref(), headless.is_none())?;
 
     if let (Some(headless), Some(path)) = (&headless, &args.screenshot) {
         settle(headless, &app, &event_rx);
@@ -196,72 +164,9 @@ fn main() -> Result<()> {
         return headless.save(path);
     }
 
-    install_waker(app.clone(), event_rx);
-    wake();
-    let _clock = app::start_clock(&app);
+    let _clock = run::follow(app, event_rx);
     window.run()?;
     Ok(())
-}
-
-fn spawn_client(
-    options: Options,
-    events: mpsc::Sender<Event>,
-    commands: UnboundedReceiver<Command>,
-    has_event_loop: bool,
-) -> Result<()> {
-    let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
-    let scheduled = Arc::new(Mutex::new(false));
-    std::thread::Builder::new().name("home-assistant".into()).spawn(move || {
-        runtime.block_on(client::run(
-            options,
-            |event| {
-                let _ = events.send(event);
-                let mut waiting = scheduled.lock().expect("lock");
-                if has_event_loop && !*waiting {
-                    *waiting = true;
-                    let scheduled = scheduled.clone();
-                    let _ = slint::invoke_from_event_loop(move || {
-                        *scheduled.lock().expect("lock") = false;
-                        wake();
-                    });
-                }
-            },
-            commands,
-        ));
-    })?;
-    Ok(())
-}
-
-thread_local! {
-    static WAKER: RefCell<Option<Rc<dyn Fn()>>> = const { RefCell::new(None) };
-}
-
-fn install_waker(app: Shared, events: mpsc::Receiver<Event>) {
-    WAKER.set(Some(Rc::new(move || drain(&app, &events))));
-}
-
-/// Handle waiting events soon. The short delay joins bursts into one update
-/// and lets a running callback finish first.
-fn wake() {
-    Timer::single_shot(Duration::from_millis(16), || {
-        if let Some(waker) = WAKER.with_borrow(Clone::clone) {
-            waker();
-        }
-    });
-}
-
-fn drain(app: &Shared, events: &mpsc::Receiver<Event>) {
-    let mut app = app.borrow_mut();
-    let mut changed = false;
-    while let Ok(event) = events.try_recv() {
-        if let Some(event) = app.show_frame(event) {
-            app.handle(event);
-            changed = true;
-        }
-    }
-    if changed {
-        app.refresh();
-    }
 }
 
 /// Process events until none has arrived for a moment.
