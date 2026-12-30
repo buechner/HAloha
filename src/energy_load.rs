@@ -497,7 +497,7 @@ impl Loader {
                 known
             });
             let mut ids = meters(preferences, &job.costs, &ALL);
-            let charge = list(&preferences["energy_sources"]).filter_map(|s| text(&s["stat_soc"])).map(str::to_string);
+            let charge = list(&preferences["energy_sources"]).flat_map(|s| [text(&s["stat_soc"]), text(&s["entity_capacity"])]).flatten().map(str::to_string);
             reply.entities = ids.iter().cloned().chain(charge).chain(rates(preferences).map(str::to_string)).filter(|id| !id.contains(':')).collect();
             ids.extend(known.signals.iter().cloned());
             job.stage = 1;
@@ -542,7 +542,7 @@ mod tests {
             "energy_sources": [
                 {"type": "grid", "stat_energy_from": "sensor.in", "stat_energy_to": null, "stat_cost": null},
                 {"type": "gas", "stat_energy_from": "sensor.gas", "stat_cost": "test:gas_cost"},
-                {"type": "battery", "stat_energy_from": "sensor.out", "stat_energy_to": "sensor.in2", "stat_soc": "sensor.charge"},
+                {"type": "battery", "stat_energy_from": "sensor.out", "stat_energy_to": "sensor.in2", "stat_soc": "sensor.charge", "entity_capacity": "sensor.size"},
                 {"type": "water", "stat_energy_from": "sensor.water"},
             ],
             "device_consumption": [{"stat_consumption": "sensor.pump"}, {"stat_consumption": "test:oven", "name": "Oven"}],
@@ -605,7 +605,7 @@ mod tests {
         assert_eq!(asked[7]["statistic_ids"], json!(["sensor.in", "sensor.in_cost", "sensor.gas", "test:gas_cost", "sensor.out", "sensor.in2", "sensor.pump", "test:oven", "sensor.stove"]));
         assert_eq!((&asked[8]["units"], &asked[8]["statistic_ids"]), (&json!({"volume": "m³"}), &json!(["sensor.water", "sensor.shower"])));
         assert_eq!(asked[9]["energy_statistic_ids"], json!(["sensor.in"]));
-        assert!(entities.contains(&"sensor.charge".into()) && !entities.contains(&"test:oven".into()));
+        assert!(entities.contains(&"sensor.size".into()) && entities.contains(&"sensor.charge".into()) && !entities.contains(&"test:oven".into()));
         let event = event.unwrap().1;
         assert_eq!(event["devices"], json!({"sensor.pump": "Heat pump"}));
         assert_eq!((&event["rooms"], &event["floors"]), (&json!({"sensor.pump": "Cellar"}), &json!({"Cellar": ["Basement", -1]})));

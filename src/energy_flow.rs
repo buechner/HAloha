@@ -7,7 +7,7 @@ use crate::canvas::{Align, Canvas, arc, bar, fit, rgb, text_width};
 use crate::card::Card;
 use crate::cards::{Actions, BORDER, Builder, TITLE, flag, none};
 use crate::color::Rgb;
-use crate::energy::{Energy, Kind, short, short_unit};
+use crate::energy::{Energy, Kind, Source, short, short_unit};
 use crate::energy_cards::{BATTERY_IN, BATTERY_OUT, GAS, GRID_IN, NON_FOSSIL, SOLAR, WATER, grid_out};
 use crate::energy_date::PRIMARY;
 use crate::format;
@@ -185,13 +185,26 @@ impl Builder<'_> {
         self.canvas(place, canvas, false, 0.0, go);
     }
 
+    /// How much goes into a battery, in kWh.
+    fn capacity(&self, source: &Source) -> Option<f64> {
+        let Some(sensor) = &source.capacity_sensor else { return source.capacity };
+        let sensor = self.context.store.get(sensor)?;
+        let factor = match sensor.attr_str("unit_of_measurement")? {
+            "Wh" => 0.001,
+            "kWh" => 1.0,
+            "MWh" => 1000.0,
+            _ => return None,
+        };
+        sensor.state.parse::<f64>().ok().map(|c| c * factor).filter(|c| c.is_finite() && *c > 0.0)
+    }
+
     /// The charge of all batteries, weighted by how much goes into them.
     fn charge(&self, energy: &Energy) -> Option<f64> {
         // It is the charge of this moment, not of a period in the past.
         if energy.range.last < self.clock().date_naive() {
             return None;
         }
-        let charges = energy.of(Kind::Battery).filter_map(|s| Some((self.context.store.get(s.charge.as_ref()?)?.state.parse::<f64>().ok()?, s.capacity)));
+        let charges = energy.of(Kind::Battery).filter_map(|s| Some((self.context.store.get(s.charge.as_ref()?)?.state.parse::<f64>().ok()?, self.capacity(s))));
         let charges: Vec<_> = charges.filter(|c| c.0.is_finite()).collect();
         let known: Vec<f64> = charges.iter().filter_map(|c| c.1).collect();
         let mean = if known.is_empty() { 1.0 } else { known.iter().sum::<f64>() / known.len() as f64 };
@@ -408,8 +421,37 @@ impl Builder<'_> {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use crate::energy_cards::tests::{store, texts, view};
+    use crate::store::Store;
     use serde_json::json;
+
+    #[test]
+    fn a_larger_battery_counts_more() {
+        let (mut store, now) = store();
+        let battery = |charge: &str, more: Value| {
+            let mut source = json!({"type": "battery", "stat_energy_from": "t:out", "stat_energy_to": "t:in", "stat_soc": charge});
+            source.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            source
+        };
+        let day = crate::energy::tests::sample().range;
+        let energy = |first: Value, second: Value| {
+            let sources = [battery("sensor.a", first), battery("sensor.b", second)];
+            Energy::parse(day, &json!({"preferences": {"energy_sources": sources}}))
+        };
+        let charge = |store: &Store, energy: &Energy| Builder::new(store, 400.0, true, now).charge(energy).map(f64::round);
+        let size = |state: &str, unit: &str| json!({"s": state, "a": {"unit_of_measurement": unit}});
+        store.apply_states(&json!({"a": {"sensor.a": size("20", "%"), "sensor.b": size("80", "%"), "sensor.size": size("15000", "Wh")}}));
+        let sensor = || json!({"entity_capacity": "sensor.size", "capacity": 1});
+        assert_eq!(charge(&store, &energy(json!({}), json!({}))), Some(50.0));
+        // 5 and 15 kWh; the sensor counts, not the number beside it.
+        assert_eq!(charge(&store, &energy(json!({"capacity": 5}), sensor())), Some(65.0));
+        for (state, unit) in [("unavailable", "Wh"), ("15", "%"), ("0", "kWh")] {
+            store.apply_states(&json!({"a": {"sensor.size": size(state, unit)}}));
+            // Without a value, it is taken for as large as the others.
+            assert_eq!(charge(&store, &energy(json!({"capacity": 5}), sensor())), Some(50.0), "{state} {unit}");
+        }
+    }
 
     #[test]
     fn shows_where_energy_goes() {

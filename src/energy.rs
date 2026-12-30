@@ -405,6 +405,8 @@ pub struct Source {
     pub charge: Option<String>,
     /// How much fits into a battery.
     pub capacity: Option<f64>,
+    /// The sensor that says it, instead of the number.
+    pub capacity_sensor: Option<String>,
     pub forecasts: Vec<String>,
 }
 
@@ -603,6 +605,7 @@ fn sources(preferences: &Value, costs: &Value) -> Vec<Source> {
             way_rates: RATES.map(|key| raw["power_config"][key].as_str().filter(|t| known && !t.is_empty()).map(str::to_string)),
             charge: text("stat_soc"),
             capacity: raw["capacity"].as_f64().filter(|c| *c > 0.0),
+            capacity_sensor: text("entity_capacity"),
             forecasts: raw["config_entry_solar_forecast"].as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect(),
         })
     })

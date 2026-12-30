@@ -79,8 +79,7 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Summaries of the home: things added to Home Assistant later are counted after connecting again
 - Entities card: a `weblink` only opens pages of the dashboards, and nothing can be cast.
   On small screens, buttons in a row break into the next line instead of scrolling sideways
-- Energy: downloading data, and a battery capacity
-  that comes from a sensor. After a restart the cards show today again. The energy dashboard itself
+- Energy: downloading data. After a restart the cards show today again. The energy dashboard itself
   cannot be opened, because Home Assistant generates it in the browser. The dots
   of the distribution move ten times a second, to save power
 - Graphs: zooming with two fingers, and of the sankey cards. A zoomed graph shows all of its time again after changing the page
