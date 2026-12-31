@@ -20,7 +20,11 @@ memory that is slow to read, which soft edges and transparent colours have to do
   on the screen last. With `SLINT_BACKEND_LINUXFB`, all is as before.
 - `calloop_backend.rs`: opens `/dev/fb0` itself instead of asking `seatd`, which refuses it.
   So `SLINT_BACKEND_LINUXFB` also works with `seatd`, if the user is in the group `video`.
-- `renderer/sw/tests.rs`: also tests three buffers, turned and not.
+- `calloop_backend/input.rs`, `display.rs`, `fullscreenwindowadapter.rs`: touches and other
+  absolute positions are turned like the picture if `SLINT_KMS_ROTATION` is set. Relative
+  motion and scrolling are not, because a mouse is not turned together with the screen.
+- `renderer/sw/tests.rs`: also tests three buffers, turned and not, and that a touch arrives
+  where the picture shows its target.
 - Removed: `Cargo.lock`, `Cargo.toml.orig`.
 
 The copy needs 4 bytes per pixel, for example 2.3 MB at 1024 x 600.

@@ -1,6 +1,8 @@
 // Copyright © SixtyFPS GmbH <info@slint.dev>
 // SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0
 
+// Changed by HAloha on 2026-12-31, see CHANGES-HALOHA.md.
+
 // cSpell: ignore keystate Keysym RDONLY RDWR gettime usec
 //! This module contains the code to receive input events from libinput
 
@@ -252,8 +254,9 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
         };
         let window = adapter.window();
         let screen_size = window.size().to_logical(window.scale_factor());
-        // Test-only: libinput reports physical, unrotated coordinates. Slint's
-        // renderer rotation does not transform input events by itself.
+        // libinput reports positions on the unrotated screen, but only the renderer knows about
+        // the rotation. Relative motion and scrolling stay as they are: a mouse is not turned
+        // together with the screen.
         let (rotation, physical_size) = adapter.input_geometry();
         let scale_factor = window.scale_factor();
         let derotate = |x: f64, y: f64| {
@@ -293,17 +296,13 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
                 input::Event::Pointer(pointer_event) => {
                     match pointer_event {
                         input::event::PointerEvent::Motion(motion_event) => {
-                            let (dx, dy) = rotation.derotate_delta(
-                                motion_event.dx(),
-                                motion_event.dy(),
-                            );
                             let mut mouse_pos = self.mouse_pos.unwrap_or(LogicalPosition {
                                 x: screen_size.width / 2.,
                                 y: screen_size.height / 2.,
                             });
-                            mouse_pos.x = (mouse_pos.x + dx as f32)
+                            mouse_pos.x = (mouse_pos.x + motion_event.dx() as f32)
                                 .clamp(0., screen_size.width);
-                            mouse_pos.y = (mouse_pos.y + dy as f32)
+                            mouse_pos.y = (mouse_pos.y + motion_event.dy() as f32)
                                 .clamp(0., screen_size.height);
                             self.mouse_pos = Some(mouse_pos);
                             let event = WindowEvent::PointerMoved { position: mouse_pos };
@@ -348,7 +347,6 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
                                 scroll_event_source.scroll_value_v120(axis) / WHEEL_UNITS_PER_DETENT
                                     * WHEEL_SCROLL_PIXELS
                             });
-                            let delta = rotation.derotate_delta(delta.0, delta.1);
                             if let Some(event) = scroll_event(self.mouse_pos, screen_size, delta) {
                                 window
                                     .dispatch_event_with_result(event)
@@ -359,7 +357,6 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
                             let delta = scroll_pixels(&scroll_event_source, |axis| {
                                 scroll_event_source.scroll_value(axis)
                             });
-                            let delta = rotation.derotate_delta(delta.0, delta.1);
                             if let Some(event) = scroll_event(self.mouse_pos, screen_size, delta) {
                                 window
                                     .dispatch_event_with_result(event)
@@ -370,7 +367,6 @@ impl<'a> calloop::EventSource for LibInputHandler<'a> {
                             let delta = scroll_pixels(&scroll_event_source, |axis| {
                                 scroll_event_source.scroll_value(axis)
                             });
-                            let delta = rotation.derotate_delta(delta.0, delta.1);
                             if let Some(event) = scroll_event(self.mouse_pos, screen_size, delta) {
                                 window
                                     .dispatch_event_with_result(event)

@@ -16,7 +16,7 @@ fingers, and fills in many more fields of scripts.
 - Scripts: fields for lists of texts, texts with several lines, templates, devices, floors, labels,
   colours, targets, icons and media, seconds in times, and a search in long lists. Entities are also
   filtered by unit and device
-- Kiosk: touch and scroll input are correctly de-rotated on rotated displays
+- Without a desktop: touches arrive at the right place if the screen is turned with `SLINT_KMS_ROTATION`
 - "Run" in lists opens the window of a script if it has fields
 - Activity: pictures of users, and the whole chain of causes
 - Administrators can change the presets of timers

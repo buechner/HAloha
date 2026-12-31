@@ -1,6 +1,8 @@
 // Copyright © SixtyFPS GmbH <info@slint.dev>
 // SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0
 
+// Changed by HAloha on 2026-12-31, see CHANGES-HALOHA.md.
+
 //! This module contains the window adapter implementation to communicate between Slint and Vulkan + libinput
 
 use std::cell::{Cell, OnceCell, RefCell};
@@ -112,8 +114,7 @@ impl FullscreenWindowAdapter {
         }))
     }
 
-    /// Test-only: expose the render rotation and unrotated physical display size
-    /// so the input handler can de-rotate libinput coordinates.
+    /// The rotation and the size of the unrotated screen, to find the place of a touch in the window.
     pub fn input_geometry(&self) -> (RenderingRotation, PhysicalWindowSize) {
         (self.rotation, self.renderer.size())
     }

@@ -286,3 +286,69 @@ fn three_rotated_180_bgra_buffers() {
 fn three_rotated_270_xrgb_buffers() {
     cursor_frames(RenderingRotation::Rotate270, drm::buffer::DrmFourcc::Xrgb8888, 3);
 }
+
+slint::slint! {
+    #[edition = "1.19"]
+    export component DotScene inherits Window {
+        background: black;
+        Rectangle { x: 20px; y: 7px; width: 1px; height: 1px; background: white; }
+    }
+}
+
+/// A touch on the pixel where the screen shows the dot has to arrive at the dot in the window.
+fn touch_arrives_at_the_dot(rotation: RenderingRotation) {
+    let row_bytes = SIZE.width as usize * 4 + PADDING;
+    #[expect(
+        clippy::arc_with_non_send_sync,
+        reason = "The display API uses Arc on the render thread."
+    )]
+    let display = Arc::new(MemoryDisplay {
+        buffers: RefCell::new(vec![vec![0; row_bytes * SIZE.height as usize]]),
+        initialized: RefCell::new(vec![false]),
+        index: Cell::new(0),
+        format: drm::buffer::DrmFourcc::Xrgb8888,
+        slow_memory: false,
+        full_repaint: Cell::new(true),
+    });
+    let renderer = SoftwareRendererAdapter {
+        renderer: SoftwareRenderer::new(),
+        display: display.clone(),
+        presenter: display.clone(),
+        size: SIZE,
+        shadow: None,
+    };
+    let adapter = FullscreenWindowAdapter::new(Box::new(renderer), rotation).unwrap();
+    i_slint_core::platform::set_platform(Box::new(MemoryPlatform { adapter: adapter.clone() }))
+        .unwrap();
+    let scene = DotScene::new().unwrap();
+    scene.show().unwrap();
+    adapter.clone().render_if_needed().unwrap();
+    let pixels = display.pixels();
+    let dots: Vec<_> = (0..SIZE.height as usize)
+        .flat_map(|y| (0..SIZE.width as usize).map(move |x| (x, y)))
+        .filter(|(x, y)| pixels[y * row_bytes + x * 4 + 1] > 200)
+        .collect();
+    let [(x, y)] = dots[..] else { panic!("one dot expected: {dots:?}") };
+    let (rotation, size) = adapter.input_geometry();
+    assert_eq!(rotation.derotate_input(x as f64, y as f64, size.width, size.height), (20., 7.));
+}
+
+#[test]
+fn touch_without_rotation() {
+    touch_arrives_at_the_dot(RenderingRotation::NoRotation);
+}
+
+#[test]
+fn touch_rotated_90() {
+    touch_arrives_at_the_dot(RenderingRotation::Rotate90);
+}
+
+#[test]
+fn touch_rotated_180() {
+    touch_arrives_at_the_dot(RenderingRotation::Rotate180);
+}
+
+#[test]
+fn touch_rotated_270() {
+    touch_arrives_at_the_dot(RenderingRotation::Rotate270);
+}

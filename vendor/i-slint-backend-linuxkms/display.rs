@@ -1,6 +1,8 @@
 // Copyright © SixtyFPS GmbH <info@slint.dev>
 // SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0
 
+// Changed by HAloha on 2026-12-31, see CHANGES-HALOHA.md.
+
 // cSpell: ignore gbmdisplay gbmdmabufdisplay swdisplay
 use i_slint_core::api::PhysicalSize;
 
@@ -129,9 +131,9 @@ impl RenderingRotation {
         }
     }
 
-    /// Test-only: de-rotate a physical input position into Slint's logical,
-    /// unrotated coordinate system. libinput has already scaled the axes to
-    /// the unrotated physical display size.
+    /// Turns a position on the unrotated screen, as libinput reports it for touches, into one in
+    /// the rotated window. Both are in physical pixels, and `width` and `height` are those of the
+    /// unrotated screen.
     pub fn derotate_input(&self, x: f64, y: f64, width: u32, height: u32) -> (f64, f64) {
         match self {
             RenderingRotation::NoRotation => (x, y),
@@ -140,16 +142,6 @@ impl RenderingRotation {
                 (width as f64 - 1.0 - x, height as f64 - 1.0 - y)
             }
             RenderingRotation::Rotate270 => (height as f64 - 1.0 - y, x),
-        }
-    }
-
-    /// Test-only: apply the same inverse rotation to relative pointer/scroll deltas.
-    pub fn derotate_delta(&self, dx: f64, dy: f64) -> (f64, f64) {
-        match self {
-            RenderingRotation::NoRotation => (dx, dy),
-            RenderingRotation::Rotate90 => (dy, -dx),
-            RenderingRotation::Rotate180 => (-dx, -dy),
-            RenderingRotation::Rotate270 => (-dy, dx),
         }
     }
 }

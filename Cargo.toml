@@ -65,6 +65,6 @@ strip = true
 [patch.crates-io]
 i-slint-backend-linuxkms = { path = "vendor/i-slint-backend-linuxkms" }
 
-# Test-only ARMv6 build: aws-lc-sys's no-assembly mode requires opt-level 0, s, or z.
+# Without assembler code, as in the package for ARMv6, this library only builds with 0, "s" or "z".
 [profile.release.package."aws-lc-sys"]
 opt-level = "s"
