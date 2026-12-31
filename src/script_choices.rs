@@ -113,7 +113,13 @@ pub(crate) fn registries(kind: &str, more: &Value) -> Vec<Source> {
         "area" => vec![Source::Areas, Source::Floors],
         "floor" => vec![Source::Floors],
         // They tell where an entity is.
-        "entity" => vec![Source::Places, Source::Devices, Source::Areas],
+        "entity" => {
+            let mut all = vec![Source::Places, Source::Devices, Source::Areas];
+            if filters(more).iter().any(|f| f["device"]["integration"].is_string()) {
+                all.push(Source::Integrations);
+            }
+            all
+        }
         "label" => vec![Source::Labels],
         "device" => {
             let mut all = vec![Source::Devices, Source::Areas];
@@ -246,13 +252,27 @@ pub(crate) struct Place<'s> {
 
 /// The entities that a target may have. `None` until they are known.
 pub(crate) fn reachable<'s>(store: &'s Store, filters: &[&Value]) -> Option<Vec<&'s Candidate>> {
-    let platforms: HashMap<&str, &Value> = if filters.iter().any(|f| !f["integration"].is_null()) {
-        entries(store, Source::Places).filter_map(|e| Some((e["ei"].as_str()?, &e["pl"]))).collect()
+    let by_device = filters.iter().any(|f| !f["device"].is_null());
+    let known: HashMap<&str, &Value> = if by_device || filters.iter().any(|f| !f["integration"].is_null()) {
+        entries(store, Source::Places).filter_map(|e| Some((e["ei"].as_str()?, e))).collect()
     } else {
         HashMap::new()
     };
+    let devices = by_device.then(|| {
+        let all: HashMap<&str, &Value> = entries(store, Source::Devices).filter_map(|d| Some((d["id"].as_str()?, d))).collect();
+        (Owned::new(store, Source::Places), all)
+    });
     let fits = |candidate: &Candidate| {
-        filters.is_empty() || filters.iter().any(|f| candidate.fits(f) && (f["integration"].is_null() || platforms.get(candidate.id.as_str()) == Some(&&f["integration"])))
+        let entry = known.get(candidate.id.as_str());
+        // An entity without a device fits no condition for devices.
+        let has_device = |wanted: &Value| {
+            let device = entry.and_then(|e| e["di"].as_str());
+            devices.as_ref().zip(device).is_some_and(|((owned, all), id)| all.get(id).is_some_and(|d| owned.fits(d, &[wanted])))
+        };
+        let one = |f: &&Value| {
+            candidate.fits(f) && (f["integration"].is_null() || entry.is_some_and(|e| e["pl"] == f["integration"])) && (f["device"].is_null() || has_device(&f["device"]))
+        };
+        filters.is_empty() || filters.iter().any(one)
     };
     Some(store.candidates.as_ref()?.iter().filter(|c| fits(c)).collect())
 }
@@ -372,6 +392,32 @@ mod tests {
         assert!(names(&store, bell.clone()).is_empty());
         store.apply_feed(Feed::Candidates { domains: vec![] }, &json!([{"entity_id": "event.c", "attributes": {"device_class": "doorbell"}}]), 0.0);
         assert_eq!(names(&store, bell), ["button"]);
+    }
+
+    #[test]
+    fn entities_are_filtered_by_unit_and_device() {
+        let mut store = Store::new("en");
+        let ids = |store: &Store, filter: Value| options(store, "entity", &json!({"filter": filter})).into_iter().map(|o| o.0).collect::<Vec<_>>();
+        let state = |id: &str, unit: Value| json!({"entity_id": id, "attributes": {"unit_of_measurement": unit}});
+        let states = json!([state("sensor.a", json!("W")), state("sensor.b", json!("kW")), state("sensor.c", json!("°C")), state("light.d", Value::Null)]);
+        store.apply_feed(Feed::Candidates { domains: vec![] }, &states, 0.0);
+        assert_eq!(ids(&store, json!({"unit_of_measurement": "W"})), ["sensor.a"]);
+        assert_eq!(ids(&store, json!([{"unit_of_measurement": ["W", "kW"]}, {"domain": "light"}])), ["light.d", "sensor.a", "sensor.b"]);
+        let hue = json!({"device": {"manufacturer": "Hue"}});
+        assert!(ids(&store, hue.clone()).is_empty(), "the devices are not known yet");
+        let entities = json!({"entities": [{"ei": "sensor.a", "di": "1", "pl": "hue"}, {"ei": "sensor.b", "di": "2", "pl": "zha"}, {"ei": "sensor.c", "pl": "hue"}, {"ei": "light.d", "di": "1", "pl": "other"}]});
+        store.apply_feed(Feed::Source(Source::Places), &Source::Places.needed(entities), 0.0);
+        let devices = json!([{"id": "1", "manufacturer": "Hue", "model": "x", "config_entries": ["e1"]}, {"id": "2", "manufacturer": "Hue", "model": "y", "config_entries": ["e2"]}]);
+        store.apply_feed(Feed::Source(Source::Devices), &Source::Devices.needed(devices), 0.0);
+        store.apply_feed(Feed::Source(Source::Integrations), &json!([{"entry_id": "e1", "domain": "bridge"}]), 0.0);
+        assert_eq!(ids(&store, hue), ["light.d", "sensor.a", "sensor.b"]);
+        assert_eq!(ids(&store, json!({"device": {}})), ["light.d", "sensor.a", "sensor.b"]);
+        assert_eq!(ids(&store, json!({"domain": "sensor", "device": {"manufacturer": "Hue", "model": "x"}})), ["sensor.a"]);
+        // The integration of the device, not that of the entity.
+        assert_eq!(ids(&store, json!({"device": {"integration": "bridge"}})), ["light.d", "sensor.a"]);
+        assert_eq!(ids(&store, json!({"integration": "hue", "device": {"integration": "bridge"}})), ["sensor.a"]);
+        let needs = |filter: Value| registries("entity", &json!({"filter": filter})).contains(&Source::Integrations);
+        assert_eq!([needs(json!([{"domain": "light"}, {"device": {"integration": "x"}}])), needs(json!({"device": {"model": "x"}, "integration": "x"}))], [true, false]);
     }
 
     #[test]

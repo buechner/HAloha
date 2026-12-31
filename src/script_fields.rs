@@ -88,15 +88,17 @@ pub struct Candidate {
     pub name: String,
     pub(crate) class: Option<String>,
     pub(crate) features: u64,
+    pub(crate) unit: Option<String>,
 }
 
 impl Candidate {
     /// Whether it is what a filter of a field asks for.
     pub(crate) fn fits(&self, filter: &Value) -> bool {
-        let (domains, classes) = (words(&filter["domain"]), words(&filter["device_class"]));
+        let (domains, classes, units) = (words(&filter["domain"]), words(&filter["device_class"]), words(&filter["unit_of_measurement"]));
         let features: Vec<u64> = list(&filter["supported_features"]).into_iter().filter_map(Value::as_u64).collect();
         (domains.is_empty() || domains.contains(&domain(&self.id)))
             && (classes.is_empty() || self.class.as_deref().is_some_and(|c| classes.contains(&c)))
+            && (units.is_empty() || self.unit.as_deref().is_some_and(|u| units.contains(&u)))
             && (features.is_empty() || features.iter().any(|f| self.features & f == *f))
     }
 }
@@ -114,6 +116,7 @@ pub fn candidates(list: &Value) -> Vec<Candidate> {
                 name: more["friendly_name"].as_str().unwrap_or(id).into(),
                 class: more["device_class"].as_str().map(str::to_string),
                 features: more["supported_features"].as_u64().unwrap_or(0),
+                unit: more["unit_of_measurement"].as_str().map(str::to_string),
             })
         })
         .collect();

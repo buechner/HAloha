@@ -142,8 +142,8 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Details window: settings, the map of a person, copying the presets of a timer to others, and
   websites with release notes. Cameras show moving pictures without sound or buttons, and values of attributes end after 200 lines.
   Scripts: fields for objects and other rare kinds cannot be filled in, pictures not uploaded, icons only found by
-  their English names, and entities listed for a target do not open their details. Fields for entities are not
-  filtered by unit or device. The details of the activity have no link to the trace of an automation
+  their English names, and entities listed for a target do not open their details. The details
+  of the activity have no link to the trace of an automation
 - Dashboards that Home Assistant generates in the browser: the overview of the home, its pages for lights, climate, security
   and maintenance, the energy dashboard, the older dashboard with all entities and the one with areas are shown. The map, dashboards with a web page,
   those of custom cards, and sections made for a single device or a filter of entities are not. New areas and devices
