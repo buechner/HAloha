@@ -335,17 +335,22 @@ legend.more Más
 loading_history Cargando historial de estado…
 loading_statistics Cargando estadísticas…
 lock Bloquear
+log.action_used Acción utilizada: {name}
 log.activated Activado
-log.by Por {name}
-log.by_automation Por automatización: {name}
-log.by_script Por script: {name}
-log.by_state Por cambio de estado: {name}
 log.command_sent Comando enviado
 log.detected Detectado
 log.devices_gone.o Un dispositivo usado por esta tarjeta ya no existe.
 log.devices_gone.x {count} dispositivos usados por esta tarjeta ya no existen.
 log.empty No se encontró actividad.
+log.event Evento
 log.event_detected Evento detectado
+log.failed No se pudo cargar la actividad
+log.from_event evento
+log.from_number estado numérico de
+log.from_pattern patrón de tiempo
+log.from_state estado de
+log.from_time hora
+log.happened Qué ha ocurrido
 log.manual_event Recibido evento manual
 log.no_cause No se registró ningún motivo para esta actividad.
 log.pressed Pulsado
@@ -356,11 +361,13 @@ log.scheduled Programado
 log.sent Enviado
 log.spoke Habló
 log.starting Inicio de Home Assistant
+log.state Estado
 log.stopping Detención de Home Assistant
+log.time Tiempo
+log.title Detalles de la actividad
 log.transcribed Transcrito
 log.triggered Disparado
 log.updated Actualizado
-log.via A través de {name}
 low bajo
 media.class.album Álbum
 media.class.app Aplicación
@@ -444,6 +451,15 @@ panel.todo Listas de tareas pendientes
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p.m.
 preparing Preparando
+preset.add Añadir ajuste preestablecido
+preset.delete ¿Eliminar ajuste preestablecido?
+preset.delete_text Este ajuste preestablecido se eliminará permanentemente.
+preset.edit Editar ajuste preestablecido
+preset.edit_mode Editar ajustes preestablecidos
+preset.exit Salir del modo de edición
+preset.remove_all Eliminar todos los ajustes preestablecidos
+preset.remove_all_text ¿Quieres eliminar todos los ajustes preestablecidos de este temporizador?
+preset.save Guardar
 presets Ajustes preestablecidos
 press Presionar
 range {d:1} de {B:1} de {y:1} – {d:2} de {B:2} de {y:2}

@@ -310,16 +310,21 @@ legend.more Thêm
 loading_history Đang tải lịch sử trạng thái…
 loading_statistics Đang tải số liệu thống kê…
 lock Khóa
+log.action_used Hành động đã sử dụng: {name}
 log.activated Đã kích hoạt
-log.by Bởi {name}
-log.by_automation Bởi tự động hóa: {name}
-log.by_script Bởi kịch bản: {name}
-log.by_state Theo sự thay đổi trạng thái: {name}
 log.command_sent Lệnh đã được gửi
 log.detected Đã phát hiện
 log.devices_gone.x {count} thiết bị được sử dụng bởi thẻ này hiện không còn tồn tại.
 log.empty Không tìm thấy hoạt động nào.
+log.event Sự kiện
 log.event_detected Sự kiện được phát hiện
+log.failed Không thể tải hoạt động
+log.from_event sự kiện
+log.from_number trạng thái số của
+log.from_pattern mẫu thời gian
+log.from_state trạng thái của
+log.from_time thời gian
+log.happened Chuyện gì đã xảy ra
 log.manual_event Nhận được sự kiện thủ công
 log.no_cause Không có nguyên nhân nào được ghi nhận cho hoạt động này.
 log.pressed Đã nhấn
@@ -330,11 +335,13 @@ log.scheduled Đã lên lịch
 log.sent Đã gửi
 log.spoke Đã nói
 log.starting Home Assistant đang khởi động
+log.state Trạng thái
 log.stopping Home Assistant đang dừng lại
+log.time Thời gian
+log.title Chi tiết hoạt động
 log.transcribed Đã phiên âm
 log.triggered Kích hoạt
 log.updated Đã cập nhật
-log.via Thông qua {name}
 low thấp
 media.auto Tự động
 media.class.app Ứng dụng
@@ -420,6 +427,15 @@ panel.todo Danh sách việc cần làm
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm CH
 preparing Đang chuẩn bị
+preset.add Thêm cài đặt sẵn
+preset.delete Xóa cài đặt sẵn?
+preset.delete_text Cài đặt sẵn này sẽ bị xóa vĩnh viễn.
+preset.edit Chỉnh sửa cài đặt sẵn
+preset.edit_mode Chỉnh sửa cài đặt sẵn
+preset.exit Thoát chế độ chỉnh sửa
+preset.remove_all Xóa tất cả các cài đặt sẵn
+preset.remove_all_text Bạn có muốn xóa tất cả các cài đặt sẵn cho bộ đếm giờ này không?
+preset.save Lưu
 presets Cài sẵn
 press Nhấn
 range {d:1} {B1:1}, {y:1} – {d:2} {B1:2}, {y:2}

@@ -368,18 +368,23 @@ legend.more Više
 loading_history Učitavanje istorije stanja...
 loading_statistics Učitavanje statistike...
 lock Zaključaj
+log.action_used Pokrenuta akcija: {name}
 log.activated Aktivirao
-log.by Od strane {name}
-log.by_automation Automatizacijom: {name}
-log.by_script Skriptom: {name}
-log.by_state Promenom stanja: {name}
 log.command_sent Poslao komandu
 log.detected Detektovao
 log.devices_gone.f {count} uređaja koje ova kartica koristi više ne postoje.
 log.devices_gone.o Uređaj koji ova kartica koristi više ne postoji.
 log.devices_gone.x {count} uređaja koje ova kartica koristi više ne postoje.
 log.empty Nema zabeleženih aktivnosti.
+log.event Događaj
 log.event_detected Detektovan događaj
+log.failed Nije moguće učitati aktivnost
+log.from_event događaj
+log.from_number numerička vrednost za
+log.from_pattern vremenski obrazac
+log.from_state stanje za
+log.from_time vreme
+log.happened Šta se desilo
 log.manual_event Sistemski događaj primljen
 log.no_cause Nepoznat uzrok aktivnosti.
 log.pressed Pritisnuto
@@ -390,11 +395,13 @@ log.scheduled Zakazano
 log.sent Poslao
 log.spoke Izgovorio
 log.starting Home Assistant se pokreće
+log.state Stanje
 log.stopping Home Assistant se gasi
+log.time Vreme
+log.title Detalji aktivnosti
 log.transcribed Transkribovao
 log.triggered Pokrenuto
 log.updated Ažurirao
-log.via Putem {name}
 low nizak
 media.auto Automatski
 media.class.app Aplikacija
@@ -481,6 +488,15 @@ panel.todo Lista obaveza
 plural xofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxx
 pm PM
 preparing Pripremanje
+preset.add Dodaj vrednost tajmera
+preset.delete Brisanje vrednosti tajmera
+preset.delete_text Ova vrednost tajmera će biti trajno obrisana.
+preset.edit Uredi vrednost tajmera
+preset.edit_mode Uredi vrednosti tajmera
+preset.exit Izađi iz režima uređivanja
+preset.remove_all Resetovanje vrednosti tajmera
+preset.remove_all_text Da li želite da resetujete sve vrednosti za ovaj tajmer?
+preset.save Sačuvaj
 presets Vrednosti tajmera
 press Pritisni
 range {dd:1}. {B:1} {y:1}. – {dd:2}. {B:2} {y:2}.

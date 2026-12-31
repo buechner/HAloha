@@ -335,17 +335,22 @@ legend.more Mer
 loading_history Laster statushistorikk…
 loading_statistics Laster inn statistikk…
 lock Lås
+log.action_used Handling brukt: {name}
 log.activated Aktivert
-log.by Av {name}
-log.by_automation Av automasjon: {name}
-log.by_script Av skript: {name}
-log.by_state Av tilstandsendring: {name}
 log.command_sent Kommando sendt
 log.detected Oppdaget
 log.devices_gone.o En enhet som brukes av dette kortet finnes ikke lenger.
 log.devices_gone.x {count} Enheter som brukes av dette kortet finnes ikke lenger.
 log.empty Ingen aktivitet funnet.
+log.event Hendelse
 log.event_detected Hendelse oppdaget
+log.failed Kunne ikke laste inn aktiviteten
+log.from_event hendelse
+log.from_number numerisk tilstand for
+log.from_pattern tidsmønster
+log.from_state tilstand til
+log.from_time tid
+log.happened Hva skjedde
 log.manual_event Manuell hendelse mottatt
 log.no_cause Ingen årsak ble registrert for denne aktiviteten.
 log.pressed Trykket
@@ -356,7 +361,10 @@ log.scheduled Planlagt
 log.sent Sendt
 log.spoke Uttalte
 log.starting Home Assistant starter
+log.state Tilstand
 log.stopping Home Assistant stopper
+log.time Tid
+log.title Aktivitetsdetaljer
 log.transcribed Transkribert
 log.triggered Utløst
 log.updated Oppdatert
@@ -438,6 +446,15 @@ panel.todo Gjøremålslister
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p.m.
 preparing Forbereder
+preset.add Legg til forhåndsinnstilling
+preset.delete Slette forhåndsinnstillingen?
+preset.delete_text Denne forhåndsinnstillingen vil bli slettet permanent.
+preset.edit Rediger forhåndsinnstilling
+preset.edit_mode Rediger forhåndsinnstillinger
+preset.exit Avslutt redigeringsmodus
+preset.remove_all Fjern alle forhåndsinnstillinger
+preset.remove_all_text Vil du fjerne alle forhåndsinnstillingene for denne tidtakeren?
+preset.save Lagre
 presets Forhåndsinnstillinger
 press trykk
 range {d:1}. {B1:1} {y:1}–{d:2}. {B1:2} {y:2}

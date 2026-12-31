@@ -332,17 +332,22 @@ legend.more Lisää
 loading_history Ladataan tilahistoriaa…
 loading_statistics Ladataan tilastoja…
 lock Lukitse
+log.action_used Käytetty toiminto: {name}
 log.activated Aktivoitu
-log.by {name}:n mukaan
-log.by_automation Automaation mukaan: {name}
-log.by_script Skriptin mukaan: {name}
-log.by_state Tilamuutoksen mukaan: {name}
 log.command_sent Komento lähetetty
 log.detected Havaittu
 log.devices_gone.o Tämän kortin käyttämä laite ei ole enää olemassa.
 log.devices_gone.x {count}Tämän kortin käyttämät laitteet eivät ole enää olemassa.
 log.empty Mitään aktiviteetteja ei löytynyt.
+log.event Tapahtuma
 log.event_detected Tapahtuma havaittu
+log.failed Aktiviteetteja ei voitu ladata
+log.from_event tapahtuma
+log.from_number numeerinen tila
+log.from_pattern aikakuvio
+log.from_state tila
+log.from_time aika
+log.happened Mitä tapahtui
 log.manual_event Manuaalinen tapahtuma vastaanotettu
 log.no_cause Tälle toiminnalle ei kirjattu syytä.
 log.pressed Painettu
@@ -353,11 +358,13 @@ log.scheduled Ajastettu
 log.sent Lähetetty
 log.spoke Puhui
 log.starting Home Assistant käynnistyy
+log.state Tila
 log.stopping Home Assistant pysähtyy
+log.time Aika
+log.title Toiminnan tiedot
 log.transcribed Transkriptoitu
 log.triggered Laukaistu
 log.updated Päivitetty
-log.via {name}:n kautta
 low matala
 media.auto Automaattinen
 media.class.album Albumi
@@ -439,6 +446,15 @@ panel.states Yleisnäkymä
 panel.todo Tehtävälistat
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm ip.
+preset.add Lisää esiasetus
+preset.delete Poistetaanko esiasetus?
+preset.delete_text Tämä esiasetus poistetaan pysyvästi.
+preset.edit Muokkaa esiasetusta
+preset.edit_mode Muokkaa esiasetuksia
+preset.exit Poistu muokkaustilasta
+preset.remove_all Poista kaikki esiasetukset
+preset.remove_all_text Haluatko poistaa kaikki tämän ajastimen esiasetukset?
+preset.save Tallenna
 presets Esiasetukset
 press Paina
 range {d:1}.{m:1}.{y:1}–{d:2}.{m:2}.{y:2}

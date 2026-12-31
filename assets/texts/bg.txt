@@ -302,14 +302,18 @@ legend.more Повече
 loading_history Зареждане на история за състоянието…
 loading_statistics Статистиката се зарежда …
 lock Заключване
-log.by_automation От автоматизация: {name}
-log.by_script От скрипт: {name}
 log.devices_gone.o Устройство използвано от тази карта вече не съществува.
 log.devices_gone.x {count} устройства използвани от тази карта вече не съществуват.
 log.empty Не е намерена дейност.
+log.event Събитие
+log.failed Не може да се зареди активността
+log.happened Какво се случи
 log.manual_event Ръчно събитие
 log.no_cause Не е регистрирана причина за тази дейност.
 log.pressed Натиснат
+log.state Състояние
+log.time Време
+log.title Подробности за дейността
 low ниско
 media.auto Автоматично
 media.class.album Албум
@@ -392,6 +396,12 @@ panel.todo Списъци със задачи
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm pm
 preparing Подготовка
+preset.add Добави предефинирана настройка
+preset.delete Да бъде ли изтрита предефинираната настройка?
+preset.delete_text Тази предефинирана настройка ще бъде окончателно изтрита.
+preset.edit Редактирай предефинирана настройка
+preset.exit Изход от режима на редактиране
+preset.save Запазване
 press Натиснете
 range {d:1}.{mm:1}.{y:1} г. – {d:2}.{mm:2}.{y:2} г.
 range.month {d:1}.{mm:1} – {d:2}.{mm:2}.{y:2} г.

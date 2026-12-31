@@ -340,17 +340,22 @@ legend.more Daha fazla
 loading_history Durum geçmişi yükleniyor…
 loading_statistics İstatistikler yükleniyor…
 lock Kilitle
+log.action_used Kullanılan eylem: {name}
 log.activated Aktifleştirildi
-log.by İle {name}
-log.by_automation Otomasyon yoluyla: {name}
-log.by_script Komut dosyası ile: {name}
-log.by_state Durum değişikliğine göre: {name}
 log.command_sent Komut gönderildi
 log.detected Algılandı
 log.devices_gone.o Bu kart tarafından kullanılan cihaz artık mevcut değil.
 log.devices_gone.x {count} Bu kart tarafından kullanılan cihazlar artık mevcut değil.
 log.empty Hiçbir aktivite bulunamadı.
+log.event Olay
 log.event_detected Olay algılandı
+log.failed Günlük defteri girdisi alma sırasında hata oluştu
+log.from_event olay
+log.from_number sayısal durumu
+log.from_pattern zaman modeli
+log.from_state durumu
+log.from_time zaman
+log.happened Ne oldu?
 log.manual_event Manuel olay alındı
 log.no_cause Bu faaliyetin nedeni kaydedilmemiştir.
 log.pressed Basıldı
@@ -361,11 +366,13 @@ log.scheduled Planlanmış
 log.sent Gönderildi
 log.spoke Konuştu
 log.starting Home Assistant başlatılıyor
+log.state Durum
 log.stopping Home Assistant durduruluyor
+log.time Zaman
+log.title Aktivite detayları
 log.transcribed Yazıya döküldü
 log.triggered Tetiklendi
 log.updated Güncellendi
-log.via Aracılığıyla {name}
 low düşük
 media.auto Otomatik
 media.class.album Albüm
@@ -450,6 +457,15 @@ panel.todo Yapılacaklar listeleri
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm ÖS
 preparing Hazırlanıyor
+preset.add Ön ayar ekle
+preset.delete Ön ayarı silmek ister misiniz?
+preset.delete_text Bu ön ayar kalıcı olarak silinecektir.
+preset.edit Ön ayarı düzenle
+preset.edit_mode Ön ayarları düzenle
+preset.exit Düzenleme modundan çık
+preset.remove_all Tüm ön ayarları kaldır
+preset.remove_all_text Bu zamanlayıcı için tüm ön ayarları kaldırmak ister misiniz?
+preset.save Kaydet
 presets Ön Ayarlar
 press Basınız
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}

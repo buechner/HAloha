@@ -328,17 +328,22 @@ legend.more Plus
 loading_history Chargement de l'historique des états…
 loading_statistics Chargement des statistiques…
 lock Verrouiller
+log.action_used Action utilisée : {name}
 log.activated Activé
-log.by Par {name}
-log.by_automation Par l'automatisation : {name}
-log.by_script Par le script : {name}
-log.by_state Par le changement d'état : {name}
 log.command_sent Commande envoyée
 log.detected Détecté
 log.devices_gone.o Un appareil utilisé par cette carte n'existe plus.
 log.devices_gone.x {count} appareils utilisés par cette carte n'existent plus.
 log.empty Aucune activité trouvée.
+log.event Événement
 log.event_detected Événement détecté
+log.failed Impossible de charger l'activité
+log.from_event événement
+log.from_number état numérique de
+log.from_pattern modèle de temps
+log.from_state état de
+log.from_time heure
+log.happened Ce qu'il s'est passé
 log.manual_event Événement manuel reçu
 log.no_cause Aucune cause n'a été enregistrée pour cette activité.
 log.pressed Appuyé
@@ -349,7 +354,10 @@ log.scheduled Programmé
 log.sent Envoyé
 log.spoke Parlé
 log.starting Démarrage de Home Assistant
+log.state État
 log.stopping Arrêt de Home Assistant
+log.time Heure
+log.title Détails de l'activité
 log.transcribed Transcrit
 log.triggered Déclenchée
 log.updated Mis à jour
@@ -431,6 +439,15 @@ panel.todo Listes de tâches
 plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Préparation
+preset.add Ajouter un préréglage
+preset.delete Supprimer le préréglage ?
+preset.delete_text Ce préréglage sera supprimé définitivement.
+preset.edit Modifier le préréglage
+preset.edit_mode Editer les préréglages
+preset.exit Quitter le mode d'édition
+preset.remove_all Supprimer tous les préréglages
+preset.remove_all_text Voulez vous supprimer tous les préréglages pour ce minuteur ?
+preset.save Enregistrer
 presets Préréglages
 press Appuyer
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}

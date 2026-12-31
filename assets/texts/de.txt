@@ -339,17 +339,22 @@ legend.more Mehr
 loading_history Zustandsverlauf wird geladen …
 loading_statistics Statistiken werden geladen …
 lock Verriegeln
+log.action_used Verwendete Aktion: {name}
 log.activated Aktiviert
-log.by Durch {name}
-log.by_automation Durch Automation: {name}
-log.by_script Durch Skript: {name}
-log.by_state Durch Zustandsänderung: {name}
 log.command_sent Befehl gesendet
 log.detected Erkannt
 log.devices_gone.o Ein von dieser Karte verwendetes Gerät existiert nicht mehr.
 log.devices_gone.x {count} von dieser Karte verwendete Geräte existieren nicht mehr.
 log.empty Keine Aktivität gefunden.
+log.event Ereignis
 log.event_detected Ereignis erkannt
+log.failed Aktivität konnte nicht geladen werden
+log.from_event Ereignis
+log.from_number numerischer Zustand von
+log.from_pattern Zeitschema
+log.from_state Zustand von
+log.from_time Uhrzeit
+log.happened Was ist passiert
 log.manual_event Manuelles Ereignis empfangen
 log.no_cause Für diese Aktivität wurde kein Grund festgehalten.
 log.no_target Diese Karte hat keine Entitäten
@@ -362,11 +367,13 @@ log.scheduled Geplant
 log.sent Gesendet
 log.spoke Gesprochen
 log.starting Home Assistant wird gestartet
+log.state Zustand
 log.stopping Home Assistant wird gestoppt
+log.time Uhrzeit
+log.title Aktivitätsdetails
 log.transcribed Transkribiert
 log.triggered Ausgelöst
 log.updated Aktualisiert
-log.via Über {name}
 low niedrig
 media.auto Automatisch
 media.class.artist Interpret
@@ -455,6 +462,15 @@ panel.todo To-do-Listen
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Wird vorbereitet
+preset.add Voreinstellung hinzufügen
+preset.delete Voreinstellung löschen?
+preset.delete_text Diese Voreinstellung wird endgültig gelöscht.
+preset.edit Voreinstellung bearbeiten
+preset.edit_mode Voreinstellungen bearbeiten
+preset.exit Bearbeitungsmodus beenden
+preset.remove_all Alle Voreinstellungen entfernen
+preset.remove_all_text Möchtest du alle Voreinstellungen für diesen Timer entfernen?
+preset.save Speichern
 presets Voreinstellungen
 press Drücken
 range {d:1}. {B1:1} {y:1} – {d:2}. {B1:2} {y:2}

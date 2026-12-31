@@ -19,9 +19,13 @@ fn shows_the_history_in_the_details() {
     let config: Config = toml::from_str("[home_assistant]\nurl = \"http://localhost\"\n").unwrap();
     let asked = Rc::new(RefCell::new(vec![]));
     let seen = asked.clone();
+    let questions = Rc::new(RefCell::new(vec![]));
+    let tickets = questions.clone();
     let app: Shared = app::start(&window, &config.display, move |command| {
-        if let Command::Feeds(feeds) = command {
-            seen.borrow_mut().push(feeds);
+        match command {
+            Command::Feeds(feeds) => seen.borrow_mut().push(feeds),
+            Command::Ask { ticket, .. } => tickets.borrow_mut().push(ticket),
+            _ => {}
         }
     });
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs_f64();
@@ -101,12 +105,21 @@ fn shows_the_history_in_the_details() {
     let dialog = (480.0 - (64.0 + window.get_details_height()).min(480.0 - 16.0)) / 2.0;
     headless.tap(250.0, dialog.min(40.0) + 64.0 + y + 20.0);
     headless.update();
-    assert!(window.get_event_open());
-    let event_window = window.get_event();
-    assert_eq!(event_window.title, "On");
-    assert!(event_window.lines.ends_with("By automation: Night\nBy Ada"), "{}", event_window.lines);
+    assert!(window.get_sheet_open());
+    // Without the first answers, it is still loading.
+    let texts = || window.get_sheet_items().iter().flat_map(|i| i.labels.iter().filter(|l| !l.icon).map(|l| l.text.to_string()).collect::<Vec<_>>()).collect::<Vec<_>>();
+    assert_eq!(window.get_sheet_title(), "Activity details");
+    assert!(texts().contains(&"Loading…".to_string()));
+    for ticket in questions.take() {
+        handle(Event::Answer { ticket, result: Ok(json!([])) });
+    }
+    app.borrow_mut().refresh();
+    headless.update();
+    let shown = texts();
+    let [ada, night] = ["Ada", "Night"].map(|name| shown.iter().position(|t| t == name).unwrap());
+    assert!(ada < night, "{shown:?}");
     window.invoke_close_event();
-    assert!(!window.get_event_open() && window.get_details_open());
+    assert!(!window.get_sheet_open() && window.get_details_open());
     window.invoke_show_page(0);
     assert_eq!(asked.take(), [vec![]]);
     // What arrives late is not kept.

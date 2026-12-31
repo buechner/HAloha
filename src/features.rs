@@ -92,6 +92,8 @@ pub enum Press {
     NewTimer(String),
     /// Closes that window, after sending something.
     Done(Option<Command>),
+    /// Changes the presets of a timer.
+    Presets(String, crate::timer_presets::Change),
     /// Shows a text for a while.
     Note(&'static str),
     /// The same for a text that is made up.

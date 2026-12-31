@@ -337,17 +337,22 @@ legend.more Più
 loading_history Caricamento storico…
 loading_statistics Caricamento delle statistiche…
 lock Blocca
+log.action_used Azione utilizzata: {name}
 log.activated Attivato
-log.by Da {name}
-log.by_automation Dall'automazione: {name}
-log.by_script Dallo script: {name}
-log.by_state Dal cambiamento di stato: {name}
 log.command_sent Comando inviato
 log.detected Rilevato
 log.devices_gone.o Un dispositivo utilizzato da questa scheda non esiste più.
 log.devices_gone.x {count} dispositivi utilizzati da questa scheda non esistono più.
 log.empty Nessuna attività trovata.
+log.event Evento
 log.event_detected Evento rilevato
+log.failed Impossibile caricare l'attività
+log.from_event evento
+log.from_number stato numerico di
+log.from_pattern schema temporale
+log.from_state stato di
+log.from_time tempo
+log.happened Cosa è successo
 log.manual_event Ricevuto evento manuale
 log.no_cause Non è stata registrata alcuna causa per questa attività.
 log.pressed Premuto
@@ -358,7 +363,10 @@ log.scheduled Pianificata
 log.sent Inviato
 log.spoke Parlato
 log.starting Home Assistant si sta avviando
+log.state Stato
 log.stopping Home Assistant si sta arrestando
+log.time Orario
+log.title Dettagli attività
 log.transcribed Trascritto
 log.triggered Attivato
 log.updated Aggiornato
@@ -442,6 +450,15 @@ panel.todo Liste di attività
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Preparazione
+preset.add Aggiungi preimpostazione
+preset.delete Eliminare la preimpostazione?
+preset.delete_text Questa preimpostazione sarà cancellata definitivamente
+preset.edit Modifica preimpostazione
+preset.edit_mode Modifica preimpostazioni
+preset.exit Esci dalla modalità di modifica
+preset.remove_all Rimuovi tutte le preimpostazioni
+preset.remove_all_text Vuoi eliminare tutte le preimpostazioni per questo timer?
+preset.save Salva
 presets Preimpostazioni
 press Premi
 range {dd:1} {B:1} {y:1} – {dd:2} {B:2} {y:2}

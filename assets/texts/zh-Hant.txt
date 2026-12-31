@@ -309,16 +309,21 @@ legend.more 更多
 loading_history 正在載入狀態歷史…
 loading_statistics 正在載入統計資料…
 lock 上鎖
+log.action_used 執行操作：{name}
 log.activated 已啟動
-log.by 由 {name}
-log.by_automation 依自動化：{name}
-log.by_script 依腳本：{name}
-log.by_state 依狀態變更：{name}
 log.command_sent 命令已傳送
 log.detected 已偵測
 log.devices_gone.x {count} 個此面板使用的裝置已不存在。
 log.empty 找不到活動事件。
+log.event 事件
 log.event_detected 事件已檢測
+log.failed 無法載入活動
+log.from_event 事件
+log.from_number 數值狀態：
+log.from_pattern 時間模式
+log.from_state 狀態：
+log.from_time 時間
+log.happened 發生什麼事
 log.manual_event 收到手動事件
 log.no_cause 此次事件的原因未被記錄。
 log.pressed 已按下
@@ -329,11 +334,13 @@ log.scheduled 已排程
 log.sent 已傳送
 log.spoke 已說出
 log.starting Home Assistant 啟動中
+log.state 狀態
 log.stopping Home Assistant 停止中
+log.time 時間
+log.title 活動詳情
 log.transcribed 已轉錄
 log.triggered 已觸發
 log.updated 已更新
-log.via 透過 {name}
 low 調低
 media.auto 自動
 media.class.album 專輯
@@ -420,6 +427,15 @@ panel.todo 待辦事項列表
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm 下午
 preparing 準備中
+preset.add 新增預置
+preset.delete 刪除預置？
+preset.delete_text 此預置將永久刪除。
+preset.edit 編輯預置
+preset.edit_mode 編輯預置
+preset.exit 退出編輯模式
+preset.remove_all 移除所有預置。
+preset.remove_all_text 是否要移除此計時器的所有預置？
+preset.save 儲存
 presets 預置
 press 按下
 range {y:1}/{m:1}/{d:1}至{y:2}/{m:2}/{d:2}

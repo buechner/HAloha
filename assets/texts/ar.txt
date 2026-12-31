@@ -477,10 +477,6 @@ loading_history جارٍ تحميل سجل الحالات…
 loading_statistics جارٍ تحميل الإحصاءات…
 lock قفل
 log.activated تم التفعيل
-log.by بواسطة {name}
-log.by_automation عن طريق الأتمتة: {name}
-log.by_script بواسطة نص برمجي: {name}
-log.by_state حسب تغير الحالة: {name}
 log.command_sent تم إرسال الأمر
 log.detected تم الكشف
 log.devices_gone.f {count} devices used by this card no longer exist.
@@ -491,6 +487,12 @@ log.devices_gone.x {count} devices used by this card no longer exist.
 log.devices_gone.z {count} devices used by this card no longer exist.
 log.empty لم يتم العثور على إدخالات في دفتر السجلات.
 log.event_detected تم رصد حدث
+log.failed تعذر تحميل السجل
+log.from_event حدث
+log.from_number الحالة الرقمية لـ
+log.from_pattern نمط زمني
+log.from_state حالة
+log.from_time الوقت
 log.manual_event تم استلام حدث يدوي
 log.pressed تم ضغطه
 log.ran تم تشغيله
@@ -504,7 +506,6 @@ log.stopping جاري ايقاف Home Assistant
 log.transcribed تم تحويله الى نص
 log.triggered تم التفعيل
 log.updated تم التحديث
-log.via عبر {name}
 low منخفض
 media.auto تلقائي
 media.class.album البوم
@@ -590,6 +591,8 @@ panel.states نظرة عامة
 panel.todo قوائم المهام
 plural zotffffffffmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmxxxffffffffmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
 pm م
+preset.exit الخروج من وضع التحرير
+preset.save حفظ
 press اضغط
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}

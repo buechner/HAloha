@@ -3,7 +3,7 @@
 //! Texts, order and sizes follow the Home Assistant frontend (Apache-2.0), see
 //! NOTICE.md.
 
-use crate::{EventDetails, Hit, Item, Label, Page, Picture, Shape, Stop};
+use crate::{Hit, Item, Label, Page, Picture, Shape, Stop};
 use crate::attributes::lines;
 use crate::canvas::{Align, Canvas, bar, fit, rgb, text_width};
 use crate::cards::{Builder, LINE};
@@ -38,7 +38,7 @@ const SMALL: f32 = 12.0;
 const CHEVRON: f32 = 32.0;
 const BADGE: f32 = 20.0;
 
-const AUTOMATION: Rgb = 0x03a9f4;
+pub(crate) const AUTOMATION: Rgb = 0x03a9f4;
 const INTEGRATION: Rgb = 0x009688;
 
 /// What caused an entry, apart from the user.
@@ -47,8 +47,8 @@ pub enum Cause {
     Automation(Named),
     Script(Named),
     State(Named),
-    /// An action of this domain.
-    Action(String),
+    /// An action of this domain, and its name.
+    Action(String, String),
     Scheduled,
     Starting,
     Stopping,
@@ -59,8 +59,10 @@ pub enum Cause {
 /// An entity, with the name that the logbook knows.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Named {
-    entity: Option<String>,
+    pub(crate) entity: Option<String>,
     name: Option<String>,
+    /// What it changed to.
+    pub(crate) state: Option<String>,
 }
 
 impl Named {
@@ -70,8 +72,50 @@ impl Named {
     }
 }
 
+impl Cause {
+    /// Whether an automation or script was in between.
+    pub(crate) fn is_run(&self) -> bool {
+        matches!(self, Cause::Automation(_) | Cause::Script(_))
+    }
+
+    pub(crate) fn entity(&self) -> Option<&String> {
+        match self {
+            Cause::Automation(named) | Cause::Script(named) | Cause::State(named) => named.entity.as_ref(),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn name(&self, store: &Store) -> String {
+        match self {
+            Cause::Automation(named) | Cause::Script(named) => named.show(store),
+            Cause::State(named) if named.entity.is_none() && named.name.is_none() => format::text(store, "more.state").into(),
+            Cause::State(named) => named.show(store),
+            Cause::Action(domain, _) => {
+                let title = store.translations.get(&format!("component.{domain}.title"));
+                title.cloned().unwrap_or_else(|| capital(&domain.replace('_', " ")))
+            }
+            Cause::Scheduled => format::text(store, "log.scheduled").into(),
+            Cause::Starting => format::text(store, "log.starting").into(),
+            Cause::Stopping => format::text(store, "log.stopping").into(),
+            Cause::Event => format::text(store, "log.manual_event").into(),
+            Cause::Integration(name) => name.clone(),
+        }
+    }
+
+    pub(crate) fn icon(&self) -> &'static str {
+        match self {
+            Cause::Automation(_) => "mdi:robot",
+            Cause::Script(_) => "mdi:script-text",
+            Cause::State(_) => "mdi:state-machine",
+            Cause::Scheduled => "mdi:clock-outline",
+            Cause::Starting | Cause::Stopping => "mdi:home-assistant",
+            Cause::Action(..) | Cause::Event | Cause::Integration(_) => "mdi:puzzle",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
-enum What {
+pub(crate) enum What {
     /// The entity got this state. Events also have a type.
     State(String, Option<String>),
     /// An automation was triggered.
@@ -86,12 +130,16 @@ pub struct Entry {
     pub at: f64,
     pub entity: String,
     /// What Home Assistant called it at that time.
-    name: Option<String>,
-    what: What,
+    pub(crate) name: Option<String>,
+    pub(crate) what: What,
     /// Written by an automation or script.
-    run: bool,
-    user: Option<String>,
-    cause: Option<Cause>,
+    pub(crate) run: bool,
+    pub(crate) user: Option<String>,
+    pub(crate) cause: Option<Cause>,
+    /// Shared by all that followed from the same start. Often only what was run has it.
+    pub(crate) context: Option<Box<str>>,
+    /// The English description of what triggered the run that caused this.
+    pub(crate) source: Option<Box<str>>,
 }
 
 /// Reads the English description of a trigger.
@@ -100,7 +148,7 @@ fn trigger(source: &str) -> Option<Cause> {
         let rest = rest.trim();
         let valid = |part: &str| !part.is_empty() && part.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
         let known = rest.split_once('.').is_some_and(|(domain, name)| valid(domain) && valid(name));
-        Some(Cause::State(Named { entity: known.then(|| rest.to_string()), name: None }))
+        Some(Cause::State(Named { entity: known.then(|| rest.to_string()), name: None, state: None }))
     };
     if let Some(rest) = source.strip_prefix("numeric state of").or_else(|| source.strip_prefix("state of")) {
         return entity(rest);
@@ -115,7 +163,7 @@ fn trigger(source: &str) -> Option<Cause> {
 }
 
 impl Entry {
-    fn parse(raw: &Value) -> Option<Self> {
+    pub(crate) fn parse(raw: &Value) -> Option<Self> {
         let text = |key: &str| raw[key].as_str().filter(|t| !t.is_empty()).map(str::to_string);
         let of = raw["entity_id"].as_str().map(domain).or(raw["domain"].as_str()).unwrap_or("");
         let run = raw["state"].is_null() && matches!(raw["domain"].as_str(), Some("automation" | "script"));
@@ -132,21 +180,26 @@ impl Entry {
             }),
             (None, None) => What::Message(String::new()),
         };
-        let named = |name: &str| Named { entity: text("context_entity_id"), name: text(name) };
+        let named = |name: &str| Named { entity: text("context_entity_id"), name: text(name), state: text("context_state") };
         let cause = match raw["context_event_type"].as_str() {
             Some("automation_triggered") => Some(Cause::Automation(named("context_name"))),
             Some("script_started") => Some(Cause::Script(named("context_name"))),
-            Some("call_service") => text("context_domain").map(Cause::Action),
+            Some("call_service") => text("context_domain").map(|domain| Cause::Action(domain, text("context_service").unwrap_or_default())),
             _ => None,
         };
         let changed = || (text("context_state").is_some() && text("context_entity_id").is_some()).then(|| Cause::State(named("context_entity_id_name")));
         let triggered = || if run && !context { trigger(raw["source"].as_str()?) } else { None };
         let cause = cause.or_else(changed).or_else(triggered).or_else(|| text("context_name").map(Cause::Integration));
-        Some(Entry { at: raw["when"].as_f64()?, entity: text("entity_id").unwrap_or_default(), name: text("name"), what, run, user: text("context_user_id"), cause })
+        Some(Entry { at: raw["when"].as_f64()?, entity: text("entity_id").unwrap_or_default(), name: text("name"), what, run, user: text("context_user_id"), cause, context: text("context_id").map(Into::into), source: text("context_source").map(Into::into) })
+    }
+
+    /// Whether both are the same, although one of them may not know its cause.
+    pub(crate) fn is(&self, other: &Entry) -> bool {
+        self.at == other.at && self.entity == other.entity && self.what == other.what && self.name == other.name
     }
 
     /// What the row shows.
-    fn text(&self, store: &Store, entity: &Entity) -> String {
+    pub(crate) fn text(&self, store: &Store, entity: &Entity) -> String {
         match &self.what {
             What::Triggered => format::text(store, "log.triggered").to_string(),
             What::Ran => format::text(store, "log.ran").to_string(),
@@ -189,65 +242,40 @@ impl Entry {
         }
     }
 
-    fn user<'s>(&self, store: &'s Store) -> Option<&'s String> {
+    pub(crate) fn user<'s>(&self, store: &'s Store) -> Option<&'s String> {
         store.people.get(self.user.as_ref()?)
     }
 
     /// The user, unless an automation or script was in between.
     fn row_user<'s>(&self, store: &'s Store) -> Option<&'s String> {
-        let run = matches!(self.cause, Some(Cause::Automation(_) | Cause::Script(_)));
+        let run = self.cause.as_ref().is_some_and(Cause::is_run);
         self.user(store).filter(|_| !run)
-    }
-
-    /// Who or what caused it, in words.
-    fn causes(&self, store: &Store) -> Vec<String> {
-        let by = |key: &'static str, name: &str| format::text(store, key).replace("{name}", name);
-        let user = self.user(store);
-        let cause = self.cause.as_ref().and_then(|cause| {
-            Some(match cause {
-                Cause::Automation(named) => by("log.by_automation", &named.show(store)),
-                Cause::Script(named) => by("log.by_script", &named.show(store)),
-                Cause::State(named) if named.entity.is_none() && named.name.is_none() => {
-                    by("log.by_state", format::text(store, "more.state"))
-                }
-                Cause::State(named) => by("log.by_state", &named.show(store)),
-                Cause::Action(_) if user.is_some() => return None,
-                Cause::Action(domain) => {
-                    let title = store.translations.get(&format!("component.{domain}.title"));
-                    by("log.via", &title.cloned().unwrap_or_else(|| capital(&domain.replace('_', " "))))
-                }
-                Cause::Scheduled => format::text(store, "log.scheduled").into(),
-                Cause::Starting => format::text(store, "log.starting").into(),
-                Cause::Stopping => format::text(store, "log.stopping").into(),
-                Cause::Event => by("log.via", format::text(store, "log.manual_event")),
-                Cause::Integration(name) => by("log.via", name),
-            })
-        });
-        cause.into_iter().chain(user.map(|name| by("log.by", name))).collect()
-    }
-
-    fn icon(&self) -> Option<&'static str> {
-        Some(match self.cause.as_ref()? {
-            Cause::Automation(_) => "mdi:robot",
-            Cause::Script(_) => "mdi:script-text",
-            Cause::State(_) => "mdi:state-machine",
-            Cause::Scheduled => "mdi:clock-outline",
-            Cause::Starting | Cause::Stopping => "mdi:home-assistant",
-            Cause::Action(_) | Cause::Event | Cause::Integration(_) => "mdi:puzzle",
-        })
     }
 }
 
-fn capital(text: &str) -> String {
+pub(crate) fn capital(text: &str) -> String {
     let mut letters = text.chars();
     letters.next().map_or_else(String::new, |first| first.to_uppercase().chain(letters).collect())
+}
+
+/// What a picture is called, and the picture.
+pub(crate) type Face = (String, slint::Image);
+
+/// The picture of a user, or else the initials.
+pub(crate) fn badge_of(canvas: &mut Canvas, name: &str, face: Option<&Face>, (x, y): (f32, f32), size: f32) {
+    if let Some((name, picture)) = face {
+        canvas.face(name.clone(), picture.clone(), x, y, size);
+    } else {
+        canvas.fill(circle(x, y, size / 2.0), rgb(0xb3e5fc));
+        canvas.text(&initials(name), x, y, if size > BADGE { 14.0 } else { 9.0 }, rgb(0x212121), false, Align::Center);
+    }
 }
 
 fn initials(name: &str) -> String {
     name.split_whitespace().take(3).filter_map(|word| word.chars().next()).collect()
 }
 
-fn local(at: f64) -> DateTime<Local> {
+pub(crate) fn local(at: f64) -> DateTime<Local> {
     DateTime::from_timestamp_millis((at * 1000.0) as i64).unwrap_or_default().with_timezone(&Local)
 }
 
@@ -276,25 +304,6 @@ pub fn has_logbook(entity: &Entity) -> bool {
         "camera" | "configurator" | "counter" | "proximity" => false,
         "sensor" => !is_numeric(entity),
         _ => true,
-    }
-}
-
-/// The small window with all that is known about an entry.
-pub fn details(store: &Store, entity: &Entity, entry: &Entry, now: f64) -> EventDetails {
-    let mut lines = vec![format::exact_date_time(store, &local(entry.at))];
-    lines.extend(entry.causes(store));
-    if lines.len() == 1 {
-        lines.push(format::text(store, "log.no_cause").into());
-    }
-    EventDetails {
-        title: capital(&entry.text(store, entity)).into(),
-        mark: format::glyph("mdi:clock-outline").into(),
-        lines: lines.join("\n").into(),
-        calendar: format::name(entity, &Value::Null).into(),
-        changed: format::relative_time(store, entry.at, now).into(),
-        icon: format::icon(store, entity, &Value::Null).into(),
-        color: rgb(0x009ac7),
-        ..Default::default()
     }
 }
 
@@ -384,7 +393,8 @@ impl Builder<'_> {
         let right = edge - CHEVRON;
         let today = local(now).date_naive();
         let day = |entry: &Entry| local(entry.at).date_naive();
-        let faces = self.faces(entries);
+        let users = entries.iter().filter(|e| e.row_user(store).is_some()).filter_map(|e| e.user.as_deref()).collect();
+        let faces = self.faces(&users, BADGE);
         let mut days = vec![];
         let mut end = y;
         // The dot before, on the same day.
@@ -411,7 +421,7 @@ impl Builder<'_> {
             let least = if store.locale.half_days { 72.0 } else { 54.0 };
             let badge = right - text_width(&time, SMALL, false).max(least) - 8.0 - BADGE / 2.0;
             let user = entry.row_user(store);
-            let icon = entry.icon().filter(|_| user.is_none());
+            let icon = entry.cause.as_ref().filter(|_| user.is_none()).map(Cause::icon);
             // Where the texts beside time and badge end.
             let room = if user.is_some() || icon.is_some() { badge - BADGE / 2.0 } else { badge + BADGE / 2.0 + 8.0 } - 8.0 - left;
 
@@ -447,11 +457,9 @@ impl Builder<'_> {
             }
             canvas.text(&time, right, center, SMALL, palette.secondary, false, Align::Right);
             canvas.icon(&format::glyph(self.context.store.locale.forth()), edge - 12.0, end + (height - line) / 2.0, 24.0, palette.secondary);
-            if let Some((name, picture)) = user.and_then(|_| faces.get(entry.user.as_ref()?)) {
-                canvas.face(name.clone(), picture.clone(), badge, center, BADGE);
-            } else if let Some(name) = user {
-                canvas.fill(circle(badge, center, BADGE / 2.0), rgb(0xb3e5fc));
-                canvas.text(&initials(name), badge, center, 9.0, rgb(0x212121), false, Align::Center);
+            if let Some(name) = user {
+                let face = entry.user.as_ref().and_then(|user| faces.get(user));
+                badge_of(canvas, name, face, (badge, center), BADGE);
             } else if let Some(icon) = icon {
                 canvas.icon(&format::glyph(icon), badge, center, BADGE, palette.secondary);
             }
@@ -476,11 +484,10 @@ impl Builder<'_> {
         (end, days)
     }
 
-    /// The pictures of the users in a list that have a person with one, and what they are called.
+    /// The pictures of those users that have a person with one, and what they are called.
     /// Until they are there, and if they cannot be loaded, the list shows initials.
-    fn faces(&mut self, entries: &[&Rc<Entry>]) -> HashMap<String, (String, slint::Image)> {
+    pub(crate) fn faces(&mut self, users: &HashSet<&str>, size: f32) -> HashMap<String, Face> {
         let store = self.context.store;
-        let users: HashSet<&String> = entries.iter().filter(|e| e.row_user(store).is_some()).filter_map(|e| e.user.as_ref()).collect();
         if users.is_empty() {
             return HashMap::new();
         }
@@ -488,8 +495,8 @@ impl Builder<'_> {
         persons.sort_by(|a, b| a.id.cmp(&b.id));
         let mut faces = HashMap::new();
         for person in persons {
-            let Some(user) = person.attr_str("user_id").filter(|user| users.contains(&user.to_string()) && !faces.contains_key(*user)) else { continue };
-            if let Some(image) = self.portrait(person, &Value::Null, BADGE).and_then(Portrait::image) {
+            let Some(user) = person.attr_str("user_id").filter(|user| users.contains(user) && !faces.contains_key(*user)) else { continue };
+            if let Some(image) = self.portrait(person, &Value::Null, size).and_then(Portrait::image) {
                 let at = store.pictures.get(&person.id).map_or(0.0, |p| p.at);
                 faces.insert(user.to_string(), (format!("{} {at}", person.id), image));
             }
@@ -533,7 +540,7 @@ fn pages(item: &Item, height: f32) -> Vec<Page> {
     pages.collect()
 }
 
-fn circle(x: f32, y: f32, r: f32) -> String {
+pub(crate) fn circle(x: f32, y: f32, r: f32) -> String {
     format!("M {} {y} A {r} {r} 0 1 1 {} {y} A {r} {r} 0 1 1 {} {y} Z", x - r, x + r, x - r)
 }
 
@@ -562,7 +569,7 @@ mod tests {
 
     fn show(store: &Store, id: &str, raw: Value) -> (String, String) {
         let entry = entry(raw);
-        (capital(&entry.text(store, store.get(id).unwrap())), entry.causes(store).join("|"))
+        (capital(&entry.text(store, store.get(id).unwrap())), entry.cause.iter().map(|c| c.name(store)).chain(entry.user(store).cloned()).collect::<Vec<_>>().join("|"))
     }
 
     #[test]
@@ -576,18 +583,18 @@ mod tests {
         };
         assert_eq!(door(own("open wide", json!({}))), ("Open wide".into(), String::new()));
         let call = json!({"context_event_type": "call_service", "context_domain": "input_boolean", "context_user_id": "u1"});
-        assert_eq!(door(own("a", call.clone())).1, "By Ada Byron");
+        assert_eq!(door(own("a", call.clone())).1, "Input boolean|Ada Byron");
         let mut stranger = call;
         stranger["context_user_id"] = "u2".into();
-        assert_eq!(door(own("a", stranger)).1, "Via Input boolean");
+        assert_eq!(door(own("a", stranger)).1, "Input boolean");
         // The automation, although a user started it.
         let run = json!({"context_event_type": "automation_triggered", "context_name": "Night", "context_entity_id": "automation.n", "context_user_id": "u1"});
-        assert_eq!(door(own("a", run.clone())).1, "By automation: Night|By Ada Byron");
+        assert_eq!(door(own("a", run.clone())).1, "Night|Ada Byron");
         assert_eq!(entry(own("a", run)).row_user(&store), None);
         let change = json!({"context_state": "on", "context_entity_id": "sensor.word", "context_entity_id_name": "Other"});
-        assert_eq!(door(own("a", change)).1, "By state change: Word");
+        assert_eq!(door(own("a", change)).1, "Word");
         let message = json!({"domain": "binary_sensor", "entity_id": "binary_sensor.door", "message": "was checked because of sensor.word", "context_name": "Tool"});
-        assert_eq!(door(message), ("Was checked because of Word".into(), "Via Tool".into()));
+        assert_eq!(door(message), ("Was checked because of Word".into(), "Tool".into()));
     }
 
     #[test]
@@ -598,9 +605,9 @@ mod tests {
             show(&store, "sensor.word", raw)
         };
         for (source, cause) in [
-            ("state of sensor.word", "By state change: Word"), ("numeric state of sensor.other", "By state change: sensor.other"),
+            ("state of sensor.word", "Word"), ("numeric state of sensor.other", "sensor.other"), ("state of", "State"),
             ("time pattern", "Scheduled"), ("time", "Scheduled"), ("Home Assistant starting", "Home Assistant starting"),
-            ("event 'x'", "Via Manual event received"), ("something", ""),
+            ("event 'x'", "Manual event received"), ("something", ""),
         ] {
             assert_eq!(run(source), ("Triggered".into(), cause.into()));
         }

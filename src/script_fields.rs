@@ -421,6 +421,12 @@ pub(crate) fn new_timer(store: &Store) -> ([String; 3], String) {
     (parts, known("name").and_then(Value::as_str).unwrap_or("").to_string())
 }
 
+/// The same fields with this duration.
+pub(crate) fn with_duration(seconds: i64) -> Filled {
+    let duration = json!({"hours": seconds / 3600, "minutes": seconds / 60 % 60, "seconds": seconds % 60});
+    Filled { data: Some(Map::from_iter([("duration".to_string(), duration)])), ..Default::default() }
+}
+
 pub(crate) fn is_field(id: &str) -> bool {
     id.contains(FIELD)
 }

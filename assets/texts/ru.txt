@@ -370,18 +370,23 @@ legend.more Больше
 loading_history Загрузка истории…
 loading_statistics Загрузка статистики…
 lock Заблокировать
+log.action_used Использованное действие: {name}
 log.activated Активировано
-log.by Пользователем {name}
-log.by_automation Автоматизацией: {name}
-log.by_script Скриптом: {name}
-log.by_state Изменением состояния: {name}
 log.command_sent Команда отправлена
 log.detected Обнаружено
 log.devices_gone.f {count} устройства, используемые этой карточкой, больше не существуют.
 log.devices_gone.m {count} устройства, используемые этой карточкой, больше не существуют.
 log.devices_gone.o Устройство, используемое этой карточкой, больше не существует.
 log.empty Активность не обнаружена.
+log.event Событие
 log.event_detected Обнаружено событие
+log.failed Не удалось загрузить журнал активности
+log.from_event событие
+log.from_number числовое состояние
+log.from_pattern временной цикл
+log.from_state состояние
+log.from_time время
+log.happened Что произошло
 log.manual_event Получено созданное вручную событие
 log.no_cause Причина этой активности не была зафиксирована.
 log.pressed Нажато
@@ -392,11 +397,13 @@ log.scheduled По расписанию
 log.sent Отправлено
 log.spoke Произнесено
 log.starting Home Assistant запускается
+log.state Состояние
 log.stopping Home Assistant останавливается
+log.time Время
+log.title Сведения об активности
 log.transcribed Расшифровано
 log.triggered Триггер активирован
 log.updated Обновлено
-log.via С помощью: {name}
 low низкий
 media.auto Автоматически
 media.class.album Альбом
@@ -488,6 +495,15 @@ panel.todo Списки дел
 plural mofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmm
 pm PM
 preparing Подготовка
+preset.add Добавить предустановку
+preset.delete Удалить предустановку?
+preset.delete_text Эта предустановка будет удалена безвозвратно.
+preset.edit Редактировать предустановку
+preset.edit_mode Редактировать предустановки
+preset.exit Выйти из режима редактирования
+preset.remove_all Удалить все предустановки
+preset.remove_all_text Вы хотите удалить все предустановки этого таймера?
+preset.save Сохранить
 presets Предустановки
 press Нажать
 range {d:1} {B1:1} {y:1} г. – {d:2} {B1:2} {y:2} г.

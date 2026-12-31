@@ -25,6 +25,15 @@ pub enum Page {
     Attributes,
     /// Asks for a new timer in a list.
     NewTimer,
+    /// Asks for the duration of a preset of a timer, or of a new one.
+    Preset(Option<usize>),
+}
+
+impl Page {
+    /// Whether it is a small window that asks for something.
+    pub fn asks(self) -> bool {
+        matches!(self, Page::NewTimer | Page::Preset(_))
+    }
 }
 
 /// Height of the row with the state, and the room around it.
@@ -94,6 +103,10 @@ impl Builder<'_> {
         let area = Rect { x: 0.0, y: 0.0, w: self.context.width, h: 0.0 };
         if page == Page::NewTimer {
             let end = self.new_timer(entity, area.w);
+            return self.finish(end);
+        }
+        if let Page::Preset(index) = page {
+            let end = self.preset_page(entity, index, area.w);
             return self.finish(end);
         }
         if page == Page::Attributes {

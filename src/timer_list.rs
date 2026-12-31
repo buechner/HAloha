@@ -5,13 +5,13 @@
 use crate::Kind;
 use crate::canvas::{Align, Canvas, Face, block, fit, rgb, styled_width};
 use crate::card::{Card, GridSize};
-use crate::cards::{Actions, BORDER, Builder, flag, TITLE};
+use crate::cards::{BORDER, Builder, flag, TITLE};
 use crate::day_picker::number;
 use crate::empty_state::{HIGH, HaButton, Look};
 use crate::features::{Press, call};
 use crate::grid::Rect;
 use crate::picture_cards::silent;
-use crate::script_fields::{TIMER_NAME, TIMER_TIME, new_timer};
+use crate::script_fields::{TIMER_NAME, new_timer};
 use crate::store::{Entity, Feed, Store, domain};
 use crate::tile_cards::filled;
 use crate::format;
@@ -340,15 +340,7 @@ impl Builder<'_> {
         self.feeds.push(Feed::Timers { entity: entity.id.clone() });
         let (parts, name) = new_timer(store);
         let [hours, minutes, seconds] = parts.each_ref().map(|part| number(part));
-        let mut canvas = Canvas::default();
-        canvas.text(&format!("{} *", format::text(store, "timers.duration")), 4.0, 8.0, 12.0, self.palette.text, false, Align::Left);
-        self.canvas(Rect { x: 0.0, y: 4.0, w, h: 16.0 }, canvas, false, 0.0, silent());
-        let [h, m, s] = parts;
-        self.push(Kind::Time, Rect { x: 0.0, y: 20.4, w: w.min(269.0), h: FIELD }, |item| {
-            item.key = TIMER_TIME.into();
-            (item.value, item.secondary, item.primary) = (h.into(), m.into(), s.into());
-            item.vertical = true;
-        }, Actions { entity: Some(TIMER_TIME.into()), ..silent() });
+        self.duration_field(parts, w);
         self.push(Kind::Input, Rect { x: 0.0, y: 92.4, w, h: FIELD }, |item| {
             item.key = TIMER_NAME.into();
             item.primary = format::text(store, "timers.name").into();
@@ -365,16 +357,7 @@ impl Builder<'_> {
             HaButton { text: format::text(store, "timers.start"), icon: None, variant: "brand", look: Look::Accent, press: start },
             HaButton { text: format::text(store, "cancel"), icon: None, variant: "brand", look: Look::Plain, press: Some(Press::Done(None)) },
         ];
-        // They are closer to the edge than the fields.
-        let mut end = w + 8.0;
-        for button in buttons {
-            let wide = button.width();
-            end -= wide;
-            let mut canvas = Canvas::default();
-            button.draw(&mut canvas, Rect { x: 0.0, y: 0.0, w: wide, h: HIGH }, self.dark);
-            self.canvas(Rect { x: end, y: 192.4, w: wide, h: HIGH }, canvas, false, 0.0, silent());
-            end -= 12.0;
-        }
+        self.end_buttons(buttons, 192.4, w);
         248.4
     }
 }

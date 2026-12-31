@@ -16,6 +16,7 @@ use crate::markdown::AS_WRITTEN;
 use crate::picture_cards::{Shown, silent};
 use crate::script_fields::{self, Filled};
 use crate::store::{Entity, Feed, Store, domain};
+use crate::timer_presets::Carried;
 use serde_json::{Value, json};
 use slint::Color;
 
@@ -32,11 +33,6 @@ const LARGE: f32 = 40.0;
 const FIELD: f32 = 56.0;
 const DURATION: f32 = 191.0;
 const PICTURE: f32 = 200.0;
-/// The buttons for other durations of a timer.
-const PILL: f32 = 72.0;
-const HIGH: f32 = 36.0;
-const APART: f32 = 40.0;
-const WIDEST: f32 = 384.0;
 /// The filled buttons.
 const BRAND: color::Rgb = 0x009ac7;
 
@@ -52,6 +48,9 @@ const ACTIVITY: u64 = 4;
 pub struct Typed {
     /// Hours, minutes and seconds for a timer.
     pub duration: Option<[String; 3]>,
+    /// Whether the presets of a timer can be changed now, and the one below the finger.
+    pub presets: bool,
+    pub carried: Option<Carried>,
     /// Whether there is a backup before an update.
     pub backup: Option<bool>,
     /// The fields of a script.
@@ -468,52 +467,6 @@ impl Builder<'_> {
         };
         let end = self.small_buttons(buttons, y + FIELD + PADDING, w, GAP);
         self.presets(entity, end, w)
-    }
-
-    /// Buttons that start a timer with other durations.
-    fn presets(&mut self, entity: &Entity, y: f32, w: f32) -> f32 {
-        let store = self.context.store;
-        self.feeds.push(Feed::Entry { entity: entity.id.clone() });
-        let mut presets: Vec<i64> = vec![];
-        for preset in store.options.get(&entity.id).and_then(|o| o["timer"]["presets"].as_array()).into_iter().flatten() {
-            let seconds = preset.as_f64().or_else(|| preset.as_str()?.trim().parse().ok()).unwrap_or(0.0) as i64;
-            if seconds > 0 && !presets.contains(&seconds) {
-                presets.push(seconds);
-            }
-        }
-        if presets.is_empty() {
-            return y;
-        }
-        let enabled = entity.state != "unavailable";
-        let label = |seconds: i64| if seconds < 60 { format::numbered(store, "unit.second", seconds) } else { format::clock(seconds as f64) };
-        let pills: Vec<(i64, String, f32)> = presets.into_iter().map(|p| (p, label(p))).map(|(p, l)| (p, l.clone(), PILL.max(text_width(&l, FONT, true) + LINE))).collect();
-        let mut lines: Vec<(f32, Vec<(i64, String, f32)>)> = vec![];
-        for pill in pills {
-            match lines.last_mut() {
-                Some((used, line)) if *used + APART + pill.2 <= w.min(WIDEST) => {
-                    *used += APART + pill.2;
-                    line.push(pill);
-                }
-                _ => lines.push((pill.2, vec![pill])),
-            }
-        }
-        let ink = if enabled { self.palette.text } else { self.palette.disabled };
-        let mut y = y + PADDING;
-        for (used, line) in lines {
-            let mut x = (w - used) / 2.0;
-            for (seconds, text, wide) in line {
-                let mut labels = Canvas::default();
-                labels.text(&text, wide / 2.0, HIGH / 2.0, FONT, ink, true, Align::Center);
-                let start = Press::Call(call(&entity.id, "start", json!({"duration": seconds})));
-                self.press(Rect { x, y, w: wide, h: HIGH }, self.track(), ink, "", 0.0, labels, enabled.then_some(start), None);
-                if let Some(pill) = self.items.last_mut() {
-                    pill.offset = HIGH / 2.0;
-                }
-                x += wide + APART;
-            }
-            y += HIGH + LINE;
-        }
-        y - LINE
     }
 
     // ----- Updates -----

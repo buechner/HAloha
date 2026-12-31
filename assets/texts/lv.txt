@@ -276,11 +276,17 @@ legend.more Vairāk
 loading_history Vēsturiskie ieraksti par stāvokli tiek ielādēti...
 loading_statistics Notiek statistikas ielāde…
 lock Aizslēgt
+log.action_used Izmantotā darbība: {name}
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 log.devices_gone.z {count} devices used by this card no longer exist.
 log.empty Aktivitātes notikumi nav atrasti.
+log.event Notikums
+log.happened Kas notika
 log.no_cause Šai aktivitātei nav reģistrēts cēlonis.
+log.state Stāvoklis
+log.time Laiks
+log.title Aktivitātes detaļas
 low zems
 media.class.album Albums
 media.class.app Lietotne
@@ -358,6 +364,8 @@ panel.todo Darāmo lietu saraksti
 plural zoxxxxxxxxzzzzzzzzzzzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzzzzzzzzzzzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxx
 pm pēcp.
 preparing Sagatavošanās
+preset.exit Iziet no rediģēšanas režīma
+preset.save Saglabāt
 press Noklikšķināt
 range {y:1}. gada {d:1}. {B:1} – {y:2}. gada {d:2}. {B:2}
 range.month {y:1}. gada {d:1}.–{d:2}. {B:2}

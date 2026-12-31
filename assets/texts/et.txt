@@ -338,17 +338,22 @@ legend.more Rohkem
 loading_history Laadin ajalugu…
 loading_statistics Statistika laadimine …
 lock Lukusta
+log.action_used Kasutatud toiming: {name}
 log.activated Aktiveeritud
-log.by {name} järgi
-log.by_automation Automatiseerimise abil: {name}
-log.by_script Skripti järgi: {name}
-log.by_state Oleku muutumise järgi: {name}
 log.command_sent Käsk saadetud
 log.detected Tuvastatud
 log.devices_gone.o Selle kaardi poolt kasutatavat seadet enam ei eksisteeri.
 log.devices_gone.x {count} Selle kaardi poolt kasutatavaid seadmeid enam ei eksisteeri.
 log.empty Tegevusi ei leitud.
+log.event Sündmus
 log.event_detected Sündmus tuvastatud
+log.failed Tegevuse laadimine nurjus
+log.from_event sündmus
+log.from_number numbriline olek
+log.from_pattern ajamuster
+log.from_state olek
+log.from_time aeg
+log.happened Mis toimus
 log.manual_event Saadi käsitsi vallandatav sündmus
 log.no_cause Selle tegevuse kohta pole registreeritud põhjust.
 log.pressed Vajutatud
@@ -359,11 +364,13 @@ log.scheduled Ajastatud
 log.sent Saadetud
 log.spoke Kõneles
 log.starting Home Assistant käivitub
+log.state Olek
 log.stopping Home Assistant seiskub
+log.time Aeg
+log.title Tegevuse üksikasjad
 log.transcribed Transkribeeritud
 log.triggered Käivitatud
 log.updated Uuendatud
-log.via {name} kaudu
 low aeglane
 media.auto Automaatne
 media.class.app Rakendus
@@ -446,6 +453,15 @@ panel.states Ülevaade
 panel.todo Ülesannete loendid
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
+preset.add Lisa eelseadistus
+preset.delete Kas soovid eelseadistuse kustutada?
+preset.delete_text See eelseadistus kustutatakse jäädavalt.
+preset.edit Eelseadistuse muutmine
+preset.edit_mode Eelseadistuste muutmine
+preset.exit Redigeerimisrežiimist väljumine
+preset.remove_all Eemalda kõik eelseadistused
+preset.remove_all_text Kas soovid selle taimeri kõik eelseadistused eemaldada?
+preset.save Salvesta
 presets Eelseaded
 press Vajuta nuppu
 range {d:1}. {B:1} {y:1} – {d:2}. {B:2} {y:2}

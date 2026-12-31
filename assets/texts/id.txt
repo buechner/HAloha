@@ -305,16 +305,21 @@ legend.more Lebih banyak
 loading_history Memuat riwayat status…
 loading_statistics Memuat statistik…
 lock Kunci
+log.action_used Aksi yang digunakan: {name}
 log.activated Diaktifkan
-log.by Berdasarkan {name}
-log.by_automation Berdasarkan otomasi: {name}
-log.by_script Berdasarkan skrip: {name}
-log.by_state Berdasarkan perubahan status: {name}
 log.command_sent Perintah terkirim
 log.detected Terdeteksi
 log.devices_gone.x {count} perangkat yang digunakan oleh kartu ini sudah tidak ada lagi.
 log.empty Tidak ada akitivitas yang ditemukan.
+log.event Peristiwa
 log.event_detected Peristiwa terdeteksi
+log.failed Kesalahan saat memuat aktivitas
+log.from_event peristiwa
+log.from_number status numerik
+log.from_pattern pola waktu
+log.from_state status
+log.from_time waktu
+log.happened Apa yang terjadi
 log.manual_event Kejadian manual diterima
 log.no_cause Tidak ada penyebab yang tercatat untuk aktivitas ini.
 log.pressed Ditekan
@@ -325,11 +330,13 @@ log.scheduled Dijadwalkan
 log.sent Dikirim
 log.spoke Diutarakan
 log.starting Home Assistant sedang memulai
+log.state Status
 log.stopping Home Assistant sedang berhenti
+log.time Waktu
+log.title Detail aktivitas
 log.transcribed Ditranskripsikan
 log.triggered Terpicu
 log.updated Diperbarui
-log.via Melalui {name}
 low rendah
 media.auto Otomatis
 media.class.artist Artis
@@ -405,6 +412,15 @@ panel.todo Daftar tugas
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Persiapan
+preset.add Tambahkan prasetel
+preset.delete Hapus prasetel?
+preset.delete_text Prasetel ini akan dihapus secara permanen.
+preset.edit Edit prasetel
+preset.edit_mode Edit prasetel
+preset.exit Keluar dari mode edit
+preset.remove_all Hapus semua prasetel
+preset.remove_all_text Yakin ingin menghapus semua prasetel untuk timer ini?
+preset.save Simpan
 presets Prasetel
 press Tekan
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}

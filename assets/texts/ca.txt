@@ -333,17 +333,22 @@ legend.more Més
 loading_history Carregant historial d'estats…
 loading_statistics Carregant estadístiques…
 lock Bloqueja
+log.action_used Acció utilitzada: {name}
 log.activated Activat
-log.by Per {name}
-log.by_automation Per l'automatització: {name}
-log.by_script Per l'script: {name}
-log.by_state Per canvi d'estat: {name}
 log.command_sent Comanda enviada
 log.detected Detectat
 log.devices_gone.o Un dispositiu utilitzat per aquesta targeta ja no existeix.
 log.devices_gone.x {count} dispositius utilitzats per aquesta targeta ja no existeixen.
 log.empty No s'ha trobat cap activitat.
+log.event Esdeveniment
 log.event_detected Esdeveniment detectat
+log.failed No s'ha pogut carregar l'activitat
+log.from_event esdeveniment
+log.from_number estat numèric de
+log.from_pattern patró temporal
+log.from_state estat de
+log.from_time temps
+log.happened Què ha passat?
 log.manual_event Esdeveniment manual rebut
 log.no_cause No s'ha registrat la causa d'aquesta activitat.
 log.pressed Premut
@@ -354,7 +359,10 @@ log.scheduled Programació
 log.sent Enviat
 log.spoke Parlat
 log.starting Home Assistant iniciant-se
+log.state Estat
 log.stopping Home Assistant aturant-se
+log.time Hora
+log.title Detalls de l'activitat
 log.transcribed Transcrit
 log.triggered Disparat
 log.updated Actualitzat
@@ -446,6 +454,15 @@ panel.todo Llistes de tasques
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p. m.
 preparing Preparant
+preset.add Afegeix preconfiguració
+preset.delete Eliminar preconfiguració?
+preset.delete_text Aquesta preconfiguració s'eliminarà permanentment.
+preset.edit Edita preconfiguració
+preset.edit_mode Edita preconfiguracions
+preset.exit Surt del mode d'edició
+preset.remove_all Elimina totes les preconfiguracions
+preset.remove_all_text Vols eliminar totes les preconfiguracions d'aquest temporitzador?
+preset.save Desa
 presets Preconfiguracions
 press Prem
 range {d:1} {B1:1} {y:1} – {d:2} {B1:2} {y:2}

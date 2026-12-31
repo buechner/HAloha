@@ -337,17 +337,22 @@ legend.more Gehiago
 loading_history Egoeraren historia kargatzen…
 loading_statistics Estatistikak kargatzen…
 lock Blokeatu
+log.action_used Erabilitako ekintza: {name}
 log.activated Aktibatuta
-log.by {name}-engandik
-log.by_automation Automatizazioaren arabera: {name}
-log.by_script Script-aren arabera: {name}
-log.by_state Egoera aldaketaren arabera: {name}
 log.command_sent Agindua bidalia
 log.detected Detektatua
 log.devices_gone.o Txartel honek erabiltzen duen gailu bat dagoeneko ez da existitzen.
 log.devices_gone.x Txartel honek erabiltzen dituen {count} gailu dagoeneko ez dira existitzen.
 log.empty Ez da jarduerarik aurkitu.
+log.event Gertaera
 log.event_detected Gertaera detektatu da
+log.failed Ezin izan da jarduerarik kargatu
+log.from_event gertaera
+log.from_number zenbakizko egoera
+log.from_pattern denbora-eredua
+log.from_state egoera
+log.from_time ordua
+log.happened Gertatu zena
 log.manual_event Eskuzko gertaera jaso da
 log.no_cause Jarduera honentzako arrazoirik ez da gorde.
 log.pressed Sakatuta
@@ -358,11 +363,13 @@ log.scheduled Programatuta
 log.sent Bidalia
 log.spoke Esana
 log.starting Home Assistant hasten
+log.state Egoera
 log.stopping Home Assistant gelditzen
+log.time Ordua
+log.title Jarduera-xehetasunak
 log.transcribed Transkribatua
 log.triggered Abiarazita
 log.updated Eguneratua
-log.via {name} bidez
 low baxua
 media.auto Automatikoa
 media.class.album Albuma
@@ -451,6 +458,15 @@ panel.todo Egitekoen zerrendak
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Prestatzen
+preset.add Aurrezarpena gehitu
+preset.delete Aurrezarpena ezabatu?
+preset.delete_text Aurrezarpen hau betiko ezabatuko da.
+preset.edit Aurrezarpena editatu
+preset.edit_mode Aurrezarpenak editatu
+preset.exit Edizio modutik irten
+preset.remove_all Aurrezarpen guztiak kendu
+preset.remove_all_text Tenporizadore honen aurrezarpen guztiak kendu nahi dituzu?
+preset.save Gorde
 presets Aurrezarpenak
 press Sakatu
 range {y:1}(e)ko {B:1} {d:1}(a) – {y:2}(e)ko {B:2} {d:2}(a)

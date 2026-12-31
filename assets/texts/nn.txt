@@ -279,6 +279,8 @@ panel.security Tryggleik
 panel.states Oversikt
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm e.m.
+preset.exit Avslutt redigeringsmodus
+preset.save Lagre
 press Trykk
 range {d:1}. {B1:1} {y:1}–{d:2}. {B1:2} {y:2}
 range.month {d:1}.–{d:2}. {B1:2} {y:2}

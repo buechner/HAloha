@@ -61,6 +61,8 @@ pub struct Actions {
     pub code: Option<Rc<str>>,
     /// The entries of a list that can be moved.
     pub grip: Option<Rc<crate::todo_card::Grip>>,
+    /// The presets of a timer that can be moved.
+    pub pills: Option<Rc<crate::timer_presets::Pills>>,
 }
 
 /// Items that scroll sideways in an area of the page.

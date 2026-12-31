@@ -370,18 +370,23 @@ legend.more Více
 loading_history Historie stavu se načítá…
 loading_statistics Načítání statistik…
 lock Zamknout
+log.action_used Použitá akce: {name}
 log.activated Aktivováno
-log.by Od {name}
-log.by_automation Automatizací: {name}
-log.by_script Skriptem: {name}
-log.by_state Změnou stavu: {name}
 log.command_sent Odeslaný příkaz
 log.detected Detekováno
 log.devices_gone.f {count} zařízení používaných touto kartou již neexistuje.
 log.devices_gone.o Zařízení používané touto kartou již neexistuje.
 log.devices_gone.x {count} zařízení používaných touto kartou již neexistuje.
 log.empty Nebyla nalezena žádná aktivita.
+log.event Událost
 log.event_detected Detekována událost
+log.failed Nelze načíst aktivitu
+log.from_event událost
+log.from_number numerický stav
+log.from_pattern časový vzorec
+log.from_state stav
+log.from_time čas
+log.happened Co se stalo
 log.manual_event Přijata ruční událost
 log.no_cause Pro tuto aktivitu nebyla zaznamenána žádná příčina.
 log.pressed Stisknuto
@@ -392,11 +397,13 @@ log.scheduled Naplánováno
 log.sent Odesláno
 log.spoke Hovořilo
 log.starting Home Assistant se spouští
+log.state Stav
 log.stopping Home Assistant se zastavuje
+log.time Čas
+log.title Podrobnosti o aktivitě
 log.transcribed Přepsáno
 log.triggered Spuštěno
 log.updated Aktualizováno
-log.via Prostřednictvím {name}
 low nízká
 media.class.app Aplikace
 media.class.artist Umělec
@@ -481,6 +488,15 @@ panel.todo Seznamy úkolů
 plural xofffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm odp.
 preparing Připravování
+preset.add Přidat předvolbu
+preset.delete Smazat předvolbu?
+preset.delete_text Tato předvolba bude trvale smazána.
+preset.edit Upravit předvolbu
+preset.edit_mode Upravit předvolby
+preset.exit Ukončit režim úprav
+preset.remove_all Odstranit všechny předvolby
+preset.remove_all_text Chcete odstranit všechny předvolby tohoto časovače?
+preset.save Uložit
 presets Předvolby
 press Stisknout
 range {dd:1}.{mm:1}.{y:1} – {dd:2}.{mm:2}.{y:2}

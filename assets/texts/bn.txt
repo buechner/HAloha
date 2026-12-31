@@ -222,6 +222,7 @@ panel.profile প্রোফাইল
 panel.states ওভারভিউ
 plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
+preset.save সংরক্ষণ করুন
 range {d:1} {B1:1}, {y:1} – {d:2} {B1:2}, {y:2}
 range.month {d:1}–{d:2} {B1:2}, {y:2}
 range.year {d:1} {B1:1} – {d:2} {B1:2}, {y:2}

@@ -199,6 +199,7 @@ panel.security Sëcherheet
 panel.states Iwwersiicht
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm nomëttes
+preset.save Späicheren
 range {d:1}. {B1:1} {y:1} – {d:2}. {B1:2} {y:2}
 range.month {d:1}.–{d:2}. {B1:2} {y:2}
 range.year {d:1}. {B1:1} – {d:2}. {B1:2} {y:2}

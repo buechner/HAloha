@@ -370,18 +370,23 @@ legend.more Више
 loading_history Учитавање историје стања…
 loading_statistics Учитавање статистике…
 lock Закључај
+log.action_used Покренута акција: „{name}“
 log.activated Активирао
-log.by Од стране {name}
-log.by_automation Аутоматизацијом: {name}
-log.by_script Скриптом: {name}
-log.by_state Променом стања: {name}
 log.command_sent Послао команду
 log.detected Детектовао
 log.devices_gone.f {count} уређаја које ова картица користи више не постоје.
 log.devices_gone.o Уређај који ова картица користи више не постоји.
 log.devices_gone.x {count} уређаја које ова картица користи више не постоје.
 log.empty Није пронађена никаква активност.
+log.event Догађај
 log.event_detected Детектован догађај
+log.failed Није могуће учитати активност
+log.from_event догађај
+log.from_number нумеричка вредност за
+log.from_pattern временски образац
+log.from_state стање за
+log.from_time време
+log.happened Шта се десило
 log.manual_event Примљен ручни догађај
 log.no_cause Непознат узрок активности.
 log.pressed Притиснуто
@@ -392,11 +397,13 @@ log.scheduled Заказано
 log.sent Послао
 log.spoke Изговорио
 log.starting „Home Assistant“ се покреће
+log.state Стање
 log.stopping „Home Assistant“ се гаси
+log.time Време
+log.title Детаљи активности
 log.transcribed Транскрибовао
 log.triggered Покренуто
 log.updated Ажурирао
-log.via Путем {name}
 low низак
 media.auto Аутоматски
 media.class.album Албум
@@ -486,6 +493,15 @@ panel.todo Листа обавеза
 plural xofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxx
 pm PM
 preparing Припремање
+preset.add Додај вредност тајмера
+preset.delete Брисање вредности тајмера
+preset.delete_text Ова вредност тајмера ће бити трајно обрисана.
+preset.edit Уреди вредност тајмера
+preset.edit_mode Уреди вредности тајмера
+preset.exit Изађи из режима уређивања
+preset.remove_all Ресетовање вредности тајмера
+preset.remove_all_text Да ли желите да ресетујете све вредности за овај тајмер?
+preset.save Сачувај
 presets Вредности тајмера
 press Притисните
 range {dd:1}. {B:1} {y:1}. – {dd:2}. {B:2} {y:2}.

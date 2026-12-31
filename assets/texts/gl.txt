@@ -336,17 +336,22 @@ legend.more Máis
 loading_history Cargando o historial do estado...
 loading_statistics Cargando estatísticas…
 lock Bloquear
+log.action_used Acción usada: {name}
 log.activated Activado
-log.by Por {name}
-log.by_automation Pola automatización: {name}
-log.by_script Polo script: {name}
-log.by_state Polo cambio de estado: {name}
 log.command_sent Comando enviado
 log.detected Detectado
 log.devices_gone.o Xa non existe un dispositivo que usa esta tarxeta.
 log.devices_gone.x Xa non existen {count} dispositivos que usa esta tarxeta.
 log.empty Non se atopou actividade.
+log.event Evento
 log.event_detected Evento detectado
+log.failed Non se puido cargar a actividade
+log.from_event evento
+log.from_number estado numérico de
+log.from_pattern patrón de tempo
+log.from_state estado de
+log.from_time hora
+log.happened Que pasou
 log.manual_event Evento manual recibido
 log.no_cause Non se rexistrou ningunha causa para esta actividade.
 log.pressed Premido
@@ -357,11 +362,13 @@ log.scheduled Programado
 log.sent Enviado
 log.spoke Raio
 log.starting Home Assistant estase iniciando
+log.state Estado
 log.stopping Home Assistant estase detendo
+log.time Hora
+log.title Detalles da actividade
 log.transcribed Transcrito
 log.triggered Activada
 log.updated Actualizado
-log.via A través de {name}
 low baixo
 media.auto Automático
 media.class.album Álbum
@@ -448,6 +455,15 @@ panel.todo Listas de quefaceres
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p.m.
 preparing Preparando
+preset.add Engadir predefinido
+preset.delete Eliminar o predefinido?
+preset.delete_text Este predefinido eliminarase permanentemente.
+preset.edit Editar o predefinido
+preset.edit_mode Editar os predefinidos
+preset.exit Saír do modo de edición
+preset.remove_all Quitar todos os predefinidos
+preset.remove_all_text Queres quitar todos os predefinidos deste temporizador?
+preset.save Gardar
 presets Predefinidos
 press Prema
 range {d:1} de {B:1} de {y:1} – {d:2} de {B:2} de {y:2}

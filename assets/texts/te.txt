@@ -304,6 +304,7 @@ lock ui::card::lock::lock
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 log.empty ui::components::logbook::entries_not_found
+log.failed ui::components::logbook::retrieval_error
 low ui::card::climate::low
 media.auto ui::components::media-browser::auto
 media.class.album ui::components::media-browser::class::album
@@ -384,6 +385,8 @@ panel.states panel::states
 panel.todo panel::todo
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
+preset.exit ui::dialogs::more_info_control::exit_edit_mode
+preset.save ui::common::save
 press ui::card::button::press
 range {d:1} {B:1}, {y:1} – {d:2} {B:2}, {y:2}
 range.month {d:1}–{d:2} {B:2}, {y:2}

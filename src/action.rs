@@ -15,6 +15,8 @@ pub enum Effect {
     Navigate(String),
     Send(Command),
     Message(String),
+    /// Changes the presets of a timer.
+    Presets(String, crate::timer_presets::Change),
     /// To the view that was open before.
     Back,
     /// Something in the window to choose what a player plays.

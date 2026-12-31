@@ -310,15 +310,21 @@ legend.more 多い
 loading_history 状態履歴を読込中…
 loading_statistics 統計を読み込んでいます…
 lock 施錠
+log.action_used 使用したアクション：{name}
 log.activated 有効化しました
-log.by_automation オートメーションによる： {name}
-log.by_script スクリプトによる： {name}
-log.by_state 状態の変化による： {name}
 log.command_sent コマンドを送信しました
 log.detected 検出されました
 log.devices_gone.x {count} このカードで使用されているデバイスは、もはや存在しません。
 log.empty アクティビティが見つかりません。
+log.event イベント
 log.event_detected イベントが検出されました
+log.failed アクティビティを読み込めませんでした
+log.from_event イベント
+log.from_number 数値の状態
+log.from_pattern 時間パターン
+log.from_state 状態
+log.from_time 時間
+log.happened 何が起きたのか
 log.manual_event 手動イベントの受信
 log.no_cause この活動については、その理由が記録されていませんでした。
 log.pressed 押されました
@@ -329,11 +335,13 @@ log.scheduled スケジュール済
 log.sent 送信しました
 log.spoke 発話しました
 log.starting Home Assistantの起動
+log.state 状態
 log.stopping Home Assistant が停止
+log.time 時刻
+log.title アクティビティの詳細
 log.transcribed 文字起こし
 log.triggered トリガーしました
 log.updated 更新しました
-log.via 経由 {name}
 low 弱
 media.auto 自動
 media.class.album アルバム
@@ -419,6 +427,15 @@ panel.todo To-Doリスト
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm 午後
 preparing 準備中
+preset.add プリセットを追加
+preset.delete プリセットを削除しますか？
+preset.delete_text このプリセットは完全に削除されます。
+preset.edit プリセットを編集
+preset.edit_mode プリセットを編集
+preset.exit 編集モードを終了する
+preset.remove_all すべてのプリセットを削除
+preset.remove_all_text このタイマーのプリセットをすべて削除しますか？
+preset.save 保存
 presets プリセット
 press 押す
 range {y:1}/{mm:1}/{dd:1}～{y:2}/{mm:2}/{dd:2}

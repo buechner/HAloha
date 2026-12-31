@@ -324,15 +324,17 @@ loading_history Φόρτωση ιστορικού κατάστασης …
 loading_statistics Φόρτωση στατιστικών …
 lock Κλείδωμα
 log.activated Ενεργοποιημένο
-log.by Από {name}
-log.by_automation Από αυτοματισμό: {name}
-log.by_script Από σενάριο: {name}
-log.by_state Ανά αλλαγή κατάστασης: {name}
 log.command_sent Η εντολή στάλθηκε
 log.detected Εντοπίστηκε
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 log.empty Δεν βρέθηκε δραστηριότητα.
+log.failed Δεν ήταν δυνατή η φόρτωση της δραστηριότητας
+log.from_event συμβάν
+log.from_number αριθμητική κατάσταση του
+log.from_pattern χρονικό μοτίβο
+log.from_state κατάσταση του
+log.from_time χρόνος
 log.manual_event Ελήφθη χειροκίνητο συμβάν
 log.pressed Πατημένο
 log.ran Εκτελέστηκε
@@ -343,7 +345,6 @@ log.starting Το Home Assistant ξεκινά
 log.stopping Το Home Assistant σταματά
 log.triggered Πυροδοτήθηκε
 log.updated Ενημερώθηκε
-log.via Μέσω {name}
 low χαμηλός
 media.auto Αυτόματο
 media.class.album Αλμπουμ
@@ -424,6 +425,8 @@ panel.states Επισκόπηση
 panel.todo Λίστες εκκρεμοτήτων
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm μ.μ.
+preset.exit Έξοδος από τη λειτουργία επεξεργασίας
+preset.save Αποθήκευση
 press Πατήστε
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}

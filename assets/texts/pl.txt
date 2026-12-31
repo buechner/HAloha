@@ -353,17 +353,22 @@ legend.more Więcej
 loading_history Wczytywanie historii…
 loading_statistics Wczytywanie statystyk…
 lock Zablokuj
+log.action_used Zastosowana akcja: {name}
 log.activated Aktywowano
-log.by Przez {name}
-log.by_automation Przez automatyzację: {name}
-log.by_script Przez skrypt: {name}
-log.by_state Przez zmianę stanu: {name}
 log.detected Wykryto
 log.devices_gone.f {count} devices used by this card no longer exist.
 log.devices_gone.m {count} devices used by this card no longer exist.
 log.devices_gone.o A device used by this card no longer exists.
 log.empty Nie znaleziono żadnej aktywności.
+log.event Zdarzenie
 log.event_detected Wykryto zdarzenie
+log.failed Nie można załadować aktywności
+log.from_event zdarzenie
+log.from_number stan liczbowy
+log.from_pattern wzorzec czasu
+log.from_state stan
+log.from_time czas
+log.happened Co się stało
 log.manual_event Odebrano zdarzenie ręczne
 log.no_cause Nie odnotowano żadnej przyczyny tej aktywności.
 log.pressed Naciśnięto
@@ -374,11 +379,13 @@ log.scheduled Zaplanowane
 log.sent Wysłano
 log.spoke Wypowiedziano
 log.starting Uruchamianie Home Assistanta
+log.state Stan
 log.stopping Zatrzymywanie Home Assistanta
+log.time Czas
+log.title Szczegóły aktywności
 log.transcribed Transkrybowano
 log.triggered Wyzwolony
 log.updated Zaktualizowano
-log.via Przez {name}
 low niska
 media.auto Automatyczny
 media.class.app Aplikacja
@@ -463,6 +470,15 @@ panel.todo Listy zadań
 plural mofffmmmmmmmmmmmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmmmmmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmm
 pm PM
 preparing Przygotowanie
+preset.add Dodaj ustawienie wstępne
+preset.delete Usunąć ustawienie wstępne?
+preset.delete_text To ustawienie zostanie trwale usunięte.
+preset.edit Edytuj ustawienia wstępne
+preset.edit_mode Edytuj ustawienia wstępne
+preset.exit Wyjdź z trybu edycji
+preset.remove_all Usuń wszystkie ustawienia wstępne
+preset.remove_all_text Czy chcesz usunąć wszystkie ustawienia tego minutnika?
+preset.save Zapisz
 presets Ustawienia wstępne
 press Naciśnij
 range {d:1} {B:1} {y:1}–{d:2} {B:2} {y:2}

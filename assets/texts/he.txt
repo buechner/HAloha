@@ -376,18 +376,23 @@ legend.more עוד
 loading_history טוען היסטוריה…
 loading_statistics טוען סטטיסטיקה…
 lock נעילה
+log.action_used פעולה שבוצעה: {name}
 log.activated הופעל
-log.by באמצעות {name}
-log.by_automation באמצעות אוטומציה: {name}
-log.by_script באמצעות סקריפט: {name}
-log.by_state באמצעות שינוי מצב: {name}
 log.command_sent פקודה נשלחה
 log.detected זוהה
 log.devices_gone.o מכשיר שכרטיס זה משתמש בו כבר אינו קיים.
 log.devices_gone.t {count} מכשירים שכרטיס זה משתמש בהם כבר אינם קיימים.
 log.devices_gone.x {count} מכשירים שכרטיס זה משתמש בהם כבר אינם קיימים.
 log.empty לא נמצאה פעילות.
+log.event אירוע
 log.event_detected זוהה אירוע
+log.failed לא היתה אפשרות לטעון את פעילות
+log.from_event אירוע
+log.from_number מצב מספרי של
+log.from_pattern דפוס זמן
+log.from_state מצב של
+log.from_time זמן
+log.happened מה קרה
 log.manual_event התקבל אירוע ידני
 log.no_cause לא נרשמה סיבה לפעילות זו.
 log.pressed נלחץ
@@ -398,11 +403,13 @@ log.scheduled מתוזמן
 log.sent נשלח
 log.spoke דיבר
 log.starting Home Assistant מתחיל
+log.state מצב
 log.stopping Home Assistant עוצר
+log.time שעה
+log.title פרטי הפעילות
 log.transcribed תומלל
 log.triggered הופעל
 log.updated עודכן
-log.via באמצעות {name}
 low נמוך
 media.auto אוטומטי
 media.class.album אלבום
@@ -493,6 +500,15 @@ panel.todo רשימות מטלות
 plural xotxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing מתכונן
+preset.add הוספת הגדרה קבועה מראש
+preset.delete למחוק את ההגדרה הקבועה מראש?
+preset.delete_text הגדרה קבועה מראש זו תימחק לצמיתות.
+preset.edit עריכת הגדרה קבועה מראש
+preset.edit_mode עריכת הגדרות קבועות מראש
+preset.exit יציאה ממצב עריכה
+preset.remove_all הסרת כל ההגדרות הקבועות מראש
+preset.remove_all_text האם ברצונך להסיר את כל ההגדרות הקבועות מראש עבור טיימר זה?
+preset.save שמור
 presets קבועות מראש
 press לחיצה
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}

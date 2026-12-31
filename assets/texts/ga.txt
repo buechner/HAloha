@@ -398,11 +398,8 @@ legend.more Níos mó
 loading_history Stair an stáit á lódáil…
 loading_statistics Staitisticí á lódáil…
 lock Glasáil
+log.action_used Gníomh a úsáideadh: {name}
 log.activated Gníomhachtaithe
-log.by Le {name}
-log.by_automation Trí uathoibriú: {name}
-log.by_script De réir scripte: {name}
-log.by_state De réir athrú stáit: {name}
 log.command_sent Ordú seolta
 log.detected Braiteadh
 log.devices_gone.f Níl {count} gléas a úsáideann an cárta seo ann a thuilleadh.
@@ -410,6 +407,13 @@ log.devices_gone.m Níl {count} gléas a úsáideann an cárta seo ann a thuille
 log.devices_gone.o Níl gléas a úsáideann an cárta seo ann a thuilleadh.
 log.devices_gone.t Níl {count} gléas a úsáideann an cárta seo ann a thuilleadh.
 log.devices_gone.x Níl {count} gléas a úsáideann an cárta seo ann a thuilleadh.
+log.event Imeacht
+log.from_event imeacht
+log.from_number staid uimhriúil
+log.from_pattern patrún ama
+log.from_state staid
+log.from_time am
+log.happened Cad a tharla
 log.manual_event Imeacht láimhe
 log.no_cause Níor taifeadadh aon chúis leis an ngníomhaíocht seo.
 log.pressed Brúite
@@ -420,11 +424,13 @@ log.scheduled Sceidealaithe
 log.sent Seolta
 log.spoke Labhair
 log.starting Home Assistant ag tosú
+log.state Stát
 log.stopping Home Assistant ag stopadh
+log.time Am
+log.title Sonraí gníomhaíochta
 log.transcribed Tras-scríofa
 log.triggered Spreagtha
 log.updated Nuashonraithe
-log.via Trí {name}
 low íseal
 media.class.album Albam
 media.class.app Aip
@@ -510,6 +516,15 @@ panel.todo Liostaí le déanamh
 plural xotffffmmmmxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm i.n.
 preparing Ag ullmhú
+preset.add Cuir réamhshocrú leis
+preset.delete Scrios an réamhshocrú?
+preset.delete_text Scriosfar an réamhshocrú seo go buan.
+preset.edit Cuir réamhshocrú in eagar
+preset.edit_mode Réamhshocruithe a chur in eagar
+preset.exit Scoir mód eagarthóireachta
+preset.remove_all Bain na réamhshocruithe go léir
+preset.remove_all_text Ar mhaith leat na réamhshocruithe go léir a bhaint don lasc ama seo?
+preset.save Sábháil
 presets Réamhshocruithe
 press Brúigh
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}

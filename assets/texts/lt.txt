@@ -370,18 +370,23 @@ legend.more Daugiau
 loading_history Įkeliama būsenos retrospektyva…
 loading_statistics Įkeliama statistika
 lock Užrakinti
+log.action_used Naudotas veiksmas: {name}
 log.activated Aktyvuota
-log.by Pagal {name}
-log.by_automation Automatizuojant: {name}
-log.by_script Pagal scenarijų: {name}
-log.by_state Pagal būsenos pasikeitimą: {name}
 log.command_sent Komanda išsiųsta
 log.detected Aptikta
 log.devices_gone.f {count} Šios kortelės naudojami įrenginiai nebeegzistuoja.
 log.devices_gone.o Šios kortelės naudojamas įrenginys nebėra.
 log.devices_gone.x {count} Šios kortelės naudojami įrenginiai nebeegzistuoja.
 log.empty Nerasta jokios veiklos.
+log.event Įvykis
 log.event_detected Aptiktas įvykis
+log.failed Nepavyko įkelti veiklos
+log.from_event įvykis
+log.from_number skaitinė būsena
+log.from_pattern laiko modelis
+log.from_state būsena
+log.from_time laikas
+log.happened Kas nutiko
 log.manual_event Gautas rankinis įvykis
 log.no_cause Šios veiklos priežastis nebuvo užfiksuota.
 log.pressed Presuotas
@@ -391,11 +396,13 @@ log.scheduled Suplanuota
 log.sent Išsiųsta
 log.spoke Stipinas
 log.starting Pradedamas Home Assistant
+log.state Būsena
 log.stopping Home Assistant sustoja
+log.time Laikas
+log.title Veiklos informacija
 log.transcribed Transkribuota
 log.triggered Suaktyvinta
 log.updated Atnaujinta
-log.via Per {name}
 low žemas
 media.auto Automatinis
 media.class.album Albumas
@@ -484,6 +491,15 @@ panel.todo Užduočių sąrašai
 plural xoffffffffxxxxxxxxxxxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxxxxxxxxxxxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffff
 pm popiet
 preparing Ruošiama
+preset.add Pridėti išankstinį nustatymą
+preset.delete Ištrinti išankstinį nustatymą?
+preset.delete_text Šis išankstinis nustatymas bus visam laikui ištrintas.
+preset.edit Redaguoti išankstinį nustatymą
+preset.edit_mode Redaguoti išankstinius nustatymus
+preset.exit Išeikite iš redagavimo režimo
+preset.remove_all Pašalinti visus išankstinius nustatymus
+preset.remove_all_text Ar norite pašalinti visus šio laikmačio iš anksto nustatytus parametrus?
+preset.save Išsaugoti
 presets Išankstiniai nustatymai
 press Paspauskite
 range {y:1}-{mm:1}-{dd:1} – {y:2}-{mm:2}-{dd:2}

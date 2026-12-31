@@ -327,17 +327,22 @@ legend.more Ավելին
 loading_history Վիճակների պատմությունը բեռնվում է…
 loading_statistics Վիճակագրությունը բեռնվում է…
 lock Կողպել
+log.action_used Օգտագործված գործողություն՝ {name}
 log.activated Ակտիվացվեց
-log.by Կատարել է՝ {name}
-log.by_automation Ավտոմատացում՝ {name}
-log.by_script Սկրիպտ՝ {name}
-log.by_state Վիճակի փոփոխություն՝ {name}
 log.command_sent Հրամանն ուղարկվեց
 log.detected Հայտնաբերվեց
 log.devices_gone.o Այս քարտի օգտագործած սարքն այլևս գոյություն չունի։
 log.devices_gone.x Այս քարտի օգտագործած {count} սարք այլևս գոյություն չունեն։
 log.empty Իրադարձություններ չեն գտնվել։
+log.event Իրադարձություն
 log.event_detected Իրադարձություն է հայտնաբերվել
+log.failed Չհաջողվեց բեռնել իրադարձությունները
+log.from_event իրադարձություն
+log.from_number թվային վիճակ՝
+log.from_pattern ժամանակային օրինաչափություն
+log.from_state վիճակ՝
+log.from_time ժամանակ
+log.happened Ինչ տեղի ունեցավ
 log.manual_event Իրադարձություն
 log.no_cause Այս իրադարձության պատճառը չի գրանցվել։
 log.pressed Սեղմվեց
@@ -348,11 +353,13 @@ log.scheduled Ըստ ժամանակացույցի
 log.sent Ուղարկվեց
 log.spoke Արտասանեց
 log.starting Home Assistant-ը գործարկվում է
+log.state Վիճակ
 log.stopping Home Assistant-ը կանգնում է
+log.time Ժամանակ
+log.title Իրադարձության մանրամասներ
 log.transcribed Վերածվեց տեքստի
 log.triggered Գործարկվեց
 log.updated Թարմացվեց
-log.via Միջոցով՝ {name}
 low ստորին
 media.auto Ավտոմատ
 media.class.album Ալբոմ
@@ -437,6 +444,15 @@ panel.states Ընդհանուր տեսք
 panel.todo Անելիքներ
 plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
+preset.add Ավելացնել նախադրում
+preset.delete Ջնջե՞լ նախադրումը
+preset.delete_text Այս նախադրումն ընդմիշտ կջնջվի։
+preset.edit Խմբագրել նախադրումը
+preset.edit_mode Խմբագրել նախադրումները
+preset.exit Դուրս գալ խմբագրման ռեժիմից
+preset.remove_all Հեռացնել բոլոր նախադրումները
+preset.remove_all_text Հեռացնե՞լ այս ժամաչափի բոլոր նախադրումները։
+preset.save Պահպանել
 presets Նախադրումներ
 press Սեղմել
 range {dd:1} {B:1}, {y:1} թ․ – {dd:2} {B:2}, {y:2} թ.

@@ -323,17 +323,22 @@ legend.more Mear
 loading_history Statusskiednis lade…
 loading_statistics Statistiken laden…
 lock Beskoattelje
+log.action_used Brûkte aksje: {name}
 log.activated Aktivearre
-log.by Troch{name}
-log.by_automation Troch automatisearring: {name}
-log.by_script Troch script: {name}
-log.by_state Troch statuswiziging: {name}
 log.command_sent Kommando ferstjoerd
 log.detected Detektearre
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 log.empty Gjin aktiviteit fûn.
+log.event Barren
 log.event_detected Barren detektearre
+log.failed Kin aktiviteit net lade
+log.from_event barren
+log.from_number nûmerike status fan
+log.from_pattern tiidsskema
+log.from_state status fan
+log.from_time tiid
+log.happened Wat barde hjir
 log.manual_event Hânmjittich barren ûntfongen
 log.no_cause Foar dizze aktiviteit is gjin reden fêstlein.
 log.pressed Yndrukt
@@ -344,11 +349,13 @@ log.scheduled Pland
 log.sent Ferstjoerd
 log.spoke Sprutsen
 log.starting Home Assistant wurdt start
+log.state Status
 log.stopping Home Assistant wurdt stopt
+log.time Tiid
+log.title Aktiviteitsdetails
 log.transcribed Undertitele
 log.triggered Triggere
 log.updated Bywurke
-log.via Fia {name}
 low leech
 media.auto Automatysk
 media.class.artist Artyst
@@ -424,6 +431,15 @@ panel.todo Takelisten
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Tariede
+preset.add Foarynstelling tafoegje
+preset.delete Foarynstelling fuortmite?
+preset.delete_text Dizze foarynstelling wurdt permanint fuortsmiten.
+preset.edit Foarynstelling bewurkje
+preset.edit_mode Foarynstellingen bewurkje
+preset.exit Bewurkingsmoadus ferlitte
+preset.remove_all Alle foarynstellingen fourtsmite
+preset.remove_all_text Wolsto alle foarynstellingen fan dizze timer fuortsmite?
+preset.save Bewarje
 presets Foarynstellingen
 press Klik
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}

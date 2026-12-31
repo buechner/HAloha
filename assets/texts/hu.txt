@@ -340,17 +340,22 @@ legend.more Továbbiak
 loading_history Állapotelőzmények betöltése…
 loading_statistics Statisztika betöltése…
 lock Bezár
+log.action_used Használt művelet: {name}
 log.activated Aktiválva
-log.by A(z) {name} által
-log.by_automation Automatizmus által: {name}
-log.by_script Szkript által: {name}
-log.by_state Állapotváltozás által: {name}
 log.command_sent Parancs elküldve
 log.detected Észlelve
 log.devices_gone.o Az ebben a kártyában használt egyik eszköz már nem létezik.
 log.devices_gone.x Az ebben a kártyában használt {count} eszköz már nem létezik.
 log.empty Nem található tevékenység.
+log.event Esemény
 log.event_detected Esemény észlelve
+log.failed Nem sikerült lekérni a tevékenységi adatokat
+log.from_event esemény
+log.from_number numerikus állapota
+log.from_pattern időminta
+log.from_state állapota
+log.from_time idő
+log.happened Mi történt
 log.manual_event Kézi esemény érkezett
 log.no_cause Ehhez a tevékenységhez nem rögzítettek okot.
 log.pressed Megnyomva
@@ -361,11 +366,13 @@ log.scheduled Ütemezve
 log.sent Elküldve
 log.spoke Megszólalt
 log.starting Home Assistant indítása
+log.state Állapot
 log.stopping Home Assistant leállítása
+log.time Időpont
+log.title Tevékenység részletei
 log.transcribed Átírva
 log.triggered Aktiválva
 log.updated Frissítve
-log.via {name} útján
 low alacsony
 media.auto Automatikus
 media.class.artist Előadó
@@ -450,6 +457,15 @@ panel.todo Teendők listája
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm du.
 preparing Előkészítés
+preset.add Előbeállítás hozzáadása
+preset.delete Törli az előbeállítást?
+preset.delete_text Ez az előbeállítás véglegesen törlésre kerül.
+preset.edit Előbeállítás szerkesztése
+preset.edit_mode Előbeállítások szerkesztése
+preset.exit Kilépés a szerkesztési módból
+preset.remove_all Összes előbeállítás eltávolítása
+preset.remove_all_text Szeretné eltávolítani ennek az időzítőnek az összes előbeállítását?
+preset.save Mentés
 presets Előbeállítások
 press Mehet
 range {y:1}. {B:1} {d:1}. – {y:2}. {B:2} {d:2}.

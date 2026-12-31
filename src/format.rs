@@ -146,6 +146,7 @@ fn fill(store: &Store, pattern: &str, first: NaiveDateTime, second: NaiveDateTim
             "ii" => write!(out, "{:02}", at.hour12().1),
             "min" => write!(out, "{:02}", at.minute()),
             "sec" => write!(out, "{:02}", at.second()),
+            "ms" => write!(out, "{:03}", at.and_utc().timestamp_subsec_millis()),
             "a" => out.write_str(half_of_day(store, at.time())),
             name if name.starts_with(['W', 'E']) => out.write_str(listed(store, name, at.weekday().num_days_from_monday())),
             name => out.write_str(listed(store, name, month - 1)),
@@ -231,6 +232,14 @@ pub fn hour(store: &Store, time: NaiveTime) -> String {
 /// The same with seconds.
 pub fn exact_time(store: &Store, at: &DateTime<Local>) -> String {
     clock_format(store, "exact.12", "exact.24", at.time())
+}
+
+/// The same with thousandths, which are written the way of the language.
+pub fn precise_time(store: &Store, at: &DateTime<Local>) -> String {
+    let usual = text(store, if store.locale.half_days { "exact.12" } else { "exact.24" });
+    let point = Locale::new(&store.locale.language).decimal;
+    let time = NaiveDate::default().and_time(at.time());
+    fill(store, &usual.replace("{sec}", &format!("{{sec}}{point}{{ms}}")), time, time)
 }
 
 pub fn exact_date_time(store: &Store, at: &DateTime<Local>) -> String {

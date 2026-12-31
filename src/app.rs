@@ -13,7 +13,8 @@ use crate::dials::Field;
 use crate::energy::Turn;
 use crate::config::{Display, Theme as ThemeChoice};
 use crate::locale::with_digits;
-use crate::logbook::{self, Entry};
+use crate::activity_details::Trace;
+use crate::timer_presets::{self, Change, Done};
 use crate::background::{self, Background};
 use crate::media_browser::{self, Browser};
 use crate::media_group::{Grouping, Next};
@@ -32,7 +33,7 @@ use serde_json::{Value, json};
 use slint::{ComponentHandle, Global, Model, ModelRc, Timer, TimerMode, VecModel};
 use slint::platform::WindowEvent;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH, Instant};
 
@@ -104,7 +105,13 @@ pub struct App {
     /// Asks which repetitions of an event are meant.
     range: Option<Question>,
     /// What happened to an entity.
-    activity: Option<(String, Rc<Entry>)>,
+    activity: Option<Trace>,
+    /// The parts of its window.
+    sheet: Rc<VecModel<Item>>,
+    /// The presets of a timer that are being saved: the question, the timer, and its settings before.
+    saving: Option<(u64, String, Value)>,
+    /// Entities that are not on the dashboard, but in a window.
+    guests: HashSet<String>,
     /// The open window to change a task of a to-do list.
     editor: Option<Editor>,
     /// The open calendar to choose the day of an entity.
@@ -201,6 +208,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     window.set_details_items(ModelRc::from(detail_items.clone()));
     let detail_above = Rc::new(VecModel::default());
     window.set_details_above(ModelRc::from(detail_above.clone()));
+    let sheet = Rc::new(VecModel::default());
+    window.set_sheet_items(ModelRc::from(sheet.clone()));
     // Commands for the fields of a script stay here.
     let own: Rc<RefCell<Vec<Command>>> = Rc::default();
     let kept = own.clone();
@@ -246,6 +255,9 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         occasion_editor: None,
         range: None,
         activity: None,
+        sheet,
+        saving: None,
+        guests: HashSet::new(),
         editor: None,
         date: None,
         order: None,
@@ -310,7 +322,11 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.page = [Page::Main, Page::History, Page::Attributes].get(page as usize).copied().unwrap_or_default();
     });
     connect!(on_close_event, |app| (app.occasion, app.activity) = (None, None));
-    connect!(on_grip, |app, index, kind, y| app.grip(index as usize, kind, y));
+    connect!(on_grip, |app, index, kind, x, y| app.grip(index as usize, kind, (x, y)));
+    connect!(on_open_more, |app| if let Some(id) = app.details.clone() {
+        let menu = timer_presets::menu(&app.store, &id);
+        app.press(usize::MAX, Press::More(menu));
+    });
     connect!(on_task_typed, |app, part, text| if let Some(editor) = &mut app.editor {
         editor.typed(part, &text, now());
     });
@@ -559,6 +575,11 @@ impl App {
                 self.unconfirmed.clear();
             }
             Event::Feed(feed, _) if self.dropped.contains(&feed) => {}
+            Event::Feed(feed @ Feed::Members { .. }, event) => {
+                let ids = event["a"].as_object().into_iter().flatten().map(|(id, _)| id);
+                self.guests.extend(ids.filter(|id| !self.store.entities.contains_key(*id)).cloned());
+                self.store.apply_feed(feed, &event, now());
+            }
             Event::Feed(feed, event) => self.store.apply_feed(feed, &event, now()),
             Event::States(event) => self.store.apply_states(&event),
             Event::CallFailed(error) => {
@@ -568,6 +589,14 @@ impl App {
                 self.toast(&error, 4);
             }
             Event::Answer { ticket, result } => {
+                if let Some(commands) = self.activity.as_mut().and_then(|a| a.answer(&self.store, ticket, &result)) {
+                    commands.into_iter().for_each(|c| (self.send)(c));
+                    return;
+                }
+                if let Some((_, id, before)) = self.saving.take_if(|s| s.0 == ticket) {
+                    self.saved(id, before, result);
+                    return;
+                }
                 if let Some(grouping) = &mut self.grouping {
                     let next = grouping.answer(ticket, result);
                     self.regroup(next);
@@ -679,8 +708,54 @@ impl App {
         }
     }
 
-    /// Moves a task of a to-do list.
-    fn grip(&mut self, index: usize, kind: GripMove, y: f32) {
+    /// Home Assistant has kept the presets of a timer, or not.
+    fn saved(&mut self, id: String, before: Value, result: Result<Value, (String, String)>) {
+        let options = match result {
+            Ok(answer) => answer["entity_entry"]["options"].clone(),
+            Err((_, message)) => {
+                self.toast(&message, 6);
+                before
+            }
+        };
+        if options.is_object() {
+            self.store.options.insert(id, options);
+        }
+    }
+
+    fn change_presets(&mut self, id: String, change: Change) {
+        self.store.typed.carried = None;
+        match change {
+            Change::Edit(on) => self.store.typed.presets = on,
+            Change::Open(index) => {
+                let seconds = index.and_then(|i| timer_presets::presets(&self.store, &id).get(i).copied()).unwrap_or(0);
+                self.store.typed.fields = script_fields::with_duration(seconds);
+                (self.page, self.nested) = (Page::Preset(index), true);
+            }
+            Change::Save(presets) => {
+                let (before, ticket, command) = timer_presets::save(&mut self.store, &id, presets);
+                self.saving = Some((ticket, id, before));
+                self.page = Page::Main;
+                (self.send)(command);
+            }
+        }
+    }
+
+    /// Moves a task of a to-do list, or a preset of a timer.
+    fn grip(&mut self, index: usize, kind: GripMove, (x, y): (f32, f32)) {
+        if let Some(pills) = self.actions.get(index).and_then(|a| a.pills.clone()) {
+            let x = if self.store.locale.right_to_left { pills.width - x } else { x };
+            match pills.moved(&mut self.store.typed.carried, kind, (x, y)) {
+                None => {}
+                Some(Done::Tapped(index)) => self.change_presets(pills.entity.clone(), Change::Open(Some(index))),
+                Some(Done::Moved(presets)) => self.change_presets(pills.entity.clone(), Change::Save(presets)),
+                Some(Done::Deleted(index)) => {
+                    let mut presets = timer_presets::presets(&self.store, &pills.entity);
+                    presets.remove(index);
+                    self.ask(Effect::Presets(pills.entity.clone(), Change::Save(presets)), Some(timer_presets::question(&self.store)));
+                }
+            }
+            return;
+        }
         let Some(grip) = self.actions.get(index).and_then(|a| a.grip.clone()) else { return };
         let Some((id, above)) = grip.moved(&mut self.store.drag, kind, y) else { return };
         let mut message = json!({"type": "todo/item/move", "entity_id": grip.entity, "uid": id});
@@ -1110,8 +1185,9 @@ impl App {
                     (self.send)(command);
                 }
             }
+            Press::Presets(id, change) => self.change_presets(id, change),
             Press::Details(entity) => {
-                self.graph = None;
+                (self.graph, self.activity) = (None, None);
                 self.open_details(entity);
             }
             Press::Graph(card) => {
@@ -1163,7 +1239,11 @@ impl App {
             Press::NewOccasion(calendar, day) => {
                 self.occasion_editor = Some(occasion_edit::Editor::add(&self.store, &calendar, day, now()));
             }
-            Press::Activity(entity, entry) => self.activity = Some((entity, entry)),
+            Press::Activity(_, entry) => {
+                let (trace, commands) = Trace::start(&self.store, entry);
+                self.activity = Some(trace);
+                commands.into_iter().for_each(|c| (self.send)(c));
+            }
             Press::Expand(entity) => {
                 if !self.store.expanded.remove(&entity) {
                     self.store.expanded.insert(entity);
@@ -1334,6 +1414,7 @@ impl App {
                 }
             }
             Effect::Energy(key, turn) => self.select_energy(key, turn),
+            Effect::Presets(id, change) => self.change_presets(id, change),
             Effect::Media(act) => self.browse(act),
             Effect::Group(entity) => {
                 self.close_media();
@@ -1478,7 +1559,7 @@ impl App {
         window.set_details_tall(self.media.is_some());
         window.set_details_wide(media || self.graph.is_some() || entity.is_some_and(|e| details::has_row(e) || self.page != Page::Main));
         window.set_details_full(self.graph.is_some() && !media);
-        let asks = self.page == Page::NewTimer && self.graph.is_none() && !media;
+        let asks = self.page.asks() && self.graph.is_none() && !media;
         window.set_details_small(asks);
         let mut controls =
             entity.map(|entity| Builder::new(&self.store, window.get_details_width(), self.dark, now).scale(scale).details(entity, self.page));
@@ -1493,10 +1574,15 @@ impl App {
                 _ => None,
             };
         }
+        // What a window shows beside the dashboard has to stay up to date.
+        if let (Some(controls), Some(id)) = (&mut controls, self.details.as_ref().filter(|id| self.guests.contains(*id))) {
+            controls.feeds.push(Feed::Members { entities: vec![id.clone()] });
+        }
+        let mut sheet = self.activity.as_ref().map(|trace| Builder::new(&self.store, window.get_sheet_width(), self.dark, now).scale(scale).activity_details(trace));
         let mut view = Builder::new(&self.store, width, self.dark, now).height(window.get_view_height()).scale(scale).view(&self.dashboard["views"][self.view]);
         let background = self.background(&window, width, view.height, now);
         view.pictures.extend(background.as_ref().and_then(|b| b.picture.clone()));
-        if let Some(controls) = &mut controls {
+        for controls in [&mut controls, &mut sheet].into_iter().flatten() {
             for more in std::mem::take(&mut controls.pictures) {
                 match view.pictures.iter_mut().find(|p| p.key == more.key) {
                     Some(known) => known.join(&more),
@@ -1505,7 +1591,7 @@ impl App {
             }
         }
         // What the dashboard loads anyway is not asked for again.
-        if let Some(controls) = controls.as_mut().filter(|c| !c.feeds.is_empty()) {
+        for controls in [&mut controls, &mut sheet].into_iter().flatten().filter(|c| !c.feeds.is_empty()) {
             let own = client::feeds_of(&self.dashboard);
             let more = std::mem::take(&mut controls.feeds).into_iter().filter(|f| !own.iter().any(|o| o.covers(f)));
             view.feeds.extend(more.filter(|f| !view.feeds.contains(f)).collect::<Vec<_>>());
@@ -1590,11 +1676,7 @@ impl App {
         if self.question.is_none() {
             window.set_question("".into());
         }
-        let activity = self.activity.as_ref().and_then(|(id, entry)| Some((self.store.get(id)?, entry)));
-        window.set_event_open(self.occasion.is_some() || activity.is_some());
-        if let Some((entity, entry)) = activity {
-            window.set_event(logbook::details(&self.store, entity, entry, now));
-        }
+        window.set_event_open(self.occasion.is_some());
         let editor = self.editor.as_ref().and_then(|editor| Some((editor, self.store.get(&editor.entity)?)));
         if let Some((editor, entity)) = editor {
             window.set_task(editor.form(&self.store, entity, now));
@@ -1640,6 +1722,12 @@ impl App {
             resize(&self.detail_items, &items);
         }
         update(&self.detail_items, items);
+        window.set_sheet_open(sheet.is_some());
+        window.set_sheet_title(format::text(&self.store, "log.title").into());
+        window.set_sheet_height(sheet.as_ref().map_or(0.0, |s| s.height));
+        let (items, actions) = sheet.map(|s| (s.items, s.actions)).unwrap_or_default();
+        self.actions.extend(actions);
+        update(&self.sheet, items);
         if let Some(browser) = &self.media {
             let name = browser.title(&self.store).into();
             window.set_details(Details { name, back: browser.is_nested(), graph: true, browse: true, ..Default::default() });
@@ -1653,7 +1741,7 @@ impl App {
                 (format::state_content(&self.store, entity, &Value::Null, now), format::relative_time(&self.store, entity.last_changed, now))
             });
             window.set_details(Details {
-                name: if asks { format::text(&self.store, "timers.add").into() } else { format::name(entity, &Value::Null).into() },
+                name: if let Some(key) = asks.then(|| match self.page { Page::Preset(Some(_)) => "preset.edit", Page::Preset(None) => "preset.add", _ => "timers.add" }) { format::text(&self.store, key).into() } else { format::name(entity, &Value::Null).into() },
                 state: state.into(),
                 icon: format::icon(&self.store, entity, &Value::Null).into(),
                 color: slint::Color::from_argb_encoded(0xff00_0000 | rgb),
@@ -1667,6 +1755,7 @@ impl App {
                 graph: asks,
                 page: if self.page == Page::Attributes { format::text(&self.store, "more.details") } else { "" }.into(),
                 browse: false,
+                more: self.page == Page::Main && timer_presets::can_change(&self.store, entity),
             });
         }
     }

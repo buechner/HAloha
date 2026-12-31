@@ -332,17 +332,22 @@ legend.more Meer
 loading_history Statusgeschiedenis laden…
 loading_statistics Statistieken laden…
 lock Vergrendel
+log.action_used Gebruikte actie: {name}
 log.activated Geactiveerd
-log.by Door {name}
-log.by_automation Door automatisering: {name}
-log.by_script Door script: {name}
-log.by_state Door statuswijziging: {name}
 log.command_sent Commando verstuurd
 log.detected Gedetecteerd
 log.devices_gone.o Een apparaat dat door deze kaart wordt gebruikt, bestaat niet meer.
 log.devices_gone.x {count} apparaten die door deze kaart worden gebruikt, bestaan niet meer.
 log.empty Geen activiteit gevonden.
+log.event Gebeurtenis
 log.event_detected Gebeurtenis gedetecteerd
+log.failed Kan activiteit niet laden
+log.from_event gebeurtenis
+log.from_number numerieke status van
+log.from_pattern tijdspatroon
+log.from_state status van
+log.from_time tijd
+log.happened Wat is er gebeurd
 log.manual_event Handmatige gebeurtenis ontvangen
 log.no_cause Voor deze activiteit is geen reden vastgelegd.
 log.pressed Ingedrukt
@@ -353,7 +358,10 @@ log.scheduled Gepland
 log.sent Verstuurd
 log.spoke Gesproken
 log.starting Home Assistant wordt gestart
+log.state Status
 log.stopping Home Assistant wordt gestopt
+log.time Tijd
+log.title Activiteitsdetails
 log.transcribed Getranscribeerd
 log.triggered Getriggerd
 log.updated Bijgewerkt
@@ -433,6 +441,15 @@ panel.todo Takenlijsten
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p.m.
 preparing Voorbereiden
+preset.add Preset toevoegen
+preset.delete Preset verwijderen?
+preset.delete_text Deze preset wordt permanent verwijderd.
+preset.edit Preset wijzigen
+preset.edit_mode Presets wijzigen
+preset.exit Verlaat bewerkingsmodus
+preset.remove_all Alle presets verwijderen
+preset.remove_all_text Wil je alle presets van deze timer verwijderen?
+preset.save Opslaan
 press Indrukken
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2}
 range.month {d:1}–{d:2} {B:2} {y:2}

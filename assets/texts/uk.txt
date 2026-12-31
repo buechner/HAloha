@@ -370,18 +370,23 @@ legend.more Більше
 loading_history Завантаження історії стану…
 loading_statistics Завантаження статистики…
 lock Блокувати
+log.action_used Використана дія: {name}
 log.activated Активовано
-log.by Від {name}
-log.by_automation За допомогою автоматизації: {name}
-log.by_script За сценарієм: {name}
-log.by_state За зміною стану: {name}
 log.command_sent Команду відправлено
 log.detected Виявлено
 log.devices_gone.f {count} пристрої, що використовуються цією карткою, більше не існують.
 log.devices_gone.m {count} пристрої, що використовуються цією карткою, більше не існують.
 log.devices_gone.o Пристрій, який використовувала ця картка, більше не існує.
 log.empty Не знайдено жодної активності.
+log.event Подія
 log.event_detected Виявлено подію
+log.failed Не вдалося завантажити активність
+log.from_event подія
+log.from_number Числовий стан
+log.from_pattern Шаблон часу
+log.from_state стан
+log.from_time час
+log.happened Що сталося
 log.manual_event Отримано подію вручну
 log.no_cause Жодної причини для цієї діяльності не зафіксовано.
 log.pressed Натиснуто
@@ -392,11 +397,13 @@ log.scheduled Заплановано
 log.sent Відправлено
 log.spoke Сказано
 log.starting Запуск Home Assistant
+log.state Стан
 log.stopping Зупинка Home Assistant
+log.time Час
+log.title Деталі активності
 log.transcribed Транскрибовано
 log.triggered Спрацьовано
 log.updated Оновлено
-log.via Через {name}
 low низький
 media.auto Автоматично
 media.class.album Альбом
@@ -487,6 +494,15 @@ panel.todo Списки справ
 plural mofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmm
 pm пп
 preparing Підготовка
+preset.add Додати пресет
+preset.delete Видалити пресет?
+preset.delete_text Цей пресет буде видалено назавжди.
+preset.edit Редагувати пресет
+preset.edit_mode Редагувати пресетів
+preset.exit Вийти з режиму редагування
+preset.remove_all Видалити всі пресети
+preset.remove_all_text Ви хочете видалити всі попередньо налаштовані налаштування для цього таймера?
+preset.save Зберегти
 presets Пресети
 press Натиснути
 range {d:1} {B:1} {y:1} – {d:2} {B:2} {y:2} рр.

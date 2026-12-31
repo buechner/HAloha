@@ -319,17 +319,22 @@ legend.more Mere
 loading_history Indlæser tilstandshistorik…
 loading_statistics Indlæser statistik …
 lock Lås
+log.action_used Anvendt handling: {name}
 log.activated Aktiveret
-log.by Af {name}
-log.by_automation Af automatisering: {name}
-log.by_script Af script: {name}
-log.by_state Af tilstandsskift: {name}
 log.command_sent Kommando sendt
 log.detected Registreret
 log.devices_gone.o En enhed, der bruges af dette kort, findes ikke længere.
 log.devices_gone.x {count} enheder, der bruges af dette kort, findes ikke længere.
 log.empty Der blev ikke fundet nogen aktivitet.
+log.event Hændelse
 log.event_detected Hændelse registreret
+log.failed Kunne ikke indlæse aktivitet
+log.from_event hændelse
+log.from_number numerisk tilstand af
+log.from_pattern tidsmønster
+log.from_state tilstand af
+log.from_time tid
+log.happened Hvad der skete
 log.manual_event Manuel hændelse modtages
 log.no_cause Der blev ikke registreret nogen årsag til denne aktivitet.
 log.pressed Trykket på
@@ -340,7 +345,10 @@ log.scheduled Planlagt
 log.sent Sendt
 log.spoke Talte
 log.starting Home Assistant starter
+log.state Tilstand
 log.stopping Home Assistant stopper
+log.time Tidspunkt
+log.title Aktivitetsdetaljer
 log.transcribed Transskriberet
 log.triggered Udløst
 log.updated Opdateret
@@ -420,6 +428,15 @@ panel.states Overblik
 panel.todo Huskelister
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
+preset.add Tilføj forudindstilling
+preset.delete Slet forudindstilling?
+preset.delete_text Denne forudindstilling vil blive slettet permanent.
+preset.edit Redigér forudindstilling
+preset.edit_mode Redigér forudindstillinger
+preset.exit Afslut redigeringstilstand
+preset.remove_all Fjern alle forudindstillinger
+preset.remove_all_text Vil du fjerne alle forudindstillinger for denne timer?
+preset.save Gem
 presets Forudindstillinger
 press Tryk
 range {d:1}. {B:1} {y:1}–{d:2}. {B:2} {y:2}

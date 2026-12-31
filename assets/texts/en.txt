@@ -339,17 +339,22 @@ legend.more More
 loading_history Loading state history…
 loading_statistics Loading statistics…
 lock Lock
+log.action_used Action used: {name}
 log.activated Activated
-log.by By {name}
-log.by_automation By automation: {name}
-log.by_script By script: {name}
-log.by_state By state change: {name}
 log.command_sent Command sent
 log.detected Detected
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 log.empty No activity found.
+log.event Event
 log.event_detected Event detected
+log.failed Could not load activity
+log.from_event event
+log.from_number numeric state of
+log.from_pattern time pattern
+log.from_state state of
+log.from_time time
+log.happened What happened
 log.manual_event Manual event received
 log.no_cause No cause was recorded for this activity.
 log.no_target This card has no entities
@@ -362,11 +367,13 @@ log.scheduled Scheduled
 log.sent Sent
 log.spoke Spoke
 log.starting Home Assistant starting
+log.state State
 log.stopping Home Assistant stopping
+log.time Time
+log.title Activity details
 log.transcribed Transcribed
 log.triggered Triggered
 log.updated Updated
-log.via Via {name}
 low low
 media.auto Auto
 media.class.album Album
@@ -464,6 +471,15 @@ panel.todo To-do lists
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Preparing
+preset.add Add preset
+preset.delete Delete preset?
+preset.delete_text This preset will be permanently deleted.
+preset.edit Edit preset
+preset.edit_mode Edit presets
+preset.exit Exit edit mode
+preset.remove_all Remove all presets
+preset.remove_all_text Do you want to remove all presets for this timer?
+preset.save Save
 presets Presets
 press Press
 range {B:1} {d:1}, {y:1} – {B:2} {d:2}, {y:2}

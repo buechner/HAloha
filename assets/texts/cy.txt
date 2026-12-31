@@ -339,6 +339,7 @@ log.devices_gone.t {count} devices used by this card no longer exist.
 log.devices_gone.x {count} devices used by this card no longer exist.
 log.devices_gone.z {count} devices used by this card no longer exist.
 log.empty Heb ganfod gweithgaredd
+log.failed Methu llwytho gweithgaredd
 log.stopping Home Assistant yn stopio
 low isel
 media.class.album Albwm
@@ -410,6 +411,7 @@ panel.states Trosolwg
 panel.todo Tasgau
 plural zotfxxmxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
+preset.save Cadw
 range {d:1} {B1:1}, {y:1} – {d:2} {B1:2} {y:2}
 range.month {d:1}–{d:2} {B1:2} {y:2}
 range.year {d:1} {B1:1} – {d:2} {B1:2} {y:2}

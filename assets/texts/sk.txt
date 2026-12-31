@@ -369,18 +369,23 @@ legend.more Viac
 loading_history Načítava sa história stavov...
 loading_statistics Načítavam štatistiky…
 lock Zamknúť
+log.action_used Použitá akcia: {name}
 log.activated Aktivované
-log.by Od {name}
-log.by_automation Podľa automatizácie: {name}
-log.by_script Podľa skriptu: {name}
-log.by_state Podľa zmeny stavu: {name}
 log.command_sent Príkaz odoslaný
 log.detected Zistené
 log.devices_gone.f zariadenia, ktoré táto karta používa, už neexistujú.
 log.devices_gone.o zariadenie, ktoré táto karta používa, už neexistuje.
 log.devices_gone.x {count} zariadení, ktoré táto karta používa, už neexistuje.
 log.empty Nenašla sa žiadna aktivita.
+log.event Udalosť
 log.event_detected Zistená udalosť
+log.failed Nepodarilo sa načítať aktivitu
+log.from_event udalosť
+log.from_number číselný stav
+log.from_pattern časový vzor
+log.from_state stav
+log.from_time čas
+log.happened Čo sa stalo
 log.manual_event Prijatá manuálna udalosť
 log.no_cause Pre túto aktivitu nebol zaznamenaný žiadny dôvod.
 log.pressed Stlačené
@@ -391,11 +396,13 @@ log.scheduled Plánované
 log.sent Odoslané
 log.spoke Hovoril
 log.starting Home Assistant spúšťa sa
+log.state Stav
 log.stopping Home Assistant zastavuje sa
+log.time Čas
+log.title Podrobnosti o aktivite
 log.transcribed Prepísané
 log.triggered Spustené
 log.updated Aktualizované
-log.via Cez {name}
 low nízka
 media.class.artist Umelec
 media.class.channel Kanál
@@ -478,6 +485,15 @@ panel.todo Zoznamy úloh
 plural xofffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Príprava
+preset.add Pridať predvoľbu
+preset.delete Odstrániť predvoľbu?
+preset.delete_text Toto prednastavenie bude natrvalo odstránené.
+preset.edit Upraviť predvoľbu
+preset.edit_mode Upraviť predvoľby
+preset.exit Ukončenie režimu úprav
+preset.remove_all Odstrániť všetky predvoľby
+preset.remove_all_text Chcete odstrániť všetky predvoľby pre tento časovač?
+preset.save Uložiť
 presets Predvoľby
 press Stlačiť
 range {d:1}. {m:1}. {y:1} – {d:2}. {m:2}. {y:2}

@@ -337,17 +337,22 @@ legend.more Mais
 loading_history A carregar histórico de estados…
 loading_statistics A carregar estatísticas…
 lock Bloquear
+log.action_used Ação utilizada: {name}
 log.activated Ativado
-log.by Por {name}
-log.by_automation Por automatização: {name}
-log.by_script Por guião: {name}
-log.by_state Por alteração de estado: {name}
 log.command_sent Comando enviado
 log.detected Detetado
 log.devices_gone.o Um dispositivo utilizado por esta placa já não existe.
 log.devices_gone.x {count} dispositivos utilizados por esta placa já não existem.
 log.empty Não foi encontrada nenhuma atividade.
+log.event Evento
 log.event_detected Evento detetado
+log.failed Não foi possível carregar a atividade
+log.from_event evento
+log.from_number estado numérico de
+log.from_pattern padrão temporal
+log.from_state estado de
+log.from_time tempo
+log.happened O que aconteceu
 log.manual_event Evento manual recebido
 log.no_cause Não foi registada qualquer causa para esta atividade.
 log.pressed Premido
@@ -358,7 +363,10 @@ log.scheduled Agendado
 log.sent Enviado
 log.spoke Falou
 log.starting Home Assistant a iniciar
+log.state Estado
 log.stopping Home Assistant a parar
+log.time Hora
+log.title Detalhes da atividade
 log.transcribed Transcrito
 log.triggered Acionada
 log.updated Atualizado
@@ -445,6 +453,15 @@ panel.todo Listas de tarefas
 plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing A preparar
+preset.add Adicionar predefinição
+preset.delete Apagar a predefinição?
+preset.delete_text Esta predefinição será eliminada definitivamente.
+preset.edit Editar predefinição
+preset.edit_mode Editar predefinições
+preset.exit Sair do modo de edição
+preset.remove_all Remover todas as predefinições
+preset.remove_all_text Quer eliminar todas as predefinições deste temporizador?
+preset.save Guardar
 presets Predefinições
 press Pressione
 range {d:1} de {B:1} de {y:1} – {d:2} de {B:2} de {y:2}

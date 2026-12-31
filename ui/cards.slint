@@ -759,9 +759,10 @@ component Zoom inherits Rectangle {
 
 // The handles of a list, to move its entries. It stays the same area while they move.
 component Grip inherits Rectangle {
-    callback moved-to(GripMove, length);
+    callback moved-to(GripMove, length, length);
     property <bool> dragged;
     property <length> last;
+    property <length> last-x;
     // Where the area was at the last step.
     property <length> place;
     Timer {
@@ -770,7 +771,7 @@ component Grip inherits Rectangle {
         triggered => {
             if root.absolute-position.y != place {
                 place = root.absolute-position.y;
-                root.moved-to(GripMove.move, Gesture.finger - place);
+                root.moved-to(GripMove.move, last-x, Gesture.finger - place);
             }
         }
     }
@@ -782,22 +783,24 @@ component Grip inherits Rectangle {
                 Gesture.dragging = true;
                 last = self.mouse-y;
                 place = root.absolute-position.y;
-                root.moved-to(GripMove.start, self.mouse-y);
+                last-x = self.mouse-x;
+                root.moved-to(GripMove.start, self.mouse-x, self.mouse-y);
             }
             if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) && dragged {
                 dragged = false;
                 Gesture.dragging = false;
                 Gesture.moving = false;
-                root.moved-to(event.kind == PointerEventKind.up ? GripMove.end : GripMove.cancel, self.mouse-y);
+                root.moved-to(event.kind == PointerEventKind.up ? GripMove.end : GripMove.cancel, self.mouse-x, self.mouse-y);
             }
         }
         moved => {
-            if dragged && abs(self.mouse-y - last) >= 2px {
+            if dragged && (abs(self.mouse-y - last) >= 2px || abs(self.mouse-x - last-x) >= 2px) {
                 last = self.mouse-y;
                 place = root.absolute-position.y;
                 Gesture.finger = place + self.mouse-y;
                 Gesture.moving = true;
-                root.moved-to(GripMove.move, self.mouse-y);
+                last-x = self.mouse-x;
+                root.moved-to(GripMove.move, self.mouse-x, self.mouse-y);
             }
         }
     }
@@ -815,7 +818,7 @@ export component ItemView inherits Rectangle {
     callback entered(string, string);
     callback typed(string);
     callback probe(float, float, float);
-    callback grip(GripMove, float);
+    callback grip(GripMove, float, float);
     callback slide(GripMove, float, float);
     callback pinch(GripMove, float, float, float);
     callback pan(float, float);
@@ -898,7 +901,7 @@ export component ItemView inherits Rectangle {
         if item.grip-h > 0: Grip {
             property <length> top: item.grip-y * 1px + root.scrolled;
             x: Theme.at(parent.width - 61px, self.width, parent.width); width: 48px; y: max(0px, top); height: max(0px, min(parent.height, top + item.grip-h * 1px) - self.y);
-            moved-to(kind, y) => { root.grip(kind, (y + self.y - top) / 1px); }
+            moved-to(kind, x, y) => { root.grip(kind, x / 1px, (y + self.y - top) / 1px); }
         }
         if item.scroll > 0: Flickable {
             content-width: item.scroll * 1px;
@@ -966,7 +969,7 @@ export component ItemView inherits Rectangle {
     if item.kind == Kind.pill: Rectangle { border-radius: 12px; background: item.color; TouchArea { }
         if item.key != "": Canvas { width: 100%; height: 100%; labels: item.labels; enabled: false; }
     }
-    if item.kind == Kind.grip: Grip { moved-to(kind, y) => { root.grip(kind, y / 1px); } }
+    if item.kind == Kind.grip: Grip { moved-to(kind, x, y) => { root.grip(kind, x / 1px, y / 1px); } }
     if item.kind == Kind.probe: Probe { roams: item.roams; moved-to(x, y, share) => { root.probe(x / 1px, y / 1px, share); } pinched(kind, x, y, scale) => { root.pinch(kind, x, y, scale); } panned(x, y) => { root.pan(x, y); } }
     if item.kind == Kind.zoom: Zoom {
         start: item.slider-least; end: item.slider-most; icon: item.icon;

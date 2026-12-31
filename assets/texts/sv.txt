@@ -338,17 +338,22 @@ legend.more Mer
 loading_history Laddar tillståndshistorik...
 loading_statistics Läser in statistik…
 lock Lås
+log.action_used Åtgärd som använts: {name}
 log.activated Aktiverad
-log.by Av {name}
-log.by_automation Av automatisering: {name}
-log.by_script Av skript: {name}
-log.by_state Av tillståndsändring: {name}
 log.command_sent Kommando skickat
 log.detected Upptäckt
 log.devices_gone.o En enhet som används av det här kortet finns inte längre.
 log.devices_gone.x {count} Enheter som används av det här kortet finns inte längre.
 log.empty Inga aktiviteter hittades.
+log.event Händelse
 log.event_detected Händelse upptäckt
+log.failed Kunde inte ladda aktiviteter
+log.from_event händelse
+log.from_number numeriskt tillstånd för
+log.from_pattern tidsmönster
+log.from_state tillstånd för
+log.from_time tid
+log.happened Vad som hände
 log.manual_event Manuell händelse mottagen
 log.no_cause Ingen orsak har registrerats för denna aktivitet.
 log.pressed Nedtryckt
@@ -359,7 +364,10 @@ log.scheduled Schemalagd
 log.sent Skickat
 log.spoke Stegpinne
 log.starting Home Assistant startar
+log.state Tillstånd
 log.stopping Home Assistant stoppar
+log.time Tid
+log.title Aktivitetsdetaljer
 log.transcribed Transkriberad
 log.triggered Utlöst
 log.updated Uppdaterad
@@ -439,6 +447,15 @@ panel.todo Att-göra-listor
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm em
 preparing Förbereder
+preset.add Lägg till förinställning
+preset.delete Ta bort förinställning?
+preset.delete_text Denna förinställning kommer att raderas permanent.
+preset.edit Redigera förinställning
+preset.edit_mode Redigera förinställningar
+preset.exit Avsluta redigeringsläge
+preset.remove_all Ta bort alla förinställningar
+preset.remove_all_text Vill du ta bort alla förinställningar för den här timern?
+preset.save Spara
 presets Förinställningar
 press Tryck
 range {d:1} {B:1} {y:1}–{d:2} {B:2} {y:2}
