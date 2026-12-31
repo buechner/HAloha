@@ -97,6 +97,7 @@ mod script_choices;
 mod timer_presets;
 mod script_fields;
 mod target_field;
+mod target_contents;
 mod media_field;
 mod picker;
 mod summaries;

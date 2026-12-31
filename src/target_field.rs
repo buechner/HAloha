@@ -12,7 +12,7 @@ use crate::picture_cards::silent;
 use crate::script_choices::{self, Source, entries};
 use crate::store::{Entity, Feed, Store};
 use serde_json::{Map, Value, json};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 /// The kinds of targets. Areas and floors share a group.
 const GROUPS: [(&str, &str, &[&str]); 4] = [
@@ -109,6 +109,13 @@ pub(crate) fn area_name<'s>(store: &'s Store, id: &Value) -> &'s str {
     entries(store, Source::Areas).find(|a| a["area_id"] == *id).and_then(|a| a["name"].as_str()).unwrap_or("")
 }
 
+pub(crate) fn floor_name<'s>(store: &'s Store, id: &Value) -> &'s str {
+    if id.is_null() {
+        return "";
+    }
+    entries(store, Source::Floors).find(|f| f["floor_id"] == *id).and_then(|f| f["name"].as_str()).unwrap_or("")
+}
+
 /// The area of an entity, which can be that of its device.
 pub(crate) fn area_of<'s>(store: &'s Store, entity: &str) -> &'s str {
     let Some(entry) = entries(store, Source::Places).find(|e| e["ei"] == entity) else { return "" };
@@ -121,7 +128,7 @@ pub(crate) fn area_of<'s>(store: &'s Store, entity: &str) -> &'s str {
     entries(store, Source::Devices).find(|d| d["id"] == entry["di"]).map_or("", |d| area_name(store, &d["area_id"]))
 }
 
-fn look(store: &Store, kind: &str, id: &str) -> Look {
+pub(crate) fn look(store: &Store, kind: &str, id: &str) -> Look {
     let (source, key) = match kind {
         "entity" => {
             let known = store.candidates.iter().flatten().find(|c| c.id == id);
@@ -143,9 +150,7 @@ fn look(store: &Store, kind: &str, id: &str) -> Look {
     };
     let about = match kind {
         "device" => area_name(store, &known["area_id"]),
-        "area" if !known["floor_id"].is_null() => {
-            entries(store, Source::Floors).find(|f| f["floor_id"] == known["floor_id"]).and_then(|f| f["name"].as_str()).unwrap_or("")
-        }
+        "area" => floor_name(store, &known["floor_id"]),
         _ => "",
     };
     let name = if entry.is_some() && kind == "device" { script_choices::device_name(store, known) } else { known["name"].as_str().unwrap_or(id) };
@@ -153,7 +158,7 @@ fn look(store: &Store, kind: &str, id: &str) -> Look {
 }
 
 /// The question for what a part of the target contains.
-fn reach(more: &Value, kind: &str, id: &str) -> Feed {
+pub(crate) fn reach(more: &Value, kind: &str, id: &str) -> Feed {
     Feed::Reach { kind: kind.into(), id: id.into(), main: more["primary_entities_only"] != false }
 }
 
@@ -162,8 +167,11 @@ pub(crate) fn feeds(more: &Value, value: &Value) -> Vec<Feed> {
     ["device", "area", "floor", "label"].iter().flat_map(|kind| chosen(value, kind).into_iter().map(|id| reach(more, kind, id))).collect()
 }
 
+/// A name, the key of its title, and its parts with their kinds.
+type Group<'v> = (&'static str, &'static str, Vec<(&'v str, &'v str)>);
+
 /// The groups that have something, each with its parts.
-fn groups<'v>(value: &'v Value) -> Vec<(&'static str, &'static str, Vec<(&'static str, &'v str)>)> {
+fn groups(value: &Value) -> Vec<Group<'_>> {
     let all = GROUPS.iter().map(|(group, title, kinds)| (*group, *title, kinds.iter().flat_map(|kind| chosen(value, kind).into_iter().map(|id| (*kind, id))).collect::<Vec<_>>()));
     all.filter(|(.., parts)| !parts.is_empty()).collect()
 }
@@ -175,50 +183,100 @@ pub(crate) fn height(value: &Value, folded: &BTreeSet<String>, field: &str) -> f
     list + if groups.is_empty() { 0.0 } else { 2.0 + GAP } + ADD + 8.0
 }
 
+pub(crate) fn list_height(rows: usize) -> f32 {
+    ADD + 8.0 + if rows > 0 { rows as f32 * ROW + 2.0 + GAP } else { 0.0 }
+}
+
+/// The entities that count in a target, or nothing if all of them do.
+pub(crate) fn usable<'s>(store: &'s Store, more: &Value) -> Option<BTreeSet<&'s str>> {
+    let filters = script_choices::list(&more["entity"]);
+    (!filters.is_empty()).then(|| script_choices::reachable(store, &filters).into_iter().flatten().map(|c| c.id.as_str()).collect())
+}
+
+/// The areas of all entities.
+pub(crate) fn areas_of(store: &Store) -> HashMap<&str, &str> {
+    let areas: HashMap<&str, &str> = entries(store, Source::Areas).filter_map(|a| Some((a["area_id"].as_str()?, a["name"].as_str()?))).collect();
+    let devices: HashMap<&str, &str> = entries(store, Source::Devices).filter_map(|d| Some((d["id"].as_str()?, *areas.get(d["area_id"].as_str()?)?))).collect();
+    let place = |e: &Value| match e["ai"].as_str() {
+        Some(area) => areas.get(area).copied(),
+        None => devices.get(e["di"].as_str()?).copied(),
+    };
+    entries(store, Source::Places).filter_map(|e| Some((e["ei"].as_str()?, place(e)?))).collect()
+}
+
 impl Builder<'_> {
     pub(crate) fn target_field(&mut self, field: &str, id: &str, more: &Value, value: &Value, enabled: bool, area: Rect) {
+        let y = self.parts(field, id, groups(value), Some(more), enabled, &area);
+        let open = Press::Choose(Act::Open(Picker::new(field, What::Target(None))));
+        self.plus_button(format::text(self.context.store, "target.add"), area.x, y, area.w, enabled.then_some(open));
+    }
+
+    /// Several of one kind.
+    pub(crate) fn parts_field(&mut self, field: &str, id: &str, kind: &str, value: &Value, enabled: bool, area: Rect) {
+        let parts: Vec<(&str, &str)> = script_choices::list(value).into_iter().filter_map(|v| Some((kind, v.as_str()?))).collect();
+        let groups = if parts.is_empty() { vec![] } else { vec![("", "", parts)] };
+        let y = self.parts(field, id, groups, None, enabled, &area);
+        let open = Press::Choose(Act::Open(Picker::new(field, What::Several(None))));
+        self.plus_button(format::text(self.context.store, "field.add"), area.x, y, area.w, enabled.then_some(open));
+    }
+
+    /// What has been chosen. Returns where it ends. Without `target`, it is a list without titles.
+    fn parts(&mut self, field: &str, id: &str, groups: Vec<Group>, target: Option<&Value>, enabled: bool, area: &Rect) -> f32 {
         let store = self.context.store;
         let palette = self.palette;
-        let groups = groups(value);
-        let open = |replace: Option<(String, String)>| Press::Choose(Act::Open(Picker::new(field, What::Target(replace))));
         let mut y = area.y;
         if !groups.is_empty() {
             let mut canvas = Canvas::default();
             // Only what the target may have counts.
-            let usable: Option<BTreeSet<&str>> =
-                (!more["entity"].is_null()).then(|| script_choices::reachable(store, more).into_iter().flatten().map(|c| c.id.as_str()).collect());
+            let usable = target.and_then(|more| usable(store, more));
             let ink = if enabled { palette.text } else { palette.disabled };
             let faint = if enabled { palette.secondary } else { palette.disabled };
             let mut top = 1.0;
             for (group, title, parts) in groups {
                 let folded = store.typed.fields.folded.contains(&format!("{field}/{group}"));
-                canvas.fill(block(1.0, top, area.w - 2.0, HEAD, if top == 1.0 { 11.0 } else { 0.0 }, 0.0), rgb(if self.dark { 0x202020 } else { 0xf3f3f3 }));
-                let icon = if folded { "mdi:chevron-right" } else { "mdi:chevron-down" };
-                canvas.icon(&format::glyph(icon), 20.0, top + HEAD / 2.0, 20.0, faint);
-                let mut title = format::text(store, title).to_string();
-                if folded {
-                    title = format!("{title} ({})", parts.len());
+                if target.is_some() {
+                    canvas.fill(block(1.0, top, area.w - 2.0, HEAD, if top == 1.0 { 11.0 } else { 0.0 }, 0.0), rgb(if self.dark { 0x202020 } else { 0xf3f3f3 }));
+                    let icon = if folded { "mdi:chevron-right" } else { "mdi:chevron-down" };
+                    canvas.icon(&format::glyph(icon), 20.0, top + HEAD / 2.0, 20.0, faint);
+                    let mut title = format::text(store, title).to_string();
+                    if folded {
+                        title = format!("{title} ({})", parts.len());
+                    }
+                    canvas.text(&title, 38.0, top + HEAD / 2.0, FONT, faint, true, Align::Left);
+                    canvas.hit(Rect { x: 1.0, y: top, w: area.w - 2.0, h: HEAD }, 0.0, Press::Call(call(id, "fold", json!({"group": group}))));
+                    top += HEAD;
                 }
-                canvas.text(&title, 38.0, top + HEAD / 2.0, FONT, faint, true, Align::Left);
-                canvas.hit(Rect { x: 1.0, y: top, w: area.w - 2.0, h: HEAD }, 0.0, Press::Call(call(id, "fold", json!({"group": group}))));
-                top += HEAD;
                 for (kind, part) in if folded { vec![] } else { parts } {
                     let look = look(store, kind, part);
                     let middle = top + ROW / 2.0;
+                    let (what, remove) = match target {
+                        Some(_) => (What::Target(Some((kind.into(), part.into()))), call(id, "remove_target", json!({"kind": kind, "id": part}))),
+                        None => (What::Several(Some(part.into())), call(id, "toggle_option", json!({"option": part}))),
+                    };
                     if enabled {
-                        canvas.hit(Rect { x: 1.0, y: top, w: area.w - 2.0, h: ROW }, 0.0, open(Some((kind.into(), part.into()))));
+                        canvas.hit(Rect { x: 1.0, y: top, w: area.w - 2.0, h: ROW }, 0.0, Press::Choose(Act::Open(Picker::new(field, what))));
                         let close = Rect { x: area.w - 8.0 - CLOSE, y: middle - CLOSE / 2.0, w: CLOSE, h: CLOSE };
-                        canvas.hit(close, CLOSE / 2.0, Press::Call(call(id, "remove_target", json!({"kind": kind, "id": part}))));
+                        canvas.hit(close, CLOSE / 2.0, Press::Call(remove));
                     }
                     canvas.icon(&format::glyph("mdi:close"), area.w - 8.0 - CLOSE / 2.0, middle, 20.0, faint);
                     canvas.icon(&look.icon, 28.0, middle, 24.0, faint);
                     let mut end = area.w - 8.0 - CLOSE - 8.0;
-                    let inside = if look.missing { None } else { store.reach.get(&reach(more, kind, part)).and_then(Option::as_ref) };
+                    let inside = target.filter(|_| !look.missing).and_then(|more| store.reach.get(&reach(more, kind, part))?.as_ref());
                     if let Some(inside) = inside {
                         let count = inside.iter().filter(|e| usable.as_ref().is_none_or(|u| u.contains(e.as_str()))).count();
-                        let count = format::counted(store, "target.entities", count);
-                        canvas.text(&count, end, middle, SMALL, faint, false, Align::Right);
-                        end -= text_width(&count, SMALL, false) + 8.0;
+                        let text = format::counted(store, "target.entities", count);
+                        if count == 0 {
+                            canvas.text(&text, end, middle, SMALL, faint, true, Align::Right);
+                            end -= text_width(&text, SMALL, true) + 8.0;
+                        } else {
+                            // The button shows them.
+                            let w = text_width(&text, SMALL, true) + 20.0;
+                            let place = Rect { x: end - w, y: middle - 13.0, w, h: 26.0 };
+                            canvas.fill(block(place.x, place.y, w, 26.0, 13.0, 13.0), palette.accent.with_alpha(0.2));
+                            canvas.text(&text, end - w / 2.0, middle, SMALL, palette.accent, true, Align::Center);
+                            canvas.hit(place, 13.0, Press::Choose(Act::Open(Picker::new(field, What::Inside(kind.into(), part.into())))));
+                            end -= w + 8.0;
+                        }
                     }
                     let room = end - 56.0;
                     let missing = match kind {
@@ -236,9 +294,9 @@ impl Builder<'_> {
                 }
             }
             canvas.stroke(block(0.5, 0.5, area.w - 1.0, top, 12.0, 12.0), palette.divider, 1.0);
-            self.canvas(Rect { y, h: top + 1.0, ..area }, canvas, false, 0.0, silent());
+            self.canvas(Rect { y, h: top + 1.0, ..area.clone() }, canvas, false, 0.0, silent());
             y += top + 1.0 + GAP;
         }
-        self.plus_button(format::text(store, "target.add"), area.x, y, area.w, enabled.then(|| open(None)));
+        y
     }
 }

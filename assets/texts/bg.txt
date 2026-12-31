@@ -513,6 +513,7 @@ sun.rising Изгрев
 sun.setting Залез
 target Цел
 target.add Добавяне на цел
+target.details Подробности за целта
 target.entities.o {count} обект
 target.entities.x {count} обекта
 target.missing.area Областта не е намерена

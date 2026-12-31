@@ -630,6 +630,7 @@ sun.rising Vychází
 sun.setting Zapadá
 target Cíl
 target.add Přidat cíl
+target.details Podrobnosti o cíli
 target.entities.f {count} entit
 target.entities.o {count} entita
 target.entities.x {count} entit

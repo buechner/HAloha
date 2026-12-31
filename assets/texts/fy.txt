@@ -560,6 +560,7 @@ sun.rising Opkomst
 sun.setting Ynstelling
 target Doel
 target.add Doel tafoegje
+target.details Doeldetails
 target.entities.o {count} entiteit
 target.entities.x {count} entiteiten
 target.missing.area Romte net fûn

@@ -590,6 +590,7 @@ sun.rising Изгревање
 sun.setting Зајдување
 target Цел
 target.add Додај цел
+target.details Детали за целта
 target.entities.o {count}  ентитет
 target.entities.x {count}  ентитети
 target.missing.area Областа не е пронајдена

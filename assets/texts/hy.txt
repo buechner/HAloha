@@ -565,6 +565,7 @@ sun.rising Արևածագ
 sun.setting Մայրամուտ
 target Նպատակային
 target.add Ավելացնել թիրախ
+target.details Թիրախի մանրամասներ
 target.entities.o {count} տարր
 target.entities.x {count} տարր
 target.missing.area Տարածքը չի գտնվել

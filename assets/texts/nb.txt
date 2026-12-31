@@ -573,6 +573,7 @@ sun.rising Soloppgang
 sun.setting Solnedgang
 target Mål
 target.add Legg til anvendelse
+target.details Anvendelsesdetaljer
 target.entities.o {count} entity
 target.entities.x {count} entities
 target.missing.area Området ble ikke funnet

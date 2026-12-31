@@ -642,6 +642,7 @@ sun.rising זורחת
 sun.setting שוקעת
 target יעד
 target.add הוספת יעד
+target.details פרטי היעד
 target.entities.o ישות אחת
 target.entities.t {count} ישויות
 target.entities.x {count} ישויות

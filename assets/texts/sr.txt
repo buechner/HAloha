@@ -635,6 +635,7 @@ sun.rising Излазак
 sun.setting Залазак
 target Задана температура
 target.add Додај циљ
+target.details Детаљи циља
 target.entities.f {count} ентитета
 target.entities.o {count} ентитет
 target.entities.x {count} ентитета

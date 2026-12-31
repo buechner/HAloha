@@ -592,6 +592,7 @@ sun.rising Aufgang
 sun.setting Untergang
 target Ziel
 target.add Ziel hinzufügen
+target.details Details zum Ziel
 target.entities.o {count} Entität
 target.entities.x {count} Entitäten
 target.missing.area Bereich nicht gefunden

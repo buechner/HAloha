@@ -589,6 +589,7 @@ sun.rising Igotzen
 sun.setting Ezarpena
 target Helburua
 target.add Helburua gehitu
+target.details Helburuaren xehetasunak
 target.entities.o entitate bat
 target.entities.x {count} entitate
 target.missing.area Ez da gunea aurkitu

@@ -597,7 +597,13 @@ impl App {
                 self.store.apply_feed(feed, &event, now());
             }
             Event::Feed(feed, event) => self.store.apply_feed(feed, &event, now()),
-            Event::States(event) => self.store.apply_states(&event),
+            Event::States(event) => {
+                // The dashboard has them itself now.
+                for id in event["a"].as_object().into_iter().flatten().map(|(id, _)| id) {
+                    self.guests.remove(id);
+                }
+                self.store.apply_states(&event);
+            }
             Event::CallFailed(error) => {
                 for (id, (entity, _)) in self.unconfirmed.drain() {
                     self.store.entities.insert(id, entity);
@@ -1604,6 +1610,12 @@ impl App {
             self.unconfirmed.retain(|id, _| !script_fields::is_field(id));
         }
         self.check_unconfirmed(now);
+        // Nothing shows them any more.
+        if self.details.is_none() && self.activity.is_none() {
+            for id in self.guests.drain() {
+                self.store.entities.remove(&id);
+            }
+        }
         script_fields::prepare(&mut self.store, self.details.as_deref());
         let width = window.get_view_width();
         let scale = window.window().scale_factor();

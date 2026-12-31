@@ -376,6 +376,7 @@ summary.warnings.count.x {count} warnings
 sun.elevation Høgde
 sun.rising Soloppgang
 sun.setting Solnedgang
+target.details Måldetaljar
 target.entities.o {count} entity
 target.entities.x {count} entities
 target.missing.area Området vart ikkje funne

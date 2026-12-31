@@ -350,6 +350,7 @@
  "field.label": "ui.components.label-picker.label",
  "field.add": "ui.common.add",
  "target.add": "ui.components.target-picker.add_target",
+ "target.details": "ui.components.target-picker.target_details",
  "target.none": "ui.components.target-picker.no_targets",
  "target.missing.entity": "ui.components.target-picker.entity_not_found",
  "target.missing.device": "ui.components.target-picker.device_not_found",

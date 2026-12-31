@@ -756,6 +756,7 @@ sun.rising تشرق
 sun.setting ضبط
 target الهدف
 target.add إضافة هدف
+target.details تفاصيل الهدف
 target.entities.f {count} كيانات
 target.entities.m {count} كيانات
 target.entities.o {count} كيان

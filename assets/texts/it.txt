@@ -578,6 +578,7 @@ sun.rising Alba
 sun.setting Tramonto
 target Destinazione
 target.add Aggiungi destinazione
+target.details Dettagli destinazione
 target.entities.o {count} entità
 target.entities.x {count} entità
 target.missing.area Area non trovata

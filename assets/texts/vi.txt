@@ -547,6 +547,7 @@ sun.rising Mọc
 sun.setting Cài đặt
 target Mục tiêu
 target.add Thêm mục tiêu
+target.details Chi tiết mục tiêu
 target.entities.x {count} thực thể
 target.missing.area Không tìm thấy khu vực
 target.missing.device Không tìm thấy thiết bị

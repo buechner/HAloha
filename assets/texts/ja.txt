@@ -547,6 +547,7 @@ sun.rising 日の出
 sun.setting 日の入り
 target 設定
 target.add ターゲットを追加
+target.details 対象の詳細
 target.entities.x {count} エンティティ
 target.missing.area エリアが見つかりません
 target.missing.device デバイスが見つかりません

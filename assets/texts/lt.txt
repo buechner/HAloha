@@ -632,6 +632,7 @@ sun.rising Kyla
 sun.setting Nustatymas
 target Tikslas
 target.add Pridėti taikinį
+target.details Tikslinė informacija
 target.entities.f {count}  subjektai
 target.entities.o {count}  subjektas
 target.entities.x {count}  subjektai

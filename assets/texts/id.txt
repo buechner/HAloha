@@ -529,6 +529,7 @@ sun.elevation Ketinggian
 sun.rising Terbit
 sun.setting Terbenam
 target.add Tambahkan target
+target.details Detail target
 target.entities.x {count} entitas
 target.missing.area Area tidak ditemukan
 target.missing.device Perangkat tidak ditemukan

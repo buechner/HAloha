@@ -602,6 +602,7 @@ sun.rising Rising
 sun.setting Setting
 target Target
 target.add Add target
+target.details Target details
 target.entities.o {count} entity
 target.entities.x {count} entities
 target.missing.area Area not found

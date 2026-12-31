@@ -592,6 +592,7 @@ sun.rising Se dviguje
 sun.setting Se spušča
 target Ciljna vrednost
 target.add Dodaj cilj
+target.details Podrobnosti cilja
 target.entities.f {count} entitete
 target.entities.o {count} entiteta
 target.entities.t {count} entiteti

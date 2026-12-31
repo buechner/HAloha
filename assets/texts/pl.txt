@@ -612,6 +612,7 @@ sun.rising Wschód
 sun.setting Zachód
 target Cel
 target.add Dodaj cel
+target.details Szczegóły celu
 target.entities.f {count} encje
 target.entities.m {count} encji
 target.entities.o {count} encja

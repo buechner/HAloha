@@ -546,6 +546,7 @@ sun.rising 日出
 sun.setting 日落
 target 目标
 target.add 添加目标
+target.details 目标详情
 target.entities.x {count} 个实体
 target.missing.area 未找到区域
 target.missing.device 未找到设备

@@ -585,6 +585,7 @@ sun.rising Sortida de sol
 sun.setting Posta de sol
 target Objectiu
 target.add Afegeix objectiu
+target.details Detalls de l'objectiu
 target.entities.o {count} entitat
 target.entities.x {count} entitats
 target.missing.area Àrea no trobada

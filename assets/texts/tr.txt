@@ -588,6 +588,7 @@ sun.rising Yükseliyor
 sun.setting Ayar
 target Hedef
 target.add Hedef ekle
+target.details Hedef detayları
 target.entities.o {count}  varlık
 target.entities.x {count}  varlıklar
 target.missing.area Alan bulunamadı

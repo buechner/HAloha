@@ -636,6 +636,7 @@ sun.rising Схід сонця
 sun.setting Захід сонця
 target Ціль
 target.add Додати ціль
+target.details Деталі цілі
 target.entities.f {count} сутності
 target.entities.m {count} сутностей
 target.entities.o {count} сутність

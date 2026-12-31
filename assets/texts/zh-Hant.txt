@@ -547,6 +547,7 @@ sun.rising 日升
 sun.setting 日落
 target 目標
 target.add 增加目標
+target.details 目標詳細資訊
 target.entities.x {count} 個實體
 target.missing.area 找不到分區
 target.missing.device 找不到裝置

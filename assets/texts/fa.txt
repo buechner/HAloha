@@ -309,6 +309,7 @@ sun.elevation ارتفاع
 sun.rising افزایش
 sun.setting تنظیمات
 target.add هدف را اضافه کنید
+target.details جزئیات هدف
 target.entities.o {count} entity
 target.entities.x {count} entities
 target.none بدون هدف

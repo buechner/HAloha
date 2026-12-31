@@ -476,6 +476,7 @@ sun.rising ഉദിക്കുന്നു
 sun.setting അസ്തമിക്കുന്നു
 target ലക്ഷ്യം
 target.add ഉന്നം ചേർക്കുക
+target.details ഉന്നത്തിന്റെ വിവരങ്ങൾ
 target.entities.o {count} entity
 target.entities.x {count} entities
 target.missing.area ഇടം കണ്ടെത്തിയില്ല

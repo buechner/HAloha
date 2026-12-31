@@ -637,6 +637,7 @@ sun.rising Восход
 sun.setting Заход
 target Целевое значение
 target.add Добавить цель
+target.details Сведения о цели
 target.entities.f {count} объекта
 target.entities.m {count} объектов
 target.entities.o {count} объект

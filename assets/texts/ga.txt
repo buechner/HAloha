@@ -676,6 +676,7 @@ sun.rising Éirí Amach
 sun.setting Socrú
 target Sprioc
 target.add Cuir sprioc leis
+target.details Sonraí sprice
 target.entities.f {count} aonáin
 target.entities.m {count} aonáin
 target.entities.o {count} aonán

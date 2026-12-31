@@ -1,6 +1,7 @@
 use super::*;
 use crate::cards::View;
 use crate::details::Page;
+use slint::Model;
 
 fn script(fields: Value) -> Store {
     let mut store = Store::new("en");
@@ -279,17 +280,30 @@ fn chooses_floors_labels_and_devices() {
     for key in ["input_select.=floor", "input_select.=labels", "input_select.=device"] {
         send(&mut store, call(key, "use", json!({"on": true, "value": null})));
     }
-    let menus = |store: &Store| {
+    // Each opens a list of its own with a search.
+    let lists = |store: &Store| {
         let view = show(store, "script.new_name");
-        view.actions.iter().filter_map(|a| if let Some(Press::Menu(list)) = &a.press { Some(list.clone()) } else { None }).collect::<Vec<_>>()
+        view.actions.iter().flat_map(|a| a.press.iter().chain(&a.presses)).filter(|p| matches!(p, Press::Choose(Act::Open(_)))).cloned().collect::<Vec<_>>()
     };
-    // Nothing to choose from the devices yet.
-    let all = menus(&store);
-    assert_eq!(all.iter().map(|m| m.iter().map(|c| c.label.as_str()).collect::<Vec<_>>()).collect::<Vec<_>>(), [["Upstairs", "Ground"], ["evening", "Xmas"]]);
-    for command in [&all[0][1], &all[1][0], &all[1][1]].map(|c| c.command.clone()) {
+    let wanted = [("floor", What::One), ("labels", What::Several(None)), ("device", What::One)].map(|(key, what)| Press::Choose(Act::Open(Picker::new(key, what))));
+    assert_eq!(lists(&store), wanted);
+    send(&mut store, call("input_select.=floor", "select_option", json!({"option": "g"})));
+    let add = |option: &str, replace: Value| call("input_select.=labels", "add_option", json!({"option": option, "replace": replace}));
+    let empty = show(&store, "script.new_name").height;
+    for command in [add("e", Value::Null), add("x", Value::Null), add("x", Value::Null)] {
         send(&mut store, command);
     }
     assert_eq!(run(&store), Some(json!({"floor": "g", "labels": ["e", "x"]})));
+    assert_eq!(show(&store, "script.new_name").height - empty, 2.0 * 48.0 + 14.0);
+    let texts: Vec<String> = show(&store, "script.new_name").items.iter().flat_map(|i| i.labels.iter().map(|l| l.text.to_string()).collect::<Vec<_>>()).collect();
+    assert!(texts.contains(&"evening".into()) && texts.contains(&"Xmas".into()));
+    // Another one takes the place of the first.
+    send(&mut store, add("new", json!("e")));
+    assert_eq!(run(&store).unwrap()["labels"], json!(["new", "x"]));
+    for gone in ["new", "x"] {
+        send(&mut store, call("input_select.=labels", "toggle_option", json!({"option": gone})));
+    }
+    assert_eq!(run(&store), Some(json!({"floor": "g"})));
 }
 
 #[test]

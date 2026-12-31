@@ -140,6 +140,8 @@ enum Sort {
     /// The options in a menu.
     Menu,
     Menus,
+    /// Several entities, devices, areas, floors or labels.
+    Parts,
     Date,
     Time,
     Moment,
@@ -200,7 +202,7 @@ impl<'d> Field<'d> {
                     (false, true) => Sort::Menus,
                 }
             }
-            "entity" | "area" | "floor" | "label" | "device" if several => Sort::Menus,
+            "entity" | "area" | "floor" | "label" | "device" if several => Sort::Parts,
             "entity" | "area" | "floor" | "label" | "device" => Sort::Menu,
             "date" => Sort::Date,
             "time" => Sort::Time,
@@ -239,7 +241,7 @@ impl<'d> Field<'d> {
             Sort::Switch => "input_boolean",
             Sort::Number | Sort::Slider | Sort::Warmth => "input_number",
             Sort::Color => "color",
-            Sort::Menu | Sort::Menus | Sort::List | Sort::Lists => "input_select",
+            Sort::Menu | Sort::Menus | Sort::Parts | Sort::List | Sort::Lists => "input_select",
             Sort::Date | Sort::Time | Sort::Moment => "input_datetime",
             Sort::Duration => "duration",
             _ => "input_text",
@@ -251,17 +253,7 @@ impl<'d> Field<'d> {
     fn options(&self, store: &Store) -> Vec<(String, String)> {
         let (kind, more) = self.kind();
         match kind {
-            "area" | "floor" | "label" | "device" => script_choices::options(store, kind, more),
-            "entity" => {
-                // Older scripts have the filter beside the other settings.
-                let filters = if more["filter"].is_null() { vec![more] } else { list(&more["filter"]) };
-                let (include, exclude) = (&more["include_entities"], words(&more["exclude_entities"]));
-                let named = |candidate: &&Candidate| {
-                    (include.is_null() || words(include).contains(&candidate.id.as_str())) && !exclude.contains(&candidate.id.as_str())
-                };
-                let all = store.candidates.iter().flatten();
-                all.filter(named).filter(|c| filters.iter().any(|f| c.fits(f))).map(|c| (c.id.clone(), c.name.clone())).collect()
-            }
+            "entity" | "area" | "floor" | "label" | "device" => script_choices::options(store, kind, more),
             _ => {
                 let mut options: Vec<(String, String)> = list(&more["options"])
                     .into_iter()
@@ -337,10 +329,10 @@ fn definition<'s>(store: &'s Store, script: &str) -> Option<&'s Value> {
     known.is_object().then_some(known)
 }
 
-/// The name of a field in the open window, the ID of its entity and the settings of its selector.
-pub(crate) fn named_field<'s>(store: &'s Store, key: &str) -> Option<(&'s str, String, &'s Value)> {
+/// The name of a field in the open window, the ID of its entity, and the kind and settings of its selector.
+pub(crate) fn named_field<'s>(store: &'s Store, key: &str) -> Option<(&'s str, String, (&'s str, &'s Value))> {
     let field = fields(definition(store, store.typed.owner.as_deref()?)?).into_iter().find(|f| f.key == key)?;
-    Some((field.name(), field.id(), field.kind().1))
+    Some((field.name(), field.id(), field.kind()))
 }
 
 /// What a field in the open window has now.
@@ -387,7 +379,8 @@ fn choices(store: &Store, fields: &[Field]) -> Vec<Feed> {
     }
     let mut domains: BTreeSet<String> = of("device").into_iter().flat_map(script_choices::device_domains).collect();
     let direct = of("entity").into_iter().flat_map(|more| if more["filter"].is_null() { vec![more] } else { list(&more["filter"]) });
-    let targets = of("target").into_iter().flat_map(|more| if more["entity"].is_null() { vec![more] } else { list(&more["entity"]) });
+    let scoped = ["area", "floor"].into_iter().flat_map(of).filter(|more| script_choices::is_scoped(more));
+    let targets = of("target").into_iter().chain(scoped).flat_map(|more| if more["entity"].is_null() { vec![more] } else { list(&more["entity"]) });
     for filter in direct.chain(targets) {
         let wanted = words(&filter["domain"]);
         // An empty text stands for all of them.
@@ -541,6 +534,17 @@ pub(crate) fn apply(store: &mut Store, command: &Command) {
             target_field::with(&rest, kind, sent["id"].as_str().unwrap_or(""))
         }
         "remove_target" => target_field::without(&known, sent["kind"].as_str().unwrap_or(""), sent["id"].as_str().unwrap_or("")),
+        "add_option" => {
+            let mut chosen: Vec<Value> = list(&known).into_iter().filter(|v| **v != "").cloned().collect();
+            let new = &sent["option"];
+            if !chosen.contains(new) {
+                match chosen.iter().position(|v| *v == sent["replace"]) {
+                    Some(at) => chosen[at] = new.clone(),
+                    None => chosen.push(new.clone()),
+                }
+            }
+            chosen.into()
+        }
         "set_media" => media_field::set(&known, sent["index"].as_u64().map(|i| i as usize), sent["value"].clone()),
         _ if part.is_some() => media_field::set_text(&known, part.unwrap_or(""), sent["value"].as_str().unwrap_or("")),
         // As for a light.
@@ -919,6 +923,7 @@ impl Builder<'_> {
                 let service = if several { "toggle_option" } else { "select_option" };
                 let choices: Vec<Choice> = options
                     .iter()
+                    .filter(|_| field.kind().0 == "select")
                     .map(|(option, label)| Choice {
                         label: label.clone(),
                         icon: String::new(),
@@ -926,7 +931,13 @@ impl Builder<'_> {
                         command: call(&id, service, json!({"option": option})),
                     })
                     .collect();
-                let press = if enabled && !choices.is_empty() { Press::Menu(choices) } else { Press::Nothing };
+                let press = match field.kind().0 {
+                    _ if !enabled => Press::Nothing,
+                    "select" if choices.is_empty() => Press::Nothing,
+                    "select" => Press::Menu(choices),
+                    // There can be hundreds of the others.
+                    _ => Press::Choose(Act::Open(Picker::new(field.key, What::One))),
+                };
                 self.push(Kind::Choice, place, |item| {
                     item.primary = hint.into();
                     item.value = shown.into();
@@ -943,6 +954,7 @@ impl Builder<'_> {
                     item.disabled = !enabled;
                 }, Actions { entity: Some(id.clone()), ..silent() });
             }
+            Sort::Parts => self.parts_field(field.key, &id, field.kind().0, value, enabled, area),
             Sort::Target => self.target_field(field.key, &id, field.kind().1, value, enabled, area),
             Sort::Media => self.media_picker(&id, field.kind().1, value, enabled, area),
             Sort::Icon => {
@@ -1123,6 +1135,7 @@ fn field_height(field: &Field, store: &Store, room: f32) -> f32 {
         Sort::Moment => HIGH + 8.0,
         Sort::Lines => lines_height(store.get(&field.id()).map_or("", |e| e.state.as_str()), room) + 8.0,
         Sort::Texts => store.typed.fields.texts.get(field.key).map_or(0, Vec::len) as f32 * (HIGH + 8.0) + ADD + 8.0,
+        Sort::Parts => target_field::list_height(words(value(store, field.key)).len()),
         Sort::Target => target_field::height(value(store, field.key), &store.typed.fields.folded, field.key),
         Sort::Media => media_field::height(store, field.kind().1, value(store, field.key), room),
         Sort::Color => SWATCH + 3.0 * (features::HEIGHT + 8.0) + 8.0,

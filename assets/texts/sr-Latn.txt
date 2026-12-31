@@ -629,6 +629,7 @@ sun.rising Izlazak
 sun.setting Zalazak
 target Podešena temperatura
 target.add Primeni na
+target.details Detalji stavke
 target.entities.f {count} entiteta
 target.entities.o {count} entitet
 target.entities.x {count} entiteta

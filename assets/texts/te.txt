@@ -506,6 +506,7 @@ sun.rising ui::dialogs::more_info_control::sun::rising
 sun.setting ui::dialogs::more_info_control::sun::setting
 target ui::card::climate::target
 target.add ui::components::target-picker::add_target
+target.details ui::components::target-picker::target_details
 target.entities.o ui::components::target-picker::entities_count
 target.entities.x ui::components::target-picker::entities_count
 target.missing.area ui::components::target-picker::area_not_found

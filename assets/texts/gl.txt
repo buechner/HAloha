@@ -584,6 +584,7 @@ sun.rising Amencer
 sun.setting Axuste
 target Obxectivo
 target.add Engadir destino
+target.details Detalles do destino
 target.entities.o {count} entidade
 target.entities.x {count} entidades
 target.missing.area Non se atopou a área

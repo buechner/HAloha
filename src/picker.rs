@@ -11,11 +11,12 @@ use crate::format;
 use crate::grid::Rect;
 use crate::media_browser::{Page, TEXT, folded};
 use crate::picture_cards::silent;
-use crate::script_choices::{self, Place};
+use crate::script_choices::{self, Place, Source, entries};
 use crate::script_fields::{self, Candidate};
 use crate::store::Store;
-use crate::target_field::{area_of, entity_icon, label_icon, place_icon, without};
+use crate::target_field::{area_name, area_of, areas_of, entity_icon, floor_name, label_icon, place_icon, without};
 use serde_json::{Value, json};
+use std::collections::HashMap;
 
 const FONT: f32 = 14.0;
 const SMALL: f32 = 12.0;
@@ -32,6 +33,12 @@ pub enum What {
     /// With the part that the new one replaces.
     Target(Option<(String, String)>),
     Icon,
+    /// An entity, a device, an area, a floor or a label.
+    One,
+    /// One more of them, or another one instead of this one.
+    Several(Option<String>),
+    /// Only shows what a part of a target contains, by its kind and ID.
+    Inside(String, String),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -70,7 +77,8 @@ impl Picker {
     pub fn title(&self, store: &Store) -> String {
         match self.what {
             What::Target(_) => format::text(store, "target.add").into(),
-            What::Icon => script_fields::named_field(store, &self.field).map_or_else(String::new, |f| f.0.to_string()),
+            What::Inside(..) => format::text(store, "target.details").into(),
+            _ => script_fields::named_field(store, &self.field).map_or_else(String::new, |f| f.0.to_string()),
         }
     }
 }
@@ -124,6 +132,7 @@ fn icons(typed: &str) -> Vec<Entry<'_>> {
 fn targets<'s>(store: &'s Store, picker: &Picker, typed: &str, more: &Value, value: &Value) -> Option<Vec<Entry<'s>>> {
     let all = script_choices::targets(store, more, value)?;
     let words: Vec<String> = folded(typed).split_whitespace().map(str::to_string).collect();
+    let areas = if words.is_empty() { HashMap::new() } else { areas_of(store) };
     let text = |entry: &'s Value, key: &str| entry[key].as_str().unwrap_or("");
     let mut out = vec![];
     let mut add = |section: &'static str, title: &'static str, entries: Vec<Entry<'s>>| {
@@ -135,7 +144,7 @@ fn targets<'s>(store: &'s Store, picker: &Picker, typed: &str, more: &Value, val
         }
     };
     let [entity, device, area, label] = SECTIONS;
-    add(entity.0, entity.1, all.entities.into_iter().filter(|c| finds(&words, &[&c.name, &c.id])).map(Entry::Entity).collect());
+    add(entity.0, entity.1, all.entities.into_iter().filter(|c| finds(&words, &[&c.name, &c.id, areas.get(c.id.as_str()).unwrap_or(&"")])).map(Entry::Entity).collect());
     add(device.0, device.1, all.devices.into_iter().filter(|d| finds(&words, &[&d.1])).map(|d| Entry::Device(d.0, d.1)).collect());
     let mut places: Vec<Place> = all.places.into_iter().filter(|p| finds(&words, &[text(p.entry, "name")])).collect();
     // A search can leave areas without their floor.
@@ -152,39 +161,69 @@ fn targets<'s>(store: &'s Store, picker: &Picker, typed: &str, more: &Value, val
     Some(out)
 }
 
+/// Everything of one kind but what is in `chosen`. `None` until it is loaded.
+fn single<'s>(store: &'s Store, kind: &str, typed: &str, more: &Value, chosen: &[&str]) -> Option<Vec<Entry<'s>>> {
+    if script_choices::registries(kind, more).iter().any(|r| !store.registries.contains_key(r)) {
+        return None;
+    }
+    let words: Vec<String> = folded(typed).split_whitespace().map(str::to_string).collect();
+    if kind == "entity" {
+        store.candidates.as_ref()?;
+        let areas = if words.is_empty() { HashMap::new() } else { areas_of(store) };
+        let fits = |c: &&Candidate| !chosen.contains(&c.id.as_str()) && finds(&words, &[&c.name, &c.id, areas.get(c.id.as_str()).unwrap_or(&"")]);
+        return Some(script_choices::entities(store, more).into_iter().filter(fits).map(Entry::Entity).collect());
+    }
+    let options = script_choices::options(store, kind, more).into_iter().filter(|(id, name)| !chosen.contains(&id.as_str()) && finds(&words, &[name]));
+    let (source, key) = match kind {
+        "device" => return Some(options.map(|(id, name)| Entry::Device(id, name)).collect()),
+        "label" => (Source::Labels, "label_id"),
+        "floor" => (Source::Floors, "floor_id"),
+        _ => (Source::Areas, "area_id"),
+    };
+    let find = |id: String| entries(store, source).find(|e| e[key] == id.as_str());
+    let entry = |entry| if kind == "label" { Entry::Label(entry) } else { Entry::Place(Place { entry, floor: kind == "floor", nested: false, last: false }) };
+    Some(options.filter_map(|(id, _)| find(id)).map(entry).collect())
+}
+
 impl Builder<'_> {
     pub(crate) fn picker_page(mut self, picker: &Picker) -> View {
         let store = self.context.store;
         let page = Page::new(self.context.width, self.height, picker.step);
         let typed = store.codes.get(TEXT).map_or("", String::as_str);
-        let Some((_, id, more)) = script_fields::named_field(store, &picker.field) else { return self.finish(0.0) };
+        let Some((_, id, (kind, more))) = script_fields::named_field(store, &picker.field) else { return self.finish(0.0) };
         let value = script_fields::value(store, &picker.field);
         let (entries, replace) = match &picker.what {
+            What::Inside(kind, part) => return self.contents_page(&page, more, kind, part),
             What::Icon => (Some(icons(typed)), None),
+            What::One => (single(store, kind, typed, more, &[]), None),
+            What::Several(replace) => {
+                let chosen = script_choices::list(value).into_iter().filter_map(Value::as_str).filter(|v| replace.as_deref() != Some(v));
+                (single(store, kind, typed, more, &chosen.collect::<Vec<_>>()), None)
+            }
             What::Target(replace) => {
                 // What is replaced can be chosen again.
                 let rest = replace.as_ref().map_or_else(|| value.clone(), |(kind, id)| without(value, kind, id));
                 (targets(store, picker, typed, more, &rest), replace.as_ref())
             }
         };
-        let top = 8.0 + FIELD + 12.0 + if picker.what == What::Icon { 0.0 } else { CHIP + 12.0 };
+        let top = 8.0 + FIELD + 12.0 + if matches!(picker.what, What::Target(_)) { CHIP + 12.0 } else { 0.0 };
         self.picker_head(picker, &page, top, typed);
-        let Some(entries) = entries else {
+        let Some(found) = entries else {
             let end = self.media_wait(top);
             return self.finish(end);
         };
         let mut y = top;
-        if entries.is_empty() {
+        if found.is_empty() {
             let mut canvas = Canvas::default();
-            let text = format::text(store, if typed.is_empty() { "target.none" } else { "pick.none" });
+            let text = format::text(store, if typed.is_empty() && matches!(picker.what, What::Target(_)) { "target.none" } else { "pick.none" });
             canvas.text(&fit(text, FONT, false, page.w - 2.0 * EDGE), page.w / 2.0, ROW / 2.0, FONT, self.palette.text, false, Align::Center);
             self.canvas(Rect { x: page.x, y, w: page.w, h: ROW }, canvas, false, 0.0, silent());
             y += ROW;
         }
-        for entry in &entries {
+        for entry in &found {
             let h = entry.height();
             if page.shows(y, h) {
-                self.picker_row(entry, &id, value, replace, Rect { x: page.x, y, w: page.w, h });
+                self.picker_row(entry, &id, value, (&picker.what, replace), Rect { x: page.x, y, w: page.w, h });
             }
             y += h;
         }
@@ -200,7 +239,7 @@ impl Builder<'_> {
         canvas.fill(block(0.0, 0.0, page.w, h, 0.0, 0.0), palette.card);
         canvas.fill(block(0.0, h - 1.0, page.w, 1.0, 0.0, 0.0), palette.divider);
         canvas.hit(Rect { x: 0.0, y: 0.0, w: page.w, h }, 0.0, Press::Nothing);
-        if picker.what != What::Icon {
+        if matches!(picker.what, What::Target(_)) {
             let y = 8.0 + FIELD + 12.0;
             // In a narrow window, they share the room.
             let texts = SECTIONS.map(|(_, title)| format::text(store, title));
@@ -231,13 +270,17 @@ impl Builder<'_> {
         self.fix();
     }
 
-    fn picker_row(&mut self, entry: &Entry, id: &str, value: &Value, replace: Option<&(String, String)>, area: Rect) {
+    fn picker_row(&mut self, entry: &Entry, id: &str, value: &Value, (what, replace): (&What, Option<&(String, String)>), area: Rect) {
         let store = self.context.store;
         let palette = self.palette;
         let mut canvas = Canvas::default();
         let middle = area.h / 2.0;
         let add = |kind: &str, part: &str| {
-            let replace = replace.map(|(kind, id)| json!([kind, id]));
+            let replace = match what {
+                What::One => return call(id, "select_option", json!({"option": part})),
+                What::Several(replace) => return call(id, "add_option", json!({"option": part, "replace": replace})),
+                _ => replace.map(|(kind, id)| json!([kind, id])),
+            };
             call(id, "add_target", json!({"kind": kind, "id": part, "replace": replace}))
         };
         let of = |entry: &Value, key: &str| entry[key].as_str().unwrap_or("").to_string();
@@ -249,21 +292,33 @@ impl Builder<'_> {
                 return self.canvas(area, canvas, false, 0.0, silent());
             }
             Entry::Entity(c) => (entity_icon(store, &c.id), c.name.clone(), area_of(store, &c.id).to_string(), add("entity", &c.id), 0.0),
-            Entry::Device(id, name) => (format::glyph("mdi:devices"), name.clone(), String::new(), add("device", id), 0.0),
+            Entry::Device(device, name) => {
+                let about = entries(store, Source::Devices).find(|d| d["id"] == device.as_str()).map_or("", |d| area_name(store, &d["area_id"]));
+                (format::glyph("mdi:devices"), name.clone(), about.to_string(), add("device", device), 0.0)
+            }
             Entry::Place(place) => {
                 let (kind, key) = if place.floor { ("floor", "floor_id") } else { ("area", "area_id") };
+                // Below its floor, an area need not name it.
+                let about = if place.floor || place.nested { "" } else { floor_name(store, &place.entry["floor_id"]) };
                 if place.nested {
                     let line = palette.divider;
                     canvas.fill(block(EDGE + 11.0, 0.0, 2.0, if place.last { middle + 1.0 } else { area.h }, 0.0, 0.0), line);
                     canvas.fill(block(EDGE + 11.0, middle - 1.0, 16.0, 2.0, 0.0, 0.0), line);
                 }
-                (place_icon(place.entry, place.floor), of(place.entry, "name"), String::new(), add(kind, &of(place.entry, key)), if place.nested { NESTED } else { 0.0 })
+                (place_icon(place.entry, place.floor), of(place.entry, "name"), about.to_string(), add(kind, &of(place.entry, key)), if place.nested { NESTED } else { 0.0 })
             }
             Entry::Label(label) => (label_icon(label), of(label, "name"), String::new(), add("label", &of(label, "label_id")), 0.0),
             Entry::Icon(name) => (format::glyph(&format!("mdi:{name}")), format!("mdi:{name}"), String::new(), pick(format!("mdi:{name}")), 0.0),
             Entry::Own(typed) => (format::glyph("mdi:plus"), typed.to_string(), String::new(), pick(typed.to_string()), 0.0),
         };
-        let current = matches!(entry, Entry::Icon(name) if value.as_str().and_then(|v| v.strip_prefix("mdi:")) == Some(name));
+        let current = match (value.as_str(), entry) {
+            (Some(value), Entry::Icon(name)) => value.strip_prefix("mdi:") == Some(name),
+            (Some(value), Entry::Entity(c)) => value == c.id,
+            (Some(value), Entry::Device(device, _)) => value == device,
+            (Some(value), Entry::Place(place)) => place.entry[if place.floor { "floor_id" } else { "area_id" }] == value,
+            (Some(value), Entry::Label(label)) => label["label_id"] == value,
+            _ => false,
+        };
         if current {
             canvas.fill(block(0.0, 0.0, area.w, area.h, 0.0, 0.0), rgb(if self.dark { 0x001721 } else { 0xeff9fe }));
         }
@@ -280,7 +335,6 @@ impl Builder<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::script_choices::Source;
     use crate::store::Feed;
 
     fn names(entries: &[Entry]) -> Vec<String> {
@@ -316,6 +370,7 @@ mod tests {
         let more = json!({"entity": {"domain": "light"}});
         assert!(targets(&store, &picker(None), "", &more, &Value::Null).is_none());
         for (source, answer) in [
+            (Source::Entities, json!({"entities": []})),
             (Source::Places, json!({"entities": [{"ei": "light.a", "di": "d", "pl": "hue"}, {"ei": "light.b", "ai": "attic", "lb": ["x"], "pl": "zha"}, {"ei": "switch.c", "di": "e", "ai": "cellar", "lb": []}]})),
             (Source::Devices, json!([{"id": "d", "name": "Lamp", "area_id": "bath", "labels": ["y"]}, {"id": "e", "name": "Plug", "area_id": "cellar"}, {"id": "f", "name": "Empty"}])),
             (Source::Areas, json!([{"area_id": "attic", "name": "Attic"}, {"area_id": "bath", "name": "Bath", "floor_id": "up", "labels": ["z"]}, {"area_id": "cellar", "name": "Cellar", "floor_id": "down"}])),
@@ -331,6 +386,17 @@ mod tests {
         let all = shown(None, "", &more, Value::Null);
         assert_eq!(all, ["# target.type.entity", "Ceiling", "Áttic lamp", "# target.type.device", "Lamp", "# target.type.area", "Up", "- Bath.", "Attic", "# target.type.label", "Ex", "Why", "Zed"]);
         assert_eq!(shown(Some("area"), "", &Value::Null, Value::Null), ["Down", "- Cellar.", "Up", "- Bath.", "Attic"]);
+        // The same lists are for fields that take only one thing.
+        let one = |kind: &str, typed: &str, more: Value, chosen: &[&str]| names(&single(&store, kind, typed, &more, chosen).unwrap());
+        assert_eq!(one("entity", "", json!({"filter": {"domain": "light"}, "exclude_entities": ["light.b"]}), &[]), ["Ceiling"]);
+        // What is in an area is found by its name, too.
+        assert_eq!(one("entity", "bath", Value::Null, &[]), ["Ceiling"]);
+        assert_eq!(one("entity", "", json!({"integration": "zha"}), &[]), ["Áttic lamp"]);
+        assert_eq!(one("area", "", Value::Null, &["bath"]), ["Attic", "Cellar"]);
+        assert_eq!(one("area", "", json!({"entity": {"domain": "switch"}}), &[]), ["Cellar"]);
+        assert_eq!(one("floor", "", json!({"entity": {"domain": "light"}}), &[]), ["Up"]);
+        assert_eq!(one("label", "e", Value::Null, &["x"]), ["None", "Zed"]);
+        assert_eq!(one("device", "", Value::Null, &["d"]), ["Empty", "Plug"]);
         // A search does not need accents, and can leave out a floor.
         assert_eq!(shown(None, "lamp attic", &more, Value::Null), ["# target.type.entity", "Áttic lamp"]);
         assert_eq!(shown(Some("area"), "bath", &more, Value::Null), ["Bath"]);

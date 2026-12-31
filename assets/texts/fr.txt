@@ -565,6 +565,7 @@ sun.rising Lever
 sun.setting Coucher
 target Cible
 target.add Ajouter une cible
+target.details Détails de la cible
 target.entities.o {count} entité
 target.entities.x {count} entités
 target.missing.area Pièce non trouvée

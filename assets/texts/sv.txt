@@ -576,6 +576,7 @@ sun.rising Soluppgång
 sun.setting Solnedgång
 target Målvärde
 target.add Lägg till mål
+target.details Måldetaljer
 target.entities.o {count} entitet
 target.entities.x {count} entiteter
 target.missing.area Område hittades inte

@@ -67,7 +67,7 @@ pub(crate) fn entries(store: &Store, registry: Source) -> impl Iterator<Item = &
     store.registries.get(&registry).and_then(Value::as_array).into_iter().flatten()
 }
 
-fn list(value: &Value) -> Vec<&Value> {
+pub(crate) fn list(value: &Value) -> Vec<&Value> {
     match value {
         Value::Null => vec![],
         Value::Array(items) => items.iter().collect(),
@@ -93,11 +93,27 @@ fn has_integration(more: &Value) -> bool {
     filters(more).into_iter().chain(list(&more["entity"])).any(|f| f["integration"].is_string())
 }
 
+/// Whether only areas and floors with certain devices or entities can be chosen.
+pub(crate) fn is_scoped(more: &Value) -> bool {
+    !more["entity"].is_null() || !more["device"].is_null()
+}
+
+/// The entities that a field can have.
+pub(crate) fn entities<'s>(store: &'s Store, more: &Value) -> Vec<&'s Candidate> {
+    let has = |list: &Value, id: &str| list.as_array().is_some_and(|all| all.iter().any(|i| i == id));
+    let (include, exclude) = (&more["include_entities"], &more["exclude_entities"]);
+    let named = |c: &&Candidate| (include.is_null() || has(include, &c.id)) && !has(exclude, &c.id);
+    reachable(store, &filters(more)).unwrap_or_default().into_iter().filter(named).collect()
+}
+
 /// What has to be loaded for a field, by the kind of its selector.
 pub(crate) fn registries(kind: &str, more: &Value) -> Vec<Source> {
     match kind {
-        "area" => vec![Source::Areas],
+        "area" | "floor" if is_scoped(more) => registries("target", more),
+        "area" => vec![Source::Areas, Source::Floors],
         "floor" => vec![Source::Floors],
+        // They tell where an entity is.
+        "entity" => vec![Source::Places, Source::Devices, Source::Areas],
         "label" => vec![Source::Labels],
         "device" => {
             let mut all = vec![Source::Devices, Source::Areas];
@@ -129,6 +145,13 @@ pub(crate) fn device_domains(more: &Value) -> Vec<String> {
 /// The value and the text of what can be chosen, for the selectors of this file.
 pub(crate) fn options(store: &Store, kind: &str, more: &Value) -> Vec<(String, String)> {
     match kind {
+        "area" | "floor" if is_scoped(more) => {
+            let places = targets(store, more, &Value::Null).map(|t| t.places).unwrap_or_default();
+            let key = format!("{kind}_id");
+            let all = places.iter().filter(|p| p.floor == (kind == "floor")).filter_map(|p| Some((p.entry[&key].as_str()?.to_string(), p.entry["name"].as_str()?.to_string())));
+            if kind == "area" { sorted(all.collect()) } else { all.collect() }
+        }
+        "entity" => entities(store, more).into_iter().map(|c| (c.id.clone(), c.name.clone())).collect(),
         "area" => sorted(names(store, Source::Areas, "area_id")),
         "label" => sorted(names(store, Source::Labels, "label_id")),
         // They have an order of their own.
@@ -197,22 +220,9 @@ pub(crate) fn device_name<'s>(store: &'s Store, device: &'s Value) -> &'s str {
     device["name_by_user"].as_str().or(device["name"].as_str()).unwrap_or(format::text(store, "home.unnamed_device"))
 }
 
-/// The IDs and names of devices. Those with the same name also tell where they are.
+/// The IDs and names of devices.
 fn named<'s>(store: &'s Store, devices: impl Iterator<Item = &'s Value>) -> Vec<(String, String)> {
-    let mut found: Vec<(&Value, String)> = devices.filter(|d| d["id"].is_string()).map(|d| (d, device_name(store, d).to_string())).collect();
-    let (mut known, mut twice) = (HashSet::new(), HashSet::new());
-    for (_, name) in &found {
-        if !known.insert(name.clone()) {
-            twice.insert(name.clone());
-        }
-    }
-    let areas: HashMap<String, String> = if twice.is_empty() { HashMap::new() } else { names(store, Source::Areas, "area_id").into_iter().collect() };
-    for (device, name) in &mut found {
-        if let Some(area) = device["area_id"].as_str().and_then(|id| areas.get(id)).filter(|_| twice.contains(name)) {
-            *name = format!("{name} · {area}");
-        }
-    }
-    sorted(found.into_iter().map(|(d, name)| (d["id"].as_str().unwrap_or("").to_string(), name)).collect())
+    sorted(devices.filter_map(|d| Some((d["id"].as_str()?.to_string(), device_name(store, d).to_string()))).collect())
 }
 
 /// What a target can consist of.
@@ -235,8 +245,7 @@ pub(crate) struct Place<'s> {
 }
 
 /// The entities that a target may have. `None` until they are known.
-pub(crate) fn reachable<'s>(store: &'s Store, more: &Value) -> Option<Vec<&'s Candidate>> {
-    let filters = list(&more["entity"]);
+pub(crate) fn reachable<'s>(store: &'s Store, filters: &[&Value]) -> Option<Vec<&'s Candidate>> {
     let platforms: HashMap<&str, &Value> = if filters.iter().any(|f| !f["integration"].is_null()) {
         entries(store, Source::Places).filter_map(|e| Some((e["ei"].as_str()?, &e["pl"]))).collect()
     } else {
@@ -253,7 +262,7 @@ pub(crate) fn targets<'s>(store: &'s Store, more: &Value, chosen: &Value) -> Opt
     if registries("target", more).iter().any(|r| !store.registries.contains_key(r)) {
         return None;
     }
-    let mut entities = reachable(store, more)?;
+    let mut entities = reachable(store, &list(&more["entity"]))?;
     let ids: HashSet<&str> = entities.iter().map(|c| c.id.as_str()).collect();
     let is_chosen = |kind: &str, id: &Value| list(&chosen[format!("{kind}_id")]).contains(&id);
     let owned = Owned::new(store, Source::Places);
@@ -344,7 +353,7 @@ mod tests {
         assert!(names(&store, json!({})).is_empty());
         store.apply_feed(Feed::Source(Source::Devices), &small, 0.0);
         store.apply_feed(Feed::Source(Source::Areas), &json!([{"area_id": "r", "name": "Room"}, {"area_id": "s", "name": "Stairs"}]), 0.0);
-        assert_eq!(names(&store, json!({})), ["button", "Lamp · Room", "Lamp · Stairs"]);
+        assert_eq!(names(&store, json!({})), ["button", "Lamp", "Lamp"]);
         assert_eq!(names(&store, json!({"filter": [{"manufacturer": "Hue"}]})), ["button", "Lamp"]);
         assert_eq!(names(&store, json!({"manufacturer": "Ikea"})), ["Lamp"]);
         // The integration is only known with more lists.

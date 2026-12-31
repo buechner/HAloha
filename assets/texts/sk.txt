@@ -624,6 +624,7 @@ sun.rising Vychádzajúce
 sun.setting Zapadajúce
 target Cieľ
 target.add Pridať cieľ
+target.details Podrobnosti o cieli
 target.entities.f {count} entity
 target.entities.o {count} entita
 target.entities.x {count} entitít

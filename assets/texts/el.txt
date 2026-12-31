@@ -548,6 +548,7 @@ sun.rising Ανατολή
 sun.setting Δύση
 target Στόχος
 target.add Προσθήκη στόχου
+target.details Λεπτομέρειες στόχου
 target.entities.o {count} οντότητα
 target.entities.x {count} οντότητες
 target.missing.area Η περιοχή δεν βρέθηκε

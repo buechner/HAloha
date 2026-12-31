@@ -576,6 +576,7 @@ sun.rising Auringonnousu
 sun.setting Auringonlasku
 target Tavoite
 target.add Lisää kohde
+target.details Kohteen tiedot
 target.entities.o {count} entiteetti
 target.entities.x {count} entiteettiä
 target.missing.area Huonetta ei löytynyt

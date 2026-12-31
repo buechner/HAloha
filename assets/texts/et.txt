@@ -582,6 +582,7 @@ sun.rising Tõuseb
 sun.setting Loojub
 target Eesmärk
 target.add Lisa sihtmärk
+target.details Sihtmärgi üksikasjad
 target.entities.o {count} olem
 target.entities.x {count} olemit
 target.missing.area Ala ei leitud

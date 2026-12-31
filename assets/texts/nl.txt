@@ -566,6 +566,7 @@ sun.rising Opkomst
 sun.setting Ondergang
 target Doel
 target.add Doel toevoegen
+target.details Doeldetails
 target.entities.o {count} entiteit
 target.entities.x {count} entiteiten
 target.missing.area Ruimte niet gevonden

@@ -49,6 +49,8 @@ fn a_script_gets_targets_icons_and_media() {
     refresh();
     handle(Event::Feed(Feed::Entry { entity: "script.wake".into() }, json!({"script.wake": {"unique_id": "wake", "options": {}}})));
     handle(Event::Feed(Feed::Scripts, json!({"wake": {"fields": {
+        "lamp": {"name": "Main lamp", "required": true, "selector": {"entity": {"filter": {"domain": "light"}}}},
+        "more": {"name": "More lamps", "required": true, "selector": {"entity": {"multiple": true, "filter": {"domain": "light"}}}},
         "note": {"name": "Note", "selector": {"text": {"multiline": true}}},
         "who": {"name": "Lights", "required": true, "selector": {"target": {"entity": {"domain": "light"}}}},
         "sign": {"name": "Sign", "required": true, "selector": {"icon": null}},
@@ -141,8 +143,46 @@ fn a_script_gets_targets_icons_and_media() {
     assert!(list.labels.iter().any(|l| l.text.contains("150")), "only lights count");
 
     // An icon.
-    let sign = items().into_iter().find(|i| i.kind == Kind::Choice).unwrap();
-    touch(&sign, 20.0, 20.0, window.get_details_y());
+    // The button with their number shows what is in the area.
+    let index = window.get_details_start() as usize + items().iter().position(|i| *i == list).unwrap();
+    let part = list.hits.iter().position(|h| h.h == 26.0).unwrap();
+    window.invoke_control(index as i32, part as i32);
+    refresh();
+    assert_eq!(window.get_details().name, "Target details");
+    let members = feeds.borrow().iter().find_map(|f| if let Feed::Members { entities } = f { Some(entities.clone()) } else { None }).unwrap();
+    assert_eq!((members.len(), window.get_details_height()), (150, 171.0 * 48.0 + 16.0));
+    handle(Event::Feed(Feed::Members { entities: members }, json!({"a": {"light.l0": {"s": "on", "a": {"brightness": 128}}}})));
+    refresh();
+    shot("inside.png");
+    assert!(items().iter().any(|i| label(i, "Lamp 0")) && items().iter().any(|i| label(i, "50%")) && items().len() < 60);
+    window.invoke_show_page(0);
+    refresh();
+    assert_eq!(window.get_details().name, "Wake");
+
+    // One entity, and a list of them.
+    let choices = || items().into_iter().filter(|i| i.kind == Kind::Choice).collect::<Vec<Item>>();
+    let open = |item: &Item, part: i32| {
+        let index = window.get_details_start() as usize + items().iter().position(|i| i == item).unwrap();
+        window.invoke_control(index as i32, part);
+        refresh();
+    };
+    open(&choices()[0], 0);
+    assert_eq!((window.get_details().name.as_str(), window.get_details_height()), ("Main lamp", 60.0 + 300.0 * 48.0 + 16.0));
+    press("Light 001", 0);
+    assert_eq!(choices()[0].value, "Light 001");
+    let plus = || items().into_iter().find(|i| label(i, "Add")).unwrap();
+    open(&plus(), 0);
+    press("Light 002", 0);
+    open(&plus(), 0);
+    assert!(!items().iter().any(|i| label(i, "Light 002")));
+    press("Light 003", 0);
+    window.set_details_from(0.0);
+    window.set_details_turn(window.get_details_turn() + 1);
+    refresh();
+    shot("lists.png");
+
+    let sign = choices().remove(1);
+    open(&sign, 0);
     assert_eq!(window.get_details().name, "Sign");
     let field = above().into_iter().find(|i| i.kind == Kind::Entry).unwrap();
     touch(&field, 100.0, 20.0, 0.0);
@@ -152,7 +192,7 @@ fn a_script_gets_targets_icons_and_media() {
     refresh();
     shot("icons.png");
     press("mdi:sofa", 0);
-    assert_eq!(items().iter().find(|i| i.kind == Kind::Choice).unwrap().value, "mdi:sofa");
+    assert_eq!(choices()[1].value, "mdi:sofa");
 
     // Media of Home Assistant itself, of which only pictures can be chosen.
     let card = items().into_iter().rfind(|i| i.kind == Kind::Canvas && i.h == 58.0).unwrap();
@@ -181,6 +221,7 @@ fn a_script_gets_targets_icons_and_media() {
     window.invoke_control((window.get_details_start() as usize + run) as i32, 0);
     refresh();
     let (service, data) = sent.borrow_mut().pop().unwrap();
+    assert_eq!((&data["lamp"], &data["more"]), (&json!("light.l1"), &json!(["light.l2", "light.l3"])));
     assert_eq!((service.as_str(), &data["who"], &data["sign"]), ("wake", &json!({"entity_id": "light.l299", "area_id": "bath"}), &json!("mdi:sofa")));
     assert_eq!((&data["photo"]["media_content_id"], &data["photo"]["metadata"]["title"]), (&json!("media-source://Cat"), &json!("Cat")));
     assert_eq!(data["photo"]["metadata"]["navigateIds"][1]["media_content_id"], "media-source://Photos");

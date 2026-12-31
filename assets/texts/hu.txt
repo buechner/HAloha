@@ -586,6 +586,7 @@ sun.rising Napkelte
 sun.setting Napnyugta
 target Cél
 target.add Cél hozzáadása
+target.details Cél részletei
 target.entities.o {count} entitás
 target.entities.x {count} entitás
 target.missing.area A terület nem található

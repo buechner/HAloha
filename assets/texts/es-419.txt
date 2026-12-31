@@ -581,6 +581,7 @@ sun.rising Salida del sol
 sun.setting Puesta del sol
 target Deseada
 target.add Añadir objetivo
+target.details Detalles del objetivo
 target.entities.o {count} entidad
 target.entities.x {count} entidades
 target.missing.area Área no encontrada

@@ -549,6 +549,7 @@ sun.rising 해돋이
 sun.setting 해넘이
 target 대상
 target.add 대상 추가
+target.details 대상 상세 정보
 target.entities.x {count}개 엔티티
 target.missing.area 영역을 찾을 수 없습니다
 target.missing.device 기기를 찾을 수 없습니다
