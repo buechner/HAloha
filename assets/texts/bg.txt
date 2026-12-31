@@ -255,8 +255,12 @@ event.update Актуализиране на събитието
 events_failed Неуспешно извличане на събития за календарите
 exact.12 {i}:{min}:{sec} ч. {a}
 exact.24 {hh}:{min}:{sec}
+field.add Добавяне
 field.area Област
+field.device Изберете устройство
 field.entity Изберете обект
+field.floor Етаж
+field.label Етикет
 first_weekday mon
 group.all Изберете всички
 group.apply Приложете

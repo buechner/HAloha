@@ -2,6 +2,7 @@
 
 use crate::condition::Zones;
 use crate::detail_rows::Typed;
+use crate::script_choices::Source;
 use crate::script_fields::{self, Candidate};
 use crate::summaries::{self, Summaries};
 use crate::timer_list::{self, ListedTimer};
@@ -126,8 +127,10 @@ pub enum Feed {
     Scripts,
     /// Entities to choose from, by domain, or all of them.
     Candidates { domains: Vec<String> },
-    /// Areas to choose from.
-    Places,
+    /// Something else to choose from.
+    Source(Source),
+    /// Which scripts have fields.
+    Forms,
     /// The timers in a list of timers.
     Timers { entity: String },
     /// What needs to be repaired, only for administrators.
@@ -311,7 +314,11 @@ pub struct Store {
     /// For the window of a script: all scripts with their fields, and what can be chosen in those.
     pub scripts: Option<Value>,
     pub candidates: Option<Vec<Candidate>>,
-    pub places: Vec<(String, String)>,
+    pub registries: HashMap<Source, Value>,
+    /// Required fields of the scripts that have any, once it is known.
+    pub forms: Option<HashMap<String, Vec<String>>>,
+    /// What the next window with details already knows about the fields.
+    pub given: Option<Value>,
     /// What has been changed in the window with the details.
     pub typed: Typed,
 }
@@ -495,11 +502,8 @@ impl Store {
             }
             Feed::Scripts => self.scripts = Some(event.clone()),
             Feed::Candidates { .. } => self.candidates = Some(script_fields::candidates(event)),
-            Feed::Places => {
-                let text = |area: &Value, key: &str| area[key].as_str().unwrap_or("").to_string();
-                self.places = event.as_array().into_iter().flatten().map(|a| (text(a, "area_id"), text(a, "name"))).collect();
-                self.places.sort_by_cached_key(|p| p.1.to_lowercase());
-            }
+            Feed::Source(registry) => _ = self.registries.insert(*registry, if event.is_null() { serde_json::json!([]) } else { event.clone() }),
+            Feed::Forms => self.forms = Some(serde_json::from_value(event.clone()).unwrap_or_default()),
             Feed::Timers { entity } => timer_list::apply(&mut self.timers, entity, event),
             Feed::Repairs => self.repairs = event["count"].as_u64().map(|n| n as usize),
             Feed::Discovered => summaries::found_devices(&mut self.discovered, event),

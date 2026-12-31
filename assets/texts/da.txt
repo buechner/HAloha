@@ -269,8 +269,11 @@ event.update_which Vil du kun opdatere denne begivenhed, eller denne og alle fre
 events_failed Kunne ikke hente begivenheder for kalendere
 exact.12 {i}.{min}.{sec} {a}
 exact.24 {hh}.{min}.{sec}
+field.add Tilføj
 field.area Område
+field.device Vælg en enhed
 field.entity Vælg en entitet
+field.floor Etage
 first_weekday mon
 group.all Vælg alle
 group.apply Anvend

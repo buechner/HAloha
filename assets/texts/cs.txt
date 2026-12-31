@@ -319,8 +319,12 @@ event.update_which Které události chcete aktualizovat?
 events_failed Nezdařilo se načíst události pro kalendáře
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Přidat
 field.area Oblast
+field.device Vyberte zařízení
 field.entity Vyberte entitu
+field.floor Patro
+field.label Štítek
 first_weekday mon
 group.all Vybrat vše
 group.apply Použít

@@ -325,8 +325,12 @@ event.update_which אילו אירועים ברצונך לעדכן?
 events_failed לא היתה אפשרות לאחזר אירועים עבור לוחות שנה
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add הוספה
 field.area מרחב
+field.device בחירת מכשיר
 field.entity בחירת ישות
+field.floor קומה
+field.label תווית
 first_weekday sun
 group.all בחירת הכל
 group.apply החלה

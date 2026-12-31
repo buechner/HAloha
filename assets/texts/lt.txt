@@ -319,8 +319,12 @@ event.update_which Kuriuos įvykius norite atnaujinti?
 events_failed Nepavyko gauti kalendorių įvykių
 exact.12 {ii}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Papildyti
 field.area Sritis
+field.device Pasirinkti prietaisą
 field.entity Pasirinkite subjektą
+field.floor Aukštas
+field.label Etiketė
 first_weekday mon
 group.all Pasirinkti viską
 group.apply Taikyti

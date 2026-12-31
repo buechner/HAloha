@@ -244,7 +244,7 @@ pub(crate) fn items(items: &mut [Item], width: f32) {
             item.badges = ModelRc::new(VecModel::from(badges));
         }
         // What is being typed must stay as it is.
-        let typed = matches!(item.kind, Kind::Input | Kind::Code | Kind::Entry | Kind::Time | Kind::Canvas);
+        let typed = matches!(item.kind, Kind::Input | Kind::TextArea | Kind::Code | Kind::Entry | Kind::Time | Kind::Canvas);
         if !typed {
             direct(&mut item.value);
         }

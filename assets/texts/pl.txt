@@ -305,8 +305,12 @@ event.update_which Które wydarzenia chcesz zaktualizować?
 events_failed Nie udało się pobrać wydarzeń z kalendarzy.
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Utwórz
 field.area Obszar
+field.device Wybierz urządzenie
 field.entity Wybierz encję
+field.floor Piętro
+field.label Etykieta
 first_weekday mon
 group.all Wybierz wszystko
 group.apply Zastosuj

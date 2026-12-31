@@ -285,8 +285,12 @@ event.update_which Que eventos queres actualizar?
 events_failed Non se puideron obter os eventos dos calendarios
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Engadir
 field.area Área
+field.device Selecciona un dispositivo
 field.entity Selecciona unha entidade
+field.floor Andar
+field.label Etiqueta
 first_weekday mon
 group.all Seleccionar todo
 group.apply Aplicar

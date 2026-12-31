@@ -274,8 +274,11 @@ event.update_which Hokker eveneminten wolsto bywurkje?
 events_failed Koe de barrens foar de aginda’s net ophelje:
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Tafoegje
 field.area Romte
+field.device Selektearje in apparaat
 field.entity Selektearje in entiteit
+field.floor Ferdjipping
 first_weekday mon
 group.all Alles selektearje
 group.apply Tapasse

@@ -317,8 +317,12 @@ event.update_which Koje događaje želite da ažurirate?
 events_failed Nije moguće preuzeti događaje za kalendare
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Dodaj
 field.area Prostorija
+field.device Izaberi uređaj
 field.entity Izaberi entitet
+field.floor Sprat
+field.label Oznaka
 first_weekday mon
 group.all Izaberi sve
 group.apply Primeni

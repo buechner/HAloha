@@ -277,8 +277,12 @@ event.update_which Ո՞ր իրադարձությունները թարմացնե�
 events_failed Չհաջողվեց ստանալ օրացույցների իրադարձությունները
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Ավելացնել
 field.area Տարածք
+field.device Ընտրեք սարք
 field.entity Ընտրեք տարր
+field.floor Հարկ
+field.label Պիտակ
 first_weekday mon
 group.all Ընտրել բոլորը
 group.apply Կիրառել

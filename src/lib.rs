@@ -92,6 +92,7 @@ pub mod run;
 mod script;
 pub mod setup;
 mod empty_state;
+mod script_choices;
 mod script_fields;
 mod summaries;
 mod summary_cards;

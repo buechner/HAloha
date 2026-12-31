@@ -211,6 +211,9 @@ event.update Izmijeni događaj
 exact.12 {ii}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
 field.area Područje
+field.device Odaberi uređaj
+field.floor Sprat
+field.label Oznaka
 first_weekday mon
 group.all Odaberi sve
 half_days false

@@ -287,8 +287,11 @@ event.update_which Welche Termine möchtest du aktualisieren?
 events_failed Termine konnten nicht abgerufen werden
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Hinzufügen
 field.area Bereich
+field.device Gerät auswählen
 field.entity Entität auswählen
+field.floor Etage
 field.unsupported Dieses Feld lässt sich hier noch nicht ausfüllen
 first_weekday mon
 group.all Alle auswählen

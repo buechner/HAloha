@@ -287,8 +287,12 @@ event.update_which Milliseid sündmusi soovid uuendada?
 events_failed Kalendrite sündmusi ei õnnestunud kätte saada
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Lisa
 field.area Ala
+field.device Vali seade
 field.entity Vali olem
+field.floor Korrus
+field.label Silt
 first_weekday mon
 group.all Vali kõik
 group.apply Rakenda

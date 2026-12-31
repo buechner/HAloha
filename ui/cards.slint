@@ -5,7 +5,7 @@ import { Slide, SlideView } from "slide.slint";
 import { Canvas, Shape, Label, Picture, Hit } from "canvas.slint";
 import { Dial, DialView } from "dial.slint";
 
-export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, day, time, choice, input, flow, probe, legend, legends, zoom, grip }
+export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, day, time, choice, input, text-area, flow, probe, legend, legends, zoom, grip }
 // A part of a long list, which only exists near the visible area. `first` is the number of its first touch area.
 export struct Page { y: float, end: float, first: int, shapes: [Shape], labels: [Label], pictures: [Picture], hits: [Hit] }
 // A heading in a list. If it has an end, it is that of a day in a calendar.
@@ -528,7 +528,8 @@ component InputField inherits Rectangle {
             horizontal-alignment: number && !item.vertical ? Theme.end : Theme.start;
             font-size: item.toggle == 1 ? 8px : 14px; color: Theme.text; single-line: true; read-only: item.disabled; enabled: !item.disabled;
             input-type: item.toggle == 1 ? InputType.password : InputType.text;
-            init => { self.text = known; last = known; }
+            // A new one in a list of texts is there to type in it.
+            init => { self.text = known; last = known; if item.fixed { self.focus(); } }
             edited => {
                 if item.tail > 0 && self.text.character-count > item.tail {
                     self.text = last;
@@ -561,6 +562,51 @@ component InputField inherits Rectangle {
         }
         // The first tap on a number chooses all of it, because most are replaced.
         if number && !input.has-focus: TouchArea { enabled: !item.disabled; clicked => { input.focus(); input.select-all(); } }
+    }
+    FieldLine { y: parent.height - self.height; active: input.has-focus; }
+}
+
+// A text with several lines. It gets higher once the cursor has left it.
+component AreaField inherits Rectangle {
+    in property <bool> loose;
+    in property <Item> item;
+    callback entered(string, string);
+    property <string> known: item.value;
+    // Another entity may be here when the cursor leaves.
+    property <string> entity;
+    property <bool> new;
+    // How far a long text has moved up.
+    property <length> shift;
+    clip: true; opacity: item.disabled ? 0.5 : 1;
+    border-top-left-radius: 4px; border-top-right-radius: 4px; background: Theme.field;
+    changed known => { if !input.has-focus { input.text = known; } }
+    if input.text == "": Text { x: Theme.at(16px, self.width, parent.width); y: 10px; horizontal-alignment: Theme.start; text: item.secondary; font-size: 14px; color: Theme.secondary.with-alpha(0.8); }
+    TouchArea { enabled: !item.disabled; clicked => { input.focus(); input.set-selection-offsets(99999, 99999); } }
+    box := Rectangle {
+        x: 16px; y: 10px; width: parent.width - 32px; height: parent.height - 20px; clip: true;
+        input := TextInput {
+            y: root.shift; width: 100%; height: max(box.height, self.preferred-height); vertical-alignment: top; horizontal-alignment: Theme.start;
+            font-size: 14px; color: Theme.text; single-line: false; wrap: word-wrap; read-only: item.disabled; enabled: !item.disabled;
+            init => { self.text = known; }
+            edited => { entity = item.key; new = true; }
+            cursor-position-changed(at) => {
+                Typing.moved();
+                if at.y + root.shift < 0px { root.shift = -at.y; }
+                if at.y + root.shift > box.height - 19px { root.shift = box.height - 19px - at.y; }
+            }
+            changed has-focus => {
+                if self.has-focus {
+                    Typing.loose = root.loose;
+                    Typing.start(root.absolute-position.y + root.height + Typing.lift, false, self.text == "");
+                } else {
+                    root.shift = 0px;
+                    if new {
+                        new = false;
+                        root.entered(entity, self.text);
+                    }
+                }
+            }
+        }
     }
     FieldLine { y: parent.height - self.height; active: input.has-focus; }
 }
@@ -1021,6 +1067,7 @@ export component ItemView inherits Rectangle {
     if item.kind == Kind.time: TimeField { item: root.item; loose: root.loose; width: 100%; height: 100%; typed(id, text) => { root.typed-time(id, text); } turn => { root.control(0); } }
     if item.kind == Kind.choice: ChoiceField { item: root.item; width: 100%; height: 100%; open => { root.control(0); } }
     if item.kind == Kind.input: InputField { item: root.item; loose: root.loose; width: 100%; height: 100%; entered(id, text) => { root.entered(id, text); } }
+    if item.kind == Kind.text-area: AreaField { item: root.item; loose: root.loose; width: 100%; height: 100%; entered(id, text) => { root.entered(id, text); } }
     if item.kind == Kind.flow: FlowDot { flow: item.flow; paint: item.color; width: 100%; height: 100%; }
     if item.kind == Kind.hand: Hand { item: root.item; width: 100%; height: 100%; }
     if item.kind == Kind.marquee: Marquee { item: root.item; width: 100%; height: 100%; }

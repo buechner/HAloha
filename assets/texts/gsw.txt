@@ -195,8 +195,12 @@ event.title Zämefassig
 event.update Termin Aktualisiere
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Derzuefüege
 field.area Bereich
+field.device Wähl es Grät uus
 field.entity Wähl en Entität uus
+field.floor Stockwärch
+field.label Etikette
 first_weekday mon
 group.all Alli uuswähle
 group.apply Aawende

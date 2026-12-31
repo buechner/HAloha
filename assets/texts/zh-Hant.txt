@@ -258,8 +258,12 @@ event.update_which 想要更新哪些行程？
 events_failed 無法搜尋行事曆事件
 exact.12 {a}{i}:{min}:{sec}
 exact.24 {hh}:{min}:{sec}
+field.add 增加
 field.area 分區
+field.device 選擇裝置
 field.entity 選擇實體
+field.floor 樓層
+field.label 分類
 first_weekday sun
 group.all 全選
 group.apply 套用

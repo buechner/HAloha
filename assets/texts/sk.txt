@@ -318,8 +318,12 @@ event.update_which Ktoré udalosti chcete aktualizovať?
 events_failed Nepodarilo sa načítať udalosti pre kalendáre
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Pridať
 field.area Oblasť
+field.device Výber zariadenia
 field.entity Výber entity
+field.floor Poschodie
+field.label Štítok
 first_weekday mon
 group.all Vybrať všetko
 group.apply Použiť

@@ -286,8 +286,12 @@ event.update_which Which events do you want to update?
 events_failed Could not retrieve events for calendars
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Add
 field.area Area
+field.device Select a device
 field.entity Select an entity
+field.floor Floor
+field.label Label
 field.unsupported This field cannot be filled in here yet
 first_weekday sun
 group.all Select all

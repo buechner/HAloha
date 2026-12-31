@@ -282,8 +282,12 @@ event.update_which Quins esdeveniments vols actualitzar?
 events_failed No s'han pogut obtenir els esdeveniments dels calendaris
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Afegeix
 field.area Àrea
+field.device Selecciona un dispositiu
 field.entity Selecciona una entitat
+field.floor Planta
+field.label Etiqueta
 first_weekday mon
 group.all Selecciona-ho tot
 group.apply Aplica

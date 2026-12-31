@@ -319,8 +319,12 @@ event.update_which Какие события вы хотите обновить?
 events_failed Не удалось получить события для календарей:
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Добавить
 field.area Пространство
+field.device Выберите устройство
 field.entity Выберите объект
+field.floor Этаж
+field.label Ярлык
 first_weekday mon
 group.all Выбрать все
 group.apply Применить

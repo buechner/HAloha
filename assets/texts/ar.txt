@@ -426,8 +426,12 @@ event.update_which هل تريد تحديث هذا الحدث فقط ، أم ه�
 events_failed تعذر استرداد الأحداث الخاصة بالتقويمات
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add إضافة
 field.area الغرفة
+field.device اختر جهازاً
 field.entity اختر كياناً
+field.floor الطابق
+field.label ملصق
 first_weekday sat
 group.all تحديد الكل
 group.apply تطبيق

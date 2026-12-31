@@ -259,8 +259,12 @@ event.update_which Bạn muốn cập nhật những sự kiện nào?
 events_failed Không thể truy xuất sự kiện cho lịch
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Thêm
 field.area Khu vực
+field.device Chọn một thiết bị
 field.entity Chọn một thực thể
+field.floor Tầng
+field.label Nhãn
 first_weekday mon
 group.all Chọn tất cả
 group.apply Áp dụng

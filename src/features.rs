@@ -62,6 +62,9 @@ pub enum Press {
     Code { title: String, numeric: bool, command: Command },
     /// Opens the details of an entity.
     Details(String),
+    /// Runs a script, or opens its details if it asks for something. With `strict`, only fields count that
+    /// it needs and that are not `given`.
+    Run { script: String, strict: bool, given: Value, command: Command },
     /// Opens the graph of a card, given as JSON, in a large window.
     Graph(Rc<str>),
     /// Adds a digit to the code in an alarm card, or removes the code.
@@ -763,9 +766,14 @@ impl Builder<'_> {
                 let service = if matches!(entity.domain(), "button" | "input_button") { "press" } else { "turn_on" };
                 let data = &config["data"];
                 let more = if data.is_object() { json!({"variables": data}) } else { Value::Null };
+                let mut press = Press::Call(call(id, service, more));
+                if entity.domain() == "script" && let Press::Call(command) = press {
+                    self.need(crate::store::Feed::Forms);
+                    press = Press::Run { script: id.to_string(), strict: true, given: data.clone(), command };
+                }
                 self.buttons(area, vec![Button {
                     text: config["action_name"].as_str().unwrap_or(format::text(store, "press")).to_string(),
-                    press: Some(Press::Call(call(id, service, more))),
+                    press: Some(press),
                     disabled: spot.unavailable,
                     ..Default::default()
                 }]);

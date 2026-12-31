@@ -209,8 +209,12 @@ event.title Përmbledhje
 event.update Përditëso ngjarjen
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Shto
 field.area Zona
+field.device Zgjidh një pajisje
 field.entity Zgjidh një entitet
+field.floor Dysheme
+field.label Etiketë
 first_weekday mon
 half_days true
 high e lartë

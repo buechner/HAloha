@@ -302,6 +302,7 @@ event.start Cychwyn:
 event.update Diweddaru digwyddiad
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Ychwanegu
 field.area Ardal
 first_weekday mon
 group.all Dewis y cyfan

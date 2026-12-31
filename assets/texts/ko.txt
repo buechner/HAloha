@@ -259,8 +259,12 @@ event.update_which 어떤 이벤트를 업데이트하시겠습니까?
 events_failed 캘린더 이벤트를 가져올 수 없음
 exact.12 {a} {i}:{min}:{sec}
 exact.24 {hh}:{min}:{sec}
+field.add 추가
 field.area 영역
+field.device 기기 선택
 field.entity 엔티티를 선택하세요
+field.floor 층
+field.label 레이블
 first_weekday sun
 group.all 모두 선택
 group.apply 적용

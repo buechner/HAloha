@@ -7,20 +7,22 @@
 //! Sizes and rules follow the Home Assistant frontend (Apache-2.0), see NOTICE.md.
 
 use crate::Kind;
-use crate::canvas::{Align, Canvas, block, fit, rgb, wrap};
+use crate::canvas::{Align, Canvas, block, fit, rgb, text_width, wrap};
 use crate::cards::{Actions, Builder};
 use crate::client::Command;
 use crate::day_picker::number;
 use crate::date_row::PRECISE;
 use crate::detail_rows::{common_domain, members};
 use crate::dials::{DialSpec, Field as Changes};
-use crate::features::{Choice, Press, call, detail_controls};
+use crate::features::{self, Choice, Press, Spot, call, detail_controls};
 use crate::format;
 use crate::grid::Rect;
 use crate::picture_cards::silent;
+use crate::script_choices;
 use crate::store::{Entity, Feed, Store, domain};
 use crate::value_row::limits;
 use serde_json::{Map, Value, json};
+use slint::{Color, ModelRc, VecModel};
 use std::collections::{BTreeMap, BTreeSet};
 
 const FIELD: &str = ".=";
@@ -45,6 +47,13 @@ const TIME: f32 = 191.0;
 /// The part of that for the seconds.
 const SECONDS: f32 = 67.0;
 const DATE: f32 = 202.0;
+/// The field that shows a colour.
+const SWATCH: f32 = 32.0;
+/// A line of a text with several, and what is around them.
+const TEXT_LINE: f32 = 18.5;
+const AROUND: f32 = 20.0;
+const ADD: f32 = 32.0;
+const DELETE: f32 = 48.0;
 
 /// What has been filled in.
 #[derive(Debug, Default, Clone, PartialEq)]
@@ -55,6 +64,16 @@ pub struct Filled {
     checked: BTreeSet<String>,
     /// Durations as they are typed.
     durations: BTreeMap<String, [String; 3]>,
+    /// Lists of texts, each with a number of its own that stays when others are removed.
+    texts: BTreeMap<String, Vec<(usize, String)>>,
+    /// How many texts there have been.
+    count: usize,
+    /// The text that has just been added, for the cursor.
+    fresh: Option<usize>,
+    /// Hue, saturation and brightness. Grey has no hue, but the slider keeps it.
+    colors: BTreeMap<String, [f64; 3]>,
+    /// Comes before the defaults.
+    given: Map<String, Value>,
 }
 
 /// An entity that fields and members can choose.
@@ -62,7 +81,7 @@ pub struct Filled {
 pub struct Candidate {
     pub id: String,
     pub name: String,
-    class: Option<String>,
+    pub(crate) class: Option<String>,
     features: u64,
 }
 
@@ -91,6 +110,12 @@ pub fn candidates(list: &Value) -> Vec<Candidate> {
 enum Sort {
     Switch,
     Text,
+    /// A text with several lines.
+    Lines,
+    Texts,
+    Color,
+    /// The temperature of a white light.
+    Warmth,
     Number,
     Slider,
     /// All options at once.
@@ -133,7 +158,11 @@ impl<'d> Field<'d> {
         let options = more["options"].as_array().map_or(0, Vec::len);
         let sort = match kind.as_str() {
             "boolean" => Sort::Switch,
-            "text" if several => Sort::Other,
+            "text" if several => Sort::Texts,
+            "text" if more["multiline"] == true => Sort::Lines,
+            "template" => Sort::Lines,
+            "color_rgb" => Sort::Color,
+            "color_temp" => Sort::Warmth,
             "text" => Sort::Text,
             "number" if more["mode"] == "box" || !more["min"].is_number() || !more["max"].is_number() => Sort::Number,
             "number" => Sort::Slider,
@@ -151,8 +180,8 @@ impl<'d> Field<'d> {
                     (false, true) => Sort::Menus,
                 }
             }
-            "entity" | "area" if several => Sort::Menus,
-            "entity" | "area" => Sort::Menu,
+            "entity" | "area" | "floor" | "label" | "device" if several => Sort::Menus,
+            "entity" | "area" | "floor" | "label" | "device" => Sort::Menu,
             "date" => Sort::Date,
             "time" => Sort::Time,
             "datetime" => Sort::Moment,
@@ -185,7 +214,8 @@ impl<'d> Field<'d> {
     fn id(&self) -> String {
         let domain = match self.sort {
             Sort::Switch => "input_boolean",
-            Sort::Number | Sort::Slider => "input_number",
+            Sort::Number | Sort::Slider | Sort::Warmth => "input_number",
+            Sort::Color => "color",
             Sort::Menu | Sort::Menus | Sort::List | Sort::Lists => "input_select",
             Sort::Date | Sort::Time | Sort::Moment => "input_datetime",
             Sort::Duration => "duration",
@@ -198,7 +228,7 @@ impl<'d> Field<'d> {
     fn options(&self, store: &Store) -> Vec<(String, String)> {
         let (kind, more) = self.kind();
         match kind {
-            "area" => store.places.iter().cloned().collect(),
+            "area" | "floor" | "label" | "device" => script_choices::options(store, kind, more),
             "entity" => {
                 // Older scripts have the filter beside the other settings.
                 let filters = if more["filter"].is_null() { vec![more] } else { list(&more["filter"]) };
@@ -259,16 +289,31 @@ impl<'d> Field<'d> {
                 });
                 json!({"min": least, "max": most, "step": step, "mode": "box", "unit_of_measurement": more["unit_of_measurement"]})
             }
+            Sort::Warmth => {
+                let (min, max) = self.warmth();
+                json!({"min": min, "max": max, "step": 1, "mode": "slider"})
+            }
             Sort::Date | Sort::Time | Sort::Moment => json!({"has_date": self.sort != Sort::Time, "has_time": self.sort != Sort::Date, (PRECISE): self.sort == Sort::Moment || more["no_second"] != true}),
             Sort::Text => json!({"mode": if more["type"] == "password" { "password" } else { "text" }}),
             _ => json!({}),
         };
-        let state = if self.sort == Sort::Text && value.is_null() { String::new() } else { state };
+        let state = if matches!(self.sort, Sort::Text | Sort::Lines) && value.is_null() { String::new() } else { state };
         let attributes = match attributes {
             Value::Object(all) => all.into_iter().filter(|(_, v)| !v.is_null()).collect(),
             _ => Map::new(),
         };
         Entity { id: self.id(), state, attributes, ..Default::default() }
+    }
+
+    fn by_kelvin(&self) -> bool {
+        self.kind().1["unit"] == "kelvin"
+    }
+
+    /// The least and the most of a colour temperature.
+    fn warmth(&self) -> (f64, f64) {
+        let more = self.kind().1;
+        let limit = |key: &str, old: &str, usual: f64| more[key].as_f64().or(more[old].as_f64()).unwrap_or(usual);
+        if self.by_kelvin() { (limit("min", "", 2700.0), limit("max", "", 6500.0)) } else { (limit("min", "min_mireds", 153.0), limit("max", "max_mireds", 500.0)) }
     }
 }
 
@@ -308,6 +353,15 @@ fn defaults(fields: &[Field]) -> Map<String, Value> {
             Some((field.key.to_string(), value))
         })
         .collect()
+}
+
+/// Whether a script has to ask for something before it runs: for its fields, or with `strict` only for
+/// those that are required and not in `given`.
+pub(crate) fn asks(store: &Store, script: &str, strict: bool, given: &Value) -> bool {
+    // Until it is known, the window is the safe way.
+    let Some(forms) = &store.forms else { return true };
+    let name = script.split_once('.').map_or("", |(_, name)| name);
+    forms.get(name).is_some_and(|required| !strict || required.iter().any(|key| given[key.as_str()].is_null()))
 }
 
 /// What a script gets when it runs.
@@ -371,6 +425,11 @@ pub(crate) fn is_field(id: &str) -> bool {
     id.contains(FIELD)
 }
 
+/// The cursor is in the new text now.
+pub(crate) fn seen(store: &mut Store) {
+    store.typed.fields.fresh = None;
+}
+
 /// Changes a field.
 pub(crate) fn apply(store: &mut Store, command: &Command) {
     let Command::CallService { service, data: sent, .. } = command else { return };
@@ -378,10 +437,15 @@ pub(crate) fn apply(store: &mut Store, command: &Command) {
     let has = |part: &str| store.get(&format!("input_datetime{FIELD}{key}")).is_some_and(|e| e.attr(part) == Some(&Value::Bool(true)));
     let both = has("has_date") && has("has_time");
     let form = &mut store.typed.fields;
+    let (key, number) = key.split_once(FIELD).map_or((key, None), |(key, number)| (key, number.parse::<usize>().ok()));
+    if matches!(service.as_str(), "add_item" | "remove_item") || number.is_some() {
+        return form.change_texts(key, service, number, sent);
+    }
     let data = form.data.get_or_insert_default();
     let known = data.get(key).cloned().unwrap_or(Value::Null);
     let value = match service.as_str() {
         "use" => {
+            form.texts.remove(key);
             if sent["on"] == true {
                 form.checked.insert(key.into());
                 sent["value"].clone()
@@ -390,6 +454,15 @@ pub(crate) fn apply(store: &mut Store, command: &Command) {
                 form.durations.remove(key);
                 Value::Null
             }
+        }
+        // As for a light.
+        "turn_on" => {
+            let color = form.colors.entry(key.into()).or_insert([0.0, 0.0, 100.0]);
+            if let (Some(hue), Some(saturation)) = (sent["hs_color"][0].as_f64(), sent["hs_color"][1].as_f64()) {
+                (color[0], color[1]) = (hue, saturation);
+            }
+            color[2] = sent["brightness_pct"].as_f64().unwrap_or(color[2]);
+            json!(script_choices::rgb_of(*color))
         }
         "set_datetime" => {
             // A moment has both, and changes only one of them.
@@ -421,6 +494,73 @@ pub(crate) fn apply(store: &mut Store, command: &Command) {
         data.remove(key);
     } else {
         data.insert(key.into(), value);
+    }
+}
+
+impl Filled {
+    /// Adds, removes or changes one of several texts.
+    fn change_texts(&mut self, key: &str, service: &str, number: Option<usize>, sent: &Value) {
+        let texts = self.texts.entry(key.into()).or_default();
+        match service {
+            "add_item" => {
+                self.count += 1;
+                texts.push((self.count, String::new()));
+                self.fresh = Some(self.count);
+            }
+            "remove_item" => texts.retain(|t| Some(t.0) != number),
+            // It may have been removed in the meantime.
+            _ => {
+                if let Some(text) = texts.iter_mut().find(|t| Some(t.0) == number) {
+                    text.1 = sent["value"].as_str().unwrap_or("").into();
+                }
+            }
+        }
+        let data = self.data.get_or_insert_default();
+        if texts.is_empty() {
+            data.remove(key);
+        } else {
+            data.insert(key.into(), texts.iter().map(|t| t.1.as_str()).collect());
+        }
+    }
+
+    /// Gives each text its number, and each colour its parts.
+    fn split(&mut self, fields: &[Field], data: &Map<String, Value>) {
+        for field in fields {
+            let value = data.get(field.key).unwrap_or(&Value::Null);
+            match field.sort {
+                Sort::Texts if !self.texts.contains_key(field.key) => {
+                    let first = self.count + 1;
+                    let texts: Vec<(usize, String)> = words(value).into_iter().enumerate().map(|(index, text)| (first + index, text.into())).collect();
+                    self.count += texts.len();
+                    self.texts.insert(field.key.into(), texts);
+                }
+                Sort::Color => {
+                    let known = self.colors.get(field.key).is_some_and(|c| json!(script_choices::rgb_of(*c)) == *value);
+                    if !known {
+                        match script_choices::hsv(value) {
+                            Some(color) => _ = self.colors.insert(field.key.into(), color),
+                            None => _ = self.colors.remove(field.key),
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// The entities of texts and colours, which need more than the value.
+    fn parts(&self) -> Vec<Entity> {
+        let texts = self.texts.iter().flat_map(|(key, texts)| texts.iter().map(move |(number, text)| (format!("input_text{FIELD}{key}{FIELD}{number}"), text)));
+        let texts = texts.map(|(id, text)| Entity { id, state: text.clone(), ..Default::default() });
+        let colors = self.colors.iter().map(|(key, [hue, saturation, brightness])| {
+            let attributes = Map::from_iter([
+                ("hs_color".to_string(), json!([hue, saturation])),
+                ("color_mode".to_string(), json!("hs")),
+                ("brightness".to_string(), json!(brightness * 2.55)),
+            ]);
+            Entity { id: format!("color{FIELD}{key}"), state: "on".into(), attributes, ..Default::default() }
+        });
+        texts.chain(colors).collect()
     }
 }
 
@@ -463,7 +603,11 @@ pub(crate) fn prepare(store: &mut Store, open: Option<&str>) {
     if store.typed.owner.as_deref() != open {
         store.entities.retain(|id, _| !id.contains(FIELD) && !id.contains(GROUP));
         store.typed = crate::detail_rows::Typed { owner: open.map(str::to_string), ..Default::default() };
-        (store.scripts, store.candidates, store.places) = (None, None, vec![]);
+        if let Some(Value::Object(given)) = store.given.take() {
+            store.typed.fields.given = given;
+        }
+        (store.scripts, store.candidates) = (None, None);
+        store.registries.clear();
     }
     let Some(entity) = open.and_then(|id| store.get(id)).cloned() else { return };
     match entity.domain() {
@@ -486,10 +630,22 @@ pub(crate) fn prepare(store: &mut Store, open: Option<&str>) {
         "script" => {
             let Some(definition) = definition(store, &entity.id) else { return };
             let fields = fields(definition);
-            let data = store.typed.fields.data.clone().unwrap_or_else(|| defaults(&fields));
+            let data = store.typed.fields.data.clone().unwrap_or_else(|| {
+                let mut data = defaults(&fields);
+                data.extend(store.typed.fields.given.clone());
+                data
+            });
             let entities: Vec<Entity> = fields.iter().map(|field| field.entity(data.get(field.key).unwrap_or(&Value::Null))).collect();
-            store.typed.fields.data = Some(data);
-            store.entities.extend(entities.into_iter().map(|e| (e.id.clone(), e)));
+            let mut form = store.typed.fields.clone();
+            form.split(&fields, &data);
+            form.data = Some(data);
+            // Texts that have been removed are not left behind.
+            if !form.texts.is_empty() {
+                store.entities.retain(|id, _| id.matches(FIELD).count() < 2);
+            }
+            let parts = form.parts();
+            store.typed.fields = form;
+            store.entities.extend(entities.into_iter().chain(parts).map(|e| (e.id.clone(), e)));
         }
         _ => {}
     }
@@ -540,10 +696,13 @@ impl Builder<'_> {
 
     fn ask_for_choices(&mut self, fields: &[Field]) {
         let of = |kind: &str| fields.iter().filter(|f| f.kind().0 == kind).map(|f| f.kind().1).collect::<Vec<_>>();
-        if !of("area").is_empty() {
-            self.feeds.push(Feed::Places);
+        for field in fields {
+            let (kind, more) = field.kind();
+            for registry in script_choices::registries(kind, more) {
+                self.need(Feed::Source(registry));
+            }
         }
-        let mut domains = BTreeSet::new();
+        let mut domains: BTreeSet<String> = of("device").into_iter().flat_map(script_choices::device_domains).collect();
         for more in of("entity") {
             for filter in if more["filter"].is_null() { vec![more] } else { list(&more["filter"]) } {
                 let wanted = words(&filter["domain"]);
@@ -585,6 +744,7 @@ impl Builder<'_> {
                     Sort::Switch => Value::Bool(false),
                     Sort::Number | Sort::Slider => exact(field.kind().1["min"].as_f64().unwrap_or(0.0)),
                     Sort::Constant => field.kind().1["value"].clone(),
+                    Sort::Warmth => exact(field.warmth().0),
                     _ => Value::Null,
                 },
                 value => value.clone(),
@@ -629,6 +789,10 @@ impl Builder<'_> {
                     item.disabled = !enabled;
                 }, Actions { press: Some(press), ..silent() });
             }
+            Sort::Lines => self.lines_field(field, entity, enabled, area),
+            Sort::Texts => self.texts_field(field, &id, enabled, area),
+            Sort::Color => self.color_field(value, entity, enabled, area),
+            Sort::Warmth => self.warmth_field(field, entity, enabled, area),
             Sort::Text | Sort::Number => self.typed_field(field, entity, enabled, place),
             Sort::Slider => {
                 let (min, max, step) = limits(entity);
@@ -676,6 +840,9 @@ impl Builder<'_> {
                 let hint = match field.kind().0 {
                     "entity" => format::text(store, "field.entity"),
                     "area" => format::text(store, "field.area"),
+                    "device" => format::text(store, "field.device"),
+                    "floor" => format::text(store, "field.floor"),
+                    "label" => format::text(store, "field.label"),
                     _ => "",
                 };
                 let service = if several { "toggle_option" } else { "select_option" };
@@ -740,6 +907,89 @@ impl Builder<'_> {
         }, silent());
     }
 
+    fn lines_field(&mut self, field: &Field, entity: &Entity, enabled: bool, area: Rect) {
+        self.push(Kind::TextArea, Rect { h: lines_height(&entity.state, area.w), ..area }, |item| {
+            item.key = entity.id.as_str().into();
+            item.value = entity.state.as_str().into();
+            item.secondary = field.kind().1["placeholder"].as_str().unwrap_or("").into();
+            item.disabled = !enabled;
+        }, silent());
+    }
+
+    /// Texts below each other, each with a button that removes it, and one for another text.
+    fn texts_field(&mut self, field: &Field, id: &str, enabled: bool, area: Rect) {
+        let store = self.context.store;
+        let form = &store.typed.fields;
+        let mut y = area.y;
+        for (number, text) in form.texts.get(field.key).into_iter().flatten() {
+            let id = format!("{id}{FIELD}{number}");
+            self.push(Kind::Input, Rect { x: area.x, y, w: area.w - DELETE, h: HIGH }, |item| {
+                item.key = id.as_str().into();
+                item.value = text.as_str().into();
+                item.toggle = i32::from(field.kind().1["type"] == "password");
+                item.vertical = true;
+                item.disabled = !enabled;
+                // The cursor goes there at once.
+                item.fixed = form.fresh == Some(*number);
+            }, silent());
+            let ink = if enabled { self.palette.secondary } else { self.palette.disabled };
+            let place = Rect { x: area.x + area.w - DELETE + 4.0, y: y + 6.0, w: 44.0, h: 44.0 };
+            let press = enabled.then(|| Press::Call(call(&id, "remove_item", json!({}))));
+            self.press(place, Color::default(), ink, &format::glyph("mdi:delete-outline"), 24.0, Canvas::default(), press, None);
+            y += HIGH + 8.0;
+        }
+        let ink = if enabled { self.palette.accent } else { self.palette.disabled };
+        let text = fit(format::text(store, "field.add"), FONT, true, area.w - 48.0);
+        let mut labels = Canvas::default();
+        labels.icon(&format::glyph("mdi:plus"), 20.0, ADD / 2.0, 18.0, ink);
+        labels.text(&text, 34.0, ADD / 2.0, FONT, ink, true, Align::Left);
+        let w = 34.0 + text_width(&text, FONT, true) + 14.0;
+        let press = enabled.then(|| Press::Call(call(id, "add_item", json!({}))));
+        self.press(Rect { x: area.x, y, w, h: ADD }, ink.with_alpha(0.2), ink, "", 0.0, labels, press, None);
+    }
+
+    /// A browser opens a window of the system for this. Here, there are three sliders below the colour.
+    fn color_field(&mut self, value: &Value, entity: &Entity, enabled: bool, area: Rect) {
+        let known = self.context.store.typed.fields.colors.get(entity.id.split_once(FIELD).map_or("", |(_, key)| key)).copied();
+        let [hue, saturation, _] = known.unwrap_or([0.0, 100.0, 100.0]);
+        let mut canvas = Canvas::default();
+        if !value.is_null() && let Some(color) = known {
+            let [r, g, b] = script_choices::rgb_of(color);
+            canvas.fill(block(0.0, 0.0, area.w, SWATCH, 4.0, 4.0), Color::from_rgb_u8(r, g, b).with_alpha(if enabled { 1.0 } else { 0.5 }));
+        }
+        canvas.stroke(block(0.5, 0.5, area.w - 1.0, SWATCH - 1.0, 4.0, 4.0), self.palette.divider, 1.0);
+        self.canvas(Rect { h: SWATCH, ..area }, canvas, false, 0.0, silent());
+        let full = features::hue_color(hue, saturation);
+        let sliders = [
+            (Changes::Hue, 360.0, known.map(|c| c[0]), (0..=6).map(|i| features::hue_color(f64::from(i % 6) * 60.0, 100.0)).collect(), "°"),
+            (Changes::Saturation, 100.0, known.map(|c| c[1]), vec![[255.0; 3], features::hue_color(hue, 100.0)], "%"),
+            (Changes::Brightness, 100.0, known.map(|c| c[2]), vec![[0.0; 3], full], "%"),
+        ];
+        for (index, (changes, most, value, colors, unit)) in sliders.into_iter().enumerate() {
+            let y = area.y + SWATCH + 8.0 + index as f32 * (features::HEIGHT + 8.0);
+            self.color_slider(entity, enabled, Rect { y, h: features::HEIGHT, ..area }, changes, (0.0, most), value, colors, unit);
+        }
+    }
+
+    fn warmth_field(&mut self, field: &Field, entity: &Entity, enabled: bool, area: Rect) {
+        let (min, max) = field.warmth();
+        let shade = |value: f64| features::kelvin(if field.by_kelvin() { value } else { 1e6 / value.max(1.0) });
+        let colors = (0..=10).map(|i| shade(min + (max - min) * f64::from(i) / 10.0)).collect();
+        let unit = if field.by_kelvin() { " K" } else { " mired" };
+        self.color_slider(entity, enabled, Rect { h: features::HEIGHT, ..area }, Changes::Number, (min, max), entity.state.parse().ok(), colors, unit);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn color_slider(&mut self, entity: &Entity, enabled: bool, area: Rect, changes: Changes, (min, max): (f64, f64), value: Option<f64>, colors: Vec<[f64; 3]>, unit: &str) {
+        let spot = Spot { entity, config: &Value::Null, area, color: 0, unavailable: !enabled, turn: 1.0 };
+        self.slider(&spot, changes, 1, (min, max, 1.0), value, 0, |slide| {
+            slide.mode = 1;
+            slide.unit = unit.into();
+            slide.colors = ModelRc::new(VecModel::from(features::gradient(colors, !enabled)));
+            slide.track = Color::default();
+        });
+    }
+
     fn day_and_time(&mut self, field: &Field, entity: &Entity, enabled: bool, area: Rect) {
         let store = self.context.store;
         let mut time_at = Rect { h: HIGH, ..area };
@@ -770,6 +1020,12 @@ fn clock(store: &Store) -> f32 {
     if store.locale.half_days { TIME + 80.0 } else { TIME }
 }
 
+/// The height of a text with several lines, of which four are always there.
+fn lines_height(text: &str, w: f32) -> f32 {
+    let lines: usize = text.split('\n').map(|line| wrap(line, FONT, w - 34.0).len().max(1)).sum();
+    AROUND + TEXT_LINE * lines.clamp(4, 16) as f32
+}
+
 fn field_height(field: &Field, store: &Store, room: f32) -> f32 {
     let count = || field.options(store).len().max(1) as f32;
     match field.sort {
@@ -779,6 +1035,10 @@ fn field_height(field: &Field, store: &Store, room: f32) -> f32 {
         Sort::Lists => count() * CHECK,
         Sort::Moment if two_lines(store, room) => 2.0 * HIGH + 8.0,
         Sort::Moment => HIGH + 8.0,
+        Sort::Lines => lines_height(store.get(&field.id()).map_or("", |e| e.state.as_str()), room) + 8.0,
+        Sort::Texts => store.typed.fields.texts.get(field.key).map_or(0, Vec::len) as f32 * (HIGH + 8.0) + ADD + 8.0,
+        Sort::Color => SWATCH + 3.0 * (features::HEIGHT + 8.0) + 8.0,
+        Sort::Warmth => features::HEIGHT + 8.0,
         Sort::Constant | Sort::Other => 14.0 * wrap(format::text(store, "field.unsupported"), SMALL, room).len() as f32 + 2.0,
         _ => HIGH,
     }

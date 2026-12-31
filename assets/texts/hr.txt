@@ -233,7 +233,10 @@ event.title Sažetak
 event.update Ažuriraj događaj
 exact.12 {ii}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Dodati
 field.area Područje
+field.floor Kat
+field.label Etiketa
 first_weekday mon
 group.all Odaberi sve
 group.apply Primijeni

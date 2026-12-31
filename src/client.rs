@@ -23,6 +23,7 @@ use crate::timer_list;
 use crate::targets::{self, Targets};
 use crate::{plant_card, todo_card};
 use crate::store::{Feed, domain};
+use crate::script_choices;
 use crate::streams;
 use anyhow::{Context, Result, anyhow, bail};
 use futures_util::{SinkExt, StreamExt};
@@ -437,9 +438,9 @@ impl Socket {
             Feed::ReleaseNotes { entity } => json!({"type": "update/release_notes", "entity_id": entity}),
             Feed::BackupSettings => json!({"type": "hassio/update/config/info"}),
             Feed::Entry { entity } => json!({"type": "config/entity_registry/get_entries", "entity_ids": [entity]}),
-            Feed::Scripts => json!({"type": "get_services"}),
+            Feed::Scripts | Feed::Forms => json!({"type": "get_services"}),
             Feed::Candidates { .. } => json!({"type": "get_states"}),
-            Feed::Places => json!({"type": "config/area_registry/list"}),
+            Feed::Source(registry) => registry.question(),
             Feed::Timers { entity } => json!({"type": "timer_list/item/subscribe", "entity_id": entity}),
             Feed::Repairs => {
                 // The event only says that something has changed.
@@ -1252,13 +1253,15 @@ fn error_text(error: &Value) -> String {
 
 /// Whether a feed is a question instead of a subscription.
 fn answered_once(feed: &Feed) -> bool {
-    matches!(feed, Feed::ReleaseNotes { .. } | Feed::BackupSettings | Feed::Entry { .. } | Feed::Scripts | Feed::Candidates { .. } | Feed::Places)
+    matches!(feed, Feed::ReleaseNotes { .. } | Feed::BackupSettings | Feed::Entry { .. } | Feed::Scripts | Feed::Candidates { .. } | Feed::Source(_) | Feed::Forms)
 }
 
 /// Some answers are about the whole system, so the rest is dropped at once.
 fn needed_part(feed: &Feed, mut answer: Value) -> Value {
     match feed {
         Feed::Scripts => answer["script"].take(),
+        Feed::Forms => script_choices::forms(&answer["script"]),
+        Feed::Source(registry) => registry.needed(answer),
         Feed::Candidates { domains } if !domains.is_empty() => {
             if let Some(states) = answer.as_array_mut() {
                 states.retain(|s| s["entity_id"].as_str().is_some_and(|id| domains.iter().any(|d| d == domain(id))));

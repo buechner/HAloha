@@ -307,8 +307,12 @@ event.update Posodobi dogodek
 events_failed Dogodkov za koledarje ni bilo mogoče pridobiti
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Dodaj
 field.area Območje
+field.device Izberite napravo
 field.entity Izberi entiteto
+field.floor Nadstropje
+field.label Oznaka
 first_weekday mon
 group.all Izberi vse
 group.apply Uporabi

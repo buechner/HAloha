@@ -281,8 +281,12 @@ event.title Sumar
 event.update Actualizare eveniment
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Adaugă
 field.area Spațiu
+field.device Selectează un dispozitiv
 field.entity Selectează o entitate
+field.floor Etaj
+field.label Etichetă
 first_weekday mon
 group.all Selectează tot
 group.apply Aplică

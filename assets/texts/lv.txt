@@ -249,8 +249,10 @@ event.title Kopsavilkums
 event.update Atjaunināt notikumu
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Pievienot
 field.area Apgabals
 field.entity Atlasīt vienību
+field.floor Stāvs
 first_weekday mon
 group.apply Piemērot
 half_days false

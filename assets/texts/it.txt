@@ -287,7 +287,11 @@ event.update_which Quali eventi desideri aggiornare?
 events_failed Non è stato possibile recuperare gli eventi dei calendari.
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Aggiungi
+field.device Seleziona un dispositivo
 field.entity Seleziona un'entità
+field.floor Piano
+field.label Etichetta
 first_weekday mon
 group.all Seleziona tutto
 group.apply Applica

@@ -211,7 +211,10 @@ event.start Upphaf:
 event.title Samantekt
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Bæta við
 field.area Svæði
+field.floor Hæð
+field.label Merking
 first_weekday sun
 half_days false
 high hátt

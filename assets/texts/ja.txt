@@ -259,8 +259,12 @@ event.update_which どのイベントを更新しますか？
 events_failed カレンダーのイベントを取得できませんでした
 exact.12 {a}{i}:{min}:{sec}
 exact.24 {hh}:{min}:{sec}
+field.add 追加
 field.area エリア
+field.device デバイスを選択
 field.entity エンティティを選択
+field.floor フロア
+field.label ラベル
 first_weekday sun
 group.all すべて選択
 group.apply 適用

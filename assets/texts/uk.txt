@@ -319,8 +319,12 @@ event.update_which Які події ви хочете оновити?
 events_failed Не вдалося отримати події для календарів
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Додати
 field.area Приміщення
+field.device Виберіть пристрій
 field.entity Виберіть сутність
+field.floor Поверх
+field.label Ярлик
 first_weekday mon
 group.all Вибрати все
 group.apply Застосувати

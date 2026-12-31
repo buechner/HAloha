@@ -112,6 +112,7 @@ event.end End:
 event.start Start:
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Ajouter
 first_weekday mon
 half_days false
 high alta

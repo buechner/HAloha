@@ -185,3 +185,129 @@ fn times_have_seconds_unless_configured() {
         assert!(times.iter().all(|t| t.x + t.w <= width));
     }
 }
+
+#[test]
+fn texts_can_be_added_changed_and_removed() {
+    let mut store = script(json!({
+        "names": {"required": true, "default": ["a", "b"], "selector": {"text": {"multiple": true}}},
+        "more": {"selector": {"text": {"multiple": true}}},
+        "letter": {"default": "one\ntwo", "selector": {"text": {"multiline": true}}},
+    }));
+    let inputs = |store: &Store| {
+        let view = show(store, "script.new_name");
+        view.items.iter().filter(|i| i.kind == Kind::Input).map(|i| (i.key.to_string(), i.value.to_string(), i.fixed)).collect::<Vec<_>>()
+    };
+    let text = |number: usize| format!("input_text.=names.={number}");
+    assert_eq!(inputs(&store), [(text(1), "a".into(), false), (text(2), "b".into(), false)]);
+    // What is typed is for its text, even if the one before has gone.
+    send(&mut store, call(&text(1), "remove_item", json!({})));
+    let typed = crate::value_row::set_text(store.get(&text(2)).unwrap(), "c").unwrap();
+    send(&mut store, typed);
+    send(&mut store, call(&text(1), "set_value", json!({"value": "x"})));
+    assert_eq!(run(&store).unwrap()["names"], json!(["c"]));
+    assert!(store.get(&text(1)).is_none());
+    send(&mut store, call("input_text.=names", "add_item", json!({})));
+    assert_eq!(inputs(&store), [(text(2), "c".into(), false), (text(3), "".into(), true)]);
+    seen(&mut store);
+    assert!(inputs(&store).iter().all(|i| !i.2), "the cursor goes there only once");
+    assert_eq!(run(&store), Some(json!({"names": ["c", ""], "letter": "one\ntwo"})));
+    for number in [2, 3] {
+        send(&mut store, call(&text(number), "remove_item", json!({})));
+    }
+    assert_eq!(run(&store), None, "it is required");
+    let area = show(&store, "script.new_name").items.into_iter().find(|i| i.kind == Kind::TextArea).unwrap();
+    assert_eq!((area.value.as_str(), area.h), ("one\ntwo", 94.0));
+    send(&mut store, call("input_text.=letter", "set_value", json!({"value": "1\n2\n3\n4\n5"})));
+    let area = show(&store, "script.new_name").items.into_iter().find(|i| i.kind == Kind::TextArea).unwrap();
+    assert_eq!(area.h, 112.5);
+}
+
+#[test]
+fn colours_have_sliders() {
+    let mut store = script(json!({
+        "color": {"required": true, "default": [255, 0, 0], "selector": {"color_rgb": null}},
+        "free": {"selector": {"color_rgb": {}}},
+        "white": {"selector": {"color_temp": {"unit": "kelvin", "min": 2000}}},
+        "old": {"default": 200, "selector": {"color_temp": null}},
+    }));
+    let slides = |store: &Store| show(store, "script.new_name").items.into_iter().filter(|i| i.kind == Kind::Slide).map(|i| i.slide).collect::<Vec<_>>();
+    let all = slides(&store);
+    assert_eq!(all.iter().map(|s| (s.min, s.max, s.has_value, s.value)).collect::<Vec<_>>(), [
+        (0.0, 360.0, true, 0.0), (0.0, 100.0, true, 100.0), (0.0, 100.0, true, 100.0),
+        (0.0, 360.0, false, 0.0), (0.0, 100.0, false, 0.0), (0.0, 100.0, false, 0.0),
+        (2000.0, 6500.0, false, 2000.0), (153.0, 500.0, true, 200.0),
+    ]);
+    // The way the app changes something with a slider.
+    let slide = |store: &mut Store, id: &str, field: Changes, value: f64| {
+        let spec = DialSpec { entity: id.into(), field, min: 0.0, max: 1000.0, step: 1.0 };
+        let entity = store.entities.get_mut(id).unwrap();
+        let (service, data) = field.write(entity, &spec, 1, value);
+        send(store, call(id, service, data));
+    };
+    slide(&mut store, "color.=color", Changes::Hue, 240.0);
+    assert_eq!(run(&store).unwrap()["color"], json!([0, 0, 255]));
+    slide(&mut store, "color.=color", Changes::Brightness, 0.0);
+    assert_eq!(run(&store).unwrap()["color"], json!([0, 0, 0]));
+    // Black still knows its colour.
+    slide(&mut store, "color.=color", Changes::Brightness, 100.0);
+    slide(&mut store, "color.=color", Changes::Saturation, 50.0);
+    assert_eq!(run(&store).unwrap()["color"], json!([128, 128, 255]));
+    slide(&mut store, "input_number.=white", Changes::Number, 3000.0);
+    let sent = run(&store).unwrap();
+    assert_eq!((&sent["white"], &sent["old"], sent.get("free")), (&json!(3000), &json!(200), None));
+    // The first value of a colour that has none yet.
+    send(&mut store, call("color.=free", "use", json!({"on": true, "value": null})));
+    assert!(store.get("color.=free").is_some());
+    slide(&mut store, "color.=free", Changes::Hue, 120.0);
+    assert_eq!(run(&store).unwrap()["free"], json!([0, 255, 0]));
+}
+
+#[test]
+fn chooses_floors_labels_and_devices() {
+    let mut store = script(json!({
+        "floor": {"selector": {"floor": null}},
+        "labels": {"selector": {"label": {"multiple": true}}},
+        "device": {"selector": {"device": {"filter": {"integration": "hue"}}}},
+    }));
+    use crate::script_choices::Source;
+    let feeds = show(&store, "script.new_name").feeds;
+    for source in [Source::Floors, Source::Labels, Source::Devices, Source::Areas, Source::Entities, Source::Integrations] {
+        assert_eq!(feeds.iter().filter(|f| **f == Feed::Source(source)).count(), 1, "{source:?}");
+    }
+    store.apply_feed(Feed::Source(Source::Floors), &json!([{"floor_id": "up", "name": "Upstairs"}, {"floor_id": "g", "name": "Ground"}]), 0.0);
+    store.apply_feed(Feed::Source(Source::Labels), &json!([{"label_id": "x", "name": "Xmas"}, {"label_id": "e", "name": "evening"}]), 0.0);
+    for key in ["input_select.=floor", "input_select.=labels", "input_select.=device"] {
+        send(&mut store, call(key, "use", json!({"on": true, "value": null})));
+    }
+    let menus = |store: &Store| {
+        let view = show(store, "script.new_name");
+        view.actions.iter().filter_map(|a| if let Some(Press::Menu(list)) = &a.press { Some(list.clone()) } else { None }).collect::<Vec<_>>()
+    };
+    // Nothing to choose from the devices yet.
+    let all = menus(&store);
+    assert_eq!(all.iter().map(|m| m.iter().map(|c| c.label.as_str()).collect::<Vec<_>>()).collect::<Vec<_>>(), [["Upstairs", "Ground"], ["evening", "Xmas"]]);
+    for command in [&all[0][1], &all[1][0], &all[1][1]].map(|c| c.command.clone()) {
+        send(&mut store, command);
+    }
+    assert_eq!(run(&store), Some(json!({"floor": "g", "labels": ["e", "x"]})));
+}
+
+#[test]
+fn a_list_knows_which_scripts_ask_for_something() {
+    let mut store = Store::new("en");
+    assert!(asks(&store, "script.a", false, &Value::Null), "not known yet");
+    store.apply_feed(Feed::Forms, &json!({"a": ["text"], "b": []}), 0.0);
+    let any = |id: &str| asks(&store, id, false, &Value::Null);
+    assert_eq!([any("script.a"), any("script.b"), any("script.c")], [true, true, false]);
+    // The button of a card only needs what is required.
+    let strict = |id: &str, given: Value| asks(&store, id, true, &given);
+    assert_eq!([strict("script.a", json!({"other": 1})), strict("script.a", json!({"text": "x"})), strict("script.b", Value::Null)], [true, false, false]);
+    // What the button knows is filled in.
+    store.apply_states(&json!({"a": {"script.a": {"s": "off", "a": {}}}}));
+    store.given = Some(json!({"other": 1}));
+    prepare(&mut store, Some("script.a"));
+    let field = |default: Value| json!({"default": default, "selector": {"number": {"min": 0, "max": 9}}});
+    store.apply_feed(Feed::Scripts, &json!({"a": {"fields": {"other": field(json!(5)), "text": field(json!(6))}}}), 0.0);
+    prepare(&mut store, Some("script.a"));
+    assert_eq!(data(&store), json!({"other": 1, "text": 6}));
+}

@@ -284,8 +284,12 @@ event.update_which Hvilke hendelser ønsker du å oppdatere?
 events_failed Kunne ikke hente hendelser for kalendere
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Legg til
 field.area Område
+field.device Velg en enhet
 field.entity Velg en entitet
+field.floor Etasje
+field.label Etikett
 first_weekday mon
 group.all Velg alle
 group.apply Bruk

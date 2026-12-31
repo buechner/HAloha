@@ -288,8 +288,12 @@ event.update_which Кои настани сакате да ги ажурират
 events_failed Не може да се преземат настани за календарите
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Додајте
 field.area Област
+field.device Изберете уред
 field.entity Изберете ентитет
+field.floor Кат
+field.label Етикета
 first_weekday mon
 group.all Избери ги сите
 group.apply Примени

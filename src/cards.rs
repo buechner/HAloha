@@ -295,6 +295,13 @@ impl<'a> Builder<'a> {
         View { strip, items: self.items, above, actions: self.actions, height, pictures: self.pictures, ticking: self.ticking, beat: self.beat, feeds: self.feeds, energies: self.energies }
     }
 
+    /// Asks for something once, however many cards use it.
+    pub(crate) fn need(&mut self, feed: Feed) {
+        if !self.feeds.contains(&feed) {
+            self.feeds.push(feed);
+        }
+    }
+
     pub(crate) fn entity(&self, id: &Value) -> Option<&'a Entity> {
         self.context.store.get(id.as_str()?)
     }
@@ -1119,6 +1126,7 @@ impl<'a> Builder<'a> {
         let mut value = String::new();
         let mut covers = [0; 3];
         let mut controls = vec![];
+        let mut presses = vec![];
         let mut player = None;
         let window = row[IN_WINDOW] == true;
         let dates = Some(entity).filter(|_| kind(row) == "").and_then(|e| DateRow::new(store, e, area.w));
@@ -1217,7 +1225,8 @@ impl<'a> Builder<'a> {
             }
             "script" if state == "off" => {
                 button = format::text(store, "run");
-                controls.push(action::service("script", "turn_on", id));
+                self.need(Feed::Forms);
+                presses.push(Press::Run { script: id.to_string(), strict: false, given: Value::Null, command: action::service("script", "turn_on", id) });
             }
             "lock" if matches!(state, "locked" | "unlocked") => {
                 button = format::text(store, if state == "locked" { "unlock" } else { "lock" });
@@ -1248,6 +1257,7 @@ impl<'a> Builder<'a> {
             icon_tap: none(),
             icon_hold: none(),
             controls,
+            presses,
             dial,
             press: None,
             ..Default::default()

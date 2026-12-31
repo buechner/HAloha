@@ -251,8 +251,12 @@ event.update ui::components::calendar::event::confirm_update::update
 events_failed ui::components::calendar::event_retrieval_error
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add ui::common::add
 field.area ui::components::area-picker::area
+field.device ui::components::device-picker::placeholder
 field.entity ui::components::entity::entity-picker::placeholder
+field.floor ui::components::floor-picker::floor
+field.label ui::components::label-picker::label
 first_weekday sun
 group.all ui::card::media_player::select_all
 group.apply ui::common::apply

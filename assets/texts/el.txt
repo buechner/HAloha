@@ -273,8 +273,12 @@ event.update_which Ποια συμβάντα θέλετε να ενημερώσ�
 events_failed Δεν ήταν δυνατή η ανάκτηση συμβάντων για ημερολόγια
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Προσθήκη
 field.area Περιοχή
+field.device Επιλέξτε μια συσκευή
 field.entity Επιλέξτε μια οντότητα
+field.floor Οροφος
+field.label Ετικέτα
 first_weekday mon
 group.all Επιλογή όλων
 group.apply Εφαρμογή

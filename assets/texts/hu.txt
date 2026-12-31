@@ -289,8 +289,12 @@ event.update_which Mely eseményeket szeretné frissíteni?
 events_failed Nem sikerült lekérni a naptárak eseményeit
 exact.12 {a} {i}:{min}:{sec}
 exact.24 {hh}:{min}:{sec}
+field.add Hozzáadás
 field.area Terület
+field.device Válasszon egy eszközt
 field.entity Válasszon entitást
+field.floor Emelet
+field.label Címke
 first_weekday mon
 group.all Összes kijelölése
 group.apply Alkalmaz

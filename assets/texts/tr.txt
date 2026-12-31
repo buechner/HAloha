@@ -289,8 +289,12 @@ event.update_which Hangi olayları güncellemek istiyorsunuz?
 events_failed Takvimler için etkinlikler alınamadı
 exact.12 {a} {i}:{min}:{sec}
 exact.24 {hh}:{min}:{sec}
+field.add Ekle
 field.area Alan
+field.device Bir cihaz seçin
 field.entity Bir varlık seçin
+field.floor Kat
+field.label Etiket
 first_weekday mon
 group.all Tümünü seç
 group.apply Uygula

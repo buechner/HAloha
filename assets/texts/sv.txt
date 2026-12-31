@@ -287,8 +287,12 @@ event.update_which Vilka händelser vill du uppdatera?
 events_failed Det gick inte att hämta händelser för kalendrar
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Lägg till
 field.area Område
+field.device Välj en enhet
 field.entity Välj en entitet
+field.floor Våning
+field.label Etikett
 first_weekday mon
 group.all Välj alla
 group.apply Tillämpa

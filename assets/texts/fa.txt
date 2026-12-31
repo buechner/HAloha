@@ -158,6 +158,7 @@ event.start شروع:
 event.title خلاصه
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.device یک دستگاه انتخاب کنید
 field.entity یک موجودیت را انتخاب کنید
 first_weekday sat
 group.all انتخاب همه

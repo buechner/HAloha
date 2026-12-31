@@ -277,8 +277,12 @@ event.update_which Quels événements voulez-vous modifier ?
 events_failed Impossible de récupérer les événements pour les calendriers
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Ajouter
 field.area Pièce
+field.device Sélectionner un appareil
 field.entity Sélectionner une entité
+field.floor Étage
+field.label Étiquette
 first_weekday mon
 group.all Tout sélectionner
 group.apply Appliquer

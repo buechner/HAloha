@@ -190,6 +190,7 @@ event.title Oppsummering
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
 field.area Område
+field.device Vel ei eining
 field.entity Vel ei oppføring
 first_weekday mon
 group.all Vel alle

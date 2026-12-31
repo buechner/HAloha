@@ -256,8 +256,12 @@ event.update_which 您想更新哪些事件 ？
 events_failed 无法检索日历的事件
 exact.12 {a}{i}:{min}:{sec}
 exact.24 {hh}:{min}:{sec}
+field.add 添加
 field.area 区域
+field.device 选择设备
 field.entity 选择一个实体
+field.floor 楼层
+field.label 标签
 first_weekday mon
 group.all 全选
 group.apply 应用

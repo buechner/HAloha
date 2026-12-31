@@ -256,7 +256,10 @@ event.update_which Peristiwa mana yang ingin diperbarui?
 events_failed Tidak dapat mengambil acara untuk kalender
 exact.12 {i}.{min}.{sec} {a}
 exact.24 {hh}.{min}.{sec}
+field.add Tambahkan
+field.device Pilih perangkat
 field.entity Pilih entitas
+field.floor Lantai
 first_weekday sun
 group.all Pilih semua
 group.apply Terapkan

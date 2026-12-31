@@ -286,8 +286,12 @@ event.update_which Zein gertaera eguneratu nahi dituzu?
 events_failed Ezin izan dira egutegietako gertaerak berreskuratu
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Gehitu
 field.area Gunea
+field.device Gailua hautatu
 field.entity Hautatuta entitate bat
+field.floor Solairua
+field.label Etiketa
 first_weekday mon
 group.all Guztiak hautatu
 group.apply Aplikatu

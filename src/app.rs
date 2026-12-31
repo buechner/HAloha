@@ -1102,6 +1102,14 @@ impl App {
                     (self.send)(features::call(&entity, "add_item", json!({"item": text.trim()})));
                 }
             }
+            Press::Run { script, strict, given, command } => {
+                if script_fields::asks(&self.store, &script, strict, &given) {
+                    self.store.given = Some(given);
+                    self.press(index, Press::Details(script));
+                } else {
+                    (self.send)(command);
+                }
+            }
             Press::Details(entity) => {
                 self.graph = None;
                 self.open_details(entity);
@@ -1454,6 +1462,7 @@ impl App {
     pub fn refresh(&mut self) {
         let Some(window) = self.window.upgrade() else { return };
         let now = now();
+        script_fields::seen(&mut self.store);
         for command in std::mem::take(&mut *self.own.borrow_mut()) {
             script_fields::apply(&mut self.store, &command);
             // Nobody has to confirm these.

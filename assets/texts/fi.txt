@@ -281,8 +281,12 @@ event.update_which Mitä tapahtumia haluat päivittää?
 events_failed Kalenterien tapahtumia ei voitu hakea
 exact.12 {i}.{min}.{sec} {a}
 exact.24 {hh}.{min}.{sec}
+field.add Lisää
 field.area Huone
+field.device Valitse laite
 field.entity Valitse entiteetti
+field.floor Kerros
+field.label Tunniste
 first_weekday mon
 group.all Valitse kaikki
 group.apply Käytä

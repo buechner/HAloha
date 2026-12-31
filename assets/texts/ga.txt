@@ -347,8 +347,12 @@ event.title Achoimre
 event.update Imeacht nuashonraithe
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add Cuir
 field.area Achar
+field.device Roghnaigh gléas
 field.entity Roghnaigh eintiteas
+field.floor Urlár
+field.label Lipéad
 first_weekday mon
 group.all Roghnaigh gach rud
 group.apply Cuir isteach

@@ -223,7 +223,11 @@ event.update സംഭവം പുതുക്കുക
 events_failed നാൾകാട്ടികൾക്കായി സംഭവങ്ങൾ വീണ്ടെടുക്കാൻ കഴിഞ്ഞില്ല.
 exact.12 {i}:{min}:{sec} {a}
 exact.24 {hh}:{min}:{sec}
+field.add ചേർക്കുക
 field.area ഇടം
+field.device ഒരു ഉപകരണം തിരഞ്ഞെടുക്കുക
+field.floor നില
+field.label പേരുകുറി
 first_weekday sun
 group.apply ചെലുത്തുക
 group.title മാധ്യമ വാദ്യക്കരുവികൾ
