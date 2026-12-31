@@ -344,6 +344,7 @@ log.triggered トリガーしました
 log.updated 更新しました
 low 弱
 media.auto 自動
+media.choose メディアを選ぶ
 media.class.album アルバム
 media.class.app アプリ
 media.class.artist アーティスト
@@ -365,17 +366,22 @@ media.empty アイテムなし
 media.error メディア参照エラー
 media.filter_in フィルター {name}
 media.grid グリッド
+media.id メディアコンテンツID
 media.list リスト
 media.message メッセージ
+media.no_browsing メディアプレーヤーは、メディアの閲覧をサポートしていません。
 media.no_folder メディアディレクトリをまだ作成していないようです。
 media.no_matches 指定した条件に一致するアイテムはありません
 media.no_results 結果が見つかりませんでした
 media.not_shown.x {count} 項目は現在選択されているプレーヤーと互換性がありませんは非表示
+media.pick 選択
 media.play 再生
+media.player メディアプレーヤーを選択
 media.say 発言
 media.search 検索
 media.search_in 検索 {name}
 media.title メディア
+media.type メディアコンテンツタイプ
 media.unavailable 選択したメディア プレーヤーは使用できません。
 mini.12 {d}日({E}) {a}{i}:{min}
 mini.24 {d}日({E}) {hh}:{min}
@@ -424,6 +430,7 @@ panel.profile プロファイル
 panel.security セキュリティ
 panel.states 概要
 panel.todo To-Doリスト
+pick.none 一致する項目が見つかりません
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm 午後
 preparing 準備中
@@ -539,6 +546,18 @@ sun.elevation 高度
 sun.rising 日の出
 sun.setting 日の入り
 target 設定
+target.add ターゲットを追加
+target.entities.x {count} エンティティ
+target.missing.area エリアが見つかりません
+target.missing.device デバイスが見つかりません
+target.missing.entity エンティティが見つかりません
+target.missing.floor フロアが見つかりません
+target.missing.label ラベルが見つかりません
+target.none 対象なし
+target.type.area エリア
+target.type.device デバイス
+target.type.entity エンティティ
+target.type.label ラベル
 target_humidity 設定湿度 {name}
 target_temperature {name}設定温度
 target_temperature_mode {name}設定温度{mode}

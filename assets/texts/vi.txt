@@ -344,6 +344,7 @@ log.triggered Kích hoạt
 log.updated Đã cập nhật
 low thấp
 media.auto Tự động
+media.choose Chọn phương tiện
 media.class.app Ứng dụng
 media.class.artist Nghệ sĩ
 media.class.channel Kênh
@@ -364,17 +365,22 @@ media.empty Không có mục nào
 media.error Lỗi duyệt phương tiện
 media.filter_in Lọc {name}
 media.grid Lưới
+media.id ID nội dung phương tiện
 media.list Danh sách
 media.message Thông điệp
+media.no_browsing Trình phát đa phương tiện không hỗ trợ duyệt phương tiện.
 media.no_folder Có vẻ như bạn chưa tạo thư mục đa phương tiện.
 media.no_matches Không có mục nào phù hợp với bộ lọc của bạn
 media.no_results Không tìm thấy kết quả nào
 media.not_shown.x {count} mục không tương thích với bộ phát đang được chọn  đã bị ẩn
+media.pick Chọn
 media.play Phát
+media.player Chọn trình phát đa phương tiện
 media.say Nói
 media.search Tìm kiếm
 media.search_in Tìm kiếm {name}
 media.title Phương tiện
+media.type Loại nội dung phương tiện
 media.unavailable Trình phát đa phương tiện đã chọn không khả dụng.
 mini.12 {i}:{min} {a} {E}, ngày {d}
 mini.24 {hh}:{min} {E}, ngày {d}
@@ -424,6 +430,7 @@ panel.profile Hồ sơ
 panel.security An ninh
 panel.states Tổng quan
 panel.todo Danh sách việc cần làm
+pick.none Không tìm thấy mục nào phù hợp
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm CH
 preparing Đang chuẩn bị
@@ -539,6 +546,18 @@ sun.elevation Độ cao
 sun.rising Mọc
 sun.setting Cài đặt
 target Mục tiêu
+target.add Thêm mục tiêu
+target.entities.x {count} thực thể
+target.missing.area Không tìm thấy khu vực
+target.missing.device Không tìm thấy thiết bị
+target.missing.entity Không tìm thấy thực thể
+target.missing.floor Không tìm thấy tầng
+target.missing.label Không tìm thấy nhãn
+target.none Không có mục tiêu
+target.type.area Khu vực
+target.type.device Thiết bị
+target.type.entity Thực thể
+target.type.label Nhãn
 target_humidity {name} độ ẩm mong muốn
 target_temperature Nhiệt độ mục tiêu của {name}
 target_temperature_mode Nhiệt độ {mode} mục tiêu của {name}

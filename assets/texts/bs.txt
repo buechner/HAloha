@@ -233,6 +233,7 @@ log.devices_gone.f {count} devices used by this card no longer exist.
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low nisko
+media.choose Odaberi medij
 media.class.app Aplikacija
 media.class.artist Umjetnik
 media.class.channel Kanal
@@ -251,16 +252,21 @@ media.class.track Naslov
 media.empty Nema stavki
 media.error Greška pri pretraživanju medija
 media.grid Mreža
+media.id ID medijskog sadržaja
 media.list Lista
 media.message Poruka
+media.no_browsing Medijski player ne podržava pretraživanje medija.
 media.no_folder Izgleda da još uvijek niste kreirali medijski direktorij.
 media.not_shown.f {count} items incompatible with the currently selected player are hidden
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick Izaberi
 media.play Igraj
+media.player Izaberi medjski player
 media.say Reći
 media.search Traži
 media.title Medij
+media.type Vrsta medijskog sadržaja
 media.unavailable Odabrani medijalni player je nedostupan.
 mini.12 {E}, {d}. u {ii}:{min} {a}
 mini.24 {E}, {d}. u {hh}:{min}
@@ -383,6 +389,9 @@ sun.azimuth Azimut
 sun.elevation Nadmorska visina
 sun.rising Izlazak
 sun.setting Podešavanje
+target.entities.f {count} entities
+target.entities.o {count} entity
+target.entities.x {count} entities
 target_humidity {name} ciljna vlažnost
 target_temperature {name} ciljna temperatura
 target_temperature_mode {name} ciljna temperatura {mode}

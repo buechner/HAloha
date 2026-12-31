@@ -372,6 +372,7 @@ log.triggered Acionada
 log.updated Atualizado
 low baixa
 media.auto Automático
+media.choose Escolher conteúdo
 media.class.album Álbum
 media.class.artist Artista
 media.class.channel Canal
@@ -393,18 +394,23 @@ media.empty Sem itens
 media.error Erro na navegação multimédia
 media.filter_in Filtro {name}
 media.grid Grelha
+media.id ID de Conteúdo
 media.list Lista
 media.message Mensagem
+media.no_browsing O leitor de multimédia não suporta a procura de conteúdo.
 media.no_folder Parece que ainda não criou um diretório de multimédia.
 media.no_matches Não há artigos que correspondam ao seu filtro
 media.no_results Não foram encontrados resultados
 media.not_shown.o {count} item incompatíveis com o leitor atualmente selecionado é oculto
 media.not_shown.x {count} itens incompatíveis com o leitor atualmente selecionado são ocultos
+media.pick Escolher
 media.play Reproduzir
+media.player Seleccionar leitor multimédia
 media.say Dizer
 media.search Procurar
 media.search_in Pesquisar {name}
 media.title Multimédia
+media.type Tipo de Conteúdo
 media.unavailable O leitor de multimédia selecionado não está disponível.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
@@ -450,6 +456,7 @@ panel.profile Perfil
 panel.security Segurança
 panel.states Visão Geral
 panel.todo Listas de tarefas
+pick.none Não foram encontrados itens correspondentes
 plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing A preparar
@@ -575,6 +582,19 @@ sun.elevation Elevação
 sun.rising Nascer do Sol
 sun.setting Pôr do Sol
 target Alvo
+target.add Adicionar alvo
+target.entities.o {count} entidade
+target.entities.x {count} entidades
+target.missing.area Área não encontrada
+target.missing.device Dispositivo não encontrado
+target.missing.entity Entidade não encontrada
+target.missing.floor Piso não encontrado
+target.missing.label Rótulo não encontrado
+target.none Sem alvos
+target.type.area Áreas
+target.type.device Dispositivos
+target.type.entity Entidades
+target.type.label Rótulos
 target_humidity {name} humidade pretendida
 target_temperature Temperatura pretendida para {name}
 target_temperature_mode {name} temperatura pretendida {mode}

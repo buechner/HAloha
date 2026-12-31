@@ -226,6 +226,8 @@ summary.warnings.count.x {count} warnings
 sun.elevation Hoogte
 sun.rising Stygende
 sun.setting Instelling
+target.entities.o {count} entity
+target.entities.x {count} entities
 task.due Due date:
 time.24 {h}:{min}
 todo.remove Remove completed items?

@@ -341,6 +341,7 @@ log.triggered 被触发
 log.updated 已更新
 low 低
 media.auto 自动
+media.choose 选定媒体
 media.class.album 专辑
 media.class.app 应用
 media.class.artist 艺术家
@@ -365,17 +366,22 @@ media.empty 没有项目
 media.error 媒体浏览错误
 media.filter_in 筛选 {name}
 media.grid 网格
+media.id 媒体内容标识符
 media.list 列表
 media.message 消息
+media.no_browsing 媒体播放器不支持浏览媒体。
 media.no_folder 您还没有创建媒体目录。
 media.no_matches 没有匹配筛选条件的项目
 media.no_results 未找到结果
 media.not_shown.x {count} 个项目与当前选定的播放器不兼容，且已隐藏
+media.pick 选取
 media.play 播放
+media.player 选择媒体播放器
 media.say 朗读
 media.search 搜索
 media.search_in 搜索 {name}
 media.title 媒体
+media.type 媒体内容类型
 media.unavailable 所选的媒体播放器不可用。
 mini.12 {d}日{E} {a}{i}:{min}
 mini.24 {d}日{E} {hh}:{min}
@@ -424,6 +430,7 @@ panel.profile 用户资料
 panel.security 安全
 panel.states 概览
 panel.todo 待办事项清单
+pick.none 未找到匹配项
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm 下午
 preset.add 添加预设
@@ -538,6 +545,18 @@ sun.elevation 高度角
 sun.rising 日出
 sun.setting 日落
 target 目标
+target.add 添加目标
+target.entities.x {count} 个实体
+target.missing.area 未找到区域
+target.missing.device 未找到设备
+target.missing.entity 未找到实体
+target.missing.floor 未找到楼层
+target.missing.label 未找到标签
+target.none 没有目标
+target.type.area 区域
+target.type.device 设备
+target.type.entity 实体
+target.type.label 标签
 target_humidity {name} 目标湿度
 target_temperature {name} 目标温度
 target_temperature_mode {name} 目标温度 {mode}

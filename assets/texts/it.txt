@@ -371,6 +371,7 @@ log.transcribed Trascritto
 log.triggered Attivato
 log.updated Aggiornato
 low basso
+media.choose Scegli i file multimediali
 media.class.artist Artista
 media.class.channel Canale
 media.class.composer Compositore
@@ -390,17 +391,22 @@ media.empty Nessun elemento
 media.error Errore di navigazione multimediale
 media.filter_in Filtra {name}
 media.grid Rete
+media.id ID del contenuto multimediale
 media.list Lista
 media.message Messaggio
+media.no_browsing Il lettore multimediale non supporta la navigazione nei contenuti multimediali.
 media.no_folder Sembra che ancora non sia stata creata una cartella multimediale.
 media.no_matches Nessun elemento corrisponde al filtro
 media.no_results Nessun risultato trovato
 media.not_shown.o {count} elemento incompatibile con il lettore attualmente selezionato è nascosto
 media.not_shown.x {count} elementi incompatibili con il lettore attualmente selezionato sono nascosti
+media.pick Scegli
 media.play Riproduci
+media.player Seleziona il lettore multimediale
 media.say Parla
 media.search Ricerca
 media.search_in Cerca {name}
+media.type Tipo di contenuto multimediale
 media.unavailable Il lettore multimediale selezionato non è disponibile.
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
@@ -447,6 +453,7 @@ panel.profile Profilo
 panel.security Sicurezza
 panel.states Panoramica
 panel.todo Liste di attività
+pick.none Nessun elemento soddisfa i criteri di ricerca
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Preparazione
@@ -570,6 +577,19 @@ sun.elevation Elevazione
 sun.rising Alba
 sun.setting Tramonto
 target Destinazione
+target.add Aggiungi destinazione
+target.entities.o {count} entità
+target.entities.x {count} entità
+target.missing.area Area non trovata
+target.missing.device Dispositivo non trovato
+target.missing.entity Entità non trovata
+target.missing.floor Piano non trovato
+target.missing.label Etichetta non trovata
+target.none Nessuna destinazione
+target.type.area Aree
+target.type.device Dispositivi
+target.type.entity Entità
+target.type.label Etichette
 target_humidity {name} umidità destinataria
 target_temperature {name} temperatura destinataria
 target_temperature_mode {name} temperatura destinataria {mode}

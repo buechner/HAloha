@@ -17,6 +17,7 @@ use crate::activity_details::Trace;
 use crate::timer_presets::{self, Change, Done};
 use crate::background::{self, Background};
 use crate::media_browser::{self, Browser};
+use crate::picker::{self, Picker};
 use crate::media_group::{Grouping, Next};
 use crate::pictures::{CAMERA_STREAM, Pixels, Place, Request};
 use crate::script_fields;
@@ -73,6 +74,10 @@ pub struct App {
     graph: Option<Value>,
     /// What is open to choose something to play. It covers the details.
     media: Option<Browser>,
+    /// The window to choose a target or an icon for a script.
+    picker: Option<Picker>,
+    /// How far the window with the details was scrolled before another one was opened in it.
+    left_at: f32,
     /// The same for the players that play together.
     grouping: Option<Grouping>,
     /// What reaches beyond the window with the details.
@@ -237,6 +242,8 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         details: None,
         graph: None,
         media: None,
+        picker: None,
+        left_at: 0.0,
         grouping: None,
         detail_above,
         page: Page::Main,
@@ -314,9 +321,13 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
     });
     connect!(on_details_scrolled, |app, step| if let Some(browser) = &mut app.media {
         browser.step = step;
+    } else if let Some(picker) = &mut app.picker {
+        picker.step = step;
     });
     connect!(on_show_page, |app, page| if app.media.is_some() {
         app.browse(media_browser::Act::Back);
+    } else if app.picker.is_some() {
+        app.close_media();
     } else {
         app.store.probe = None;
         app.page = [Page::Main, Page::History, Page::Attributes].get(page as usize).copied().unwrap_or_default();
@@ -354,6 +365,11 @@ pub fn start(window: &MainWindow, display: &Display, send: impl Fn(Command) + 's
         app.store.codes.insert(card, text.into());
         if ended {
             app.browse(media_browser::Act::Search);
+        }
+        // What is found begins at the top.
+        if let Some(picker) = &mut app.picker {
+            picker.step = 0;
+            app.turn_details();
         }
     });
     connect!(on_typed_time, |app, id, text| if id.starts_with("timer.") {
@@ -882,21 +898,53 @@ impl App {
     fn close_media(&mut self) -> bool {
         self.store.codes.remove(media_browser::TEXT);
         self.turn_details();
-        self.media.take().is_some() | self.grouping.take().is_some()
+        let closed = self.media.take().is_some() | self.grouping.take().is_some() | self.picker.take().is_some();
+        if let (true, Some(window)) = (closed, self.window.upgrade()) {
+            window.set_details_from(std::mem::take(&mut self.left_at));
+        }
+        closed
+    }
+
+    /// Remembers where the window with the details is, for when it comes back.
+    fn leave_details(&mut self) {
+        self.close_media();
+        if let Some(window) = self.window.upgrade().filter(|_| self.details.is_some()) {
+            self.left_at = window.get_details_y();
+        }
+    }
+
+    fn pick_entry(&mut self, act: picker::Act) {
+        match act {
+            picker::Act::Open(picker) => {
+                self.leave_details();
+                self.picker = Some(picker);
+            }
+            picker::Act::Section(section) => {
+                if let Some(picker) = &mut self.picker {
+                    picker.turn(section);
+                    self.turn_details();
+                }
+            }
+            picker::Act::Take(command) => {
+                (self.send)(command);
+                self.close_media();
+            }
+        }
     }
 
     /// The window with the details shows something else, from its beginning.
     fn turn_details(&self) {
         if let Some(window) = self.window.upgrade() {
+            window.set_details_from(0.0);
             window.set_details_turn(window.get_details_turn().wrapping_add(1));
         }
     }
 
     fn browse(&mut self, act: media_browser::Act) {
         use media_browser::Act;
-        if let Act::Start(entity) = act {
-            self.close_media();
-            let (browser, command) = Browser::start(entity);
+        if let Act::Start(entity, pick) = act {
+            self.leave_details();
+            let (browser, command) = Browser::start(entity, pick);
             self.media = Some(browser);
             return (self.send)(command);
         }
@@ -904,6 +952,7 @@ impl App {
         let leaves = matches!(&act, Act::Back | Act::Open(_));
         let text = self.store.codes.get(media_browser::TEXT).cloned().unwrap_or_default();
         let (command, turned) = browser.act(act, &text);
+        let ends = command.as_ref().is_some_and(|c| browser.chooses(c));
         if turned {
             if leaves {
                 self.store.codes.remove(media_browser::TEXT);
@@ -912,6 +961,9 @@ impl App {
         }
         if let Some(command) = command {
             (self.send)(command);
+            if ends {
+                self.close_media();
+            }
         }
     }
 
@@ -1186,6 +1238,7 @@ impl App {
                 }
             }
             Press::Presets(id, change) => self.change_presets(id, change),
+            Press::Choose(act) => self.pick_entry(act),
             Press::Details(entity) => {
                 (self.graph, self.activity) = (None, None);
                 self.open_details(entity);
@@ -1433,6 +1486,7 @@ impl App {
 
     fn open_details(&mut self, entity: String) {
         (self.details, self.page) = (Some(entity), Page::Main);
+        self.picker = None;
         self.store.typed = Default::default();
     }
 
@@ -1555,8 +1609,12 @@ impl App {
         let scale = window.window().scale_factor();
         let entity = self.details.as_deref().and_then(|id| self.store.get(id));
         let large = entity.is_some_and(|e| details::is_large(&e.id));
-        let media = self.media.is_some() || self.grouping.is_some();
-        window.set_details_tall(self.media.is_some());
+        // It belongs to its script.
+        if entity.is_none() {
+            self.picker = None;
+        }
+        let media = self.media.is_some() || self.grouping.is_some() || self.picker.is_some();
+        window.set_details_tall(self.media.is_some() || self.picker.is_some());
         window.set_details_wide(media || self.graph.is_some() || entity.is_some_and(|e| details::has_row(e) || self.page != Page::Main));
         window.set_details_full(self.graph.is_some() && !media);
         let asks = self.page.asks() && self.graph.is_none() && !media;
@@ -1571,8 +1629,12 @@ impl App {
             controls = match (&self.media, &self.grouping) {
                 (Some(browser), _) => Some(builder.media_page(browser)),
                 (_, Some(grouping)) => Some(builder.group_page(grouping)),
-                _ => None,
+                _ => self.picker.as_ref().map(|picker| builder.picker_page(picker)),
             };
+            // The fields behind it still need theirs.
+            if let (Some(controls), Some(script)) = (&mut controls, entity.filter(|e| e.domain() == "script")) {
+                controls.feeds.extend(script_fields::feeds(&self.store, &script.id));
+            }
         }
         // What a window shows beside the dashboard has to stay up to date.
         if let (Some(controls), Some(id)) = (&mut controls, self.details.as_ref().filter(|id| self.guests.contains(*id))) {
@@ -1733,6 +1795,8 @@ impl App {
             window.set_details(Details { name, back: browser.is_nested(), graph: true, browse: true, ..Default::default() });
         } else if self.grouping.is_some() {
             window.set_details(Details { name: format::text(&self.store, "group.title").into(), graph: true, ..Default::default() });
+        } else if let Some(picker) = &self.picker {
+            window.set_details(Details { name: picker.title(&self.store).into(), back: true, graph: true, ..Default::default() });
         } else if let Some(entity) = entity {
             let switch = if cards::can_switch(entity) { cards::switch_look(entity) } else { Default::default() };
             let rgb = color::icon_color(entity, None, 0x9e9e9e);

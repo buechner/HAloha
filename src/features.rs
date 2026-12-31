@@ -94,6 +94,8 @@ pub enum Press {
     Done(Option<Command>),
     /// Changes the presets of a timer.
     Presets(String, crate::timer_presets::Change),
+    /// Something in the window to choose a target or an icon.
+    Choose(crate::picker::Act),
     /// Shows a text for a while.
     Note(&'static str),
     /// The same for a text that is made up.

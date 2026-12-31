@@ -372,6 +372,7 @@ log.triggered Abiarazita
 log.updated Eguneratua
 low baxua
 media.auto Automatikoa
+media.choose Euskarria aukeratu
 media.class.album Albuma
 media.class.app Aplikazioa
 media.class.artist Artista
@@ -396,18 +397,23 @@ media.empty Elementurik ez
 media.error Multimedia arakatzeko errorea
 media.filter_in {name} iragazi
 media.grid Sareta
+media.id Multimedia edukiaren IDa
 media.list Zerrenda
 media.message Mezua
+media.no_browsing Multimedia erreproduzitzaileak ez du multimedia arakatzea onartzen.
 media.no_folder Oraindik multimedia direktoriorik sortu ez duzula dirudi.
 media.no_matches Ez dago zure iragazkiarekin bat datorren elementurik
 media.no_results Ez da emaitzarik aurkitu
 media.not_shown.o Une honetan hautatutako erreproduzitzailearekin bateraezina den elementua ezkutatu da
 media.not_shown.x Une honetan hautatutako erreproduzitzailearekin bateraezinak diren {count} elementu ezkutatu dira
+media.pick Aukeratu
 media.play Erreproduzitu
+media.player Multimedia erreproduzitzailea hautatu
 media.say Esan
 media.search Bilatu
 media.search_in {name} bilatu
 media.title Multimedia
+media.type Multimedia eduki mota
 media.unavailable Hautatutako multimedia erreproduzitzailea ez dago erabilgarri.
 mini.12 {d}, {E} ({i}:{min} {a})
 mini.24 {d}, {E} ({hh}:{min})
@@ -455,6 +461,7 @@ panel.profile Profila
 panel.security Segurtasuna
 panel.states Laburpena
 panel.todo Egitekoen zerrendak
+pick.none Ez da bat datorren elementurik aurkitu
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Prestatzen
@@ -581,6 +588,19 @@ sun.elevation Altitudea
 sun.rising Igotzen
 sun.setting Ezarpena
 target Helburua
+target.add Helburua gehitu
+target.entities.o entitate bat
+target.entities.x {count} entitate
+target.missing.area Ez da gunea aurkitu
+target.missing.device Ez da gailua aurkitu
+target.missing.entity Ez da entitatea aurkitu
+target.missing.floor Ez da solairua aurkitu
+target.missing.label Ez da etiketa aurkitu
+target.none Ez dago helbururik
+target.type.area Guneak
+target.type.device Gailuak
+target.type.entity Entitateak
+target.type.label Etiketak
 target_humidity {name} helburuko hezetasuna
 target_temperature {name} helburuko tenperatura
 target_temperature_mode {name} helburuko tenperatura {mode}

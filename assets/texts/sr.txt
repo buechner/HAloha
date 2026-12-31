@@ -406,6 +406,7 @@ log.triggered Покренуто
 log.updated Ажурирао
 low низак
 media.auto Аутоматски
+media.choose Изабери медиј
 media.class.album Албум
 media.class.app Апликација
 media.class.artist Извођач
@@ -430,19 +431,24 @@ media.empty Нема ставки
 media.error Грешка при претраживању медија
 media.filter_in Филтрирај {name}
 media.grid Мрежа
+media.id ИД медијског садржаја
 media.list Листа
 media.message Порука
+media.no_browsing Медија плејер не подржава прегледање медија.
 media.no_folder Изгледа да још нисте креирали медијски директоријум.
 media.no_matches Ниједна ставка не одговара вашем филтеру
 media.no_results Нема пронађених резултата
 media.not_shown.f {count} ставке некомпатибилне са тренутно изабраним плејером су сакривене
 media.not_shown.o {count} ставка некомпатибилна са тренутно изабраним плејером је сакривена
 media.not_shown.x {count} ставки некомпатибилних са тренутно изабраним плејером је сакривено
+media.pick Изабери
 media.play Репродукуј
+media.player Изабери медија плејер
 media.say Изговори
 media.search Претражи
 media.search_in Претражи „{name}“
 media.title Медији
+media.type Тип медијског садржаја
 media.unavailable Изабрани медија плејер није доступан.
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
@@ -490,6 +496,7 @@ panel.profile Профил
 panel.security Безбедност
 panel.states Преглед
 panel.todo Листа обавеза
+pick.none Нису пронађене одговарајуће ставке
 plural xofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxx
 pm PM
 preparing Припремање
@@ -627,6 +634,20 @@ sun.elevation Надморска висина
 sun.rising Излазак
 sun.setting Залазак
 target Задана температура
+target.add Додај циљ
+target.entities.f {count} ентитета
+target.entities.o {count} ентитет
+target.entities.x {count} ентитета
+target.missing.area Просторија није пронађена
+target.missing.device Уређај није пронађен
+target.missing.entity Ентитет није пронађен
+target.missing.floor Спрат није пронађен
+target.missing.label Ознака није пронађена
+target.none Нема циљева
+target.type.area Просторијe
+target.type.device Уређаји
+target.type.entity Ентитети
+target.type.label Ознаке
 target_humidity {name} циљна влажност
 target_temperature {name} циљна температура
 target_temperature_mode {name} циљна температура {mode}

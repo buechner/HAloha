@@ -131,6 +131,8 @@ pub enum Feed {
     Source(Source),
     /// Which scripts have fields.
     Forms,
+    /// The entities of a device, an area, a floor or a label. `main` leaves out those for settings and diagnosis.
+    Reach { kind: String, id: String, main: bool },
     /// The timers in a list of timers.
     Timers { entity: String },
     /// What needs to be repaired, only for administrators.
@@ -315,6 +317,8 @@ pub struct Store {
     pub scripts: Option<Value>,
     pub candidates: Option<Vec<Candidate>>,
     pub registries: HashMap<Source, Value>,
+    /// What parts of a target contain, or nothing if Home Assistant cannot tell.
+    pub reach: HashMap<Feed, Option<Vec<String>>>,
     /// Required fields of the scripts that have any, once it is known.
     pub forms: Option<HashMap<String, Vec<String>>>,
     /// What the next window with details already knows about the fields.
@@ -503,6 +507,7 @@ impl Store {
             Feed::Scripts => self.scripts = Some(event.clone()),
             Feed::Candidates { .. } => self.candidates = Some(script_fields::candidates(event)),
             Feed::Source(registry) => _ = self.registries.insert(*registry, if event.is_null() { serde_json::json!([]) } else { event.clone() }),
+            Feed::Reach { .. } => _ = self.reach.insert(feed.clone(), serde_json::from_value(event.clone()).ok()),
             Feed::Forms => self.forms = Some(serde_json::from_value(event.clone()).unwrap_or_default()),
             Feed::Timers { entity } => timer_list::apply(&mut self.timers, entity, event),
             Feed::Repairs => self.repairs = event["count"].as_u64().map(|n| n as usize),

@@ -126,6 +126,7 @@ function build(language) {
     ["summary.alarms.count", "ui.card.home-summary.count_alarms_disarmed"],
     ["summary.warnings.count", "ui.card.home-summary.count_warnings"],
     ["media.not_shown", "ui.components.media-browser.not_shown"],
+    ["target.entities", "ui.components.target-picker.entities_count"],
     ["summary.media_players.count", "ui.card.home-summary.count_media_playing"],
     ["summary.batteries.count", "ui.card.home-summary.count_maintenance_low_battery_issues"],
     ["summary.problems.count", "ui.card.home-summary.count_maintenance_problem_issues"],

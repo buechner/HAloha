@@ -388,6 +388,7 @@ log.triggered Wyzwolony
 log.updated Zaktualizowano
 low niska
 media.auto Automatyczny
+media.choose Wybierz media
 media.class.app Aplikacja
 media.class.artist Artysta
 media.class.channel Kanał
@@ -409,18 +410,23 @@ media.empty Brak elementów
 media.error Błąd przeglądania multimediów
 media.filter_in Filtruj {name}
 media.grid Siatka
+media.id Identyfikator treści medialnych
 media.list Lista
 media.message Komunikat
+media.no_browsing Odtwarzacz nie obsługuje przeglądania multimediów.
 media.no_folder Wygląda na to, że nie utworzyłeś jeszcze folderu multimediów.
 media.no_matches Brak wyników
 media.no_results Nie znaleziono wyników
 media.not_shown.f {count} elementy niekompatybilne z aktualnie wybranym odtwarzaczem są ukryte
 media.not_shown.m {count} elementów niekompatybilnych z aktualnie wybranym odtwarzaczem są ukryte
 media.not_shown.o {count} element niekompatybilny z aktualnie wybranym odtwarzaczem jest ukryty
+media.pick Wybierz
 media.play Odtwarzaj
+media.player Wybierz odtwarzacz mediów
 media.say Powiedz
 media.search Szukaj
 media.search_in Szukaj {name}
+media.type Typ treści medialnych
 media.unavailable Wybrany odtwarzacz multimedialny jest niedostępny.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
@@ -467,6 +473,7 @@ panel.profile Profil
 panel.security Bezpieczeństwo
 panel.states Przegląd
 panel.todo Listy zadań
+pick.none Nie znaleziono pasujących elementów
 plural mofffmmmmmmmmmmmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmmmmmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmmmmfffmmmmm
 pm PM
 preparing Przygotowanie
@@ -604,6 +611,20 @@ sun.elevation Wysokość
 sun.rising Wschód
 sun.setting Zachód
 target Cel
+target.add Dodaj cel
+target.entities.f {count} encje
+target.entities.m {count} encji
+target.entities.o {count} encja
+target.missing.area Nie znaleziono obszaru
+target.missing.device Nie znaleziono urządzenia
+target.missing.entity Nie znaleziono encji
+target.missing.floor Nie znaleziono piętra
+target.missing.label Nie znaleziono etykiety
+target.none Brak celów
+target.type.area Obszary
+target.type.device Urządzenia
+target.type.entity Encje
+target.type.label Etykiety
 target_humidity {name} wilgotność docelowa
 target_temperature {name} temperatura docelowa
 target_temperature_mode {name} temperatura docelowa {mode}

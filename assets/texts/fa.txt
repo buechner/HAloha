@@ -225,6 +225,7 @@ panel.logbook فعالیت
 panel.map نقشه
 panel.profile مشخصات
 panel.states نمای کلی
+pick.none آیتم مطابقی یافت نشد
 plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm ب.ظ.
 preset.save ذخیره
@@ -307,6 +308,14 @@ summary.warnings.count.x {count} warnings
 sun.elevation ارتفاع
 sun.rising افزایش
 sun.setting تنظیمات
+target.add هدف را اضافه کنید
+target.entities.o {count} entity
+target.entities.x {count} entities
+target.none بدون هدف
+target.type.area مناطق
+target.type.device دستگاهها
+target.type.entity موجودیت ها
+target.type.label برچسب‌ها
 target_temperature {name} دمای هدف
 task.due Due date:
 time.24 {h}:{min}

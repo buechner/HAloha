@@ -406,6 +406,7 @@ log.triggered Триггер активирован
 log.updated Обновлено
 low низкий
 media.auto Автоматически
+media.choose Выбрать мультимедиа
 media.class.album Альбом
 media.class.app Приложение
 media.class.artist Исполнитель
@@ -430,19 +431,24 @@ media.empty Нет элементов
 media.error Ошибка просмотра мультимедиа
 media.filter_in Применить фильтр: {name}
 media.grid Сетка
+media.id Идентификатор мультимедиа
 media.list Список
 media.message Сообщение
+media.no_browsing Медиаплеер не поддерживает просмотр мультимедиа.
 media.no_folder Похоже, что вы еще не создали каталог мультимедиа.
 media.no_matches Нет элементов, соответствующих вашему фильтру
 media.no_results Ничего не найдено
 media.not_shown.f {count} элемента скрыто, так как они не совместимы с выбранным медиаплеером
 media.not_shown.m {count} элементов скрыто, так как они не совместимы с выбранным медиаплеером
 media.not_shown.o {count} элемент скрыт, так как он не совместим с выбранным медиаплеером
+media.pick Выбрать
 media.play Воспроизведение
+media.player Выберите медиаплеер
 media.say Воспроизвести
 media.search Поиск
 media.search_in Поиск {name}
 media.title Мультимедиа
+media.type Тип мультимедийного контента
 media.unavailable Выбранный медиаплеер недоступен.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
@@ -492,6 +498,7 @@ panel.profile Профиль
 panel.security Безопасность
 panel.states Обзор
 panel.todo Списки дел
+pick.none Подходящие элементы не найдены
 plural mofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmm
 pm PM
 preparing Подготовка
@@ -629,6 +636,20 @@ sun.elevation Высота над горизонтом
 sun.rising Восход
 sun.setting Заход
 target Целевое значение
+target.add Добавить цель
+target.entities.f {count} объекта
+target.entities.m {count} объектов
+target.entities.o {count} объект
+target.missing.area Пространство не найдено
+target.missing.device Устройство не найдено
+target.missing.entity Объект не найден
+target.missing.floor Этаж не найден
+target.missing.label Ярлык не найден
+target.none Цели отсутствуют
+target.type.area Пространства
+target.type.device Устройства
+target.type.entity Объекты
+target.type.label Ярлыки
 target_humidity Целевая влажность {name}
 target_temperature {name} целевая температура
 target_temperature_mode {name} целевая температура в режиме {mode}

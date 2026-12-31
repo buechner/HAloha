@@ -344,6 +344,7 @@ log.triggered 트리거됨
 log.updated 업데이트됨
 low 낮음
 media.auto 자동
+media.choose 미디어 선택
 media.class.album 앨범
 media.class.app 앱
 media.class.artist 아티스트
@@ -367,17 +368,22 @@ media.empty 항목 없음
 media.error 미디어 탐색 오류
 media.filter_in {name} 필터링
 media.grid 그리드
+media.id 미디어 콘텐츠 ID
 media.list 목록
 media.message 메시지
+media.no_browsing 미디어 플레이어는 미디어 검색을 지원하지 않습니다.
 media.no_folder 아직 미디어 디렉터리를 만들지 않은 것 같습니다.
 media.no_matches 필터와 일치하는 항목 없음
 media.no_results 결과를 찾을 수 없습니다
 media.not_shown.x {count}개 항목이 현재 선택된 플레이어와 호환되지 않아 숨겨졌습니다
+media.pick 선택
 media.play 재생
+media.player 미디어 플레이어 선택
 media.say 말하기
 media.search 검색
 media.search_in {name} 검색
 media.title 미디어
+media.type 미디어 콘텐츠 유형
 media.unavailable 선택한 미디어 플레이어를 사용할 수 없습니다.
 mini.12 {d}일 ({E}) {a} {i}:{min}
 mini.24 {d}일 ({E}) {hh}:{min}
@@ -426,6 +432,7 @@ panel.profile 프로필
 panel.security 보안
 panel.states 개요
 panel.todo 할 일 목록
+pick.none 일치하는 항목이 없습니다.
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm 오후
 preparing 준비 중
@@ -541,6 +548,18 @@ sun.elevation 고도
 sun.rising 해돋이
 sun.setting 해넘이
 target 대상
+target.add 대상 추가
+target.entities.x {count}개 엔티티
+target.missing.area 영역을 찾을 수 없습니다
+target.missing.device 기기를 찾을 수 없습니다
+target.missing.entity 엔티티를 찾을 수 없습니다
+target.missing.floor 층을 찾을 수 없습니다
+target.missing.label 레이블을 찾을 수 없음
+target.none 대상 없음
+target.type.area 영역
+target.type.device 기기
+target.type.entity 엔티티
+target.type.label 레이블
 target_humidity {name} 희망 습도
 target_temperature {name} 희망 온도
 target_temperature_mode {name} 희망 온도 {mode}

@@ -376,6 +376,7 @@ log.triggered Ausgelöst
 log.updated Aktualisiert
 low niedrig
 media.auto Automatisch
+media.choose Medien auswählen
 media.class.artist Interpret
 media.class.channel Kanal
 media.class.composer Komponist
@@ -392,18 +393,23 @@ media.class.tv_show Fernsehsendung
 media.empty Keine Objekte
 media.error Fehler beim Durchsuchen der Medien
 media.grid Raster
+media.id Medieninhalts-ID
 media.list Liste
 media.message Nachricht
+media.no_browsing Mediaplayer unterstützt kein Auswählen aus Medienquellen.
 media.no_folder Anscheinend hast du noch kein Medienverzeichnis erstellt.
 media.no_matches Keine Elemente entsprechen deinem Filter.
 media.no_results Es wurden keine Ergebnisse gefunden
 media.not_shown.o {count} Objekt ausgeblendet, das mit dem aktuell ausgewählten Player inkompatibel ist
 media.not_shown.x {count} Objekte ausgeblendet, die mit dem aktuell ausgewählten Player inkompatibel sind
+media.pick Auswählen
 media.play Abspielen
+media.player Mediaplayer auswählen
 media.say Sagen
 media.search Durchsuchen
 media.search_in {name} durchsuchen
 media.title Medien
+media.type Typ des Medieninhalts
 media.unavailable Der ausgewählte Mediaplayer ist nicht verfügbar.
 mini.12 {E1}, {d}., {i}:{min} {a}
 mini.24 {E1}, {d}., {hh}:{min}
@@ -459,6 +465,7 @@ panel.profile Profil
 panel.security Sicherheit
 panel.states Übersicht
 panel.todo To-do-Listen
+pick.none Keine passenden Elemente gefunden
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Wird vorbereitet
@@ -584,6 +591,18 @@ sun.azimuth Azimut
 sun.rising Aufgang
 sun.setting Untergang
 target Ziel
+target.add Ziel hinzufügen
+target.entities.o {count} Entität
+target.entities.x {count} Entitäten
+target.missing.area Bereich nicht gefunden
+target.missing.device Gerät nicht gefunden
+target.missing.entity Entität nicht gefunden
+target.missing.floor Etage nicht gefunden
+target.missing.label Label nicht gefunden
+target.none Keine Ziele
+target.type.area Bereiche
+target.type.device Geräte
+target.type.entity Entitäten
 target_humidity Soll-Luftfeuchtigkeit von {name}
 target_temperature {name} Soll-Temperatur
 target_temperature_mode {name} Soll-Temperatur {mode}

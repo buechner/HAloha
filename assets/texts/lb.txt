@@ -165,6 +165,7 @@ media.empty Keng Elementer
 media.no_folder Et gesäit sou aus wéi wann nach keen lokale Medie Dossier erstallt gouf.
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick Auswielen
 media.play Spill
 media.search Sichen
 mini.12 {E1}, {d}. {i}:{min} {a}
@@ -273,6 +274,12 @@ summary.warnings.count.x {count} warnings
 sun.elevation Héicht
 sun.rising Sonnenopgank
 sun.setting Sonnenënnergang
+target.entities.o {count} entity
+target.entities.x {count} entities
+target.type.area Beräicher
+target.type.device Apparater
+target.type.entity Entitéiten
+target.type.label Etiketten
 target_humidity {name} Viséiert Fiichtegkeet
 target_temperature {name} Zieltemperatur
 target_temperature_mode {name} Zieltemperatur {mode}

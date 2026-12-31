@@ -339,6 +339,7 @@ log.triggered Terpicu
 log.updated Diperbarui
 low rendah
 media.auto Otomatis
+media.choose Pilih media
 media.class.artist Artis
 media.class.channel Kanal
 media.class.composer Komposer
@@ -354,16 +355,21 @@ media.class.tv_show Acara TV
 media.empty Tidak ada item
 media.error Kesalahan browser media
 media.grid Kisi
+media.id ID konten media
 media.list Daftar
 media.message Pesan
+media.no_browsing Pemutar media tidak mendukung penjelajahan media.
 media.no_folder Sepertinya Anda belum membuat direktori media.
 media.no_matches Tidak ada item yang sesuai dengan filter Anda
 media.no_results Tidak ditemukan hasil
 media.not_shown.x {count} item yang tidak kompatibel dengan pemutar yang dipilih telah disembunyikan
+media.pick Pilih
 media.play Putar
+media.player Pilih pemutar media
 media.say Ucapkan
 media.search Cari
 media.search_in Cari {name}
+media.type Jenis konten media
 media.unavailable Pemutar media yang dipilih tidak tersedia.
 mini.12 {E}, {d}, {i}.{min} {a}
 mini.24 {E}, {d}, {hh}.{min}
@@ -409,6 +415,7 @@ panel.profile Profil
 panel.security Keamanan
 panel.states Ikhtisar
 panel.todo Daftar tugas
+pick.none Tidak ada item yang cocok ditemukan
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Persiapan
@@ -521,6 +528,18 @@ summary.warnings.count.x {count} peringatan
 sun.elevation Ketinggian
 sun.rising Terbit
 sun.setting Terbenam
+target.add Tambahkan target
+target.entities.x {count} entitas
+target.missing.area Area tidak ditemukan
+target.missing.device Perangkat tidak ditemukan
+target.missing.entity Entitas tidak ditemukan
+target.missing.floor Lantai tidak ditemukan
+target.missing.label Label tidak ditemukan
+target.none Tidak ada target
+target.type.area Area
+target.type.device Perangkat
+target.type.entity Entitas
+target.type.label Label
 target_humidity Target kelembaban {name}
 target_temperature Target suhu {name}
 target_temperature_mode Target suhu {name} {mode}

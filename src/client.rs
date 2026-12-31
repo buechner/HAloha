@@ -441,6 +441,7 @@ impl Socket {
             Feed::Scripts | Feed::Forms => json!({"type": "get_services"}),
             Feed::Candidates { .. } => json!({"type": "get_states"}),
             Feed::Source(registry) => registry.question(),
+            Feed::Reach { kind, id, main } => json!({"type": "extract_from_target", "target": {format!("{kind}_id"): [id]}, "expand_group": false, "primary_entities_only": main}),
             Feed::Timers { entity } => json!({"type": "timer_list/item/subscribe", "entity_id": entity}),
             Feed::Repairs => {
                 // The event only says that something has changed.
@@ -1253,7 +1254,7 @@ fn error_text(error: &Value) -> String {
 
 /// Whether a feed is a question instead of a subscription.
 fn answered_once(feed: &Feed) -> bool {
-    matches!(feed, Feed::ReleaseNotes { .. } | Feed::BackupSettings | Feed::Entry { .. } | Feed::Scripts | Feed::Candidates { .. } | Feed::Source(_) | Feed::Forms)
+    matches!(feed, Feed::ReleaseNotes { .. } | Feed::BackupSettings | Feed::Entry { .. } | Feed::Scripts | Feed::Candidates { .. } | Feed::Source(_) | Feed::Forms | Feed::Reach { .. })
 }
 
 /// Some answers are about the whole system, so the rest is dropped at once.
@@ -1262,6 +1263,7 @@ fn needed_part(feed: &Feed, mut answer: Value) -> Value {
         Feed::Scripts => answer["script"].take(),
         Feed::Forms => script_choices::forms(&answer["script"]),
         Feed::Source(registry) => registry.needed(answer),
+        Feed::Reach { .. } => answer["referenced_entities"].take(),
         Feed::Candidates { domains } if !domains.is_empty() => {
             if let Some(states) = answer.as_array_mut() {
                 states.retain(|s| s["entity_id"].as_str().is_some_and(|id| domains.iter().any(|d| d == domain(id))));

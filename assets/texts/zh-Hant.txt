@@ -343,6 +343,7 @@ log.triggered 已觸發
 log.updated 已更新
 low 調低
 media.auto 自動
+media.choose 選擇媒體
 media.class.album 專輯
 media.class.artist 演唱者
 media.class.channel 頻道
@@ -365,17 +366,22 @@ media.empty 沒有項目
 media.error 媒體瀏覽錯誤
 media.filter_in 篩選 {name}
 media.grid 圖像
+media.id 媒體內容 ID
 media.list 列表
 media.message 訊息
+media.no_browsing 播放器不支援瀏覽媒體。
 media.no_folder 看起來您還沒有建立任何媒體資料夾。
 media.no_matches 沒有項目符合篩選條件
 media.no_results 找不到相符結果
 media.not_shown.x {count}  個與目前所選播放器不相容項目已隱藏
+media.pick 選擇
 media.play 播放
+media.player 選擇播放器
 media.say 語音
 media.search 搜尋
 media.search_in 搜尋 {name}
 media.title 媒體
+media.type 媒體內容類別
 media.unavailable 所選擇之媒體播放器無法使用。
 mini.12 {d} {E} {a}{i}:{min}
 mini.24 {d} {E} {hh}:{min}
@@ -424,6 +430,7 @@ panel.profile 個人設定
 panel.security 保全
 panel.states 總覽
 panel.todo 待辦事項列表
+pick.none 找不到相符項目
 plural xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm 下午
 preparing 準備中
@@ -539,6 +546,18 @@ sun.elevation 海拔
 sun.rising 日升
 sun.setting 日落
 target 目標
+target.add 增加目標
+target.entities.x {count} 個實體
+target.missing.area 找不到分區
+target.missing.device 找不到裝置
+target.missing.entity 找不到實體
+target.missing.floor 找不到樓層
+target.missing.label 找不到分類
+target.none 沒有目標
+target.type.area 分區
+target.type.device 裝置
+target.type.entity 實體
+target.type.label 分類
 target_humidity {name} 設定濕度
 target_temperature {name} 目標溫度
 target_temperature_mode {name} 目標溫度 {mode}

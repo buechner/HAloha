@@ -342,6 +342,7 @@ log.empty Heb ganfod gweithgaredd
 log.failed Methu llwytho gweithgaredd
 log.stopping Home Assistant yn stopio
 low isel
+media.choose Dewis cyfryngau
 media.class.album Albwm
 media.class.app Ap
 media.class.channel Sianel
@@ -360,7 +361,9 @@ media.class.track Trac
 media.class.video Fideo
 media.empty Dim eitemau
 media.error Gwall pori'r cyfryngau
+media.id ID cynnwys cyfryngau
 media.message Neges
+media.no_browsing Dyw'r chwaraewr cyfryngau ddim yn cefnogi pori cyfryngau.
 media.no_folder Mae'n ymddangos nad ydych chi wedi creu cyfeiriadur cyfryngau eto.
 media.not_shown.f {count} items incompatible with the currently selected player are hidden
 media.not_shown.m {count} items incompatible with the currently selected player are hidden
@@ -368,10 +371,13 @@ media.not_shown.o {count} item incompatible with the currently selected player i
 media.not_shown.t {count} items incompatible with the currently selected player are hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
 media.not_shown.z {count} items incompatible with the currently selected player are hidden
+media.pick Dewis
 media.play Chwarae
+media.player Dewiswch chwaraewr cyfryngau
 media.say Dweud
 media.search Chwilio
 media.title Cyfryngau
+media.type Math o gynnwys cyfryngau
 mini.12 {d}, {E1}, {i}:{min} {a}
 mini.24 {d}, {E1}, {hh}:{min}
 more.details Manylion
@@ -508,6 +514,14 @@ summary.warnings.count.z {count} warnings
 sun.elevation Uchder
 sun.rising Codi
 sun.setting Machlud
+target.add Ychwanegu targed
+target.entities.f {count} entities
+target.entities.m {count} entities
+target.entities.o {count} entity
+target.entities.t {count} entities
+target.entities.x {count} entities
+target.entities.z {count} entities
+target.type.device Dyfeisiau
 target_humidity Targed lleithder {name}
 target_temperature Tymheredd targed {name}
 target_temperature_mode Tymheredd targed {name} {mode}

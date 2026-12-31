@@ -374,6 +374,7 @@ log.triggered Активирано
 log.updated Ажурирано
 low ниско
 media.auto Авто
+media.choose Изберете медиуми
 media.class.album Албум
 media.class.app Апликација
 media.class.artist Уметник
@@ -397,18 +398,23 @@ media.empty Нема ставки
 media.error Грешка при прелистување медиуми
 media.filter_in Филтер {name}
 media.grid Мрежа
+media.id ID на медиумска содржина
 media.list Листа
 media.message Порака
+media.no_browsing Медиа плеерот не поддржува прелистување медиуми.
 media.no_folder Се чини дека сè уште не сте создале медиумски директориум.
 media.no_matches Нема ставки што одговараат на вашиот филтер
 media.no_results Не се пронајдени резултати
 media.not_shown.o {count} точка некомпатибилен со моментално избраниот играч е скриено
 media.not_shown.x {count} предмети некомпатибилен со моментално избраниот играч се скриено
+media.pick Изберете
 media.play Пушти
+media.player Изберете медиа плеер
 media.say Кажи
 media.search Пребарајте
 media.search_in Барај {name}
 media.title Медиуми
+media.type Тип на медиумска содржина
 media.unavailable Избраниот медиа плеер е недостапен.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
@@ -456,6 +462,7 @@ panel.profile Профил
 panel.security Безбедност
 panel.states Преглед
 panel.todo Листи на задачи
+pick.none Не се пронајдени соодветни ставки
 plural xoxxxxxxxxxxxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxxxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxxxoxxxxxxxx
 pm попл.
 preparing Подготовка
@@ -582,6 +589,19 @@ sun.elevation Висина
 sun.rising Изгревање
 sun.setting Зајдување
 target Цел
+target.add Додај цел
+target.entities.o {count}  ентитет
+target.entities.x {count}  ентитети
+target.missing.area Областа не е пронајдена
+target.missing.device Уредот не е пронајден
+target.missing.entity Ентитетот не е пронајден
+target.missing.floor Спратот не е пронајден
+target.missing.label Етикетата не е пронајдена
+target.none Нема цели
+target.type.area Области
+target.type.device Уреди
+target.type.entity Ентитети
+target.type.label Етикети
 target_humidity {name} посакувана влажност
 target_temperature {name} целна температура
 target_temperature_mode {name} целна температура {mode}

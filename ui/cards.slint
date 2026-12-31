@@ -473,7 +473,8 @@ component ChoiceField inherits Rectangle {
     clip: true; opacity: item.disabled ? 0.5 : 1;
     border-top-left-radius: 4px; border-top-right-radius: 4px; background: touch.pressed ? Theme.divider : Theme.field;
     Text { x: Theme.at(16px, self.width, parent.width); y: item.value == "" ? 0px : 9px; width: parent.width - 64px; height: item.value == "" ? parent.height : 16px; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide; text: item.primary; font-size: item.value == "" ? 14px : 10.5px; color: Theme.secondary; }
-    Text { x: Theme.at(16px, self.width, parent.width); y: item.primary == "" ? 0px : 25px; width: parent.width - 64px; height: item.primary == "" ? parent.height : 22px; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide; text: item.value; color: Theme.text; }
+    if item.icon != "": Icon { x: Theme.at(14px, self.width, parent.width); glyph: item.icon; size: 24px; color: Theme.secondary; }
+    Text { x: Theme.at(item.icon == "" ? 16px : 50px, self.width, parent.width); y: item.primary == "" ? 0px : 25px; width: parent.width - (item.icon == "" ? 64px : 98px); height: item.primary == "" ? parent.height : 22px; horizontal-alignment: Theme.start; vertical-alignment: center; overflow: elide; text: item.value; color: Theme.text; }
     Icon { x: Theme.at(parent.width - 36px, self.width, parent.width); glyph: "\u{F035D}"; size: 24px; color: Theme.secondary; }
     FieldLine { y: parent.height - self.height; }
     touch := TouchArea { enabled: !item.disabled; clicked => { root.open(); } }

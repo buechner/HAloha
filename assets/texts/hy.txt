@@ -390,6 +390,7 @@ media.no_folder Թվում է՝ դեռ media պանակ չեք ստեղծել։
 media.no_results Արդյունքներ չեն գտնվել
 media.not_shown.o Ընտրված նվագարկչի հետ անհամատեղելի {count} նյութ թաքցված է
 media.not_shown.x Ընտրված նվագարկչի հետ անհամատեղելի {count} նյութ թաքցված են
+media.pick Ընտրել
 media.play Նվագարկել
 media.say Արտասանել
 media.search Որոնում
@@ -442,6 +443,7 @@ panel.profile Պրոֆիլ
 panel.security Անվտանգություն
 panel.states Ընդհանուր տեսք
 panel.todo Անելիքներ
+pick.none Համապատասխան տարբերակներ չեն գտնվել
 plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preset.add Ավելացնել նախադրում
@@ -562,6 +564,19 @@ sun.elevation Բարձրություն
 sun.rising Արևածագ
 sun.setting Մայրամուտ
 target Նպատակային
+target.add Ավելացնել թիրախ
+target.entities.o {count} տարր
+target.entities.x {count} տարր
+target.missing.area Տարածքը չի գտնվել
+target.missing.device Սարքը չի գտնվել
+target.missing.entity Տարրը չի գտնվել
+target.missing.floor Հարկը չի գտնվել
+target.missing.label Պիտակը չի գտնվել
+target.none Թիրախներ չկան
+target.type.area Տարածքներ
+target.type.device Սարքեր
+target.type.entity Տարրեր
+target.type.label Պիտակներ
 target_humidity {name}՝ նպատակային խոնավություն
 target_temperature {name}՝ նպատակային ջերմաստիճան
 target_temperature_mode {name}՝ {mode} նպատակային ջերմաստիճան

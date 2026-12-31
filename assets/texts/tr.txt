@@ -375,6 +375,7 @@ log.triggered Tetiklendi
 log.updated Güncellendi
 low düşük
 media.auto Otomatik
+media.choose Medya seç
 media.class.album Albüm
 media.class.app Uygulama
 media.class.artist Sanatçı
@@ -396,18 +397,23 @@ media.empty Öğe yok
 media.error Medya tarama hatası
 media.filter_in Filtrele {name}
 media.grid Izgara
+media.id Medya içeriği kimliği
 media.list Liste
 media.message İleti
+media.no_browsing Medya oynatıcı, medyaya göz atmayı desteklemiyor.
 media.no_folder Görünüşe göre henüz bir medya dizini oluşturmadın.
 media.no_matches Filtrenize uyan hiçbir sonuç bulunamadı
 media.no_results Sonuç bulunamadı
 media.not_shown.o {count}  item  şu anda seçili oyuncuyla uyumsuz  is  gizli
 media.not_shown.x {count}  items  şu anda seçili oyuncuyla uyumsuz  are  gizli
+media.pick Seç
 media.play Oynamak
+media.player Medya oynatıcı seç
 media.say Söyle
 media.search Ara
 media.search_in Ara {name}
 media.title Medya
+media.type Medya içerik türü
 media.unavailable Seçilen medya oynatıcı kullanılamıyor.
 mini.12 {d} {E} {a} {i}:{min}
 mini.24 {d} {E} {hh}:{min}
@@ -454,6 +460,7 @@ panel.profile Profil
 panel.security Güvenlik
 panel.states Durumlar
 panel.todo Yapılacaklar listeleri
+pick.none Eşleşen öğe bulunamadı
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm ÖS
 preparing Hazırlanıyor
@@ -580,6 +587,19 @@ sun.elevation Yükseklik
 sun.rising Yükseliyor
 sun.setting Ayar
 target Hedef
+target.add Hedef ekle
+target.entities.o {count}  varlık
+target.entities.x {count}  varlıklar
+target.missing.area Alan bulunamadı
+target.missing.device Cihaz bulunamadı
+target.missing.entity Varlık bulunamadı
+target.missing.floor Kat bulunamadı
+target.missing.label Etiket bulunamadı
+target.none Hedef yok
+target.type.area Alanlar
+target.type.device Cihazlar
+target.type.entity Varlıklar
+target.type.label Etiketler
 target_humidity {name} hedef nem
 target_temperature {name} hedef sıcaklık
 target_temperature_mode {name} hedef sıcaklık {mode}

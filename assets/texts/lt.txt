@@ -405,6 +405,7 @@ log.triggered Suaktyvinta
 log.updated Atnaujinta
 low žemas
 media.auto Automatinis
+media.choose Pasirinkti mediją
 media.class.album Albumas
 media.class.app Programėlė
 media.class.artist Atlikėjas
@@ -428,19 +429,24 @@ media.empty Nėra elementų
 media.error Medijos naršymo klaida
 media.filter_in Filtras {name}
 media.grid Tinklas
+media.id Medijos turinio ID
 media.list Sąrašas
 media.message Žinutė
+media.no_browsing Medijos grotuvas nepalaiko medijos naršymo.
 media.no_folder Atrodo, kad dar nesukūrėte medijos katalogo.
 media.no_matches Nėra elementų, atitinkančių jūsų filtrą
 media.no_results Nerasta jokių rezultatų
 media.not_shown.f {count} elementai, nesuredinami su šiuo metu pasirinktu grotuvu yra paslėpti
 media.not_shown.o {count} elementas, nesuderinamas su šiuo metu pasirinktu grotuvu yra paslėptas
 media.not_shown.x {count} elementų, nesuderinamų su šiuo metu pasirinktu grotuvu yra paslėpti
+media.pick Rinkitės
 media.play Paleisti
+media.player Pasirinkite medijos grotuvą
 media.say Pasakyti
 media.search Paieška
 media.search_in Paieška {name}
 media.title Medijos naršyklė
+media.type Medijos turinio tipas
 media.unavailable Pasirinktas medijos grotuvas nepasiekiamas.
 mini.12 {d}, {E} {ii}:{min} {a}
 mini.24 {d}, {E} {hh}:{min}
@@ -488,6 +494,7 @@ panel.profile Profilis
 panel.security Apsauga
 panel.states Apžvalga
 panel.todo Užduočių sąrašai
+pick.none Nerasta atitinkančių elementų
 plural xoffffffffxxxxxxxxxxxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxxxxxxxxxxxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffffxoffffffff
 pm popiet
 preparing Ruošiama
@@ -624,6 +631,20 @@ sun.elevation Aukštis
 sun.rising Kyla
 sun.setting Nustatymas
 target Tikslas
+target.add Pridėti taikinį
+target.entities.f {count}  subjektai
+target.entities.o {count}  subjektas
+target.entities.x {count}  subjektai
+target.missing.area Sritis nerasta
+target.missing.device Prietaisas nerastas
+target.missing.entity Subjektas nerastas
+target.missing.floor Aukštas nerastas
+target.missing.label Etiketė nerasta
+target.none Nėra tikslų
+target.type.area Sritys
+target.type.device Prietaisai
+target.type.entity Subjektai
+target.type.label Etiketės
 target_humidity {name} tikslinė oro drėgmė
 target_temperature {name} norima temperatūra
 target_temperature_mode {name} norima temperatūra {mode}

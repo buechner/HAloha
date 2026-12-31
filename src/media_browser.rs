@@ -76,7 +76,7 @@ impl Media {
     }
 
     fn icon(&self) -> &'static str {
-        look(if self.class == "directory" && !self.children_class.is_empty() { &self.children_class } else { &self.class }).icon
+        class_icon(&self.class, &self.children_class)
     }
 }
 
@@ -127,8 +127,8 @@ pub enum Layout {
 /// What can be done in the window.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Act {
-    /// Opens it for a player.
-    Start(String),
+    /// Opens it for a player, or for a field of a script, which can also be about no player.
+    Start(String, Option<Pick>),
     Open(Rc<Media>),
     Back,
     Play(Rc<Media>),
@@ -138,6 +138,26 @@ pub enum Act {
     Layout(Layout),
     /// Lets the player read the text aloud.
     Say,
+}
+
+/// The field of a script that gets what is chosen, instead of a player that plays it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Pick {
+    pub field: String,
+    /// The place in a list.
+    pub index: Option<usize>,
+    /// The types that can be chosen, such as `image/*`, or all of them.
+    pub accept: Vec<String>,
+    /// What the field has now.
+    pub known: Value,
+}
+
+impl Pick {
+    fn takes(&self, kind: &str) -> bool {
+        let kind = kind.to_lowercase();
+        let fits = |accept: &String| accept == "*" || accept.strip_suffix('*').filter(|a| a.ends_with('/')).map_or(kind == *accept, |start| kind.starts_with(start));
+        self.accept.is_empty() || !kind.is_empty() && self.accept.iter().any(fits)
+    }
 }
 
 #[derive(Debug)]
@@ -151,6 +171,7 @@ struct Level {
 #[derive(Debug)]
 pub struct Browser {
     entity: String,
+    pick: Option<Pick>,
     levels: Vec<Level>,
     layout: Layout,
     classes: Vec<String>,
@@ -167,9 +188,9 @@ pub type Turned = bool;
 
 impl Browser {
     /// Opens the window.
-    pub fn start(entity: String) -> (Self, Command) {
+    pub fn start(entity: String, pick: Option<Pick>) -> (Self, Command) {
         let level = Level { id: String::new(), kind: String::new(), media: None };
-        let mut browser = Self { entity, levels: vec![level], layout: Layout::Auto, classes: vec![], found: None, searching: false, ticket: 0, step: 0 };
+        let mut browser = Self { entity, pick, levels: vec![level], layout: Layout::Auto, classes: vec![], found: None, searching: false, ticket: 0, step: 0 };
         let command = browser.ask("browse_media", None);
         (browser, command)
     }
@@ -207,6 +228,13 @@ impl Browser {
             message["media_content_id"] = level.id.as_str().into();
             message["media_content_type"] = level.kind.as_str().into();
         }
+        if self.entity.is_empty() {
+            // What Home Assistant itself has.
+            message["type"] = format!("media_source/{what}").into();
+            let message = message.as_object_mut().unwrap();
+            message.remove("entity_id");
+            message.remove("media_content_type");
+        }
         if let Some(query) = query {
             message["search_query"] = query.into();
             if !self.classes.is_empty() {
@@ -230,6 +258,42 @@ impl Browser {
         self.ticket = 0;
     }
 
+    /// Whether this can be played or chosen here.
+    fn takes(&self, media: &Media) -> bool {
+        media.plays && self.pick.as_ref().is_none_or(|p| p.takes(&media.kind))
+    }
+
+    /// The same for what is open, which can be a folder.
+    fn takes_open(&self, media: &Media) -> bool {
+        self.takes(media) || self.pick.as_ref().is_some_and(|p| p.accept.iter().any(|a| a == "directory"))
+    }
+
+    /// Whether an entry is shown at all.
+    fn lists(&self, media: &Media) -> bool {
+        media.kind.is_empty() || media.expands || self.pick.as_ref().is_none_or(|p| p.takes(&media.kind))
+    }
+
+    /// Whether a command chooses something, which closes the window.
+    pub fn chooses(&self, command: &Command) -> bool {
+        self.pick.is_some() && matches!(command, Command::CallService { .. })
+    }
+
+    /// Plays something, or gives it to the field.
+    fn take(&self, media: &Media) -> Command {
+        let Some(pick) = &self.pick else { return self.play(&media.id, &media.kind) };
+        let text = |text: &str| if text.is_empty() { Value::Null } else { text.into() };
+        let mut value = if pick.known.is_object() { pick.known.clone() } else { json!({}) };
+        value["media_content_id"] = media.id.as_str().into();
+        value["media_content_type"] = media.kind.as_str().into();
+        // Where it was found, beginning with the first page, which has no ID.
+        let path: Vec<Value> = self.levels.iter().map(|l| if l.id.is_empty() { json!({}) } else { json!({"media_content_id": l.id, "media_content_type": l.kind}) }).collect();
+        value["metadata"] = json!({
+            "title": media.title, "thumbnail": text(&media.thumbnail), "media_class": text(&media.class),
+            "children_media_class": text(&media.children_class), "navigateIds": path,
+        });
+        call(&pick.field, "set_media", json!({"index": pick.index, "value": value}))
+    }
+
     fn play(&self, id: &str, kind: &str) -> Command {
         call(&self.entity, "play_media", json!({"media_content_id": id, "media_content_type": kind}))
     }
@@ -249,8 +313,8 @@ impl Browser {
     /// `text` is what has been typed.
     pub fn act(&mut self, act: Act, text: &str) -> (Option<Command>, Turned) {
         match act {
-            Act::Start(_) => (None, false),
-            Act::Open(media) if !media.expands => (Some(self.play(&media.id, &media.kind)), false),
+            Act::Start(..) => (None, false),
+            Act::Open(media) if !media.expands => (Some(self.take(&media)), false),
             Act::Open(media) => {
                 self.reset();
                 self.levels.push(Level { id: media.id.clone(), kind: media.kind.clone(), media: None });
@@ -264,7 +328,7 @@ impl Browser {
                 let known = self.current().is_some();
                 ((!known).then(|| self.ask("browse_media", None)), true)
             }
-            Act::Play(media) => (Some(self.play(&media.id, &media.kind)), false),
+            Act::Play(media) => (Some(self.take(&media)), false),
             Act::Search => (self.search(text), true),
             Act::Class(class) => {
                 match self.classes.iter().position(|c| *c == class) {
@@ -280,7 +344,8 @@ impl Browser {
             }
             Act::Say => {
                 let engine = self.levels.last().map_or("", |l| l.id.split('?').next().unwrap_or(""));
-                (Some(self.play(&format!("{engine}?message={}", encoded(text.trim())), "audio/mp3")), false)
+                let spoken = Media { title: text.trim().into(), id: format!("{engine}?message={}", encoded(text.trim())), kind: "audio/mp3".into(), class: "music".into(), ..Default::default() };
+                (Some(self.take(&spoken)), false)
             }
         }
     }
@@ -299,7 +364,7 @@ impl Browser {
                 }
             }
             Err((code, message)) => {
-                let gone = store.get(&self.entity).is_none_or(|e| e.state == "unavailable");
+                let gone = !self.entity.is_empty() && store.get(&self.entity).is_none_or(|e| e.state == "unavailable");
                 let message = match (code.as_str(), message.as_str()) {
                     ("entity_not_found", _) if gone => format::text(store, "media.unavailable").to_string(),
                     (_, "Media directory does not exist.") => format::text(store, "media.no_folder").to_string(),
@@ -322,14 +387,14 @@ fn encoded(text: &str) -> String {
 }
 
 /// Without accents and upper case, so that "stefan" finds "Ștefan".
-fn folded(text: &str) -> String {
+pub(crate) fn folded(text: &str) -> String {
     use icu_normalizer::DecomposingNormalizerBorrowed;
     let parts = DecomposingNormalizerBorrowed::new_nfd().normalize(text.trim());
     parts.chars().filter(|c| !('\u{300}'..='\u{36f}').contains(c)).flat_map(char::to_lowercase).collect()
 }
 
 /// The picture of an entry. Those of Home Assistant itself need its permission.
-fn thumbnail(url: &str, dark: bool) -> Shown {
+pub(crate) fn thumbnail(url: &str, dark: bool) -> Shown {
     let source = if url.starts_with(pictures::BRANDS) {
         let icon = url.replace("/dark_logo.png", "/icon.png").replace("/logo.png", "/icon.png");
         if dark { dark_brand(&icon) } else { icon }
@@ -345,18 +410,30 @@ fn press(act: Act) -> Press {
     Press::Media(act)
 }
 
+/// The icon for what has no picture.
+pub(crate) fn class_icon(class: &str, children: &str) -> &'static str {
+    look(if class == "directory" && !children.is_empty() { children } else { class }).icon
+}
+
 /// What the entries need for their places.
-struct Page {
+pub(crate) struct Page {
     /// Left end and width of the window.
-    x: f32,
-    w: f32,
+    pub x: f32,
+    pub w: f32,
     /// Only this part of it is drawn.
     from: f32,
     to: f32,
+    /// The icon and the text of the button that takes something.
+    take: (&'static str, &'static str),
 }
 
 impl Page {
-    fn shows(&self, y: f32, h: f32) -> bool {
+    pub fn new(width: f32, height: f32, step: i32) -> Self {
+        let start = step as f32 * STEP;
+        Page { x: -EDGE, w: width + 2.0 * EDGE, from: start - STEP, to: start + height + 2.0 * STEP, take: ("mdi:play", "media.play") }
+    }
+
+    pub fn shows(&self, y: f32, h: f32) -> bool {
         y + h > self.from && y < self.to
     }
 }
@@ -364,8 +441,10 @@ impl Page {
 impl Builder<'_> {
     /// The window without its title. Long lists only exist near the visible part.
     pub fn media_page(mut self, browser: &Browser) -> View {
-        let start = browser.step as f32 * STEP;
-        let page = Page { x: -EDGE, w: self.context.width + 2.0 * EDGE, from: start - STEP, to: start + self.height + 2.0 * STEP };
+        let mut page = Page::new(self.context.width, self.height, browser.step);
+        if browser.pick.is_some() {
+            page.take = ("mdi:plus", "media.pick");
+        }
         // The original does not turn this around in other languages.
         let area = Rect { x: page.x, y: 0.0, w: page.w, h: 0.0 };
         self.media_menu(browser, &page);
@@ -414,7 +493,7 @@ impl Builder<'_> {
             return self.media_speech(page, head, typed);
         }
         let mut y = head;
-        if media.plays {
+        if browser.takes_open(media) {
             y = self.media_about(media, page, y);
         }
         if browser.searching {
@@ -422,7 +501,7 @@ impl Builder<'_> {
         }
         let wanted = if filters { folded(typed) } else { String::new() };
         let all = browser.found.as_ref().unwrap_or(&media.children);
-        let shown: Vec<&Rc<Media>> = all.iter().filter(|m| wanted.is_empty() || folded(&m.title).contains(&wanted)).collect();
+        let shown: Vec<&Rc<Media>> = all.iter().filter(|m| browser.lists(m) && (wanted.is_empty() || folded(&m.title).contains(&wanted))).collect();
         let hidden = if browser.found.is_some() { 0 } else { media.not_shown };
         if shown.is_empty() && (hidden == 0 || !wanted.is_empty()) {
             let key = if browser.found.is_some() { "media.no_results" } else if wanted.is_empty() { "media.empty" } else { "media.no_matches" };
@@ -433,9 +512,9 @@ impl Builder<'_> {
         }
         let children = look(&media.children_class);
         y = match browser.layout {
-            Layout::List => self.media_list(&shown, look(&media.class).images, page, y),
-            Layout::Auto if !children.grid => self.media_list(&shown, look(&media.class).images, page, y),
-            _ => self.media_grid(&shown, children.portrait, page, y),
+            Layout::List => self.media_list(browser, &shown, look(&media.class).images, page, y),
+            Layout::Auto if !children.grid => self.media_list(browser, &shown, look(&media.class).images, page, y),
+            _ => self.media_grid(browser, &shown, children.portrait, page, y),
         };
         if hidden > 0 {
             let text = format::counted(store, "media.not_shown", hidden);
@@ -503,14 +582,14 @@ impl Builder<'_> {
     }
 
     /// The last item stays where it is, above everything that scrolls.
-    fn fix(&mut self) {
+    pub(crate) fn fix(&mut self) {
         if let Some(item) = self.last_item() {
             item.pinned = true;
         }
         self.rise();
     }
 
-    fn media_field(&mut self, area: Rect, hint: &str, typed: &str, icon: &str, press: Press) {
+    pub(crate) fn media_field(&mut self, area: Rect, hint: &str, typed: &str, icon: &str, press: Press) {
         self.push(Kind::Entry, area, |item| {
             item.secondary = hint.into();
             item.value = typed.into();
@@ -520,7 +599,7 @@ impl Builder<'_> {
         }, Actions { code: Some(TEXT.into()), press: Some(press), ..silent() });
     }
 
-    fn media_wait(&mut self, y: f32) -> f32 {
+    pub(crate) fn media_wait(&mut self, y: f32) -> f32 {
         let mut canvas = Canvas::default();
         canvas.icon(&format::glyph("mdi:loading"), 24.0, 24.0, 48.0, rgb(0x009ac7));
         let x = (self.context.width - 48.0) / 2.0;
@@ -573,7 +652,7 @@ impl Builder<'_> {
             line += size * 1.2;
         }
         canvas.text(&class_name(store, &media.class), 0.0, line + LINE / 2.0, 16.0, self.palette.text, false, Align::Left);
-        let button = HaButton { text: format::text(store, "media.play"), icon: Some("mdi:play"), variant: "brand", look: Look::Accent, press: Some(press(Act::Play(media.clone()))) };
+        let button = HaButton { text: format::text(store, page.take.1), icon: Some(page.take.0), variant: "brand", look: Look::Accent, press: Some(press(Act::Play(media.clone()))) };
         let wide = button.width();
         height = height.max(line + LINE + PADDING + FIELD);
         button.draw(&mut canvas, Rect { x: 0.0, y: height - FIELD, w: wide, h: FIELD }, self.dark);
@@ -585,7 +664,7 @@ impl Builder<'_> {
         end + 1.0
     }
 
-    fn media_list(&mut self, list: &[&Rc<Media>], images: bool, page: &Page, y: f32) -> f32 {
+    fn media_list(&mut self, browser: &Browser, list: &[&Rc<Media>], images: bool, page: &Page, y: f32) -> f32 {
         let (high, side) = if images { (64.0, 56.0) } else { (48.0, 40.0) };
         let y = y + 10.0;
         // Lists can have thousands of entries, so only the visible ones are looked at.
@@ -600,8 +679,8 @@ impl Builder<'_> {
             let left = PADDING + side + PADDING;
             canvas.hit(Rect { x: 0.0, y: 0.0, w: page.w, h: high }, 0.0, press(Act::Open((*media).clone())));
             let middle = PADDING + side / 2.0;
-            if media.plays && !picture {
-                canvas.icon(&format::glyph("mdi:play"), middle, high / 2.0, 24.0, self.palette.text);
+            if browser.takes(media) && !picture {
+                canvas.icon(&format::glyph(page.take.0), middle, high / 2.0, 24.0, self.palette.text);
             } else if !picture {
                 canvas.icon(&format::glyph(media.icon()), middle, high / 2.0, 24.0, self.palette.secondary);
             }
@@ -612,14 +691,14 @@ impl Builder<'_> {
                 self.media_picture(media, Rect { x: page.x + PADDING, y: top + (high - side) / 2.0, w: side, h: side }, brand, 2);
             }
             // Something that can also be opened has a button of its own for playing.
-            if media.plays && media.expands {
-                self.media_play(media, Rect { x: page.x + middle - 20.0, y: top + high / 2.0 - 20.0, w: 40.0, h: 40.0 }, picture);
+            if browser.takes(media) && media.expands {
+                self.media_play(page.take.0, media, Rect { x: page.x + middle - 20.0, y: top + high / 2.0 - 20.0, w: 40.0, h: 40.0 }, picture);
             }
         }
         y + list.len() as f32 * high
     }
 
-    fn media_grid(&mut self, list: &[&Rc<Media>], portrait: bool, page: &Page, y: f32) -> f32 {
+    fn media_grid(&mut self, browser: &Browser, list: &[&Rc<Media>], portrait: bool, page: &Page, y: f32) -> f32 {
         let room = page.w - 2.0 * PADDING;
         let fitting = ((room + GAP) / (ITEM + GAP)).floor().max(1.0);
         let columns = if page.w < 450.0 { 2.0 } else { fitting };
@@ -654,8 +733,8 @@ impl Builder<'_> {
                 self.frame = None;
             }
             self.canvas(Rect { x, y: top, w, h: card.h }, canvas, false, 0.0, silent());
-            if media.plays && media.expands {
-                self.media_play(media, Rect { x: x + w - 57.0, y: top + photo - 55.0, w: 48.0, h: 48.0 }, true);
+            if browser.takes(media) && media.expands {
+                self.media_play(page.take.0, media, Rect { x: x + w - 57.0, y: top + photo - 55.0, w: 48.0, h: 48.0 }, true);
             }
         }
         y + list.len().div_ceil(columns) as f32 * high
@@ -673,14 +752,14 @@ impl Builder<'_> {
         self.image(Some(shown), area, if brand { 2 } else { mode }, false, if brand { 0.0 } else { 4.0 }, 1.0, silent());
     }
 
-    fn media_play(&mut self, media: &Rc<Media>, area: Rect, backed: bool) {
+    fn media_play(&mut self, icon: &str, media: &Rc<Media>, area: Rect, backed: bool) {
         let mut canvas = Canvas::default();
         let r = area.w / 2.0;
         if backed {
             canvas.fill(block(0.0, 0.0, area.w, area.h, r, r), self.palette.card.with_alpha(0.5));
         }
         if backed || area.w > 40.0 {
-            canvas.icon(&format::glyph("mdi:play"), r, r, 24.0, self.palette.text);
+            canvas.icon(&format::glyph(icon), r, r, 24.0, self.palette.text);
         }
         canvas.hit(Rect { x: 0.0, y: 0.0, ..area }, r, press(Act::Play(media.clone())));
         self.canvas(area, canvas, false, 0.0, silent());

@@ -307,6 +307,7 @@ log.empty ui::components::logbook::entries_not_found
 log.failed ui::components::logbook::retrieval_error
 low ui::card::climate::low
 media.auto ui::components::media-browser::auto
+media.choose ui::components::selectors::media::pick_media
 media.class.album ui::components::media-browser::class::album
 media.class.app ui::components::media-browser::class::app
 media.class.artist ui::components::media-browser::class::artist
@@ -330,15 +331,20 @@ media.class.video ui::components::media-browser::class::video
 media.empty ui::components::media-browser::no_items
 media.error ui::components::media-browser::media_browsing_error
 media.grid ui::components::media-browser::grid
+media.id ui::components::selectors::media::media_content_id
 media.list ui::components::media-browser::list
 media.message ui::components::media-browser::tts::message
+media.no_browsing ui::components::selectors::media::browse_not_supported
 media.no_folder ui::components::media-browser::no_media_folder
 media.not_shown.o ui::components::media-browser::not_shown
 media.not_shown.x ui::components::media-browser::not_shown
+media.pick ui::components::media-browser::pick
 media.play ui::components::media-browser::play
+media.player ui::components::selectors::media::pick_media_player
 media.say ui::components::media-browser::tts::action_play
 media.search ui::common::search
 media.title ui::components::media-browser::media-player-browser
+media.type ui::components::selectors::media::media_content_type
 media.unavailable ui::components::media-browser::media_player_unavailable
 mini.12 {d}, {E} {i}:{min} {a}
 mini.24 {d}, {E} {hh}:{min}
@@ -383,6 +389,7 @@ panel.profile panel::profile
 panel.security panel::security
 panel.states panel::states
 panel.todo panel::todo
+pick.none ui::components::combo-box::no_match
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preset.exit ui::dialogs::more_info_control::exit_edit_mode
@@ -498,6 +505,19 @@ sun.elevation ui::dialogs::more_info_control::sun::elevation
 sun.rising ui::dialogs::more_info_control::sun::rising
 sun.setting ui::dialogs::more_info_control::sun::setting
 target ui::card::climate::target
+target.add ui::components::target-picker::add_target
+target.entities.o ui::components::target-picker::entities_count
+target.entities.x ui::components::target-picker::entities_count
+target.missing.area ui::components::target-picker::area_not_found
+target.missing.device ui::components::target-picker::device_not_found
+target.missing.entity ui::components::target-picker::entity_not_found
+target.missing.floor ui::components::target-picker::floor_not_found
+target.missing.label ui::components::target-picker::label_not_found
+target.none ui::components::target-picker::no_targets
+target.type.area ui::components::target-picker::type::areas
+target.type.device ui::components::target-picker::type::devices
+target.type.entity ui::components::target-picker::type::entities
+target.type.label ui::components::target-picker::type::labels
 target_humidity ui::card::humidifier::target_humidity_entity
 target_temperature ui::card::climate::target_temperature_entity
 target_temperature_mode ui::card::climate::target_temperature_mode

@@ -371,6 +371,7 @@ log.transcribed Transcrito
 log.triggered Acionado
 log.updated Atualizado
 low baixo
+media.choose Escolher mídia
 media.class.album Álbum
 media.class.app Aplicativo
 media.class.artist Artista
@@ -393,18 +394,23 @@ media.empty Nenhum item
 media.error Erro de navegação de mídia
 media.filter_in Filtrar {name}
 media.grid Grade
+media.id ID do conteúdo de mídia
 media.list Lista
 media.message Mensagem
+media.no_browsing O reprodutor de mídia não oferece suporte à navegação de mídia.
 media.no_folder Parece que você ainda não criou um diretório de mídia.
 media.no_matches Nenhum item corresponde ao seu filtro
 media.no_results Nenhum resultado encontrado
 media.not_shown.o {count} item incompatível com o reprodutor selecionado atualmente está oculto
 media.not_shown.x {count} itens incompatíveis com o reprodutor selecionado atualmente estão ocultos
+media.pick Escolher
 media.play Reproduzir
+media.player Selecionar reprodutor de mídia
 media.say Dizer
 media.search Pesquisar
 media.search_in Pesquisar {name}
 media.title Mídia
+media.type Tipo de conteúdo de mídia
 media.unavailable O reprodutor de mídia selecionado não está disponível.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
@@ -452,6 +458,7 @@ panel.profile Perfil
 panel.security Segurança
 panel.states Visão geral
 panel.todo Listas de tarefas
+pick.none Nenhum item correspondente encontrado
 plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Preparando
@@ -577,6 +584,19 @@ sun.elevation Elevação
 sun.rising Nascer do sol
 sun.setting Pôr do sol
 target Desejada
+target.add Adicionar alvo
+target.entities.o {count} entidade
+target.entities.x {count} entidades
+target.missing.area Área não encontrada
+target.missing.device Dispositivo não encontrado
+target.missing.entity Entidade não encontrada
+target.missing.floor Andar não encontrado
+target.missing.label Etiqueta não encontrada
+target.none Sem alvos
+target.type.area Áreas
+target.type.device Dispositivos
+target.type.entity Entidades
+target.type.label Etiquetas
 target_humidity umidade desejada em {name}
 target_temperature temperatura desejada em {name}
 target_temperature_mode temperatura desejada do {mode} em {name}

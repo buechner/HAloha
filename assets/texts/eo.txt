@@ -170,6 +170,8 @@ summary.unavailable.count.o {count} unavailable device
 summary.unavailable.count.x {count} unavailable devices
 summary.warnings.count.o {count} warning
 summary.warnings.count.x {count} warnings
+target.entities.o {count} entity
+target.entities.x {count} entities
 target_temperature {name} cela temperaturo
 target_temperature_mode {name} cela temperaturo {mode}
 task.due Due date:

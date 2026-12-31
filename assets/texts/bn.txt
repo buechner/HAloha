@@ -185,6 +185,7 @@ media.no_folder মনে হচ্ছে আপনি এখনো কোনো
 media.no_results কোনো ফলাফল পাওয়া যায়নি
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick বেছে নিন
 media.play চালান
 media.search অনুসন্ধান করুন
 media.search_in {name} অনুসন্ধান করুন
@@ -273,6 +274,8 @@ summary.warnings.count.x {count} warnings
 sun.elevation উচ্চতা
 sun.rising উদিত হচ্ছে
 sun.setting অস্তগামী
+target.entities.o {count} entity
+target.entities.x {count} entities
 target_humidity {name}-এর লক্ষ্য আর্দ্রতা
 target_temperature {name}-এর লক্ষ্য তাপমাত্রা
 target_temperature_mode {name}-এর লক্ষ্য তাপমাত্রা {mode}

@@ -347,6 +347,7 @@ log.triggered Πυροδοτήθηκε
 log.updated Ενημερώθηκε
 low χαμηλός
 media.auto Αυτόματο
+media.choose Επιλογή πολυμέσων
 media.class.album Αλμπουμ
 media.class.app Εφαρμογή
 media.class.artist Καλλιτέχνης
@@ -368,15 +369,20 @@ media.class.video Βίντεο
 media.empty Χωρίς στοιχεία
 media.error Σφάλμα περιήγησης πολυμέσων
 media.grid Πλέγμα
+media.id ID περιεχομένου πολυμέσων
 media.list Λίστα
 media.message Μήνυμα
+media.no_browsing Η συσκευή αναπαραγωγής πολυμέσων δεν υποστηρίζει την περιήγηση σε πολυμέσα.
 media.no_folder Φαίνεται ότι δεν έχετε δημιουργήσει ακόμη έναν κατάλογο πολυμέσων.
 media.not_shown.o {count} στοιχείο που δεν είναι συμβατό με τον τρέχοντα επιλεγμένο παίκτη αποκρύπτεται
 media.not_shown.x {count} στοιχεία που δεν είναι συμβατά με τον τρέχοντα επιλεγμένο παίκτη αποκρύπτονται
+media.pick Επιλογή
 media.play Αναπαραγωγή
+media.player Επιλογή συσκευής αναπαραγωγής πολυμέσων
 media.say Πες
 media.search Αναζήτηση
 media.title Πολυμέσα
+media.type Τύπος περιεχομένου πολυμέσων
 media.unavailable Η επιλεγμένη συσκευή αναπαραγωγής πολυμέσων δεν είναι διαθέσιμη.
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
@@ -423,6 +429,7 @@ panel.profile Προφίλ
 panel.security Ασφάλεια
 panel.states Επισκόπηση
 panel.todo Λίστες εκκρεμοτήτων
+pick.none Δεν βρέθηκαν στοιχεία που να ταιριάζουν
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm μ.μ.
 preset.exit Έξοδος από τη λειτουργία επεξεργασίας
@@ -540,6 +547,19 @@ sun.elevation Υψόμετρο
 sun.rising Ανατολή
 sun.setting Δύση
 target Στόχος
+target.add Προσθήκη στόχου
+target.entities.o {count} οντότητα
+target.entities.x {count} οντότητες
+target.missing.area Η περιοχή δεν βρέθηκε
+target.missing.device Η συσκευή δεν βρέθηκε
+target.missing.entity Η οντότητα δεν βρέθηκε
+target.missing.floor Ο όροφος δεν βρέθηκε
+target.missing.label Η ετικέτα δεν βρέθηκε
+target.none Δεν υπάρχουν στόχοι
+target.type.area Περιοχές
+target.type.device Συσκευές
+target.type.entity Οντότητες
+target.type.label Ετικέτες
 target_humidity {name} στόχος υγρασίας
 target_temperature {name} στόχος θερμοκρασίας
 target_temperature_mode {name} στόχος θερμοκρασίας {mode}

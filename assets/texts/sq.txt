@@ -233,6 +233,7 @@ log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low i ulët
 media.auto Automatik
+media.choose Zgjidh median
 media.class.album Albumi
 media.class.app Aplikacion
 media.class.channel Kanali
@@ -252,14 +253,19 @@ media.class.track Pistë
 media.empty Asnjë artikull
 media.error Gabim në shfletimin e medias
 media.grid Rrjetë
+media.id ID-ja e përmbajtjes së medias
 media.list Listë
 media.message Mesazh
+media.no_browsing Media player nuk mbështet shfletimin e mediave.
 media.no_folder Me sa duket nuk keni krijuar ende një drejtori mediash.
 media.not_shown.o {count}  artikull  i papajtueshëm me lojtarin e zgjedhur aktualisht  është  të fshehur
 media.not_shown.x {count}  artikuj  i papajtueshëm me lojtarin e zgjedhur aktualisht  janë  të fshehur
+media.pick Zgjidh
 media.play Luaj
+media.player Zgjidhni media playerin
 media.say Thuaj
 media.search Kërko
+media.type Lloji i përmbajtjes mediatike
 media.unavailable Media player-i i zgjedhur nuk është i disponueshëm.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
@@ -292,6 +298,7 @@ panel.map Hartë
 panel.profile Profili
 panel.states Përmbledhje
 panel.todo Listat e detyrave
+pick.none Nuk u gjetën artikuj që përputhen
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm m.d.
 preset.exit Dil nga modaliteti i redaktimit
@@ -394,6 +401,8 @@ sun.elevation Lartësi
 sun.rising Në rritje
 sun.setting Vendosja
 target Objektiv
+target.entities.o {count} entity
+target.entities.x {count} entities
 target_humidity {name} lagështia e synuar
 target_temperature Temperatura e synuar {name}
 target_temperature_mode {name} temperatura e synuar {mode}

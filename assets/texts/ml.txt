@@ -279,6 +279,7 @@ log.stopping ഹോം അസിസ്റ്റന്റ് നിർത്ത�
 log.title നടപടിവിവരങ്ങൾ
 log.transcribed എഴുത്താക്കി
 low താഴ്ന്നത്
+media.choose മാധ്യമം തിരഞ്ഞെടുക്കുക
 media.class.album ആൽബം
 media.class.app ആപ്പ്
 media.class.artist കലാകാരൻ
@@ -300,14 +301,19 @@ media.class.tv_show ടിവി ഷോ
 media.class.video വീഡിയോ
 media.empty ഇനങ്ങളില്ല
 media.error മാധ്യമ ബ്രൗസിംഗ് പിശക്
+media.id മാധ്യമ ഉള്ളടക്ക ഐഡി
 media.message സന്ദേശം
+media.no_browsing മാധ്യമ പ്ലെയർ മാധ്യമ ബ്രൗസിംഗ് പിന്തുണയ്ക്കുന്നില്ല.
 media.no_folder നിങ്ങൾ ഇതുവരെ ഒരു മാധ്യമ ഡയറക്‌ടറി ഉണ്ടാക്കിയിട്ടില്ലെന്ന് തോന്നുന്നു.
 media.not_shown.o {count} ഇനം നിലവിൽ തിരഞ്ഞെടുത്ത പ്ലെയറുമായി പൊരുത്തപ്പെടുന്നില്ല എണ്ണം മറച്ചിരിക്കുന്നു
 media.not_shown.x {count} ഇനങ്ങൾ നിലവിൽ തിരഞ്ഞെടുത്ത പ്ലെയറുമായി പൊരുത്തപ്പെടുന്നില്ല എണ്ണങ്ങൾ മറച്ചിരിക്കുന്നു
+media.pick തിരഞ്ഞെടുക്കുക
 media.play പ്ലേ ചെയ്യുക
+media.player മാധ്യമ പ്ലെയർ തിരഞ്ഞെടുക്കുക
 media.say പറയൂ
 media.search തിരയുക
 media.title മാധ്യമം
+media.type മാധ്യമ ഉള്ളടക്ക തരം
 media.unavailable തിരഞ്ഞെടുത്ത മാധ്യമവാദ്യക്കരുവി ലഭ്യമല്ല.
 mini.12 {d}, {E}, {i}:{min} {a}
 mini.24 {d}, {E}, {hh}:{min}
@@ -349,6 +355,7 @@ panel.media_browser മാധ്യമങ്ങൾ
 panel.profile പ്രൊഫൈൽ
 panel.states മേൽക്കാഴ്ച്ച
 panel.todo ചെയ്യേണ്ട പട്ടിക
+pick.none പൊരുത്തപ്പെടുന്ന ഇനങ്ങളൊന്നും കണ്ടെത്തിയില്ല.
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preset.add മുൻക്രമം ചേർക്കുക
@@ -468,6 +475,16 @@ sun.elevation ഏറ്റക്കോണം
 sun.rising ഉദിക്കുന്നു
 sun.setting അസ്തമിക്കുന്നു
 target ലക്ഷ്യം
+target.add ഉന്നം ചേർക്കുക
+target.entities.o {count} entity
+target.entities.x {count} entities
+target.missing.area ഇടം കണ്ടെത്തിയില്ല
+target.missing.floor നില കണ്ടെത്തിയില്ല
+target.missing.label പേരുകുറി കണ്ടെത്തിയില്ല
+target.none ഉന്നങ്ങളില്ല
+target.type.area ഇടങ്ങൾ
+target.type.device ഉപകരണങ്ങൾ
+target.type.entity ഉരുക്കൾ
 target_humidity {name} ടാർഗെറ്റ് ഈർപ്പം
 target_temperature {name} ടാർഗെറ്റ് താപനില
 target_temperature_mode {name} ടാർഗെറ്റ് താപനില {mode}

@@ -376,6 +376,7 @@ log.triggered Triggered
 log.updated Updated
 low low
 media.auto Auto
+media.choose Pick media
 media.class.album Album
 media.class.app App
 media.class.artist Artist
@@ -400,18 +401,23 @@ media.empty No items
 media.error Media browsing error
 media.filter_in Filter {name}
 media.grid Grid
+media.id Media content ID
 media.list List
 media.message Message
+media.no_browsing Media player does not support browsing media.
 media.no_folder It looks like you have not yet created a media directory.
 media.no_matches No items match your filter
 media.no_results No results found
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick Pick
 media.play Play
+media.player Select media player
 media.say Say
 media.search Search
 media.search_in Search {name}
 media.title Media
+media.type Media content type
 media.unavailable The selected media player is unavailable.
 mini.12 {d} {E}, {i}:{min} {a}
 mini.24 {d} {E}, {hh}:{min}
@@ -468,6 +474,7 @@ panel.profile Profile
 panel.security Security
 panel.states Overview
 panel.todo To-do lists
+pick.none No matching items found
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Preparing
@@ -594,6 +601,19 @@ sun.elevation Elevation
 sun.rising Rising
 sun.setting Setting
 target Target
+target.add Add target
+target.entities.o {count} entity
+target.entities.x {count} entities
+target.missing.area Area not found
+target.missing.device Device not found
+target.missing.entity Entity not found
+target.missing.floor Floor not found
+target.missing.label Label not found
+target.none No targets
+target.type.area Areas
+target.type.device Devices
+target.type.entity Entities
+target.type.label Labels
 target_humidity {name} target humidity
 target_temperature {name} target temperature
 target_temperature_mode {name} target temperature {mode}

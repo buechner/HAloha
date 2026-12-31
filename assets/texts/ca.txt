@@ -368,6 +368,7 @@ log.triggered Disparat
 log.updated Actualitzat
 low baix
 media.auto Automàtic
+media.choose Escull multimèdia
 media.class.album Àlbum
 media.class.app Aplicació
 media.class.artist Artista
@@ -390,18 +391,23 @@ media.empty Sense elements
 media.error Error de navegació multimèdia
 media.filter_in Filtra {name}
 media.grid Quadrícula
+media.id ID de contingut multimèdia
 media.list Llista
 media.message Missatge
+media.no_browsing El reproductor multimèdia no admet la navegació de mèdia.
 media.no_folder Sembla que encara no has creat cap directori multimèdia.
 media.no_matches No hi ha elements coincidents amb el filtre
 media.no_results No s'han trobat resultats
 media.not_shown.o {count} element incompatible amb el reproductor seleccionat està amagat
 media.not_shown.x {count} elements incompatibles amb el reproductor seleccionat estan amagats
+media.pick Escull
 media.play Reprodueix
+media.player Selecciona el reproductor multimèdia
 media.say Dir-ho
 media.search Cerca
 media.search_in Cerca {name}
 media.title Multimèdia
+media.type Tipus de contingut multimèdia
 media.unavailable El reproductor multimèdia seleccionat no està disponible.
 mini.12 {E} {d} {i}:{min} {a}
 mini.24 {E} {d} {hh}:{min}
@@ -451,6 +457,7 @@ panel.profile Perfil
 panel.security Seguretat
 panel.states Visió general
 panel.todo Llistes de tasques
+pick.none No s'han trobat elements coincidents
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p. m.
 preparing Preparant
@@ -577,6 +584,19 @@ sun.elevation Elevació
 sun.rising Sortida de sol
 sun.setting Posta de sol
 target Objectiu
+target.add Afegeix objectiu
+target.entities.o {count} entitat
+target.entities.x {count} entitats
+target.missing.area Àrea no trobada
+target.missing.device Dispositiu no trobat
+target.missing.entity Entitat no trobada
+target.missing.floor Planta no trobada
+target.missing.label Etiqueta no trobada
+target.none Sense objectius
+target.type.area Àrees
+target.type.device Dispositius
+target.type.entity Entitats
+target.type.label Etiquetes
 target_humidity Temperatura desitjada de {name}
 target_temperature Temperatura desitjada de {name}
 target_temperature_mode Temperatura desitjada de {name} {mode}

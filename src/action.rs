@@ -104,7 +104,7 @@ pub fn effect(store: &Store, entity: Option<&str>, action: &Value) -> Effect {
         "back" => Effect::Back,
         "menu" => Effect::Message(format::text(store, "no_menu").into()),
         "quickbar" => Effect::Message(format::text(store, "no_search").into()),
-        "browse-media" => player().map_or_else(|| missing("entity"), |id| Effect::Media(media_browser::Act::Start(id.into()))),
+        "browse-media" => player().map_or_else(|| missing("entity"), |id| Effect::Media(media_browser::Act::Start(id.into(), None))),
         "join" => player().map_or_else(|| missing("entity"), |id| Effect::Group(id.into())),
         "more-info" => action["entity"]
             .as_str()

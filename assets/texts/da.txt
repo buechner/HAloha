@@ -353,6 +353,7 @@ log.transcribed Transskriberet
 log.triggered Udløst
 log.updated Opdateret
 low lav
+media.choose Vælg medie
 media.class.artist Kunstner
 media.class.channel Kanal
 media.class.composer Komponist
@@ -370,17 +371,22 @@ media.class.url Webadresse
 media.empty Ingen medier til afspilning
 media.error Fejl ved mediebrowsing
 media.grid Gitter
+media.id ID for medieindhold
 media.list Liste
 media.message Besked
+media.no_browsing Medieafspilleren understøtter ikke gennemsyn af medier.
 media.no_folder Det ser ud til, at du endnu ikke har oprettet en mediemappe.
 media.no_results Ingen resultater fundet
 media.not_shown.o {count} element, der er ukompatibelt med den aktuelt valgte afspiller, er skjult
 media.not_shown.x {count} elementer der er ukompatible med den aktuelt valgte afspiller, er skjult
+media.pick Vælg
 media.play Afspil
+media.player Vælg medieafspiller
 media.say Sig
 media.search Søg
 media.search_in Søg i {name}
 media.title Medier
+media.type Type af medieindhold
 media.unavailable Den valgte medieafspiller er ikke tilgængelig.
 mini.12 {E} den {d}., {i}.{min} {a}
 mini.24 {E} den {d}., {hh}.{min}
@@ -426,6 +432,7 @@ panel.profile Profil
 panel.security Sikkerhed
 panel.states Overblik
 panel.todo Huskelister
+pick.none Ingen matchende elementer fundet
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preset.add Tilføj forudindstilling
@@ -545,6 +552,18 @@ sun.elevation Højde
 sun.rising Solopgang
 sun.setting Solnedgang
 target Mål
+target.add Tilføj mål
+target.entities.o {count} entitet
+target.entities.x {count} entiteter
+target.missing.area Område ikke fundet
+target.missing.device Enhed ikke fundet
+target.missing.entity Entitet ikke fundet
+target.missing.floor Etagen ikke fundet
+target.missing.label Label ikke fundet
+target.none Ingen mål
+target.type.area Områder
+target.type.device Enheder
+target.type.entity Entiteter
 target_humidity {name} målfugtighed
 target_temperature {name} måltemperatur
 target_temperature_mode {name} måltemperatur {mode}

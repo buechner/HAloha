@@ -508,6 +508,7 @@ log.triggered تم التفعيل
 log.updated تم التحديث
 low منخفض
 media.auto تلقائي
+media.choose اختر الوسائط
 media.class.album البوم
 media.class.app التطبيق
 media.class.artist الفنان
@@ -530,8 +531,10 @@ media.class.video فيديو
 media.empty لا توجد عناصر
 media.error خطأ في استعراض الوسائط
 media.grid شبكة
+media.id معرّف محتوى الوسائط
 media.list قائمة
 media.message رسالة
+media.no_browsing مشغّل الوسائط لا يدعم استعراض الوسائط.
 media.no_folder يبدو أنك لم تقم بعد بإنشاء دليل وسائط.
 media.not_shown.f {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
 media.not_shown.m {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
@@ -539,10 +542,13 @@ media.not_shown.o {count} عنصر غير متوافقة مع المشغّل ا�
 media.not_shown.t {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
 media.not_shown.x {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
 media.not_shown.z {count} عناصر غير متوافقة مع المشغّل المحدد حاليًا مخفية
+media.pick اختار
 media.play تشغيل
+media.player اختر مشغل وسائط
 media.say قل
 media.search بحث
 media.title الوسائط
+media.type نوع محتوى الوسائط
 media.unavailable مشغّل الوسائط المحدد غير متاح.
 mini.12 {E}، {d}، {i}:{min} {a}
 mini.24 {E}، {d}، {hh}:{min}
@@ -589,6 +595,7 @@ panel.profile الملف الشخصي
 panel.security الأمان
 panel.states نظرة عامة
 panel.todo قوائم المهام
+pick.none لم يتم العثور على عناصر مطابقة
 plural zotffffffffmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmxxxffffffffmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
 pm م
 preset.exit الخروج من وضع التحرير
@@ -748,6 +755,23 @@ sun.elevation ارتفاع
 sun.rising تشرق
 sun.setting ضبط
 target الهدف
+target.add إضافة هدف
+target.entities.f {count} كيانات
+target.entities.m {count} كيانات
+target.entities.o {count} كيان
+target.entities.t {count} كيانات
+target.entities.x {count} كيانات
+target.entities.z {count} كيانات
+target.missing.area لم يتم العثور على الغرفة
+target.missing.device لم يتم العثور علي الجهاز
+target.missing.entity لم يتم العثور على الكيان
+target.missing.floor لم يتم العثور على الطابق
+target.missing.label لم يتم العثور على التسمية
+target.none لا توجد أهداف
+target.type.area المناطق
+target.type.device الأجهزة
+target.type.entity الكيانات
+target.type.label التسميات
 target_humidity {name} الرطوبة المستهدفة
 target_temperature {name} درجة الحرارة المستهدفة
 target_temperature_mode {name} درجة الحرارة المستهدفة {mode}

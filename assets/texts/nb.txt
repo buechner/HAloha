@@ -370,6 +370,7 @@ log.triggered Utløst
 log.updated Oppdatert
 low lav
 media.auto Automatisk
+media.choose Velg media
 media.class.channel Kanal
 media.class.composer Komponist
 media.class.contributing_artist Medvirkende artist
@@ -386,17 +387,22 @@ media.class.tv_show TV-serie
 media.empty Ingen elementer
 media.error Feil ved medievisning
 media.grid Rutenett
+media.id Medieinnholds-ID
 media.list Liste
 media.message Beskjed
+media.no_browsing Mediespilleren støtter ikke surfing av media.
 media.no_folder Det ser ut til at du ennå ikke har opprettet en mediekatalog.
 media.no_matches Ingen elementer samsvarer med filteret ditt
 media.no_results Ingen resultater funnet
 media.not_shown.o {count} element er ikke kompatible med den nåværende valgte spilleren er skjult
 media.not_shown.x {count} elementer er ikke kompatible med den nåværende valgte spilleren er skjult
+media.pick Velg
 media.play Spill av
+media.player Velg mediespiller
 media.say Si
 media.search Søk
 media.search_in Søk {name}
+media.type Medieinnholdstype
 media.unavailable Den valgte mediespilleren er utilgjengelig.
 mini.12 {E} {d}., {i}:{min} {a}
 mini.24 {E} {d}., {hh}:{min}
@@ -443,6 +449,7 @@ panel.profile Profil
 panel.security Sikkerhet
 panel.states Oversikt
 panel.todo Gjøremålslister
+pick.none Ingen samsvarende elementer funnet
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p.m.
 preparing Forbereder
@@ -565,6 +572,19 @@ sun.elevation Elevasjon
 sun.rising Soloppgang
 sun.setting Solnedgang
 target Mål
+target.add Legg til anvendelse
+target.entities.o {count} entity
+target.entities.x {count} entities
+target.missing.area Området ble ikke funnet
+target.missing.device Enheten ble ikke funnet
+target.missing.entity Entiteten ble ikke funnet
+target.missing.floor Etasjen ble ikke funnet
+target.missing.label Etiketten ble ikke funnet
+target.none Ingen anvendelser
+target.type.area Områder
+target.type.device Produkter
+target.type.entity Enheter
+target.type.label Etiketter
 target_humidity {name} målfuktighet
 target_temperature {name} satt temperatur
 target_temperature_mode {name} satt temperatur {mode}

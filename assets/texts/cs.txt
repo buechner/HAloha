@@ -405,6 +405,7 @@ log.transcribed Přepsáno
 log.triggered Spuštěno
 log.updated Aktualizováno
 low nízká
+media.choose Vybrat média
 media.class.app Aplikace
 media.class.artist Umělec
 media.class.channel Kanál
@@ -425,19 +426,24 @@ media.empty Žádné položky
 media.error Chyba při procházení médií
 media.filter_in Filtr {name}
 media.grid Mřížka
+media.id ID mediálního obsahu
 media.list Seznam
 media.message Zpráva
+media.no_browsing Přehrávač médií nepodporuje procházení médií.
 media.no_folder Vypadá to, že jste dosud nevytvořili adresář médií.
 media.no_matches Vašemu hledání neodpovídají žádné filtry
 media.no_results Nebyly nalezeny žádné výsledky
 media.not_shown.f {count} nekompatibilních položek s aktuálně vybraným přehrávačem je skryto
 media.not_shown.o {count} nekompatibilní položka s aktuálně vybraným přehrávačem je skrytá
 media.not_shown.x {count} nekompatibilních položek s aktuálně vybraným přehrávačem je skryto
+media.pick Vybrat
 media.play Přehrát
+media.player Vyberte přehrávač médií
 media.say Říci
 media.search Hledat
 media.search_in Hledat {name}
 media.title Média
+media.type Typ mediálního obsahu
 media.unavailable Vybraný přehrávač médií je nedostupný.
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
@@ -485,6 +491,7 @@ panel.profile Profil
 panel.security Zabezpečení
 panel.states Přehled
 panel.todo Seznamy úkolů
+pick.none Nebyly nalezeny žádné odpovídající položky
 plural xofffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm odp.
 preparing Připravování
@@ -622,6 +629,20 @@ sun.elevation Výška
 sun.rising Vychází
 sun.setting Zapadá
 target Cíl
+target.add Přidat cíl
+target.entities.f {count} entit
+target.entities.o {count} entita
+target.entities.x {count} entit
+target.missing.area Oblast nebyla nalezena
+target.missing.device Zařízení nebylo nenalezeno
+target.missing.entity Entita nebyla nenalezena
+target.missing.floor Patro nebylo nalezeno
+target.missing.label Štítek nebyl nalezen
+target.none Žádné cíle
+target.type.area Oblasti
+target.type.device Zařízení
+target.type.entity Entity
+target.type.label Štítky
 target_humidity {name} - cílová vlhkost
 target_temperature Cílová teplota {name}
 target_temperature_mode Cílová teplota {name}, {mode}

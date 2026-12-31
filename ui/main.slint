@@ -65,6 +65,9 @@ export component MainWindow inherits Window {
     in property <bool> details-tall;
     // Changes when the window shows something else, from its beginning.
     in property <int> details-turn;
+    // Where it begins then, and where it is now.
+    in property <float> details-from;
+    out property <float> details-y;
     // How far it is scrolled, in steps of 300 pixels. Only for long lists.
     callback details-scrolled(int);
     out property <length> details-width: min(root.width - 32px, root.details-tall ? 1024px : root.details-small ? 320px : root.details-full ? 1100px : root.details-wide ? 580px : 400px) - 48px;
@@ -401,7 +404,8 @@ export component MainWindow inherits Window {
                 content-width: self.width; content-height: max(self.height, body);
                 interactive: !Gesture.dragging && body > self.height;
                 property <int> turn: root.details-turn;
-                changed turn => { self.content-y = 0; }
+                changed turn => { self.content-y = root.details-from * 1px; }
+                changed content-y => { root.details-y = self.content-y / 1px; }
                 property <int> step: root.details-tall ? floor(-self.content-y / 300px) : 0;
                 changed step => { if root.details-tall { root.details-scrolled(step); } }
                 if root.writing: TouchArea { clicked => { nothing.focus(); } }

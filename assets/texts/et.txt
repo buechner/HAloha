@@ -373,6 +373,7 @@ log.triggered Käivitatud
 log.updated Uuendatud
 low aeglane
 media.auto Automaatne
+media.choose Vali sisu
 media.class.app Rakendus
 media.class.artist Esitaja
 media.class.channel Kanal
@@ -393,18 +394,23 @@ media.class.tv_show Telesaade
 media.empty Sisu puudub
 media.error Sisu otsimise viga
 media.grid Ruudustik
+media.id Meediumisisu ID
 media.list Loetelu
 media.message Sõnum
+media.no_browsing Meediamängija ei toeta meedia sirvimist.
 media.no_folder Paistab, et Te pole veel meediaikataloogi loonud.
 media.no_matches Ükski üksus ei vasta filtrile
 media.no_results Tulemusi ei leitud
 media.not_shown.o {count} element ei ühildu hetkel valitud mängijaga on peidetud
 media.not_shown.x {count} elementi ei ühildu hetkel valitud mängijaga on peidetud
+media.pick Vali
 media.play Esita
+media.player Vali meediamängija
 media.say Ütle
 media.search Otsing
 media.search_in Otsi {name}
 media.title Meediamängija
+media.type Meediumisisu tüüp
 media.unavailable Valitud meediamängija ei ole saadaval.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
@@ -451,6 +457,7 @@ panel.profile Profiil
 panel.security Turvalisus
 panel.states Ülevaade
 panel.todo Ülesannete loendid
+pick.none Sobivaid üksusi ei leitud
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preset.add Lisa eelseadistus
@@ -574,6 +581,19 @@ sun.elevation Tõus
 sun.rising Tõuseb
 sun.setting Loojub
 target Eesmärk
+target.add Lisa sihtmärk
+target.entities.o {count} olem
+target.entities.x {count} olemit
+target.missing.area Ala ei leitud
+target.missing.device Seadet ei leitud
+target.missing.entity Olemit ei leitud
+target.missing.floor Korrust ei leitud
+target.missing.label Silti ei leitud
+target.none Sihtmärke pole
+target.type.area Alad
+target.type.device Seadmed
+target.type.entity Olemid
+target.type.label Sildid
 target_humidity {name} soovitud niiskusemäär
 target_temperature {name} soovitud temperatuur
 target_temperature_mode {name} soovitud temperatuur {mode}

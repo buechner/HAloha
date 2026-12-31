@@ -406,6 +406,7 @@ log.triggered Спрацьовано
 log.updated Оновлено
 low низький
 media.auto Автоматично
+media.choose Вибір медіа
 media.class.album Альбом
 media.class.app Додаток
 media.class.artist Виконавець
@@ -430,19 +431,24 @@ media.empty Немає елементів
 media.error Помилка перегляду мультимедіа
 media.filter_in Фільтрувати {name}
 media.grid Сітка
+media.id ID медіаконтенту
 media.list Список
 media.message Повідомлення
+media.no_browsing Медіаплеєр не підтримує перегляд медіа.
 media.no_folder Схоже, що Ви ще не створили каталог мультимедіа.
 media.no_matches Немає елементів, що відповідають вашому фільтру
 media.no_results Результатів не знайдено
 media.not_shown.f {count} файли несумісні з поточним програвачем приховано
 media.not_shown.m {count} файлів несумісних з поточним програвачем приховано
 media.not_shown.o {count} файл несумісний з поточним програвачем прихований
+media.pick Вибрати
 media.play Відтворити
+media.player Вибрати медіаплеєр
 media.say Сказати
 media.search Пошук
 media.search_in Пошук {name}
 media.title Медіа
+media.type Тип медіаконтенту
 media.unavailable Вибраний медіаплеєр недоступний.
 mini.12 {E}, {d}, {i}:{min} {a}
 mini.24 {E}, {d}, {hh}:{min}
@@ -491,6 +497,7 @@ panel.profile Профіль
 panel.security Безпека
 panel.states Огляд
 panel.todo Списки справ
+pick.none Відповідних елементів не знайдено
 plural mofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmmmmmmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmmmofffmmmmm
 pm пп
 preparing Підготовка
@@ -628,6 +635,20 @@ sun.elevation Висота над горизонтом
 sun.rising Схід сонця
 sun.setting Захід сонця
 target Ціль
+target.add Додати ціль
+target.entities.f {count} сутності
+target.entities.m {count} сутностей
+target.entities.o {count} сутність
+target.missing.area Приміщення не знайдено.
+target.missing.device Пристрій не знайдено
+target.missing.entity Сутність не знайдено
+target.missing.floor Поверх не знайдено
+target.missing.label Мітку не знайдено
+target.none Без цілей
+target.type.area Приміщення
+target.type.device Пристрої
+target.type.entity Сутності
+target.type.label Мітки
 target_humidity {name} цільова вологість
 target_temperature {name} задана температура
 target_temperature_mode {name} задана температура {mode}

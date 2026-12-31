@@ -164,6 +164,7 @@ log.devices_gone.x {count} devices used by this card no longer exist.
 media.empty სიცარიელე
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick არჩევა
 media.play ჩართვა
 media.title მედია
 mini.12 {d} {E}, {i}:{min} {a}
@@ -237,6 +238,8 @@ summary.unavailable.count.x {count} unavailable devices
 summary.warnings.count.o {count} warning
 summary.warnings.count.x {count} warnings
 target ნიშნული
+target.entities.o {count} entity
+target.entities.x {count} entities
 task.due Due date:
 time.24 {h}:{min}
 todo.remove Remove completed items?

@@ -375,6 +375,7 @@ log.triggered Aktiválva
 log.updated Frissítve
 low alacsony
 media.auto Automatikus
+media.choose Média kiválasztása
 media.class.artist Előadó
 media.class.channel Csatorna
 media.class.composer Zeneszerző
@@ -395,18 +396,23 @@ media.empty Nincsenek elemek
 media.error Média böngészési hiba
 media.filter_in {name} szűrése
 media.grid Rács
+media.id Médiatartalom azonosító
 media.list Lista
 media.message Üzenet
+media.no_browsing A médialejátszó nem támogatja a média böngészését.
 media.no_folder Úgy tűnik, még nem hozott létre médiakönyvtárat.
 media.no_matches Egy elem sem felel meg a szűrőnek
 media.no_results Nincs találat
 media.not_shown.o {count} elem nem kompatibilis a jelenleg kiválasztott lejátszóval, ezért rejtve van
 media.not_shown.x {count} elem nem kompatibilis a jelenleg kiválasztott lejátszóval, ezért rejtve van
+media.pick Kiválasztás
 media.play Lejátszás
+media.player Médialejátszó kiválasztása
 media.say Kimondás
 media.search Keresés
 media.search_in {name} keresése
 media.title Média
+media.type Médiatartalom típusa
 media.unavailable A kiválasztott médialejátszó nem elérhető.
 mini.12 {d}., {E} {a} {i}:{min}
 mini.24 {d}., {E} {hh}:{min}
@@ -454,6 +460,7 @@ panel.profile Profil
 panel.security Biztonság
 panel.states Áttekintés
 panel.todo Teendők listája
+pick.none Nincs találat
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm du.
 preparing Előkészítés
@@ -578,6 +585,19 @@ sun.elevation Magasság
 sun.rising Napkelte
 sun.setting Napnyugta
 target Cél
+target.add Cél hozzáadása
+target.entities.o {count} entitás
+target.entities.x {count} entitás
+target.missing.area A terület nem található
+target.missing.device Az eszköz nem található
+target.missing.entity Az entitás nem található
+target.missing.floor Az emelet nem található
+target.missing.label A címke nem található
+target.none Nincsenek célok
+target.type.area Területek
+target.type.device Eszközök
+target.type.entity Entitások
+target.type.label Címkék
 target_humidity {name} kívánt páratartalom
 target_temperature {name} kívánt hőmérséklet
 target_temperature_mode {name} kívánt hőmérséklet {mode}

@@ -371,6 +371,7 @@ log.triggered Activada
 log.updated Actualizado
 low baixo
 media.auto Automático
+media.choose Escoller multimedia
 media.class.album Álbum
 media.class.app Aplicación
 media.class.artist Artista
@@ -393,18 +394,23 @@ media.empty Sen elementos
 media.error Erro ao explorar o multimedia
 media.filter_in Filtrar {name}
 media.grid Reixa
+media.id ID de contido multimedia
 media.list Lista
 media.message Mensaxe
+media.no_browsing O reprodutor multimedia non permite explorar o multimedia.
 media.no_folder Parece que aínda non creaches un directorio de multimedia.
 media.no_matches Ningún elemento coincide co teu filtro
 media.no_results Non se atoparon resultados
 media.not_shown.o {count} elemento incompatible co reprodutor seleccionado está oculto
 media.not_shown.x {count} elementos incompatibles co reprodutor seleccionado están ocultos
+media.pick Escoller
 media.play Reproducir
+media.player Selecciona o reprodutor multimedia
 media.say Di
 media.search Buscar
 media.search_in Buscar en {name}
 media.title Medio
+media.type Tipo de contido multimedia
 media.unavailable O reprodutor multimedia seleccionado non está dispoñible.
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
@@ -452,6 +458,7 @@ panel.profile Perfil
 panel.security Seguridade
 panel.states Vista Xeral
 panel.todo Listas de quefaceres
+pick.none Non se atoparon elementos coincidentes
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p.m.
 preparing Preparando
@@ -576,6 +583,19 @@ sun.elevation Altitude
 sun.rising Amencer
 sun.setting Axuste
 target Obxectivo
+target.add Engadir destino
+target.entities.o {count} entidade
+target.entities.x {count} entidades
+target.missing.area Non se atopou a área
+target.missing.device Non se atopou o dispositivo
+target.missing.entity Non se atopou a entidade
+target.missing.floor Non se atopou o andar
+target.missing.label Non se atopou a etiqueta
+target.none Sen destinos
+target.type.area Áreas
+target.type.device Dispositivos
+target.type.entity Entidades
+target.type.label Etiquetas
 target_humidity {name} humidade obxectivo
 target_temperature {name} temperatura obxectivo
 target_temperature_mode {name} temperatura obxectivo {mode}

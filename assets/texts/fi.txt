@@ -367,6 +367,7 @@ log.triggered Laukaistu
 log.updated Päivitetty
 low matala
 media.auto Automaattinen
+media.choose Valitse mediasisältö
 media.class.album Albumi
 media.class.app Sovellus
 media.class.artist Artisti
@@ -386,17 +387,22 @@ media.class.tv_show TV-ohjelma
 media.empty Ei kohteita
 media.error Median selausvirhe
 media.grid Ruudukko
+media.id Mediasisällön tunnus
 media.list Lista
 media.message Viesti
+media.no_browsing Mediasoitin ei tue median selaamista.
 media.no_folder Vaikuttaa siltä, että et ole vielä luonut mediahakemistoa.
 media.no_results Ei tuloksia
 media.not_shown.o {count} kohde yhteensopimaton valitun toistimen kanssa on piilotettuja
 media.not_shown.x {count} kohdetta yhteensopimaton valitun toistimen kanssa ovat piilotettuja
+media.pick Valitse
 media.play Toista
+media.player Valitse mediasoitin
 media.say Sano
 media.search Hae
 media.search_in Hae {name}
 media.title Mediatoistimen selain
+media.type Mediasisällön tyyppi
 media.unavailable Valittu mediasoitin ei ole saatavilla.
 mini.12 {E} {d}. klo {i}.{min} {a}
 mini.24 {E} {d}. klo {hh}.{min}
@@ -444,6 +450,7 @@ panel.profile Profiili
 panel.security Turvallisuus
 panel.states Yleisnäkymä
 panel.todo Tehtävälistat
+pick.none Ei löytynyt vastaavia kohteita
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm ip.
 preset.add Lisää esiasetus
@@ -568,6 +575,19 @@ sun.elevation Korkeus merenpinnasta
 sun.rising Auringonnousu
 sun.setting Auringonlasku
 target Tavoite
+target.add Lisää kohde
+target.entities.o {count} entiteetti
+target.entities.x {count} entiteettiä
+target.missing.area Huonetta ei löytynyt
+target.missing.device Laitetta ei löytynyt
+target.missing.entity Entiteettiä ei löytynyt
+target.missing.floor Kerrosta ei löytynyt
+target.missing.label Tunnistetta ei löytynyt
+target.none Ei kohteita
+target.type.area Huoneet
+target.type.device Laitteet
+target.type.entity Entiteetit
+target.type.label Tunnisteet
 target_humidity {name} tavoitekosteus
 target_temperature {name} tavoitelämpötila
 target_temperature_mode {name} tavoitelämpötila {mode}

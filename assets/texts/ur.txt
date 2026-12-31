@@ -218,6 +218,8 @@ summary.unavailable.count.o {count} unavailable device
 summary.unavailable.count.x {count} unavailable devices
 summary.warnings.count.o {count} warning
 summary.warnings.count.x {count} warnings
+target.entities.o {count} entity
+target.entities.x {count} entities
 task.due مقررہ تاریخ:
 task.question کیا آپ اس آئٹم کو حذف کرنا چاہتے ہیں؟
 task.required تمام مطلوبہ فیلڈز نہیں بھرے گئے ہیں۔

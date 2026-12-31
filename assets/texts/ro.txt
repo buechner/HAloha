@@ -343,6 +343,7 @@ log.stopping Home Assistant se oprește
 log.title Detalii despre activitate
 low scăzut
 media.auto Automat
+media.choose Alege media
 media.class.app Aplicație
 media.class.channel Canal
 media.class.composer Compozitor
@@ -360,17 +361,22 @@ media.empty Niciun element
 media.error Eroare la răsfoirea media
 media.filter_in Filtrează {name}
 media.grid Caroiaj
+media.id ID conținut media
 media.list Listă
 media.message Mesaj
+media.no_browsing Playerul media nu acceptă răsfoirea conținutului media.
 media.no_folder Se pare că nu ai creat încă niciun director pentru fișiere media.
 media.no_matches Niciun element nu corespunde filtrului
 media.no_results Nu s-au găsit rezultate
 media.not_shown.f {count} items incompatible with the currently selected player are hidden
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick Alege
 media.play Redă
+media.player Selectează playerul media
 media.say Spune
 media.search Căutare
+media.type Tip de conținut media
 media.unavailable Playerul media selectat nu este disponibil.
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
@@ -411,6 +417,7 @@ panel.profile Profil
 panel.security Securitate
 panel.states Prezentare generală
 panel.todo Liste to-do
+pick.none Niciun element nu corespunde căutării
 plural foffffffffffffffffffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxfffffffffffffffffffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p.m.
 preparing Se pregătește
@@ -535,6 +542,19 @@ sun.elevation Elevație
 sun.rising Răsare
 sun.setting Apune
 target Țintă
+target.add Adaugă un element vizat
+target.entities.f {count} entități
+target.entities.o {count} entitate
+target.entities.x {count} de entități
+target.missing.area Zona nu a fost găsită
+target.missing.device Dispozitivul nu a fost găsit
+target.missing.entity Entitatea nu a fost găsită
+target.missing.floor Etajul nu a fost găsit
+target.missing.label Eticheta nu a fost găsită
+target.type.area Spații
+target.type.device Dispozitive
+target.type.entity Entități
+target.type.label Etichete
 target_humidity Umiditate țintă {name}
 target_temperature Temperatura țintă {name}
 target_temperature_mode Temperatură țintă {name} {mode}

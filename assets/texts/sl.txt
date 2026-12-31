@@ -382,6 +382,7 @@ log.triggered Sprožen
 log.updated Posodobljen
 low nizka
 media.auto Samodejno
+media.choose Izberite medij
 media.class.app Aplikacija
 media.class.artist Avtor
 media.class.channel Kanal
@@ -402,18 +403,23 @@ media.class.tv_show Televizijska oddaja
 media.empty Ni predmetov
 media.error Napaka pri brskanju po vsebinah
 media.grid Mreža
+media.id ID medijske vsebine
 media.list Seznam
 media.message Sporočilo
+media.no_browsing Medijski predvajalnik ne podpira brskanja.
 media.no_folder Videti je, da še niste ustvarili mape medijskih vsebin
 media.no_results Ni najdenih rezultatov
 media.not_shown.f {count} elementi so nezdružljivi z izbranim predvajalnikom so skriti
 media.not_shown.o {count} element je nezdružljiv z izbranim predvajalnikom je skrit
 media.not_shown.t {count} elementa sta nezdružljiva z izbranim predvajalnikom sta skrita
 media.not_shown.x {count} elementov je nezdružljivih z izbranim predvajalnikom je skritih
+media.pick Izberi
 media.play Predvajaj
+media.player Izberi medijski predvajalnik
 media.say Reci
 media.search Iskanje
 media.title Brskalnik za medijski predvajalnik
+media.type Vrsta medijske vsebine
 media.unavailable Izbrani predvajalnik ni na voljo
 mini.12 {E}, {d}., {i}:{min} {a}
 mini.24 {E}, {d}., {hh}:{min}
@@ -455,6 +461,7 @@ panel.profile Profil
 panel.security Varnost
 panel.states Pregled
 panel.todo Seznami opravil
+pick.none Ni bilo najdenih ustreznih elementov
 plural xotffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxotffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm pop.
 preset.exit Zapusti način urejanja
@@ -584,6 +591,21 @@ sun.elevation Višina
 sun.rising Se dviguje
 sun.setting Se spušča
 target Ciljna vrednost
+target.add Dodaj cilj
+target.entities.f {count} entitete
+target.entities.o {count} entiteta
+target.entities.t {count} entiteti
+target.entities.x {count} entitet
+target.missing.area Območje ni bilo najdeno
+target.missing.device Naprava ni bila najdena
+target.missing.entity Entiteta ni bila najdena
+target.missing.floor Nadstropje ni bilo najdeno
+target.missing.label Oznaka ni bila najdena
+target.none Ni ciljev
+target.type.area Območja
+target.type.device Naprave
+target.type.entity Entitete
+target.type.label Oznake
 target_humidity {name} ciljna vlažnost
 target_temperature {name} ciljna temperatura
 target_temperature_mode {name} ciljna temperatura {mode}

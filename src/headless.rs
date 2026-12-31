@@ -71,6 +71,11 @@ impl Headless {
         self.window.dispatch_event(WindowEvent::PointerExited);
     }
 
+    /// Turns the wheel of a mouse.
+    pub fn scroll(&self, x: f32, y: f32, delta_y: f32) {
+        self.window.dispatch_event(WindowEvent::PointerScrolled { position: LogicalPosition::new(x, y), delta_x: 0.0, delta_y });
+    }
+
     pub fn key(&self, text: &str) {
         self.window.dispatch_event(WindowEvent::KeyPressed { text: text.into() });
         self.window.dispatch_event(WindowEvent::KeyReleased { text: text.into() });

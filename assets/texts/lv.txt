@@ -288,6 +288,7 @@ log.state Stāvoklis
 log.time Laiks
 log.title Aktivitātes detaļas
 low zems
+media.choose Izvēlieties multividi
 media.class.album Albums
 media.class.app Lietotne
 media.class.artist Izpildītājs
@@ -306,15 +307,20 @@ media.class.season Sezona
 media.class.track Celiņš
 media.empty Nav vienību
 media.error Multivides pārlūkošanas kļūda
+media.id Multivides satura ID
 media.message Ziņa
+media.no_browsing Atskaņotājs neatbalsta multivides atskaņošanu.
 media.no_folder Šķiet, ka jūs vēl neesat izveidojis multivides direktoriju.
 media.not_shown.o {count} vienība, kas nav saderīga ar pašlaik izvēlēto atskaņotāju ir noslēpta
 media.not_shown.x {count} vienība, kas nav saderīgas ar pašlaik izvēlēto atskaņotāju ir noslēptas
 media.not_shown.z {count} vienība, kas nav saderīgas ar pašlaik izvēlēto atskaņotāju ir noslēptas
+media.pick Izvēlēties
 media.play Atskaņot
+media.player Izvēlieties multivides atskaņotāju
 media.say Atskaņot
 media.search Meklēt
 media.title Mediji
+media.type Multivides satura veids
 media.unavailable Atlasītais multivides atskaņotājs nav pieejams.
 mini.12 {E1}, {d}. {i}:{min} {a}
 mini.24 {E1}, {d}. {hh}:{min}
@@ -361,6 +367,7 @@ panel.profile Profils
 panel.security Drošība
 panel.states Pārskats
 panel.todo Darāmo lietu saraksti
+pick.none Atbilstoši vienumi nav atrasti
 plural zoxxxxxxxxzzzzzzzzzzzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzzzzzzzzzzzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxxzoxxxxxxxx
 pm pēcp.
 preparing Sagatavošanās
@@ -474,6 +481,12 @@ sun.azimuth Azimuts
 sun.elevation Augstums
 sun.rising Aust
 sun.setting Riet
+target.add Pievienot mērķi
+target.entities.o {count} entity
+target.entities.x {count} entities
+target.entities.z {count} entities
+target.missing.label Birka nav atrasta
+target.type.label Birkas
 target_humidity {name} mērķa mitrums
 target_temperature {name} mērķa temperatūra
 target_temperature_mode {name} mērķa temperatūra {mode}

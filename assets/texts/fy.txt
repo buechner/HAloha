@@ -358,6 +358,7 @@ log.triggered Triggere
 log.updated Bywurke
 low leech
 media.auto Automatysk
+media.choose Media kieze
 media.class.artist Artyst
 media.class.channel Kanaal
 media.class.composer Komponist
@@ -377,15 +378,20 @@ media.class.video Fideo
 media.empty Neat fûn
 media.error Flater by blêdzjen troch media
 media.grid Raster
+media.id ID fan media-ynhâld
 media.message Berjocht
+media.no_browsing De mediaspiler stipet gjin mediablêdzjen.
 media.no_folder It liket derop datsto noch gjin mediamap oanmakke hast.
 media.no_results Gjin resultaten fûn
 media.not_shown.o {count} ynkompatibel item mei de aktuele selektearre spiler  is ferburgen
 media.not_shown.x {count} ynkompatibel items mei de aktuele selektearre spiler  binne ferburgen
+media.pick Kieze
 media.play Ofspylje
+media.player Mediaspiler selektearje
 media.say Sis
 media.search Sykje
 media.search_in {name} trochsykje
+media.type Type media-ynhâld
 media.unavailable De selektearre mediaspler is net beskikber
 mini.12 {d}, {E} {i}:{min} {a}
 mini.24 {d}, {E} {hh}:{min}
@@ -428,6 +434,7 @@ panel.profile Profyl
 panel.security Befeiliging
 panel.states Oersjoch
 panel.todo Takelisten
+pick.none Gjin oerienkommende items fûn
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Tariede
@@ -552,6 +559,18 @@ sun.elevation Hichte
 sun.rising Opkomst
 sun.setting Ynstelling
 target Doel
+target.add Doel tafoegje
+target.entities.o {count} entiteit
+target.entities.x {count} entiteiten
+target.missing.area Romte net fûn
+target.missing.device Apparaat net fûn
+target.missing.entity Entity net fûn
+target.missing.floor Ferdjipping net fûn
+target.missing.label Label net fûn
+target.none Gjin doelen
+target.type.area Romten
+target.type.device Apparaten
+target.type.entity Entiteiten
 target_humidity {name}-doelfochtigens
 target_temperature {name} doeltemperatuer
 target_temperature_mode {name} doeltemperatuer {mode}

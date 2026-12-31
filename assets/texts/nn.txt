@@ -220,6 +220,7 @@ lock Lås
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low lav
+media.choose Vel media
 media.class.channel Kanal
 media.class.composer Komponist
 media.class.directory Bibliotek
@@ -234,14 +235,19 @@ media.class.season Sesong
 media.class.track Spor
 media.empty Ingen element
 media.grid Rutenett
+media.id Mediainnhalds-ID
 media.list Liste
 media.message Melding
+media.no_browsing Mediaspelaren støttar ikkje å søk i media.
 media.no_folder Det ser ut til at du endå ikkje har oppretta ein mediekatalog.
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick Vel
 media.play Spel av
+media.player Vel mediaspelar
 media.say Sei
 media.search Søk
+media.type Mediainnhalds-type
 media.unavailable Den valde mediaspelaren er ikkje tilgjengeleg.
 mini.12 {E1} {d}., {i}:{min} {a}
 mini.24 {E1} {d}., {hh}:{min}
@@ -277,6 +283,7 @@ panel.map Kart
 panel.profile Profil
 panel.security Tryggleik
 panel.states Oversikt
+pick.none Ingen samsvarande oppføringar funne
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm e.m.
 preset.exit Avslutt redigeringsmodus
@@ -369,6 +376,18 @@ summary.warnings.count.x {count} warnings
 sun.elevation Høgde
 sun.rising Soloppgang
 sun.setting Solnedgang
+target.entities.o {count} entity
+target.entities.x {count} entities
+target.missing.area Området vart ikkje funne
+target.missing.device Eininga vart ikkje funne
+target.missing.entity Oppføringa vart ikkje funne
+target.missing.floor Etasjen vart ikkje funne
+target.missing.label Etiketten vart ikkje funne
+target.none Ingen mål
+target.type.area Område
+target.type.device Produkt
+target.type.entity Einingar
+target.type.label Etikettar
 target_humidity {name} målfuktigheit
 target_temperature {name} satt temperatur
 target_temperature_mode {name} satt temperatur {mode}

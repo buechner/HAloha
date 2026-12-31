@@ -404,6 +404,7 @@ log.triggered Pokrenuto
 log.updated Ažurirao
 low nizak
 media.auto Automatski
+media.choose Izaberi medij
 media.class.app Aplikacija
 media.class.artist Izvođač
 media.class.channel Kanal
@@ -426,19 +427,24 @@ media.empty Nema stavki
 media.error Greška pri pregledanju medija
 media.filter_in Filtriraj {name}
 media.grid Mreža
+media.id ID medijskog sadržaja
 media.list Lista
 media.message Poruka
+media.no_browsing Medija plejer ne podržava pregledanje medija.
 media.no_folder Izgleda da još niste kreirali direktorijum za medijski sadržaj.
 media.no_matches Nijedna stavka ne odgovara vašem filteru
 media.no_results Nema pronađenih rezultata
 media.not_shown.f {count} stavke nekompatibilne sa trenutno izabranim plejerom su sakrivene
 media.not_shown.o {count} stavka nekompatibilna sa trenutno izabranim plejerom je sakrivena
 media.not_shown.x {count} stavki nekompatibilnih sa trenutno izabranim plejerom je sakriveno
+media.pick Izaberi
 media.play Reprodukuj
+media.player Izaberi medija plejer
 media.say Izgovori
 media.search Pretraži
 media.search_in Pretraži {name}
 media.title Mediji
+media.type Tip medijskog sadržaja
 media.unavailable Izabrani medija plejer nije dostupan.
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
@@ -485,6 +491,7 @@ panel.profile Profil
 panel.security Bezbednost
 panel.states Pregled
 panel.todo Lista obaveza
+pick.none Nisu pronađene odgovarajuće stavke
 plural xofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxxxxxxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxxxofffxxxxx
 pm PM
 preparing Pripremanje
@@ -621,6 +628,20 @@ sun.elevation Ugaona visina
 sun.rising Izlazak
 sun.setting Zalazak
 target Podešena temperatura
+target.add Primeni na
+target.entities.f {count} entiteta
+target.entities.o {count} entitet
+target.entities.x {count} entiteta
+target.missing.area Prostorija nije pronađena
+target.missing.device Uređaj nije pronađen
+target.missing.entity Entitet nije pronađen
+target.missing.floor Sprat nije pronađen
+target.missing.label Oznaka nije pronađena
+target.none Nema stavki
+target.type.area Prostorije
+target.type.device Uređaji
+target.type.entity Entiteti
+target.type.label Oznake
 target_humidity {name} ciljna vlažnost
 target_temperature {name} ciljna temperatura
 target_temperature_mode {name} ciljna temperatura {mode}

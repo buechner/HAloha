@@ -219,6 +219,7 @@ lock Zuätuä
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low töif
+media.choose Medie uswähle
 media.class.artist Künstler
 media.class.channel Kanau
 media.class.composer Komponist
@@ -233,15 +234,20 @@ media.class.season Saison
 media.class.track Stück
 media.error Fähler bim Mediedürsueche
 media.grid Gitter
+media.id Medieinhalt ID
 media.list Lyschte
 media.message Nachricht
+media.no_browsing Mediespiler ungerstützt ds dürsueche vo Medie nid.
 media.no_folder Es gseht uus, aus hättisch no ke Medienordner erstellt.
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick Uswähle
 media.play Abspile
+media.player Mediespieler uswähle
 media.say Säge
 media.search Suechi
 media.title Medie
+media.type Art vom Medieinhalt
 media.unavailable Der gwählt Mediespieler isch nid verfüegbar
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
@@ -273,6 +279,7 @@ panel.media_browser Medie
 panel.profile Profiu
 panel.states Übersicht
 panel.todo Ufgabelyschte
+pick.none Kei passendi Element gfunde
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm nam.
 preset.exit Bearbeitigsmodus verlah
@@ -372,6 +379,8 @@ sun.elevation Höchi
 sun.rising Ufgang
 sun.setting Undergang
 target Ziu
+target.entities.o {count} entity
+target.entities.x {count} entities
 target_humidity {name} Ziel-Füechtigkeit
 target_temperature {name} Zieltemperatur
 target_temperature_mode {name} Zieltemperatur {mode}

@@ -204,6 +204,7 @@ summary.warnings.count.x {count} warnings
 sun.elevation มุมเงย
 sun.rising ขึ้นสู่ท้องฟ้าอีกครั้งใน
 sun.setting เปลี่ยนแปลงสถานะล่าสุด
+target.entities.x {count} entities
 task.due Due date:
 time.24 {h}:{min}
 today วันนี้

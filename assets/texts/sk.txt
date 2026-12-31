@@ -404,6 +404,7 @@ log.transcribed Prepísané
 log.triggered Spustené
 log.updated Aktualizované
 low nízka
+media.choose Zvoľte médiá
 media.class.artist Umelec
 media.class.channel Kanál
 media.class.composer Skladateľ
@@ -422,19 +423,24 @@ media.class.tv_show Televízna relácia
 media.empty Žiadne položky
 media.error Chyba prehľadávania médií
 media.grid Sieť
+media.id ID mediálneho obsahu
 media.list Zoznam
 media.message Správa
+media.no_browsing Prehrávač médií nepodporuje prezeranie médií.
 media.no_folder Zdá sa, že ste ešte nevytvorili adresár médií.
 media.no_matches Žiadne položky nezodpovedajú vášmu filtru
 media.no_results Nenašli sa žiadne výsledky
 media.not_shown.f {count} položky nekompatibilné s aktuálne zvoleným prehrávačom sú skryté
 media.not_shown.o {count} položka nekompatibilná s aktuálne zvoleným prehrávačom je skrytá
 media.not_shown.x {count} položiek nekompatibilných s aktuálne zvoleným prehrávačom je skrytých
+media.pick Výber
 media.play Prehrať
+media.player Vyberte prehrávač médií
 media.say Povedať
 media.search Hľadať
 media.search_in Hľadať {name}
 media.title Médiá
+media.type Druh mediálneho obsahu
 media.unavailable Vybraný prehrávač médií je nedostupný.
 mini.12 {E} {d}. {i}:{min} {a}
 mini.24 {E} {d}. {hh}:{min}
@@ -482,6 +488,7 @@ panel.profile Profil
 panel.security Bezpečnosť
 panel.states Prehľad
 panel.todo Zoznamy úloh
+pick.none Nenašli sa žiadne zodpovedajúce položky
 plural xofffxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Príprava
@@ -616,6 +623,20 @@ sun.elevation Výška nad horizontom
 sun.rising Vychádzajúce
 sun.setting Zapadajúce
 target Cieľ
+target.add Pridať cieľ
+target.entities.f {count} entity
+target.entities.o {count} entita
+target.entities.x {count} entitít
+target.missing.area Oblasť nebola nájdená
+target.missing.device Zariadenie nebolo nájdené
+target.missing.entity Entita nebola nájdená
+target.missing.floor Poschodie sa nenašlo
+target.missing.label Štítok nebol nájdený
+target.none Žiadne ciele
+target.type.area Oblasti
+target.type.device Zariadenia
+target.type.entity Entity
+target.type.label Štítky
 target_humidity {name} cieľová vlhkosť
 target_temperature {name} cieľová teplota
 target_temperature_mode {name} cieľová teplota {mode}

@@ -513,7 +513,7 @@ fn feed_event(feed: &Feed) -> Value {
             },
         }}),
         Feed::Forms => json!({"announce": ["message", "voice"]}),
-        Feed::Candidates { .. } | Feed::Source(_) => json!([]),
+        Feed::Candidates { .. } | Feed::Source(_) | Feed::Reach { .. } => json!([]),
         Feed::ReleaseNotes { .. } => json!({"release_notes": "**Faster and safer**\n\n- Better range\n- Fixes for the guest network", "messages": []}),
         Feed::Logbook { entities, hours, .. } => {
             let step = hours.parse().unwrap_or(24.0) * 3600.0 / 12.5;

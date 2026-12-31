@@ -236,6 +236,7 @@ lock Læsa
 log.devices_gone.o A device used by this card no longer exists.
 log.devices_gone.x {count} devices used by this card no longer exist.
 low lágt
+media.choose Velja miðil
 media.class.album Albúm
 media.class.app Forrit
 media.class.artist Listamaður
@@ -257,7 +258,9 @@ media.empty Engin atriði
 media.message Skilaboð
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick Velja
 media.play Spila
+media.player Veldu spilara
 media.say Segja
 media.search Leita
 media.title Efni
@@ -394,6 +397,17 @@ sun.azimuth Sólarátt
 sun.elevation Sólarhæð
 sun.rising Sólris
 sun.setting Sólarlag
+target.entities.o {count} entity
+target.entities.x {count} entities
+target.missing.area Svæði fannst ekki
+target.missing.device Tæki fannst ekki
+target.missing.entity Eining fannst ekki
+target.missing.floor Gólf fannst ekki
+target.missing.label Merking fannst ekki
+target.type.area Svæði
+target.type.device Tæki
+target.type.entity Einingar
+target.type.label Merkingar
 target_temperature Viðmiðunarhitastig {name}
 target_temperature_mode Viðmiðunarhitastig {name} {mode}
 task.delete Eyða atriði

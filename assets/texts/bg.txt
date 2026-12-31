@@ -316,6 +316,7 @@ log.time Време
 log.title Подробности за дейността
 low ниско
 media.auto Автоматично
+media.choose Избор на медия
 media.class.album Албум
 media.class.app Приложение
 media.class.artist Изпълнител
@@ -338,16 +339,20 @@ media.empty Няма елементи
 media.error Грешка в медийния браузър
 media.filter_in Филтър {name}
 media.grid Решетка
+media.id ID на медийното съдържание
 media.list Списък
 media.message Съобщение
 media.no_folder Изглежда, че все още не сте създали медийна директория.
 media.no_results Няма намерени резултати
 media.not_shown.o {count} item incompatible with the currently selected player is hidden
 media.not_shown.x {count} items incompatible with the currently selected player are hidden
+media.pick Изберете
 media.play Възпроизвеждане
+media.player Изберете медиен плейър
 media.say Кажи
 media.search Търсене
 media.title Медии
+media.type Тип медийно съдържание
 media.unavailable Избраният медиен плейър е недостъпен.
 mini.12 {E}, {d}, {i}:{min} ч. {a}
 mini.24 {E}, {d}, {hh}:{min}
@@ -393,6 +398,7 @@ panel.profile Профил
 panel.security Сигурност
 panel.states Общ преглед
 panel.todo Списъци със задачи
+pick.none Не са намерени съответстващи елементи
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm pm
 preparing Подготовка
@@ -506,6 +512,19 @@ sun.elevation Височина
 sun.rising Изгрев
 sun.setting Залез
 target Цел
+target.add Добавяне на цел
+target.entities.o {count} обект
+target.entities.x {count} обекта
+target.missing.area Областта не е намерена
+target.missing.device Устройството не е намерено
+target.missing.entity Обектът не е намерен
+target.missing.floor Етажът не е намерен
+target.missing.label Етикетът не е намерен
+target.none Няма цели
+target.type.area Области
+target.type.device Устройства
+target.type.entity Обекти
+target.type.label Етикети
 target_humidity {name} желана влажност
 target_temperature {name} желана температура
 target_temperature_mode {name} желана температура {mode}

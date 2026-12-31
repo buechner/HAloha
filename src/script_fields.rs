@@ -18,7 +18,10 @@ use crate::features::{self, Choice, Press, Spot, call, detail_controls};
 use crate::format;
 use crate::grid::Rect;
 use crate::picture_cards::silent;
+use crate::media_field;
+use crate::picker::{Act, Picker, What};
 use crate::script_choices;
+use crate::target_field;
 use crate::store::{Entity, Feed, Store, domain};
 use crate::value_row::limits;
 use serde_json::{Map, Value, json};
@@ -72,6 +75,8 @@ pub struct Filled {
     fresh: Option<usize>,
     /// Hue, saturation and brightness. Grey has no hue, but the slider keeps it.
     colors: BTreeMap<String, [f64; 3]>,
+    /// Groups of targets that only show their title, such as `field/area`.
+    pub(crate) folded: BTreeSet<String>,
     /// Comes before the defaults.
     given: Map<String, Value>,
 }
@@ -82,7 +87,18 @@ pub struct Candidate {
     pub id: String,
     pub name: String,
     pub(crate) class: Option<String>,
-    features: u64,
+    pub(crate) features: u64,
+}
+
+impl Candidate {
+    /// Whether it is what a filter of a field asks for.
+    pub(crate) fn fits(&self, filter: &Value) -> bool {
+        let (domains, classes) = (words(&filter["domain"]), words(&filter["device_class"]));
+        let features: Vec<u64> = list(&filter["supported_features"]).into_iter().filter_map(Value::as_u64).collect();
+        (domains.is_empty() || domains.contains(&domain(&self.id)))
+            && (classes.is_empty() || self.class.as_deref().is_some_and(|c| classes.contains(&c)))
+            && (features.is_empty() || features.iter().any(|f| self.features & f == *f))
+    }
 }
 
 pub fn candidates(list: &Value) -> Vec<Candidate> {
@@ -130,6 +146,10 @@ enum Sort {
     Duration,
     /// Always has its value.
     Constant,
+    /// Entities, devices, areas, floors and labels together.
+    Target,
+    Media,
+    Icon,
     Other,
 }
 
@@ -187,6 +207,9 @@ impl<'d> Field<'d> {
             "datetime" => Sort::Moment,
             "duration" if more["enable_day"] != true && more["allow_negative"] != true && more["mode"].as_str().is_none_or(|m| m == "positive") => Sort::Duration,
             "constant" => Sort::Constant,
+            "target" => Sort::Target,
+            "media" => Sort::Media,
+            "icon" => Sort::Icon,
             _ => Sort::Other,
         };
         Some(Self { key, raw, sort })
@@ -233,20 +256,11 @@ impl<'d> Field<'d> {
                 // Older scripts have the filter beside the other settings.
                 let filters = if more["filter"].is_null() { vec![more] } else { list(&more["filter"]) };
                 let (include, exclude) = (&more["include_entities"], words(&more["exclude_entities"]));
-                let fits = |candidate: &Candidate| {
-                    filters.iter().any(|filter| {
-                        let (domains, classes) = (words(&filter["domain"]), words(&filter["device_class"]));
-                        let features: Vec<u64> = list(&filter["supported_features"]).into_iter().filter_map(Value::as_u64).collect();
-                        (domains.is_empty() || domains.contains(&domain(&candidate.id)))
-                            && (classes.is_empty() || candidate.class.as_deref().is_some_and(|c| classes.contains(&c)))
-                            && (features.is_empty() || features.iter().any(|f| candidate.features & f == *f))
-                    })
-                };
                 let named = |candidate: &&Candidate| {
                     (include.is_null() || words(include).contains(&candidate.id.as_str())) && !exclude.contains(&candidate.id.as_str())
                 };
                 let all = store.candidates.iter().flatten();
-                all.filter(named).filter(|c| fits(c)).map(|c| (c.id.clone(), c.name.clone())).collect()
+                all.filter(named).filter(|c| filters.iter().any(|f| c.fits(f))).map(|c| (c.id.clone(), c.name.clone())).collect()
             }
             _ => {
                 let mut options: Vec<(String, String)> = list(&more["options"])
@@ -323,6 +337,26 @@ fn definition<'s>(store: &'s Store, script: &str) -> Option<&'s Value> {
     known.is_object().then_some(known)
 }
 
+/// The name of a field in the open window, the ID of its entity and the settings of its selector.
+pub(crate) fn named_field<'s>(store: &'s Store, key: &str) -> Option<(&'s str, String, &'s Value)> {
+    let field = fields(definition(store, store.typed.owner.as_deref()?)?).into_iter().find(|f| f.key == key)?;
+    Some((field.name(), field.id(), field.kind().1))
+}
+
+/// What a field in the open window has now.
+pub(crate) fn value<'s>(store: &'s Store, key: &str) -> &'s Value {
+    store.typed.fields.data.as_ref().and_then(|d| d.get(key)).unwrap_or(&Value::Null)
+}
+
+/// Everything that the window of a script needs, also while another one is in front of it.
+pub(crate) fn feeds(store: &Store, script: &str) -> Vec<Feed> {
+    let mut all = vec![Feed::Entry { entity: script.into() }, Feed::Scripts];
+    if let Some(definition) = definition(store, script) {
+        all.extend(choices(store, &fields(definition)));
+    }
+    all
+}
+
 /// The action that runs a script. It keeps its name when the entity gets another ID.
 pub(crate) fn service<'s>(store: &'s Store, script: &'s str) -> &'s str {
     store.unique_ids.get(script).map_or_else(|| script.split_once('.').map_or("", |(_, name)| name), String::as_str)
@@ -338,6 +372,35 @@ fn fields(definition: &Value) -> Vec<Field<'_>> {
         }
     }
     all
+}
+
+/// What has to be loaded for the choices of the fields.
+fn choices(store: &Store, fields: &[Field]) -> Vec<Feed> {
+    let of = |kind: &str| fields.iter().filter(|f| f.kind().0 == kind).map(|f| f.kind().1).collect::<Vec<_>>();
+    let mut feeds: Vec<Feed> = vec![];
+    for field in fields {
+        let (kind, more) = field.kind();
+        feeds.extend(script_choices::registries(kind, more).into_iter().map(Feed::Source));
+        if field.sort == Sort::Target {
+            feeds.extend(target_field::feeds(more, value(store, field.key)));
+        }
+    }
+    let mut domains: BTreeSet<String> = of("device").into_iter().flat_map(script_choices::device_domains).collect();
+    let direct = of("entity").into_iter().flat_map(|more| if more["filter"].is_null() { vec![more] } else { list(&more["filter"]) });
+    let targets = of("target").into_iter().flat_map(|more| if more["entity"].is_null() { vec![more] } else { list(&more["entity"]) });
+    for filter in direct.chain(targets) {
+        let wanted = words(&filter["domain"]);
+        // An empty text stands for all of them.
+        domains.extend(if wanted.is_empty() { vec![""] } else { wanted }.into_iter().map(str::to_string));
+    }
+    if of("media").into_iter().any(|more| media_field::accepts(more).is_empty()) {
+        domains.insert("media_player".into());
+    }
+    if !domains.is_empty() {
+        let domains = if domains.contains("") { vec![] } else { domains.into_iter().collect() };
+        feeds.push(Feed::Candidates { domains });
+    }
+    feeds
 }
 
 /// What the fields have before anything is changed.
@@ -443,7 +506,8 @@ pub(crate) fn apply(store: &mut Store, command: &Command) {
     let has = |part: &str| store.get(&format!("input_datetime{FIELD}{key}")).is_some_and(|e| e.attr(part) == Some(&Value::Bool(true)));
     let both = has("has_date") && has("has_time");
     let form = &mut store.typed.fields;
-    let (key, number) = key.split_once(FIELD).map_or((key, None), |(key, number)| (key, number.parse::<usize>().ok()));
+    let (key, part) = key.split_once(FIELD).map_or((key, None), |(key, part)| (key, Some(part)));
+    let number = part.and_then(|part| part.parse::<usize>().ok());
     if matches!(service.as_str(), "add_item" | "remove_item") || number.is_some() {
         return form.change_texts(key, service, number, sent);
     }
@@ -461,6 +525,24 @@ pub(crate) fn apply(store: &mut Store, command: &Command) {
                 Value::Null
             }
         }
+        "fold" => {
+            let group = format!("{key}/{}", sent["group"].as_str().unwrap_or(""));
+            if !form.folded.remove(&group) {
+                form.folded.insert(group);
+            }
+            return;
+        }
+        "add_target" => {
+            let old = &sent["replace"];
+            let rest = old[0].as_str().zip(old[1].as_str()).map_or_else(|| known.clone(), |(kind, id)| target_field::without(&known, kind, id));
+            // A new part has to be seen.
+            let kind = sent["kind"].as_str().unwrap_or("");
+            form.folded.remove(&format!("{key}/{}", if kind == "floor" { "area" } else { kind }));
+            target_field::with(&rest, kind, sent["id"].as_str().unwrap_or(""))
+        }
+        "remove_target" => target_field::without(&known, sent["kind"].as_str().unwrap_or(""), sent["id"].as_str().unwrap_or("")),
+        "set_media" => media_field::set(&known, sent["index"].as_u64().map(|i| i as usize), sent["value"].clone()),
+        _ if part.is_some() => media_field::set_text(&known, part.unwrap_or(""), sent["value"].as_str().unwrap_or("")),
         // As for a light.
         "turn_on" => {
             let color = form.colors.entry(key.into()).or_insert([0.0, 0.0, 100.0]);
@@ -614,6 +696,7 @@ pub(crate) fn prepare(store: &mut Store, open: Option<&str>) {
         }
         (store.scripts, store.candidates) = (None, None);
         store.registries.clear();
+        store.reach.clear();
     }
     let Some(entity) = open.and_then(|id| store.get(id)).cloned() else { return };
     match entity.domain() {
@@ -644,12 +727,16 @@ pub(crate) fn prepare(store: &mut Store, open: Option<&str>) {
             let entities: Vec<Entity> = fields.iter().map(|field| field.entity(data.get(field.key).unwrap_or(&Value::Null))).collect();
             let mut form = store.typed.fields.clone();
             form.split(&fields, &data);
+            let mut typed = vec![];
+            for field in fields.iter().filter(|f| f.sort == Sort::Media) {
+                typed.extend(media_field::texts(store, &field.id(), field.kind().1, data.get(field.key).unwrap_or(&Value::Null)));
+            }
             form.data = Some(data);
             // Texts that have been removed are not left behind.
             if !form.texts.is_empty() {
                 store.entities.retain(|id, _| id.matches(FIELD).count() < 2);
             }
-            let parts = form.parts();
+            let parts = form.parts().into_iter().chain(typed);
             store.typed.fields = form;
             store.entities.extend(entities.into_iter().chain(parts).map(|e| (e.id.clone(), e)));
         }
@@ -661,8 +748,9 @@ impl Builder<'_> {
     /// What a script says about itself, and its fields. Returns where they end.
     pub(crate) fn script_fields(&mut self, script: &Entity, y: f32, w: f32) -> f32 {
         let store = self.context.store;
-        self.feeds.push(Feed::Entry { entity: script.id.clone() });
-        self.feeds.push(Feed::Scripts);
+        for feed in feeds(store, &script.id) {
+            self.need(feed);
+        }
         let Some(definition) = definition(store, &script.id) else { return y };
         let mut y = y;
         let about = plain(definition["description"].as_str().unwrap_or(""));
@@ -680,7 +768,6 @@ impl Builder<'_> {
         if fields.is_empty() {
             return y;
         }
-        self.ask_for_choices(&fields);
         let boxes = fields.iter().any(Field::optional);
         let first = self.items.len();
         let mut end = y + EDGE + LINE;
@@ -698,28 +785,6 @@ impl Builder<'_> {
         self.items[first..].rotate_right(added);
         self.actions[first..].rotate_right(added);
         end + GAP
-    }
-
-    fn ask_for_choices(&mut self, fields: &[Field]) {
-        let of = |kind: &str| fields.iter().filter(|f| f.kind().0 == kind).map(|f| f.kind().1).collect::<Vec<_>>();
-        for field in fields {
-            let (kind, more) = field.kind();
-            for registry in script_choices::registries(kind, more) {
-                self.need(Feed::Source(registry));
-            }
-        }
-        let mut domains: BTreeSet<String> = of("device").into_iter().flat_map(script_choices::device_domains).collect();
-        for more in of("entity") {
-            for filter in if more["filter"].is_null() { vec![more] } else { list(&more["filter"]) } {
-                let wanted = words(&filter["domain"]);
-                // An empty text stands for all of them.
-                domains.extend(if wanted.is_empty() { vec![""] } else { wanted }.into_iter().map(str::to_string));
-            }
-        }
-        if !domains.is_empty() {
-            let domains = if domains.contains("") { vec![] } else { domains.into_iter().collect() };
-            self.feeds.push(Feed::Candidates { domains });
-        }
     }
 
     /// One field with its name. Returns where it ends.
@@ -878,6 +943,18 @@ impl Builder<'_> {
                     item.disabled = !enabled;
                 }, Actions { entity: Some(id.clone()), ..silent() });
             }
+            Sort::Target => self.target_field(field.key, &id, field.kind().1, value, enabled, area),
+            Sort::Media => self.media_picker(&id, field.kind().1, value, enabled, area),
+            Sort::Icon => {
+                let hint = field.kind().1["placeholder"].as_str().unwrap_or("");
+                let chosen = value.as_str().filter(|v| !v.is_empty());
+                let press = if enabled { Press::Choose(Act::Open(Picker::new(field.key, What::Icon))) } else { Press::Nothing };
+                self.push(Kind::Choice, place, |item| {
+                    item.value = chosen.unwrap_or(hint).into();
+                    item.icon = chosen.or(Some(hint)).filter(|i| !i.is_empty()).map(format::glyph).unwrap_or_default().into();
+                    item.disabled = !enabled;
+                }, Actions { press: Some(press), ..silent() });
+            }
             Sort::Constant | Sort::Other => {
                 let text = match field.sort {
                     Sort::Constant => field.kind().1["label"].as_str().unwrap_or(""),
@@ -944,14 +1021,17 @@ impl Builder<'_> {
             self.press(place, Color::default(), ink, &format::glyph("mdi:delete-outline"), 24.0, Canvas::default(), press, None);
             y += HIGH + 8.0;
         }
-        let ink = if enabled { self.palette.accent } else { self.palette.disabled };
-        let text = fit(format::text(store, "field.add"), FONT, true, area.w - 48.0);
+        self.plus_button(format::text(store, "field.add"), area.x, y, area.w, enabled.then(|| Press::Call(call(id, "add_item", json!({})))));
+    }
+
+    pub(crate) fn plus_button(&mut self, text: &str, x: f32, y: f32, room: f32, press: Option<Press>) {
+        let ink = if press.is_some() { self.palette.accent } else { self.palette.disabled };
+        let text = fit(text, FONT, true, room - 48.0);
         let mut labels = Canvas::default();
         labels.icon(&format::glyph("mdi:plus"), 20.0, ADD / 2.0, 18.0, ink);
         labels.text(&text, 34.0, ADD / 2.0, FONT, ink, true, Align::Left);
         let w = 34.0 + text_width(&text, FONT, true) + 14.0;
-        let press = enabled.then(|| Press::Call(call(id, "add_item", json!({}))));
-        self.press(Rect { x: area.x, y, w, h: ADD }, ink.with_alpha(0.2), ink, "", 0.0, labels, press, None);
+        self.press(Rect { x, y, w, h: ADD }, ink.with_alpha(0.2), ink, "", 0.0, labels, press, None);
     }
 
     /// A browser opens a window of the system for this. Here, there are three sliders below the colour.
@@ -1043,6 +1123,8 @@ fn field_height(field: &Field, store: &Store, room: f32) -> f32 {
         Sort::Moment => HIGH + 8.0,
         Sort::Lines => lines_height(store.get(&field.id()).map_or("", |e| e.state.as_str()), room) + 8.0,
         Sort::Texts => store.typed.fields.texts.get(field.key).map_or(0, Vec::len) as f32 * (HIGH + 8.0) + ADD + 8.0,
+        Sort::Target => target_field::height(value(store, field.key), &store.typed.fields.folded, field.key),
+        Sort::Media => media_field::height(store, field.kind().1, value(store, field.key), room),
         Sort::Color => SWATCH + 3.0 * (features::HEIGHT + 8.0) + 8.0,
         Sort::Warmth => features::HEIGHT + 8.0,
         Sort::Constant | Sort::Other => 14.0 * wrap(format::text(store, "field.unsupported"), SMALL, room).len() as f32 + 2.0,

@@ -5,6 +5,7 @@
 
 use crate::features::hue_color;
 use crate::format;
+use crate::script_fields::Candidate;
 use crate::store::{Store, domain};
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
@@ -18,6 +19,8 @@ pub enum Source {
     Devices,
     /// Tells which integrations a device has, together with the next one.
     Entities,
+    /// The same with the areas and labels of all entities, for targets.
+    Places,
     /// Only for administrators.
     Integrations,
 }
@@ -29,7 +32,7 @@ impl Source {
             Self::Floors => "config/floor_registry/list",
             Self::Labels => "config/label_registry/list",
             Self::Devices => "config/device_registry/list",
-            Self::Entities => "config/entity_registry/list_for_display",
+            Self::Entities | Self::Places => "config/entity_registry/list_for_display",
             Self::Integrations => "config_entries/get",
         }})
     }
@@ -37,14 +40,15 @@ impl Source {
     /// The part of an answer that is used, because a house can have thousands of entities.
     pub fn needed(self, mut answer: Value) -> Value {
         let keys: &[&str] = match self {
-            Self::Areas => &["area_id", "name"],
-            Self::Floors => &["floor_id", "name"],
-            Self::Labels => &["label_id", "name"],
-            Self::Devices => &["id", "name", "name_by_user", "manufacturer", "model", "model_id", "area_id", "config_entries"],
+            Self::Areas => &["area_id", "name", "icon", "floor_id", "labels"],
+            Self::Floors => &["floor_id", "name", "icon", "level"],
+            Self::Labels => &["label_id", "name", "icon"],
+            Self::Devices => &["id", "name", "name_by_user", "manufacturer", "model", "model_id", "area_id", "config_entries", "labels"],
             Self::Entities => &["ei", "di", "pl"],
+            Self::Places => &["ei", "di", "pl", "ai", "lb"],
             Self::Integrations => &["entry_id", "domain"],
         };
-        let list = if self == Self::Entities { answer["entities"].take() } else { answer };
+        let list = if matches!(self, Self::Entities | Self::Places) { answer["entities"].take() } else { answer };
         let Value::Array(list) = list else { return json!([]) };
         let used = list.into_iter().filter(|entry| match self {
             Self::Devices => entry["disabled_by"].is_null(),
@@ -52,14 +56,14 @@ impl Source {
             _ => true,
         });
         let small = used.map(|mut entry| {
-            let part = |key: &&str| Some((key.to_string(), entry.get_mut(*key)?.take())).filter(|p| !p.1.is_null());
+            let part = |key: &&str| Some((key.to_string(), entry.get_mut(*key)?.take())).filter(|p| !p.1.is_null() && p.1 != json!([]));
             Value::Object(keys.iter().filter_map(part).collect::<Map<_, _>>())
         });
         Value::Array(small.collect())
     }
 }
 
-fn entries(store: &Store, registry: Source) -> impl Iterator<Item = &Value> {
+pub(crate) fn entries(store: &Store, registry: Source) -> impl Iterator<Item = &Value> {
     store.registries.get(&registry).and_then(Value::as_array).into_iter().flatten()
 }
 
@@ -105,6 +109,13 @@ pub(crate) fn registries(kind: &str, more: &Value) -> Vec<Source> {
             }
             all
         }
+        "target" => {
+            let mut all = vec![Source::Places, Source::Devices, Source::Areas, Source::Floors, Source::Labels];
+            if list(&more["device"]).iter().any(|f| f["integration"].is_string()) {
+                all.push(Source::Integrations);
+            }
+            all
+        }
         _ => vec![],
     }
 }
@@ -127,30 +138,49 @@ pub(crate) fn options(store: &Store, kind: &str, more: &Value) -> Vec<(String, S
     }
 }
 
+/// The devices with their entities, and what the integrations are called.
+struct Owned<'s> {
+    entities: HashMap<&'s str, Vec<&'s Value>>,
+    domains: HashMap<&'s str, &'s str>,
+}
+
+impl<'s> Owned<'s> {
+    fn new(store: &'s Store, source: Source) -> Self {
+        let mut entities: HashMap<&str, Vec<&Value>> = HashMap::new();
+        for entity in entries(store, source) {
+            if let Some(device) = entity["di"].as_str() {
+                entities.entry(device).or_default().push(entity);
+            }
+        }
+        let domains = entries(store, Source::Integrations).filter_map(|e| Some((e["entry_id"].as_str()?, e["domain"].as_str()?))).collect();
+        Self { entities, domains }
+    }
+
+    fn of(&self, device: &Value) -> &[&'s Value] {
+        device["id"].as_str().and_then(|id| self.entities.get(id)).map_or(&[][..], Vec::as_slice)
+    }
+
+    fn fits(&self, device: &Value, filters: &[&Value]) -> bool {
+        filters.iter().any(|filter| {
+            let integration = filter["integration"].as_str().is_none_or(|wanted| {
+                list(&device["config_entries"]).into_iter().filter_map(Value::as_str).any(|id| self.domains.get(id) == Some(&wanted))
+                    || self.of(device).iter().any(|e| e["pl"] == wanted)
+            });
+            integration && ["manufacturer", "model", "model_id"].iter().all(|key| filter[*key].is_null() || filter[*key] == device[*key])
+        })
+    }
+}
+
 fn devices(store: &Store, more: &Value) -> Vec<(String, String)> {
     if registries("device", more).iter().any(|r| !store.registries.contains_key(r)) {
         return vec![];
     }
-    let mut owned: HashMap<&str, Vec<&Value>> = HashMap::new();
-    for entity in entries(store, Source::Entities) {
-        owned.entry(entity["di"].as_str().unwrap_or("")).or_default().push(entity);
-    }
-    let domains: HashMap<&str, &str> =
-        entries(store, Source::Integrations).filter_map(|e| Some((e["entry_id"].as_str()?, e["domain"].as_str()?))).collect();
-    let of = |device: &Value| device["id"].as_str().and_then(|id| owned.get(id)).map_or(&[][..], Vec::as_slice);
+    let owned = Owned::new(store, Source::Entities);
+    let filters = filters(more);
     let same = |filter: &Value, value: &Value| list(filter).is_empty() || list(filter).contains(&value);
-    let fits = |device: &Value| {
-        filters(more).into_iter().any(|filter| {
-            let integration = filter["integration"].as_str().is_none_or(|wanted| {
-                list(&device["config_entries"]).into_iter().filter_map(Value::as_str).any(|id| domains.get(id) == Some(&wanted))
-                    || of(device).iter().any(|e| e["pl"] == wanted)
-            });
-            integration && ["manufacturer", "model", "model_id"].iter().all(|key| filter[*key].is_null() || filter[*key] == device[*key])
-        })
-    };
     let has_entity = |device: &Value| {
         more["entity"].is_null()
-            || of(device).iter().any(|entity| {
+            || owned.of(device).iter().any(|entity| {
                 let id = entity["ei"].as_str().unwrap_or("");
                 list(&more["entity"]).into_iter().any(|filter| {
                     let class = || store.candidates.iter().flatten().find(|c| c.id == id).and_then(|c| c.class.clone()).map_or(Value::Null, Value::from);
@@ -160,11 +190,16 @@ fn devices(store: &Store, more: &Value) -> Vec<(String, String)> {
                 })
             })
     };
-    let mut found: Vec<(&Value, String)> = entries(store, Source::Devices)
-        .filter(|d| d["id"].is_string() && fits(d) && has_entity(d))
-        .map(|d| (d, d["name_by_user"].as_str().or(d["name"].as_str()).unwrap_or(format::text(store, "home.unnamed_device")).to_string()))
-        .collect();
-    // Those with the same name also tell where they are.
+    named(store, entries(store, Source::Devices).filter(|d| owned.fits(d, &filters) && has_entity(d)))
+}
+
+pub(crate) fn device_name<'s>(store: &'s Store, device: &'s Value) -> &'s str {
+    device["name_by_user"].as_str().or(device["name"].as_str()).unwrap_or(format::text(store, "home.unnamed_device"))
+}
+
+/// The IDs and names of devices. Those with the same name also tell where they are.
+fn named<'s>(store: &'s Store, devices: impl Iterator<Item = &'s Value>) -> Vec<(String, String)> {
+    let mut found: Vec<(&Value, String)> = devices.filter(|d| d["id"].is_string()).map(|d| (d, device_name(store, d).to_string())).collect();
     let (mut known, mut twice) = (HashSet::new(), HashSet::new());
     for (_, name) in &found {
         if !known.insert(name.clone()) {
@@ -178,6 +213,83 @@ fn devices(store: &Store, more: &Value) -> Vec<(String, String)> {
         }
     }
     sorted(found.into_iter().map(|(d, name)| (d["id"].as_str().unwrap_or("").to_string(), name)).collect())
+}
+
+/// What a target can consist of.
+#[derive(Default)]
+pub(crate) struct Targets<'s> {
+    pub entities: Vec<&'s Candidate>,
+    pub devices: Vec<(String, String)>,
+    /// Floors, each with its areas behind it, and at the end the areas without a floor.
+    pub places: Vec<Place<'s>>,
+    pub labels: Vec<&'s Value>,
+}
+
+pub(crate) struct Place<'s> {
+    pub entry: &'s Value,
+    pub floor: bool,
+    /// Whether it belongs to the floor above it.
+    pub nested: bool,
+    /// The last one of its floor.
+    pub last: bool,
+}
+
+/// The entities that a target may have. `None` until they are known.
+pub(crate) fn reachable<'s>(store: &'s Store, more: &Value) -> Option<Vec<&'s Candidate>> {
+    let filters = list(&more["entity"]);
+    let platforms: HashMap<&str, &Value> = if filters.iter().any(|f| !f["integration"].is_null()) {
+        entries(store, Source::Places).filter_map(|e| Some((e["ei"].as_str()?, &e["pl"]))).collect()
+    } else {
+        HashMap::new()
+    };
+    let fits = |candidate: &Candidate| {
+        filters.is_empty() || filters.iter().any(|f| candidate.fits(f) && (f["integration"].is_null() || platforms.get(candidate.id.as_str()) == Some(&&f["integration"])))
+    };
+    Some(store.candidates.as_ref()?.iter().filter(|c| fits(c)).collect())
+}
+
+/// Everything with an entity that the target may have, but not what is in `chosen` already.
+pub(crate) fn targets<'s>(store: &'s Store, more: &Value, chosen: &Value) -> Option<Targets<'s>> {
+    if registries("target", more).iter().any(|r| !store.registries.contains_key(r)) {
+        return None;
+    }
+    let mut entities = reachable(store, more)?;
+    let ids: HashSet<&str> = entities.iter().map(|c| c.id.as_str()).collect();
+    let is_chosen = |kind: &str, id: &Value| list(&chosen[format!("{kind}_id")]).contains(&id);
+    let owned = Owned::new(store, Source::Places);
+    let filters = list(&more["device"]);
+    let reaches = |entity: &Value| entity["ei"].as_str().is_some_and(|id| ids.contains(id));
+    let devices: Vec<&Value> =
+        entries(store, Source::Devices).filter(|d| (filters.is_empty() || owned.fits(d, &filters)) && owned.of(d).iter().any(|e| reaches(e))).collect();
+    // Areas and labels count if something in them can be used.
+    let (mut areas, mut labels) = (HashSet::new(), HashSet::new());
+    for (area, own) in devices.iter().map(|d| (&d["area_id"], &d["labels"])).chain(entries(store, Source::Places).filter(|e| reaches(e)).map(|e| (&e["ai"], &e["lb"]))) {
+        areas.extend(area.as_str());
+        labels.extend(list(own).into_iter().filter_map(Value::as_str));
+    }
+    let known = |set: &HashSet<&str>, id: &Value| id.as_str().is_some_and(|id| set.contains(id));
+    let used: Vec<&Value> = entries(store, Source::Areas).filter(|a| known(&areas, &a["area_id"])).collect();
+    labels.extend(used.iter().flat_map(|a| list(&a["labels"])).filter_map(Value::as_str));
+    // A floor contains its areas.
+    let open: Vec<&Value> = used.into_iter().filter(|a| !is_chosen("area", &a["area_id"]) && !is_chosen("floor", &a["floor_id"])).collect();
+    let mut places = vec![];
+    let floors: Vec<&Value> = entries(store, Source::Floors).collect();
+    for floor in &floors {
+        let own: Vec<&&Value> = open.iter().filter(|a| a["floor_id"] == floor["floor_id"]).collect();
+        if own.is_empty() || is_chosen("floor", &floor["floor_id"]) {
+            continue;
+        }
+        places.push(Place { entry: floor, floor: true, nested: false, last: false });
+        let count = own.len();
+        places.extend(own.into_iter().enumerate().map(|(index, area)| Place { entry: area, floor: false, nested: true, last: index + 1 == count }));
+    }
+    let single = open.iter().filter(|a| !floors.iter().any(|f| f["floor_id"] == a["floor_id"]));
+    places.extend(single.map(|area| Place { entry: area, floor: false, nested: false, last: false }));
+    entities.retain(|c| !list(&chosen["entity_id"]).iter().any(|id| **id == c.id.as_str()));
+    let mut labels: Vec<&Value> = entries(store, Source::Labels).filter(|l| known(&labels, &l["label_id"]) && !is_chosen("label", &l["label_id"])).collect();
+    labels.sort_by_cached_key(|l| l["name"].as_str().unwrap_or("").to_lowercase());
+    let devices = named(store, devices.into_iter().filter(|d| !is_chosen("device", &d["id"])));
+    Some(Targets { entities, devices, places, labels })
 }
 
 /// Which scripts have fields, and which of those are required. Of thousands of texts, only this is kept.

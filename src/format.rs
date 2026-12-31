@@ -27,6 +27,11 @@ fn code_point(name: &str) -> Option<char> {
     None
 }
 
+/// The names of all icons, without `mdi:`.
+pub(crate) fn icons() -> impl Iterator<Item = &'static str> {
+    GLYPHS.lines().filter_map(|line| Some(line.split_once(' ')?.0))
+}
+
 /// The character of an `mdi:` icon in the bundled icon font.
 pub fn glyph(icon: &str) -> String {
     icon.strip_prefix("mdi:")

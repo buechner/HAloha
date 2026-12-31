@@ -412,6 +412,7 @@ log.triggered הופעל
 log.updated עודכן
 low נמוך
 media.auto אוטומטי
+media.choose בחירת מדיה
 media.class.album אלבום
 media.class.app יישום
 media.class.artist אמן
@@ -436,19 +437,24 @@ media.empty אין פריטים
 media.error שגיאת בסיור המדיה
 media.filter_in סינון {name}
 media.grid רשת
+media.id מזהה תוכן מדיה
 media.list רשימה
 media.message הודעה
+media.no_browsing נגן המדיה אינו תומך בגלישה למדיה.
 media.no_folder נראה שעדיין לא יצרת ספריית מדיה.
 media.no_matches אין פריטים התואמים את המסנן שלך
 media.no_results לא נמצאו תוצאות
 media.not_shown.o {count} פריט לא תואם לנגן הנוכחי שנבחר הוא במצב מוסתר
 media.not_shown.t {count} פריטים לא תואם לנגן הנוכחי שנבחר הם במצב מוסתר
 media.not_shown.x {count} פריטים לא תואם לנגן הנוכחי שנבחר הם במצב מוסתר
+media.pick בחירה
 media.play הפעל
+media.player בחירת נגן מדיה
 media.say אמור
 media.search חיפוש
 media.search_in חיפוש {name}
 media.title מדיה
+media.type סוג תוכן מדיה
 media.unavailable נגן המדיה שנבחר אינו זמין.
 mini.12 {E} ה-{d}, {i}:{min} {a}
 mini.24 {E} ה-{d}, {hh}:{min}
@@ -497,6 +503,7 @@ panel.profile פרופיל
 panel.security אבטחה
 panel.states ראשי
 panel.todo רשימות מטלות
+pick.none לא נמצאו פריטים תואמים
 plural xotxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing מתכונן
@@ -634,6 +641,20 @@ sun.elevation גובה
 sun.rising זורחת
 sun.setting שוקעת
 target יעד
+target.add הוספת יעד
+target.entities.o ישות אחת
+target.entities.t {count} ישויות
+target.entities.x {count} ישויות
+target.missing.area המרחב לא נמצא
+target.missing.device המכשיר לא נמצא
+target.missing.entity הישות לא נמצאה
+target.missing.floor הקומה לא נמצאה
+target.missing.label התווית לא נמצאה
+target.none אין יעדים
+target.type.area מרחבים
+target.type.device מכשירים
+target.type.entity ישויות
+target.type.label תוויות
 target_humidity {name} לחות היעד
 target_temperature {name} טמפרטורת יעד
 target_temperature_mode {name} טמפרטורת יעד {mode}

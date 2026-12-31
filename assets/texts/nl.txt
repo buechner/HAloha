@@ -367,6 +367,7 @@ log.triggered Getriggerd
 log.updated Bijgewerkt
 low laag
 media.auto Automatisch
+media.choose Kies media
 media.class.artist Artiest
 media.class.channel Kanaal
 media.class.composer Componist
@@ -384,17 +385,22 @@ media.class.tv_show Tv-programma
 media.empty Niets gevonden
 media.error Fout bij bladeren door media
 media.grid Raster
+media.id ID van media-inhoud
 media.list Lijst
 media.message Bericht
+media.no_browsing De mediaspeler ondersteunt het doorbladeren van media niet.
 media.no_folder Het lijkt erop dat je nog geen mediamap hebt aangemaakt.
 media.no_matches Er zijn geen items die aan je filter voldoen
 media.no_results Geen resultaten gevonden
 media.not_shown.o Niet compatibel met de geselecteerde speler: {count} item is verborgen
 media.not_shown.x Niet compatibel met de geselecteerde speler: {count} items zijn verborgen
+media.pick Kies
 media.play Afspelen
+media.player Selecteer mediaspeler
 media.say Zeg
 media.search Zoek
 media.search_in Doorzoek {name}
+media.type Type media-inhoud
 media.unavailable De geselecteerde mediaspeler is niet beschikbaar
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
@@ -438,6 +444,7 @@ panel.profile Profiel
 panel.security Beveiliging
 panel.states Overzicht
 panel.todo Takenlijsten
+pick.none Geen overeenkomende items gevonden
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm p.m.
 preparing Voorbereiden
@@ -558,6 +565,18 @@ sun.elevation Hoogtehoek
 sun.rising Opkomst
 sun.setting Ondergang
 target Doel
+target.add Doel toevoegen
+target.entities.o {count} entiteit
+target.entities.x {count} entiteiten
+target.missing.area Ruimte niet gevonden
+target.missing.device Apparaat niet gevonden
+target.missing.entity Entiteit niet gevonden
+target.missing.floor Verdieping niet gevonden
+target.missing.label Label niet gevonden
+target.none Geen doelen
+target.type.area Ruimtes
+target.type.device Apparaten
+target.type.entity Entiteiten
 target_humidity {name} gewenste luchtvochtigheid
 target_temperature {name} doeltemperatuur
 target_temperature_mode {name} doeltemperatuur {mode}

@@ -311,3 +311,68 @@ fn a_list_knows_which_scripts_ask_for_something() {
     prepare(&mut store, Some("script.a"));
     assert_eq!(data(&store), json!({"other": 1, "text": 6}));
 }
+
+#[test]
+fn a_target_has_parts_of_several_kinds() {
+    let mut store = script(json!({"who": {"required": true, "selector": {"target": {"entity": {"domain": "light"}}}}}));
+    let id = "input_text.=who";
+    let add = |kind: &str, part: &str| call(id, "add_target", json!({"kind": kind, "id": part, "replace": null}));
+    assert_eq!(run(&store), None);
+    let ends = |store: &Store| show(store, "script.new_name").height;
+    let empty = ends(&store);
+    send(&mut store, add("entity", "light.a"));
+    assert_eq!(run(&store), Some(json!({"who": {"entity_id": "light.a"}})));
+    for (kind, part) in [("entity", "light.b"), ("entity", "light.b"), ("floor", "up"), ("area", "bath")] {
+        send(&mut store, add(kind, part));
+    }
+    assert_eq!(run(&store), Some(json!({"who": {"entity_id": ["light.a", "light.b"], "floor_id": "up", "area_id": "bath"}})));
+    let feeds = show(&store, "script.new_name").feeds;
+    assert!(feeds.contains(&Feed::Reach { kind: "floor".into(), id: "up".into(), main: true }) && feeds.contains(&Feed::Candidates { domains: vec!["light".into()] }));
+    // Two groups with four rows, or one of them folded.
+    let open = ends(&store);
+    assert_eq!(open - empty, 2.0 * 29.0 + 4.0 * 48.0 + 14.0);
+    send(&mut store, call(id, "fold", json!({"group": "area"})));
+    assert_eq!(open - ends(&store), 2.0 * 48.0);
+    send(&mut store, call(id, "add_target", json!({"kind": "floor", "id": "down", "replace": ["area", "bath"]})));
+    assert_eq!((ends(&store), run(&store)), (open, Some(json!({"who": {"entity_id": ["light.a", "light.b"], "floor_id": ["up", "down"]}}))));
+    for (kind, part) in [("floor", "up"), ("floor", "down"), ("entity", "light.a"), ("entity", "light.b")] {
+        send(&mut store, call(id, "remove_target", json!({"kind": kind, "id": part})));
+    }
+    assert_eq!((run(&store), ends(&store)), (None, empty));
+}
+
+#[test]
+fn media_need_a_player_or_types() {
+    let mut store = script(json!({"song": {"selector": {"media": null}}, "photos": {"selector": {"media": {"accept": ["image/*"], "multiple": true}}}}));
+    let feeds = show(&store, "script.new_name").feeds;
+    assert!(feeds.contains(&Feed::Candidates { domains: vec!["media_player".into()] }));
+    store.candidates = Some(candidates(&json!([
+        {"entity_id": "media_player.tv", "attributes": {"supported_features": 131072}}, {"entity_id": "media_player.old", "attributes": {}},
+    ])));
+    send(&mut store, call("input_text.=song", "use", json!({"on": true, "value": null})));
+    let starts = |store: &Store| {
+        let view = show(store, "script.new_name");
+        view.actions.iter().flat_map(|a| a.presses.clone()).filter(|p| matches!(p, Press::Media(crate::media_browser::Act::Start(..)))).count()
+    };
+    assert_eq!(starts(&store), 0, "there is no player yet");
+    let player = |id: &str| call("input_text.=song", "set_media", json!({"index": null, "value": {"entity_id": id, "media_content_id": "", "media_content_type": ""}}));
+    send(&mut store, player("media_player.tv"));
+    assert_eq!((starts(&store), show(&store, "script.new_name").items.iter().filter(|i| i.kind == Kind::Input).count()), (1, 0));
+    // One that shows nothing gets what is typed.
+    send(&mut store, player("media_player.old"));
+    let view = show(&store, "script.new_name");
+    let keys: Vec<_> = view.items.iter().filter(|i| i.kind == Kind::Input).map(|i| i.key.to_string()).collect();
+    assert_eq!((starts(&store), keys.len()), (0, 2));
+    let typed = crate::value_row::set_text(store.get(&keys[0]).unwrap(), "abc").unwrap();
+    send(&mut store, typed);
+    assert_eq!(run(&store).unwrap()["song"], json!({"entity_id": "media_player.old", "media_content_id": "abc", "media_content_type": ""}));
+    // Several have a place for one more.
+    let photo = |index: usize, value: Value| call("input_text.=photos", "set_media", json!({"index": index, "value": value}));
+    send(&mut store, photo(0, json!({"media_content_id": "a"})));
+    assert_eq!(starts(&store), 2);
+    send(&mut store, photo(1, json!({"media_content_id": "b"})));
+    send(&mut store, photo(0, Value::Null));
+    assert_eq!(run(&store).unwrap()["photos"], json!([{"media_content_id": "b"}]));
+    send(&mut store, photo(0, Value::Null));
+    assert_eq!(run(&store).unwrap().get("photos"), None);
+}

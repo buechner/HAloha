@@ -372,6 +372,7 @@ log.transcribed Transkriberad
 log.triggered Utlöst
 log.updated Uppdaterad
 low låg
+media.choose Välj media
 media.class.channel Kanal
 media.class.composer Kompositör
 media.class.contributing_artist Medverkande artist
@@ -388,17 +389,22 @@ media.class.tv_show TV-program
 media.empty Inga objekt
 media.error Fel vid mediebläddring
 media.grid Rutnät
+media.id Mediainnehålls-ID
 media.list Lista
 media.message Meddelande
+media.no_browsing Mediaspelaren har inte stöd för att bläddra bland media.
 media.no_folder Det verkar som att du ännu inte har skapat en mediekatalog.
 media.no_matches Inga objekt matchar ditt filter
 media.no_results Inga resultat hittades
 media.not_shown.o {count} fil som är inkompatibel med den aktuella mediaspelaren är dold
 media.not_shown.x {count} filer som är inkompatibla med den aktuella mediaspelaren är dolda
+media.pick Välj
 media.play Spela
+media.player Välj mediaspelare
 media.say Säg
 media.search Sök
 media.search_in Sök {name}
+media.type Typ av media-fil
 media.unavailable Den valda mediaspelaren är otillgänglig.
 mini.12 {E} {d} {i}:{min} {a}
 mini.24 {E} {d} {hh}:{min}
@@ -444,6 +450,7 @@ panel.profile Profil
 panel.security Säkerhet
 panel.states Översikt
 panel.todo Att-göra-listor
+pick.none Inga matchande objekt hittades
 plural xoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm em
 preparing Förbereder
@@ -568,6 +575,19 @@ sun.elevation Solhöjd
 sun.rising Soluppgång
 sun.setting Solnedgång
 target Målvärde
+target.add Lägg till mål
+target.entities.o {count} entitet
+target.entities.x {count} entiteter
+target.missing.area Område hittades inte
+target.missing.device Enhet hittades inte
+target.missing.entity Entitet hittades inte
+target.missing.floor Våning hittades inte
+target.missing.label Etikett hittades inte
+target.none Inga mål
+target.type.area Områden
+target.type.device Enheter
+target.type.entity Entiteter
+target.type.label Etiketter
 target_humidity {name} målfuktighet
 target_temperature {name} måltemperatur
 target_temperature_mode {name} måltemperatur {mode}

@@ -362,6 +362,7 @@ log.transcribed Transcrit
 log.triggered Déclenchée
 log.updated Mis à jour
 low basse
+media.choose Choisir un média
 media.class.app Application
 media.class.artist Artiste
 media.class.channel Chaîne
@@ -380,16 +381,21 @@ media.class.video Vidéo
 media.empty Aucun élément
 media.error Erreur de navigation multimédia
 media.grid Grille
+media.id ID du contenu multimédia
 media.list Liste
+media.no_browsing Le lecteur multimédia ne prend pas en charge la navigation dans les médias.
 media.no_folder Il semble que vous n'avez pas encore créé de répertoire multimédia.
 media.no_results Aucun résultat trouvé
 media.not_shown.o {count} élément incompatible avec le lecteur sélectionné est caché
 media.not_shown.x {count} éléments incompatibles avec le lecteur sélectionné sont cachés
+media.pick Choisir
 media.play Lire
+media.player Sélectionner le lecteur multimédia
 media.say Dire
 media.search Rechercher
 media.search_in Rechercher {name}
 media.title Médias
+media.type Type de contenu multimédia
 media.unavailable Le lecteur multimédia sélectionné n'est pas disponible.
 mini.12 {E} {d} {i}:{min} {a}
 mini.24 {E} {d} {hh}:{min}
@@ -436,6 +442,7 @@ panel.profile Profil
 panel.security Sécurité
 panel.states Vue d’ensemble
 panel.todo Listes de tâches
+pick.none Aucun élément correspondant trouvé
 plural ooxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm PM
 preparing Préparation
@@ -557,6 +564,19 @@ sun.elevation Élévation
 sun.rising Lever
 sun.setting Coucher
 target Cible
+target.add Ajouter une cible
+target.entities.o {count} entité
+target.entities.x {count} entités
+target.missing.area Pièce non trouvée
+target.missing.device Appareil non trouvé
+target.missing.entity Entité non trouvée
+target.missing.floor Étage non trouvé
+target.missing.label Étiquette non trouvée
+target.none Aucune cible
+target.type.area Pièces
+target.type.device Appareils
+target.type.entity Entités
+target.type.label Étiquettes
 target_humidity Humidité cible de {name}
 target_temperature Température cible de {name}
 target_temperature_mode Température cible {mode} de {name}

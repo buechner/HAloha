@@ -432,6 +432,7 @@ log.transcribed Tras-scríofa
 log.triggered Spreagtha
 log.updated Nuashonraithe
 low íseal
+media.choose Pioc meáin
 media.class.album Albam
 media.class.app Aip
 media.class.artist Ealaíontóir
@@ -454,8 +455,10 @@ media.empty Uimh míreanna
 media.error Earráid brabhsála meán
 media.filter_in Scag {name}
 media.grid Greille
+media.id ID ábhar meán
 media.list Liosta
 media.message Teachtaireacht
+media.no_browsing Ní thacaíonn seinnteoir meáin le meáin bhrabhsála.
 media.no_folder Tá an chuma ar an scéal nach bhfuil eolaire meán cruthaithe agat fós.
 media.no_matches Níl aon mhír ann a mheaitseálann do scagaire
 media.no_results Níor aimsíodh aon torthaí
@@ -464,11 +467,14 @@ media.not_shown.m {count} míreanna nach luíonn leis an imreoir atá roghnaithe
 media.not_shown.o {count} míre nach luíonn leis an imreoir atá roghnaithe faoi láthair is i bhfolach
 media.not_shown.t {count} míreanna nach luíonn leis an imreoir atá roghnaithe faoi láthair atá i bhfolach
 media.not_shown.x {count} míreanna nach luíonn leis an imreoir atá roghnaithe faoi láthair atá i bhfolach
+media.pick Pioc
 media.play Imirt
+media.player Roghnaigh seinnteoir meáin
 media.say Abair
 media.search Cuardach
 media.search_in Cuardaigh {name}
 media.title Meáin
+media.type Cineál ábhar meán
 media.unavailable Níl an seinnteoir meáin roghnaithe ar fáil.
 mini.12 {E} {d}, {i}:{min} {a}
 mini.24 {E} {d}, {hh}:{min}
@@ -513,6 +519,7 @@ panel.profile Próifíl
 panel.security Slándáil
 panel.states Forbhreathnú
 panel.todo Liostaí le déanamh
+pick.none Ní bhfuarthas aon mhíreanna comhoiriúnacha
 plural xotffffmmmmxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 pm i.n.
 preparing Ag ullmhú
@@ -668,6 +675,22 @@ sun.elevation Airde
 sun.rising Éirí Amach
 sun.setting Socrú
 target Sprioc
+target.add Cuir sprioc leis
+target.entities.f {count} aonáin
+target.entities.m {count} aonáin
+target.entities.o {count} aonán
+target.entities.t {count} aonáin
+target.entities.x {count} aonáin
+target.missing.area Níor aimsíodh an limistéar
+target.missing.device Gléas gan aimsiú
+target.missing.entity Eintiteas gan aimsiú
+target.missing.floor Níor aimsíodh an t-urlár
+target.missing.label Níor aimsíodh an lipéad
+target.none Gan spriocanna
+target.type.area Ceantair
+target.type.device Gléasanna
+target.type.entity Eintitis
+target.type.label Lipéid
 target_humidity taise sprice {name}
 target_temperature {name} teocht sprice
 target_temperature_mode {name} sprioc-teocht {mode}
