@@ -2,6 +2,34 @@
 
 The text below the heading of a version becomes the notes of its release on GitHub.
 
+## 0.2.1
+
+HAloha now also shows the dashboards that Home Assistant generates itself, zooms graphs with two
+fingers, and fills in many more fields of scripts.
+
+- Generated dashboards: the overview of the home with its pages for lights, climate, security and
+  maintenance, the energy dashboard, the older one with all entities and the one with areas.
+  Without a saved default dashboard, HAloha starts with the overview
+- Badges with the totals of the energy dashboard
+- Graphs: zooming with two fingers, also on the trackpad of a Mac and for the sankey cards. They stay
+  zoomed when the page changes
+- Scripts: fields for lists of texts, texts with several lines, templates, devices, floors, labels,
+  colours, targets, icons and media, seconds in times, and a search in long lists. Entities are also
+  filtered by unit and device
+- Kiosk: touch and scroll input are correctly de-rotated on rotated displays
+- "Run" in lists opens the window of a script if it has fields
+- Activity: pictures of users, and the whole chain of causes
+- Administrators can change the presets of timers
+- Times are in the time zone of the server if the profile in Home Assistant says so
+- Calendar lists keep the day in view, and long to-do lists scroll while an item is moved
+
+Download the `.tar.gz` file for your system: `linux-arm64` for a Raspberry Pi with a 64-bit system,
+`linux-armhf` for one with a 32-bit system, `linux-amd64` for a PC with Debian. The command
+`dpkg --print-architecture` shows which one it is. Then follow
+[Install it on a Raspberry Pi](https://github.com/buechner/HAloha#install-it-on-a-raspberry-pi).
+For a Mac, take `macos` and follow [On a Mac](https://github.com/buechner/HAloha#on-a-mac).
+To update, do the same; your settings stay.
+
 ## 0.2.0
 
 HAloha now speaks all 64 languages of Home Assistant, plays and groups media, and also

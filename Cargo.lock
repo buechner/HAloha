@@ -1549,7 +1549,7 @@ dependencies = [
 
 [[package]]
 name = "haloha"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1580,7 +1580,7 @@ dependencies = [
 
 [[package]]
 name = "haloha-android"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "haloha",
  "jni 0.22.5",
