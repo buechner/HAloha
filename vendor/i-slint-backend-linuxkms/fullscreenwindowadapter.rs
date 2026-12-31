@@ -112,6 +112,12 @@ impl FullscreenWindowAdapter {
         }))
     }
 
+    /// Test-only: expose the render rotation and unrotated physical display size
+    /// so the input handler can de-rotate libinput coordinates.
+    pub fn input_geometry(&self) -> (RenderingRotation, PhysicalWindowSize) {
+        (self.rotation, self.renderer.size())
+    }
+
     pub fn set_loop_signal(&self, signal: calloop::LoopSignal) {
         *self.loop_signal.borrow_mut() = Some(signal);
     }

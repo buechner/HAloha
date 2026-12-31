@@ -128,6 +128,30 @@ impl RenderingRotation {
             RenderingRotation::Rotate270 => (-(screen_size.height as f32), 0.),
         }
     }
+
+    /// Test-only: de-rotate a physical input position into Slint's logical,
+    /// unrotated coordinate system. libinput has already scaled the axes to
+    /// the unrotated physical display size.
+    pub fn derotate_input(&self, x: f64, y: f64, width: u32, height: u32) -> (f64, f64) {
+        match self {
+            RenderingRotation::NoRotation => (x, y),
+            RenderingRotation::Rotate90 => (y, width as f64 - 1.0 - x),
+            RenderingRotation::Rotate180 => {
+                (width as f64 - 1.0 - x, height as f64 - 1.0 - y)
+            }
+            RenderingRotation::Rotate270 => (height as f64 - 1.0 - y, x),
+        }
+    }
+
+    /// Test-only: apply the same inverse rotation to relative pointer/scroll deltas.
+    pub fn derotate_delta(&self, dx: f64, dy: f64) -> (f64, f64) {
+        match self {
+            RenderingRotation::NoRotation => (dx, dy),
+            RenderingRotation::Rotate90 => (dy, -dx),
+            RenderingRotation::Rotate180 => (-dx, -dy),
+            RenderingRotation::Rotate270 => (-dy, dx),
+        }
+    }
 }
 
 #[cfg(any(enable_skia, feature = "renderer-software"))]
