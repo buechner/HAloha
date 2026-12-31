@@ -7,7 +7,7 @@ use crate::Kind;
 use crate::calendar;
 use crate::cards::{Actions, Builder};
 use crate::client::Command;
-use crate::day_picker::TypedTime;
+use crate::day_picker::{TypedTime, number};
 use crate::features::{Press, day_of, set_moment};
 use crate::format;
 use crate::grid::Rect;
@@ -27,6 +27,9 @@ const LEAST: f32 = 44.0;
 const NARROW: f32 = 160.0;
 /// From the row to the edge of the card.
 const EDGE: f32 = 15.0;
+
+/// Attribute of the fields of scripts whose time has seconds.
+pub(crate) const PRECISE: &str = "with_seconds";
 
 /// Where the fields of a row are: from the left, and how wide.
 #[derive(Debug, PartialEq)]
@@ -118,7 +121,11 @@ impl DateRow {
 fn time_of(entity: &Entity) -> Option<NaiveTime> {
     match DateTime::parse_from_rfc3339(&entity.state) {
         Ok(at) => Some(at.with_timezone(&Local).time()),
-        Err(_) => NaiveTime::parse_from_str(entity.state.rsplit(' ').next()?, "%H:%M:%S%.f").ok(),
+        Err(_) => {
+            let time = entity.state.rsplit(' ').next()?;
+            // The fields of scripts may have no seconds.
+            NaiveTime::parse_from_str(time, "%H:%M:%S%.f").or_else(|_| NaiveTime::parse_from_str(time, "%H:%M")).ok()
+        }
     }
 }
 
@@ -127,13 +134,15 @@ fn time_of(entity: &Entity) -> Option<NaiveTime> {
 pub(crate) enum Part<'t> {
     Hour(&'t str),
     Minute(&'t str),
+    Second(&'t str),
     Half,
 }
 
 impl<'t> Part<'t> {
     /// Of the text that the fields send.
     pub fn read(text: &'t str) -> Option<Self> {
-        text.strip_prefix('h').map(Self::Hour).or_else(|| text.strip_prefix('m').map(Self::Minute))
+        let part = |letter: char, part: fn(&'t str) -> Self| text.strip_prefix(letter).map(part);
+        part('h', Self::Hour).or_else(|| part('m', Self::Minute)).or_else(|| part('s', Self::Second))
     }
 }
 
@@ -141,13 +150,15 @@ impl<'t> Part<'t> {
 pub(crate) fn set_part(store: &Store, entity: &Entity, part: Part, now: f64) -> Option<Command> {
     let known = time_of(entity);
     let mut typed = known.map(|time| TypedTime::new(store, time)).unwrap_or_default();
+    let mut second = known.map_or(0, |t| t.second());
     match part {
         Part::Hour(text) => typed.hour = text.into(),
         Part::Minute(text) => typed.minute = text.into(),
+        Part::Second(text) => second = number(text).min(59),
         Part::Half if known.is_none() => return None,
         Part::Half => typed.afternoon = !typed.afternoon,
     }
-    let time = typed.time(store).with_second(known.map_or(0, |t| t.second()))?;
+    let time = typed.time(store).with_second(second)?;
     if known.and_then(|known| known.with_nanosecond(0)) == Some(time) {
         return None;
     }
@@ -185,12 +196,18 @@ impl Builder<'_> {
 
     pub(crate) fn time_field(&mut self, entity: &Entity, gone: bool, place: Rect) {
         let store = self.context.store;
-        let typed = time_of(entity).map(|time| TypedTime::new(store, time)).unwrap_or_default();
+        let time = time_of(entity);
+        let typed = time.map(|time| TypedTime::new(store, time)).unwrap_or_default();
+        let precise = entity.attr(PRECISE) == Some(&Value::Bool(true));
         self.push(Kind::Time, place, |item| {
             item.key = entity.id.as_str().into();
             item.value = typed.hour.as_str().into();
             item.secondary = typed.minute.as_str().into();
             item.button = typed.half(store).into();
+            if precise {
+                item.toggle = 1;
+                item.primary = time.map(|t| format!("{:02}", t.second())).unwrap_or_default().into();
+            }
             item.disabled = gone;
         }, Actions { press: Some(Press::Time(entity.id.clone())), ..silent() });
     }
@@ -239,6 +256,8 @@ mod tests {
         assert_eq!(time("09:30:00", true, Part::Hour("12")).as_deref(), Some("00:30:00"));
         assert_eq!(time("09:30:00", true, Part::Half).as_deref(), Some("21:30:00"));
         assert_eq!(time("12:30:00", true, Part::Half).as_deref(), Some("00:30:00"));
+        assert_eq!(time("12:30:15", false, Part::Second("7")).as_deref(), Some("12:30:07"));
+        assert_eq!(time("09:30:15", true, Part::Second("")).as_deref(), Some("09:30:00"));
         // Without a time yet.
         assert_eq!(time("unknown", false, Part::Hour("8")).as_deref(), Some("08:00:00"));
         assert_eq!(time("unknown", true, Part::Half), None);
@@ -256,7 +275,7 @@ mod tests {
 
     #[test]
     fn reads_what_the_fields_send() {
-        assert_eq!((Part::read("h12"), Part::read("m"), Part::read("x")), (Some(Part::Hour("12")), Some(Part::Minute("")), None));
+        assert_eq!((Part::read("h12"), Part::read("m"), Part::read("s7"), Part::read("x")), (Some(Part::Hour("12")), Some(Part::Minute("")), Some(Part::Second("7")), None));
     }
 
     fn view(id: &str, state: &str, half_days: bool, w: f32) -> View {

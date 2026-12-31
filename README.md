@@ -142,10 +142,9 @@ No rush, we are on island time. These are still missing or differ from the origi
 - Details window: settings, changing the presets of timers, the map of a person, and
   websites with release notes. Cameras show moving pictures without sound or buttons, and values of attributes end after 200 lines.
   Scripts: fields for lists of texts, objects, templates, devices, floors, labels, colours and
-  other rare kinds cannot be filled in, texts have one line, times have no seconds, and entities are only
+  other rare kinds cannot be filled in, texts have one line, and entities are only
   filtered by domain, class and features. The button "Run" in lists starts a script at once, also
-  if it has required fields. The activity shows users with their initials
-  instead of their picture, and its details name the cause but not the whole chain before it
+  if it has required fields. The details of the activity name the cause but not the whole chain before it
 - Dashboards that Home Assistant generates in the browser: the overview of the home, its pages for lights, climate, security
   and maintenance, the energy dashboard, the older dashboard with all entities and the one with areas are shown. The map, dashboards with a web page,
   those of custom cards, and sections made for a single device or a filter of entities are not. New areas and devices

@@ -7,7 +7,7 @@ import { Dial, DialView } from "dial.slint";
 
 export enum Kind { notice, surface, title, tile, heading, button, glance, row, section, divider, switch, canvas, dial, icon-button, pill, option, picture, slide, media, code, plate, hand, marquee, entry, day, time, choice, input, flow, probe, legend, legends, zoom, grip }
 // A part of a long list, which only exists near the visible area. `first` is the number of its first touch area.
-export struct Page { y: float, end: float, first: int, shapes: [Shape], labels: [Label], hits: [Hit] }
+export struct Page { y: float, end: float, first: int, shapes: [Shape], labels: [Label], pictures: [Picture], hits: [Hit] }
 // A heading in a list. If it has an end, it is that of a day in a calendar.
 export struct Stop { y: float, text: string, end: string }
 export struct Badge { icon: string, text: string, color: color, has-color: bool }
@@ -431,6 +431,8 @@ component TimeField inherits Rectangle {
     }
     // The duration of a timer also has seconds, and counts as soon as it is typed.
     property <bool> lasts: item.vertical;
+    // A time with seconds.
+    property <bool> precise: lasts || item.toggle == 1;
     // The parts share what is more than they need.
     property <length> spare: lasts ? max(0px, (root.width - 191px) / 3) : 0px;
     // Taps between the parts do not reach the row.
@@ -443,20 +445,20 @@ component TimeField inherits Rectangle {
     }
     Text { x: 60px + spare; height: 100%; vertical-alignment: center; text: ":"; color: Theme.secondary; }
     minutes := Digits {
-        x: 80px + spare; y: 0; label: "mm"; known: item.secondary; highest: 59; middle: halves ? 14px : 8px + spare / 2; enabled: !item.disabled;
+        x: 80px + spare; y: 0; label: "mm"; known: item.secondary; highest: 59; middle: halves && !precise ? 14px : 8px + spare / 2; enabled: !item.disabled;
         typed(text) => { root.type("m" + text); }
         left => { root.leave(); }
         cursor => { root.reveal(); }
     }
     if halves: Rectangle {
-        x: 124px; width: 80px; height: 100%; background: half.pressed ? Theme.divider : transparent;
+        x: precise ? 191px : 124px; width: 80px; height: 100%; background: half.pressed ? Theme.divider : transparent;
         Text { x: 12px; height: 100%; vertical-alignment: center; text: item.button; color: Theme.text; }
         Icon { x: 45px; glyph: "\u{F035D}"; size: 24px; color: Theme.secondary; }
         half := TouchArea { enabled: !item.disabled; clicked => { root.turn(); } }
     }
-    if lasts: Text { x: 124px + 2 * spare; height: 100%; vertical-alignment: center; text: ":"; color: Theme.secondary; }
+    if precise: Text { x: 124px + 2 * spare; height: 100%; vertical-alignment: center; text: ":"; color: Theme.secondary; }
     seconds := Digits {
-        x: 144px + 2 * spare; y: 0; visible: lasts; label: "ss"; known: item.primary; highest: 59; middle: 8px + spare / 2; enabled: lasts && !item.disabled;
+        x: 144px + 2 * spare; y: 0; visible: precise; label: "ss"; known: item.primary; highest: 59; middle: halves ? 14px : 8px + spare / 2; enabled: precise && !item.disabled;
         typed(text) => { root.type("s" + text); }
         left => { root.leave(); }
         cursor => { root.reveal(); }
@@ -820,7 +822,7 @@ export component ItemView inherits Rectangle {
             for page in item.pages: Rectangle {
                 width: item.w * 1px; height: item.tall * 1px;
                 if page.y * 1px < flick.height - flick.content-y + 100px && page.end * 1px > -flick.content-y - 100px: Canvas {
-                    shapes: page.shapes; labels: page.labels;
+                    shapes: page.shapes; labels: page.labels; pictures: page.pictures;
                     hits: page.hits; touched(index) => { root.control(page.first + index); }
                 }
             }

@@ -352,7 +352,12 @@ impl Canvas {
     }
 
     pub fn picture(&mut self, name: &str, x: f32, y: f32, size: f32) {
-        self.pictures.push(Picture { name: name.into(), x: x - size / 2.0, y: y - size / 2.0, size });
+        self.pictures.push(Picture { name: name.into(), x: x - size / 2.0, y: y - size / 2.0, size, ..Default::default() });
+    }
+
+    /// The round picture of a person. The name tells it from other pictures.
+    pub fn face(&mut self, name: String, source: slint::Image, x: f32, y: f32, size: f32) {
+        self.pictures.push(Picture { name: name.into(), x: x - size / 2.0, y: y - size / 2.0, size, face: true, source });
     }
 
     /// Identifies the content, because models are compared by address.
@@ -366,7 +371,11 @@ impl Canvas {
             }
         }
         let mut out = Hashing(DefaultHasher::new());
-        let _ = write!(out, "{:?}{:?}{:?}{:?}", self.shapes, self.labels, self.pictures, self.hits);
+        let _ = write!(out, "{:?}{:?}{:?}", self.shapes, self.labels, self.hits);
+        // Without the pixels.
+        for Picture { name, x, y, size, .. } in &self.pictures {
+            let _ = write!(out, "{name:?}{x}/{y}/{size}");
+        }
         format!("{:x}", out.0.finish())
     }
 }

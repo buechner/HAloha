@@ -11,6 +11,7 @@ use crate::canvas::{Align, Canvas, block, fit, rgb, wrap};
 use crate::cards::{Actions, Builder};
 use crate::client::Command;
 use crate::day_picker::number;
+use crate::date_row::PRECISE;
 use crate::detail_rows::{common_domain, members};
 use crate::dials::{DialSpec, Field as Changes};
 use crate::features::{Choice, Press, call, detail_controls};
@@ -41,6 +42,8 @@ const RADIO: f32 = 44.0;
 const BETWEEN: f32 = 10.5;
 const CHECK: f32 = 40.0;
 const TIME: f32 = 191.0;
+/// The part of that for the seconds.
+const SECONDS: f32 = 67.0;
 const DATE: f32 = 202.0;
 
 /// What has been filled in.
@@ -256,7 +259,7 @@ impl<'d> Field<'d> {
                 });
                 json!({"min": least, "max": most, "step": step, "mode": "box", "unit_of_measurement": more["unit_of_measurement"]})
             }
-            Sort::Date | Sort::Time | Sort::Moment => json!({"has_date": self.sort != Sort::Time, "has_time": self.sort != Sort::Date}),
+            Sort::Date | Sort::Time | Sort::Moment => json!({"has_date": self.sort != Sort::Time, "has_time": self.sort != Sort::Date, (PRECISE): self.sort == Sort::Moment || more["no_second"] != true}),
             Sort::Text => json!({"mode": if more["type"] == "password" { "password" } else { "text" }}),
             _ => json!({}),
         };
@@ -747,18 +750,24 @@ impl Builder<'_> {
                 item.value = crate::features::day_of(entity).map(|day| format::numeric_date(store, day)).unwrap_or_default().into();
                 item.disabled = !enabled;
             }, Actions { press: Some(press), ..silent() });
-            if two_lines(area.w) { time_at.y += HIGH + 8.0 } else { time_at.x += DATE + 4.0 }
+            if two_lines(store, area.w) { time_at.y += HIGH + 8.0 } else { time_at.x += DATE + 4.0 }
         }
         if field.sort != Sort::Date {
-            let clock = if store.locale.half_days { 204.0 } else { 124.0 };
-            self.time_field(entity, !enabled || field.sort == Sort::Moment && entity.state == "unknown", Rect { w: clock, ..time_at });
+            let precise = entity.attr(PRECISE) == Some(&Value::Bool(true));
+            let clock = if precise { clock(store) } else { clock(store) - SECONDS };
+            self.time_field(entity, !enabled || field.sort == Sort::Moment && entity.state == "unknown", Rect { w: clock.min(area.w), ..time_at });
         }
     }
 }
 
 /// Whether a date and a time do not fit beside each other.
-fn two_lines(w: f32) -> bool {
-    w < DATE + 4.0 + 204.0
+fn two_lines(store: &Store, w: f32) -> bool {
+    w < DATE + 4.0 + clock(store)
+}
+
+/// The width of a time with seconds.
+fn clock(store: &Store) -> f32 {
+    if store.locale.half_days { TIME + 80.0 } else { TIME }
 }
 
 fn field_height(field: &Field, store: &Store, room: f32) -> f32 {
@@ -768,7 +777,7 @@ fn field_height(field: &Field, store: &Store, room: f32) -> f32 {
         Sort::Slider => HIGH + 8.0,
         Sort::List => count() * (RADIO + BETWEEN) - BETWEEN,
         Sort::Lists => count() * CHECK,
-        Sort::Moment if two_lines(room) => 2.0 * HIGH + 8.0,
+        Sort::Moment if two_lines(store, room) => 2.0 * HIGH + 8.0,
         Sort::Moment => HIGH + 8.0,
         Sort::Constant | Sort::Other => 14.0 * wrap(format::text(store, "field.unsupported"), SMALL, room).len() as f32 + 2.0,
         _ => HIGH,

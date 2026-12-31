@@ -94,6 +94,10 @@ pub(crate) struct Portrait {
 }
 
 impl Portrait {
+    pub fn image(self) -> Option<slint::Image> {
+        self.image
+    }
+
     /// Puts the picture in the place of the icon.
     pub fn put(portrait: Option<Self>, item: &mut Item, radius: f32) {
         let Some(portrait) = portrait else { return };

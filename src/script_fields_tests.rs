@@ -164,3 +164,24 @@ fn an_old_group_has_the_slider_of_its_members() {
     prepare(&mut store, None);
     assert_eq!(store.entities.len(), 3);
 }
+
+#[test]
+fn times_have_seconds_unless_configured() {
+    let mut store = script(json!({
+        "exact": {"required": true, "default": "08:05:07", "selector": {"time": null}},
+        "short": {"required": true, "default": "08:05", "selector": {"time": {"no_second": true}}},
+        "moment": {"required": true, "default": "2026-07-01 09:10:11", "selector": {"datetime": null}},
+    }));
+    for (half_days, width, wide) in [(false, 500.0, [191.0, 124.0, 191.0]), (true, 500.0, [271.0, 204.0, 271.0]), // The boxes in front of the fields need some of it.
+        (true, 260.0, [226.0, 204.0, 226.0])] {
+        store.locale.half_days = half_days;
+        let mut ui = Builder::new(&store, width, true, 0.0);
+        let end = ui.script_fields(store.get("script.new_name").unwrap(), 0.0, width);
+        let items = ui.finish(end).items;
+        let times: Vec<_> = items.iter().filter(|i| i.kind == Kind::Time).collect();
+        assert_eq!(times.iter().map(|t| (t.toggle, t.primary.as_str())).collect::<Vec<_>>(), [(1, "07"), (0, ""), (1, "11")]);
+        assert_eq!((times[1].value.as_str(), times[1].secondary.as_str()), ("8", "05"));
+        assert_eq!([times[0].w, times[1].w, times[2].w], wide);
+        assert!(times.iter().all(|t| t.x + t.w <= width));
+    }
+}

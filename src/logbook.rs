@@ -3,7 +3,7 @@
 //! Texts, order and sizes follow the Home Assistant frontend (Apache-2.0), see
 //! NOTICE.md.
 
-use crate::{EventDetails, Hit, Item, Label, Page, Shape, Stop};
+use crate::{EventDetails, Hit, Item, Label, Page, Picture, Shape, Stop};
 use crate::attributes::lines;
 use crate::canvas::{Align, Canvas, bar, fit, rgb, text_width};
 use crate::cards::{Builder, LINE};
@@ -13,6 +13,7 @@ use crate::features::Press;
 use crate::format;
 use crate::grid::Rect;
 use crate::history::is_numeric;
+use crate::picture_cards::Portrait;
 use crate::store::{Entity, Feed, Store, domain};
 use crate::targets::Detail;
 use chrono::DateTime;
@@ -20,7 +21,7 @@ use crate::zones::Local;
 use serde_json::Value;
 use slint::{Color, Model, ModelRc, VecModel};
 use std::borrow::Cow;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 const DAY: f64 = 86400.0;
@@ -383,6 +384,7 @@ impl Builder<'_> {
         let right = edge - CHEVRON;
         let today = local(now).date_naive();
         let day = |entry: &Entry| local(entry.at).date_naive();
+        let faces = self.faces(entries);
         let mut days = vec![];
         let mut end = y;
         // The dot before, on the same day.
@@ -445,7 +447,9 @@ impl Builder<'_> {
             }
             canvas.text(&time, right, center, SMALL, palette.secondary, false, Align::Right);
             canvas.icon(&format::glyph(self.context.store.locale.forth()), edge - 12.0, end + (height - line) / 2.0, 24.0, palette.secondary);
-            if let Some(name) = user {
+            if let Some((name, picture)) = user.and_then(|_| faces.get(entry.user.as_ref()?)) {
+                canvas.face(name.clone(), picture.clone(), badge, center, BADGE);
+            } else if let Some(name) = user {
                 canvas.fill(circle(badge, center, BADGE / 2.0), rgb(0xb3e5fc));
                 canvas.text(&initials(name), badge, center, 9.0, rgb(0x212121), false, Align::Center);
             } else if let Some(icon) = icon {
@@ -472,13 +476,34 @@ impl Builder<'_> {
         (end, days)
     }
 
+    /// The pictures of the users in a list that have a person with one, and what they are called.
+    /// Until they are there, and if they cannot be loaded, the list shows initials.
+    fn faces(&mut self, entries: &[&Rc<Entry>]) -> HashMap<String, (String, slint::Image)> {
+        let store = self.context.store;
+        let users: HashSet<&String> = entries.iter().filter(|e| e.row_user(store).is_some()).filter_map(|e| e.user.as_ref()).collect();
+        if users.is_empty() {
+            return HashMap::new();
+        }
+        let mut persons: Vec<_> = store.entities.values().filter(|e| e.domain() == "person").collect();
+        persons.sort_by(|a, b| a.id.cmp(&b.id));
+        let mut faces = HashMap::new();
+        for person in persons {
+            let Some(user) = person.attr_str("user_id").filter(|user| users.contains(&user.to_string()) && !faces.contains_key(*user)) else { continue };
+            if let Some(image) = self.portrait(person, &Value::Null, BADGE).and_then(Portrait::image) {
+                let at = store.pictures.get(&person.id).map_or(0.0, |p| p.at);
+                faces.insert(user.to_string(), (format!("{} {at}", person.id), image));
+            }
+        }
+        faces
+    }
+
     /// Turns the last item into a list that scrolls, below the heading of the day.
     pub(crate) fn scroll_days(&mut self, days: Vec<(f32, String)>, height: f32) {
         if let Some(item) = self.last_item() {
             let stops: Vec<Stop> = days.into_iter().map(|(y, text)| Stop { y, text: text.into(), ..Default::default() }).collect();
             item.stops = ModelRc::new(VecModel::from(stops));
             item.pages = ModelRc::new(VecModel::from(pages(item, height)));
-            (item.shapes, item.labels, item.hits) = Default::default();
+            (item.shapes, item.labels, item.pictures, item.hits) = Default::default();
         }
         self.scrolls(height);
     }
@@ -487,7 +512,7 @@ impl Builder<'_> {
 /// Splits a drawing with rows from top to bottom, because a hundred of them need some megabytes.
 fn pages(item: &Item, height: f32) -> Vec<Page> {
     let count = (height / PAGE) as usize + 1;
-    let mut parts: Vec<(Vec<Shape>, Vec<Label>, Vec<Hit>)> = (0..count).map(|_| Default::default()).collect();
+    let mut parts: Vec<(Vec<Shape>, Vec<Label>, Vec<Picture>, Vec<Hit>)> = (0..count).map(|_| Default::default()).collect();
     let mut ends = vec![0.0f32; count];
     let mut part = |y: f32, end: f32| {
         let index = ((y / PAGE).max(0.0) as usize).min(count - 1);
@@ -496,13 +521,14 @@ fn pages(item: &Item, height: f32) -> Vec<Page> {
     };
     item.shapes.iter().for_each(|s| parts[part(s.y, s.y + s.h)].0.push(s));
     item.labels.iter().for_each(|l| parts[part(l.y - l.size, l.y + l.size)].1.push(l));
-    item.hits.iter().for_each(|h| parts[part(h.y, h.y + h.h)].2.push(h));
+    item.pictures.iter().for_each(|p| parts[part(p.y, p.y + p.size)].2.push(p));
+    item.hits.iter().for_each(|h| parts[part(h.y, h.y + h.h)].3.push(h));
     let mut first = 0;
-    let pages = parts.into_iter().zip(ends).enumerate().map(|(index, ((shapes, labels, hits), end))| {
+    let pages = parts.into_iter().zip(ends).enumerate().map(|(index, ((shapes, labels, pictures, hits), end))| {
         let own = first;
         first += hits.len() as i32;
-        let (shapes, labels, hits) = (VecModel::from(shapes), VecModel::from(labels), VecModel::from(hits));
-        Page { y: index as f32 * PAGE, end, first: own, shapes: ModelRc::new(shapes), labels: ModelRc::new(labels), hits: ModelRc::new(hits) }
+        let (shapes, labels, pictures, hits) = (VecModel::from(shapes), VecModel::from(labels), VecModel::from(pictures), VecModel::from(hits));
+        Page { y: index as f32 * PAGE, end, first: own, shapes: ModelRc::new(shapes), labels: ModelRc::new(labels), pictures: ModelRc::new(pictures), hits: ModelRc::new(hits) }
     });
     pages.collect()
 }
@@ -630,6 +656,29 @@ mod tests {
         assert!(texts[1].starts_with("Today · ") && texts.iter().any(|t| t.starts_with("Yesterday · ")), "{texts:?}");
         assert_eq!((texts.iter().filter(|t| *t == "AB").count(), presses), (3, 3));
         assert!(end > 10.0 + 40.0 + 2.0 * 38.4 + 3.0 * ROW, "the long one needs more room");
+        // The picture of the person takes the place of the initials once it is there.
+        store.apply_states(&json!({"a": {"person.ada": {"s": "home", "a": {"user_id": "u1", "entity_picture": "/ada.png"}}, "person.bob": {"s": "home", "a": {"user_id": "u2", "entity_picture": "/bob.png"}}}}));
+        let faces = |store: &Store| {
+            let mut ui = Builder::new(store, 532.0, true, NOW);
+            let end = ui.logbook(store.get("binary_sensor.door").unwrap(), &graph, 10.0, 532.0);
+            let view = ui.finish(end);
+            let faces: Vec<Picture> = view.items.iter().flat_map(|i| i.pictures.iter().collect::<Vec<_>>()).collect();
+            (view.pictures, faces, view.items.iter().map(|i| i.key.to_string()).collect::<String>())
+        };
+        let (wanted, none, before) = faces(&store);
+        assert_eq!((wanted.len(), wanted[0].source.as_str(), wanted[0].width, none.len()), (1, "/ada.png", 20, 0));
+        assert_eq!(draw(&store).0.iter().filter(|t| *t == "AB").count(), 3);
+        let mut loaded = |at: f64, image: Option<slint::Image>| {
+            let known = crate::store::Picture { request: wanted[0].clone(), image, natural: 9, colors: None, place: Default::default(), at, live: false, page: false };
+            store.pictures.insert("person.ada".into(), known);
+            (faces(&store), draw(&store).0.iter().filter(|t| *t == "AB").count())
+        };
+        let image = || Some(slint::Image::from_rgb8(slint::SharedPixelBuffer::new(20, 20)));
+        let ((_, shown, first), initials) = loaded(1.0, image());
+        assert_eq!((shown.len(), shown[0].size, shown[0].face, initials), (3, 20.0, true, 0));
+        let ((.., second), _) = loaded(2.0, image());
+        assert!(before != first && first != second, "a new picture is drawn");
+        assert_eq!(loaded(3.0, None).1, 3);
         // Without the integration there is nothing to show.
         store.apply_feed(feed, &Value::Null, NOW);
         assert_eq!(draw(&store), (vec![], 10.0, 0));
